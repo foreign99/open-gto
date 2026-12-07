@@ -1,0 +1,55 @@
+import type { CardFace, Suit } from '../../lib/drill';
+
+const SUIT_SYMBOL: Record<Suit, string> = { s: '♠', h: '♥', d: '♦', c: '♣' };
+const SUIT_NAME: Record<Suit, string> = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
+const RANK_NAME: Record<string, string> = {
+  A: 'Ace',
+  K: 'King',
+  Q: 'Queen',
+  J: 'Jack',
+  T: 'Ten',
+  '9': 'Nine',
+  '8': 'Eight',
+  '7': 'Seven',
+  '6': 'Six',
+  '5': 'Five',
+  '4': 'Four',
+  '3': 'Three',
+  '2': 'Two',
+};
+
+/** "King of spades". */
+export function cardName(face: CardFace): string {
+  return `${RANK_NAME[face.rank] ?? face.rank} of ${SUIT_NAME[face.suit]}`;
+}
+
+/**
+ * One playing card. Four-colour deck (see practise.css), and the suit is always also a
+ * symbol and in the accessible name, so nothing depends on telling colours apart.
+ */
+export function PlayingCard({ face }: { face: CardFace }) {
+  return (
+    <span role="img" aria-label={cardName(face)} className="drill-card" data-suit={face.suit}>
+      <span className="drill-card-rank font-mono-num" aria-hidden="true">
+        {face.rank === 'T' ? '10' : face.rank}
+      </span>
+      <span className="drill-card-suit" aria-hidden="true">
+        {SUIT_SYMBOL[face.suit]}
+      </span>
+    </span>
+  );
+}
+
+/** The two hole cards side by side. */
+export function HandCards({ faces }: { faces: readonly [CardFace, CardFace] }) {
+  return (
+    <div
+      role="group"
+      aria-label={`Your hand: ${cardName(faces[0])} and ${cardName(faces[1])}`}
+      className="flex justify-center gap-3"
+    >
+      <PlayingCard face={faces[0]} />
+      <PlayingCard face={faces[1]} />
+    </div>
+  );
+}
