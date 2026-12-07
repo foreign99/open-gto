@@ -5,6 +5,7 @@ import { Header, type AppScreen } from './components/Header';
 import { LandingGate } from './components/LandingGate';
 import { PostflopScreen } from './components/PostflopScreen';
 import { PreflopScreen } from './components/PreflopScreen';
+import { QuickGuideDrawer } from './components/QuickGuideDrawer';
 import { SolverSpikeScreen } from './components/SolverSpikeScreen';
 import {
   hasSelectedFormatBefore,
@@ -17,18 +18,24 @@ import {
 } from './lib/storage';
 
 export function App() {
-  const [hasChosen, setHasChosen] = useState<boolean>(() => hasSelectedFormatBefore());
   const [gameType, setGameType] = useState<GameType>(() => loadSavedGameType());
   const [format, setFormat] = useState<TableFormat>(() => loadSavedFormat() ?? '6max');
   const [mttStackBb, setMttStackBb] = useState<StackDepthBb>(() => loadSavedMttStack());
-  const [activeScreen, setActiveScreen] = useState<AppScreen>('preflop');
+  const [activeScreen, setActiveScreen] = useState<AppScreen>(() =>
+    hasSelectedFormatBefore() ? 'preflop' : 'home',
+  );
+  const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
 
-  const handleLandingSelect = (nextGame: GameType, nextFormat: TableFormat) => {
+  const handleLaunchScreen = (
+    target: 'preflop' | 'postflop',
+    nextGame: GameType,
+    nextFormat: TableFormat,
+  ) => {
     setGameType(nextGame);
     setFormat(nextFormat);
     saveGameType(nextGame);
     saveFormat(nextFormat);
-    setHasChosen(true);
+    setActiveScreen(target);
   };
 
   const handleChangeGameType = (nextGame: GameType) => {
@@ -46,30 +53,37 @@ export function App() {
     saveMttStack(nextStack);
   };
 
-  if (!hasChosen) {
-    return (
-      <div className="flex min-h-screen flex-col">
-        <div className="flex-1">
-          <LandingGate onSelect={handleLandingSelect} />
-        </div>
-        <Footer />
-      </div>
-    );
-  }
+  const handleOpenBenchmark = () => {
+    setActiveScreen('solver-spike');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header
-        gameType={gameType}
-        onChangeGameType={handleChangeGameType}
-        format={format}
-        onChangeFormat={handleChangeFormat}
-        mttStackBb={mttStackBb}
-        onChangeMttStack={handleChangeMttStack}
-        activeScreen={activeScreen}
-        onChangeScreen={setActiveScreen}
-      />
+      {activeScreen !== 'home' && (
+        <Header
+          gameType={gameType}
+          onChangeGameType={handleChangeGameType}
+          format={format}
+          onChangeFormat={handleChangeFormat}
+          mttStackBb={mttStackBb}
+          onChangeMttStack={handleChangeMttStack}
+          activeScreen={activeScreen}
+          onChangeScreen={setActiveScreen}
+          onGoHome={() => setActiveScreen('home')}
+          onOpenGuide={() => setIsGuideOpen(true)}
+        />
+      )}
+
       <div className="flex-1">
+        {activeScreen === 'home' && (
+          <LandingGate
+            initialGameType={gameType}
+            onSelectPreflop={(g, f) => handleLaunchScreen('preflop', g, f)}
+            onOpenPostflop={(g, f) => handleLaunchScreen('postflop', g, f)}
+            onOpenGuide={() => setIsGuideOpen(true)}
+          />
+        )}
         {activeScreen === 'preflop' && (
           <PreflopScreen gameType={gameType} format={format} mttStackBb={mttStackBb} />
         )}
@@ -78,7 +92,13 @@ export function App() {
         )}
         {activeScreen === 'solver-spike' && <SolverSpikeScreen />}
       </div>
-      <Footer />
+
+      <Footer
+        onOpenGuide={() => setIsGuideOpen(true)}
+        onOpenBenchmark={handleOpenBenchmark}
+      />
+
+      <QuickGuideDrawer isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </div>
   );
 }

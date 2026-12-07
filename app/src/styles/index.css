@@ -1,64 +1,95 @@
-@import "@fontsource/plus-jakarta-sans/400.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/plus-jakarta-sans/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #F3F5F2;
+  /* Nordic Teal & Coral — Daylight Studio Tokens */
+  --bg-canvas: #F4F6FA;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EAEFEA;
-  --border-hairline: #D4DCD5;
-  --ink-primary: #141C18;
-  --ink-muted: #4A5A51;
+  --bg-subtle: #F1F5F9;
+  --border-hairline: #D5DEE9;
+  --border-soft: #E6EDF5;
+  --ink-primary: #0F172A;
+  --ink-muted: #475569;
+  --brand-primary: #1D4ED8;
+  --brand-hover: #1E40AF;
+  --brand-soft: #EFF6FF;
 
-  /* Felt table signature tokens */
-  --felt-surface: #174B38;
-  --felt-rail: #23302A;
-  --felt-ring: rgba(243, 245, 242, 0.22);
+  /* Matrix framing tray */
+  --matrix-tray: #1B2432;
+  --matrix-tray-border: #2E3B4E;
+  --matrix-oor-bg: #253143;
+  --matrix-oor-ink: #7C8DA3;
 
-  /* Semantic poker action palette (WCAG AA+ paired inks) */
-  --action-fold: #E3E8E5;
-  --action-fold-ink: #3C4B44;
-  --action-call: #1B7A47;
+  /* Felt table signature tokens (Seat Selector) */
+  --felt-surface: #0F5C4D;
+  --felt-rail: #1B2432;
+
+  /* Semantic colorblind-friendly action palette (WCAG AA+ paired inks) */
+  --action-fold: #DDE3EC;
+  --action-fold-ink: #334155;
+  --action-call: #0E7C66;
   --action-call-ink: #FFFFFF;
-  --action-raise-small: #F2A359;
-  --action-raise-small-ink: #261304;
-  --action-raise-mid: #DE6F26;
-  --action-raise-mid-ink: #1C0C02;
-  --action-raise-big: #C43E1A;
+  --action-raise-small: #F4A261;
+  --action-raise-small-ink: #261405;
+  --action-raise-mid: #D8573B;
+  --action-raise-mid-ink: #FFFFFF;
+  --action-raise-big: #C83E37;
   --action-raise-big-ink: #FFFFFF;
-  --action-raise-over: #8E1C14;
+  --action-raise-over: #7F1D3A;
   --action-raise-over-ink: #FFFFFF;
 
   /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint */
-  --early-seat-bg: #EBF1FA;
-  --early-seat-border: #8DA8CE;
-  --early-seat-ink: #24416B;
+  --early-seat-bg: #EFF6FF;
+  --early-seat-border: #93C5FD;
+  --early-seat-ink: #1E40AF;
 }
 
 @layer base {
   html {
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
   }
 
   .font-mono-num {
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #174B38;
+  outline: 2px solid #1D4ED8;
   outline-offset: 2px;
 }
 
-/* Hide scrollbars cleanly on horizontal mobile seat strip while keeping touch scroll */
+.cell-text-shadow {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.cell-light-shadow {
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.diag-mark::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

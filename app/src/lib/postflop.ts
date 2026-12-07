@@ -26,11 +26,11 @@ export function getPostflopActionToken(
   potPct: number,
 ): ActionColorToken {
   if (kind === 'Fold') {
-    return { bg: '#E3E8E5', ink: '#3C4B44', simplifiedGroup: 'fold', simplifiedLabel: 'Fold' };
+    return { bg: '#DDE3EC', ink: '#334155', simplifiedGroup: 'fold', simplifiedLabel: 'Fold' };
   }
   if (kind === 'Check' || kind === 'Call') {
     return {
-      bg: '#1B7A47',
+      bg: '#0E7C66',
       ink: '#FFFFFF',
       simplifiedGroup: 'check-call',
       simplifiedLabel: kind === 'Check' ? 'Check' : 'Call',
@@ -38,7 +38,7 @@ export function getPostflopActionToken(
   }
   if (kind === 'AllIn' || potPct >= 106) {
     return {
-      bg: '#8E1C14',
+      bg: '#7F1D3A',
       ink: '#FFFFFF',
       simplifiedGroup: 'bet-big',
       simplifiedLabel: 'Bet big',
@@ -46,7 +46,7 @@ export function getPostflopActionToken(
   }
   if (potPct >= 71) {
     return {
-      bg: '#C43E1A',
+      bg: '#C83E37',
       ink: '#FFFFFF',
       simplifiedGroup: 'bet-big',
       simplifiedLabel: 'Bet big',
@@ -54,15 +54,15 @@ export function getPostflopActionToken(
   }
   if (potPct >= 41) {
     return {
-      bg: '#DE6F26',
-      ink: '#1C0C02',
+      bg: '#D8573B',
+      ink: '#FFFFFF',
       simplifiedGroup: 'bet-small',
       simplifiedLabel: 'Bet small',
     };
   }
   return {
-    bg: '#F2A359',
-    ink: '#261304',
+    bg: '#F4A261',
+    ink: '#261405',
     simplifiedGroup: 'bet-small',
     simplifiedLabel: 'Bet small',
   };
@@ -72,10 +72,10 @@ export const SIMPLIFIED_BUCKET_TOKENS: Record<
   ActionColorToken['simplifiedGroup'],
   { bg: string; ink: string; label: string }
 > = {
-  fold: { bg: '#E3E8E5', ink: '#3C4B44', label: 'Fold' },
-  'check-call': { bg: '#1B7A47', ink: '#FFFFFF', label: 'Check / Call' },
-  'bet-small': { bg: '#DE6F26', ink: '#1C0C02', label: 'Bet small' },
-  'bet-big': { bg: '#C43E1A', ink: '#FFFFFF', label: 'Bet big' },
+  fold: { bg: '#DDE3EC', ink: '#334155', label: 'Fold' },
+  'check-call': { bg: '#0E7C66', ink: '#FFFFFF', label: 'Check / Call' },
+  'bet-small': { bg: '#D8573B', ink: '#FFFFFF', label: 'Bet small' },
+  'bet-big': { bg: '#C83E37', ink: '#FFFFFF', label: 'Bet big' },
 };
 
 export interface ComboDetail {

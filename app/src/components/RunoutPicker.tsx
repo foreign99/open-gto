@@ -1,10 +1,10 @@
 import { cardToDisplay } from '@schema/postflop-chunk';
 
 const SUITS = [
-  { suitIdx: 3, symbol: '♠', label: 'Spades', color: 'text-[#141C18]' },
-  { suitIdx: 2, symbol: '♥', label: 'Hearts', color: 'text-[#B92B27]' },
-  { suitIdx: 1, symbol: '♦', label: 'Diamonds', color: 'text-[#1D5BB5]' },
-  { suitIdx: 0, symbol: '♣', label: 'Clubs', color: 'text-[#1E6F43]' },
+  { suitIdx: 3, symbol: '♠', label: 'Spades', color: 'text-[#0F172A]' },
+  { suitIdx: 2, symbol: '♥', label: 'Hearts', color: 'text-[#C83E37]' },
+  { suitIdx: 1, symbol: '♦', label: 'Diamonds', color: 'text-[#1D4ED8]' },
+  { suitIdx: 0, symbol: '♣', label: 'Clubs', color: 'text-[#0E7C66]' },
 ] as const;
 
 const RANKS_DESC = [
@@ -45,11 +45,11 @@ export function RunoutPicker({
   return (
     <section
       aria-label={title}
-      className="rounded-xl border border-[#D4DCD5] bg-white p-3.5 sm:p-4"
+      className="rounded-xl border border-[#D5DEE9] bg-white p-3.5 sm:p-4"
     >
       <div className="mb-2.5">
-        <h2 className="text-sm font-bold text-[#141C18]">{title}</h2>
-        <p className="mt-0.5 text-xs text-[#4A5A51]">{subtitle}</p>
+        <h2 className="text-sm font-bold text-[#0F172A]">{title}</h2>
+        <p className="mt-0.5 text-xs text-[#475569]">{subtitle}</p>
       </div>
 
       <div className="space-y-1.5">
@@ -70,10 +70,10 @@ export function RunoutPicker({
                   onClick={() => onSelectCard(card)}
                   className={`focus-ring flex h-7 min-w-0 items-center justify-center rounded-md border font-mono-num text-[11px] font-semibold transition-colors ${
                     isSelected
-                      ? 'border-[#174B38] bg-[#174B38] text-white'
+                      ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
                       : isDead
-                        ? 'cursor-not-allowed border-[#EAEFEA] bg-[#F3F5F2] text-[#B5C0B9] line-through'
-                        : `border-[#D4DCD5] bg-[#F8FAF8] hover:border-[#174B38] hover:bg-white ${suit.color}`
+                        ? 'cursor-not-allowed border-[#E6EDF5] bg-[#F1F5F9] text-[#94A3B8] line-through'
+                        : `border-[#D5DEE9] bg-[#F8FAFC] hover:border-[#1D4ED8] hover:bg-white ${suit.color}`
                   }`}
                 >
                   <span>{rank.label}</span>

@@ -4,9 +4,9 @@ import {
   type StackDepthBb,
   type TableFormat,
 } from '@schema/preflop.types';
-import { Cpu, Grid3x3, Layers, Trophy } from 'lucide-react';
+import { BookOpen, Grid3x3, Layers, Trophy } from 'lucide-react';
 
-export type AppScreen = 'preflop' | 'postflop' | 'solver-spike';
+export type AppScreen = 'home' | 'preflop' | 'postflop' | 'solver-spike';
 
 interface HeaderProps {
   gameType: GameType;
@@ -17,6 +17,8 @@ interface HeaderProps {
   onChangeMttStack: (stackBb: StackDepthBb) => void;
   activeScreen: AppScreen;
   onChangeScreen: (screen: AppScreen) => void;
+  onGoHome: () => void;
+  onOpenGuide: () => void;
 }
 
 export function Header({
@@ -28,24 +30,36 @@ export function Header({
   onChangeMttStack,
   activeScreen,
   onChangeScreen,
+  onGoHome,
+  onOpenGuide,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-[#D4DCD5] bg-white/95 backdrop-blur-xs">
-      <div className="flex w-full flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-5 lg:px-6 xl:px-8">
+    <header className="sticky top-0 z-30 w-full border-b border-[#D5DEE9] bg-white/95 backdrop-blur-xs">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2.5 px-3 py-2 sm:px-5 lg:px-6 xl:px-8">
         <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#174B38] text-base font-bold text-white"
+          <button
+            type="button"
+            onClick={onGoHome}
+            aria-label="Open GTO Home"
+            className="focus-ring group inline-flex items-center gap-2 rounded-lg pr-1 text-left"
           >
-            ♠
-          </span>
-          <span className="text-base font-bold tracking-tight text-[#141C18]">Open GTO</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D4ED8] text-base font-bold text-white transition-colors group-hover:bg-[#1E40AF]"
+            >
+              ♠
+            </span>
+            <span className="text-base font-bold tracking-tight text-[#0F172A] group-hover:text-[#1D4ED8]">
+              Open GTO
+            </span>
+          </button>
+
           {gameType === 'cash' ? (
-            <span className="rounded-full border border-[#D4DCD5] bg-[#F3F5F2] px-2 py-0.5 font-mono-num text-[11px] font-medium text-[#4A5A51]">
+            <span className="rounded-full border border-[#D5DEE9] bg-[#F1F5F9] px-2 py-0.5 font-mono-num text-[11px] font-medium text-[#475569]">
               100bb cash
             </span>
           ) : (
-            <span className="rounded-full border border-[#8DA8CE]/70 bg-[#EBF1FA] px-2 py-0.5 font-mono-num text-[11px] font-medium text-[#24416B]">
+            <span className="rounded-full border border-[#93C5FD] bg-[#EFF6FF] px-2 py-0.5 font-mono-num text-[11px] font-medium text-[#1E40AF]">
               MTT ChipEV · 1bb BBA
             </span>
           )}
@@ -56,7 +70,7 @@ export function Header({
           <div
             role="radiogroup"
             aria-label="Game type"
-            className="inline-flex rounded-lg border border-[#D4DCD5] bg-[#F3F5F2] p-0.5"
+            className="inline-flex rounded-lg border border-[#D5DEE9] bg-[#F1F5F9] p-0.5"
           >
             <button
               type="button"
@@ -65,8 +79,8 @@ export function Header({
               onClick={() => onChangeGameType('cash')}
               className={`focus-ring rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 gameType === 'cash'
-                  ? 'bg-[#174B38] text-white shadow-2xs'
-                  : 'text-[#4A5A51] hover:text-[#141C18]'
+                  ? 'bg-[#1D4ED8] text-white shadow-2xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               Cash
@@ -78,8 +92,8 @@ export function Header({
               onClick={() => onChangeGameType('mtt')}
               className={`focus-ring inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 gameType === 'mtt'
-                  ? 'bg-[#174B38] text-white shadow-2xs'
-                  : 'text-[#4A5A51] hover:text-[#141C18]'
+                  ? 'bg-[#1D4ED8] text-white shadow-2xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               <Trophy className="h-3 w-3" aria-hidden="true" />
@@ -91,7 +105,7 @@ export function Header({
           <div
             role="radiogroup"
             aria-label="Table format"
-            className="inline-flex rounded-lg border border-[#D4DCD5] bg-[#F3F5F2] p-0.5"
+            className="inline-flex rounded-lg border border-[#D5DEE9] bg-[#F1F5F9] p-0.5"
           >
             <button
               type="button"
@@ -100,8 +114,8 @@ export function Header({
               onClick={() => onChangeFormat('6max')}
               className={`focus-ring rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 format === '6max'
-                  ? 'bg-[#174B38] text-white shadow-2xs'
-                  : 'text-[#4A5A51] hover:text-[#141C18]'
+                  ? 'bg-[#1D4ED8] text-white shadow-2xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               6-Max
@@ -113,8 +127,8 @@ export function Header({
               onClick={() => onChangeFormat('9max')}
               className={`focus-ring rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 format === '9max'
-                  ? 'bg-[#174B38] text-white shadow-2xs'
-                  : 'text-[#4A5A51] hover:text-[#141C18]'
+                  ? 'bg-[#1D4ED8] text-white shadow-2xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               9-Max
@@ -126,7 +140,7 @@ export function Header({
             <div
               role="radiogroup"
               aria-label="Tournament stack depth"
-              className="inline-flex rounded-lg border border-[#8DA8CE]/70 bg-[#EBF1FA] p-0.5"
+              className="inline-flex rounded-lg border border-[#93C5FD] bg-[#EFF6FF] p-0.5"
             >
               {MTT_STACK_DEPTHS.map((depth) => (
                 <button
@@ -137,8 +151,8 @@ export function Header({
                   onClick={() => onChangeMttStack(depth)}
                   className={`focus-ring rounded-md px-2 py-1 font-mono-num text-xs font-semibold transition-colors ${
                     mttStackBb === depth
-                      ? 'bg-[#24416B] text-white shadow-2xs'
-                      : 'text-[#24416B] hover:bg-white/60'
+                      ? 'bg-[#1E40AF] text-white shadow-2xs'
+                      : 'text-[#1E40AF] hover:bg-white/70'
                   }`}
                 >
                   {depth}bb
@@ -150,7 +164,7 @@ export function Header({
           {/* Primary screen navigation */}
           <nav
             aria-label="Primary views"
-            className="inline-flex rounded-lg border border-[#D4DCD5] bg-[#F3F5F2] p-0.5"
+            className="inline-flex rounded-lg border border-[#D5DEE9] bg-[#F1F5F9] p-0.5"
           >
             <button
               type="button"
@@ -158,8 +172,8 @@ export function Header({
               onClick={() => onChangeScreen('preflop')}
               className={`focus-ring inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 activeScreen === 'preflop'
-                  ? 'bg-white text-[#141C18] shadow-2xs'
-                  : 'text-[#4A5A51] hover:text-[#141C18]'
+                  ? 'bg-white text-[#0F172A] shadow-2xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               <Grid3x3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -171,27 +185,24 @@ export function Header({
               onClick={() => onChangeScreen('postflop')}
               className={`focus-ring inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 activeScreen === 'postflop'
-                  ? 'bg-white text-[#141C18] shadow-2xs'
-                  : 'text-[#4A5A51] hover:text-[#141C18]'
+                  ? 'bg-white text-[#0F172A] shadow-2xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Postflop</span>
             </button>
-            <button
-              type="button"
-              aria-current={activeScreen === 'solver-spike' ? 'page' : undefined}
-              onClick={() => onChangeScreen('solver-spike')}
-              className={`focus-ring inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                activeScreen === 'solver-spike'
-                  ? 'bg-white text-[#141C18] shadow-2xs'
-                  : 'text-[#4A5A51] hover:text-[#141C18]'
-              }`}
-            >
-              <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>WASM Spike</span>
-            </button>
           </nav>
+
+          {/* Persistent Quick Guide drawer trigger */}
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[#93C5FD] bg-[#EFF6FF] px-2.5 py-1.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:bg-[#DBEAFE]"
+          >
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Quick Guide</span>
+          </button>
         </div>
       </div>
     </header>

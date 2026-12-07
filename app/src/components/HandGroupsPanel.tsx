@@ -11,35 +11,35 @@ export function HandGroupsPanel({ groups, actions }: HandGroupsPanelProps) {
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-xl border border-[#D4DCD5] bg-white p-6 text-sm text-[#4A5A51]">
+      <div className="rounded-xl border border-[#D5DEE9] bg-white p-6 text-sm text-[#475569]">
         No in-range combos at this node.
       </div>
     );
   }
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-[#D4DCD5] bg-white p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EAEFEA] pb-2.5">
-        <h2 className="text-sm font-bold text-[#141C18]">Strategy by hand strength</h2>
-        <span className="text-xs text-[#4A5A51]">Weighted by combo reach frequency</span>
+    <div className="space-y-2.5 rounded-xl border border-[#D5DEE9] bg-white p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6EDF5] pb-2.5">
+        <h2 className="text-sm font-bold text-[#0F172A]">Strategy by hand strength</h2>
+        <span className="text-xs text-[#475569]">Weighted by combo reach frequency</span>
       </div>
 
-      <ul className="divide-y divide-[#EAEFEA]">
+      <ul className="divide-y divide-[#E6EDF5]">
         {groups.map((group) => (
           <li key={group.id} className="py-3 first:pt-1 last:pb-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span className="text-sm font-semibold text-[#141C18]">{group.label}</span>
-                <span className="ml-2 text-xs text-[#4A5A51]">{group.hint}</span>
+                <span className="text-sm font-semibold text-[#0F172A]">{group.label}</span>
+                <span className="ml-2 text-xs text-[#475569]">{group.hint}</span>
               </div>
-              <span className="font-mono-num text-xs font-medium text-[#4A5A51]">
+              <span className="font-mono-num text-xs font-medium text-[#475569]">
                 {group.rangeSharePct.toFixed(1)}% of range ({group.comboWeight.toFixed(1)} combos)
               </span>
             </div>
 
             <div
               aria-hidden="true"
-              className="mt-2 flex h-3 w-full overflow-hidden rounded-full bg-[#E3E8E5]"
+              className="mt-2 flex h-3 w-full overflow-hidden rounded-full bg-[#DDE3EC]"
             >
               {actions.map((act, idx) => {
                 const pct = group.freqs[idx] ?? 0;
@@ -60,7 +60,7 @@ export function HandGroupsPanel({ groups, actions }: HandGroupsPanelProps) {
                 return (
                   <span
                     key={`${group.id}-lbl-${act.label}`}
-                    className="inline-flex items-center gap-1 text-[#141C18]"
+                    className="inline-flex items-center gap-1 text-[#0F172A]"
                   >
                     <span
                       aria-hidden="true"
@@ -68,7 +68,7 @@ export function HandGroupsPanel({ groups, actions }: HandGroupsPanelProps) {
                       style={{ backgroundColor: tokens[idx].bg }}
                     />
                     <span>{act.label}</span>
-                    <span className="font-mono-num font-semibold text-[#4A5A51]">
+                    <span className="font-mono-num font-semibold text-[#475569]">
                       {Math.round(pct)}%
                     </span>
                   </span>

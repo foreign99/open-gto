@@ -40,7 +40,9 @@ import { HandGroupsPanel } from './HandGroupsPanel';
 import { PostflopMatrix } from './PostflopMatrix';
 import { RunoutPicker } from './RunoutPicker';
 
-const CHUNKS_BASE = (import.meta.env.VITE_CHUNKS_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '/chunks/v1';
+const CHUNKS_BASE =
+  (import.meta.env.VITE_CHUNKS_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
+  '/chunks/v1';
 
 const TEXTURE_LABELS: Record<FlopTextureGroup, string> = {
   'ace-high-dry': 'Ace-high dry',
@@ -72,6 +74,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
 
   const [manifest, setManifest] = useState<PostflopManifest | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
+  const [showAllSpots, setShowAllSpots] = useState<boolean>(false);
   const [selectedSpotKey, setSelectedSpotKey] = useState<string | null>(null);
 
   const [flopChunk, setFlopChunk] = useState<DecodedPostflopChunk | null>(null);
@@ -87,7 +90,9 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
 
   const [viewTab, setViewTab] = useState<'grid' | 'groups'>('grid');
   const [isSimplifiedView, setIsSimplifiedView] = useState<boolean>(() => loadSimplifiedView());
+  const [showGuides, setShowGuides] = useState<boolean>(true);
   const [selectedHand, setSelectedHand] = useState<string | null>(null);
+  const [hoveredHand, setHoveredHand] = useState<string | null>(null);
 
   const riverSolver = useRiverSolver();
 
@@ -119,9 +124,11 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     return map;
   }, [manifest]);
 
-  // Filter spots matching the active gameType & stack, falling back to all calibrated spots if none match yet
   const { visibleSpots, showingAllFallback } = useMemo(() => {
     if (!manifest) return { visibleSpots: [] as ManifestSpotEntry[], showingAllFallback: false };
+    if (showAllSpots) {
+      return { visibleSpots: manifest.spots, showingAllFallback: false };
+    }
     const matched = manifest.spots.filter((s) => {
       const f = formationsById.get(s.formationId);
       if (!f) return false;
@@ -131,7 +138,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
       return { visibleSpots: matched, showingAllFallback: false };
     }
     return { visibleSpots: manifest.spots, showingAllFallback: manifest.spots.length > 0 };
-  }, [format, formationsById, gameType, manifest, targetStack]);
+  }, [format, formationsById, gameType, manifest, showAllSpots, targetStack]);
 
   useEffect(() => {
     if (visibleSpots.length === 0) return;
@@ -147,7 +154,6 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
   );
   const activeFormation = activeSpot ? formationsById.get(activeSpot.formationId) ?? null : null;
 
-  // Fetch Tier A flop chunk whenever selected spot changes
   useEffect(() => {
     if (!activeSpot) return;
     let cancelled = false;
@@ -157,6 +163,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     setActiveTurnCard(null);
     setActiveRiverCard(null);
     setSelectedHand(null);
+    setHoveredHand(null);
     riverSolver.reset();
 
     fetch(`${CHUNKS_BASE}/${activeSpot.flopPath}`)
@@ -192,7 +199,6 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
         : flopChunk;
 
   const currentNode = activeChunk?.nodes[nodeIdx] ?? null;
-
   const decisionNode: DecodedDecisionNode | null =
     currentNode?.type === 'decision' ? currentNode : null;
   const chanceNode: DecodedChanceNode | null =
@@ -227,6 +233,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     const action = decisionNode.actions[actionIdx];
     if (!action || action.childNodeIdx >= activeChunk.nodes.length) return;
     setSelectedHand(null);
+    setHoveredHand(null);
     setNodeIdx(action.childNodeIdx);
     setTrail((prev) => [
       ...prev,
@@ -242,6 +249,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     const step = trail[index];
     if (!step) return;
     setSelectedHand(null);
+    setHoveredHand(null);
     setTrail(trail.slice(0, index + 1));
     setStreet(step.street);
     setNodeIdx(step.nodeIdx);
@@ -275,6 +283,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     setChunkLoading(true);
     setChunkError(null);
     setSelectedHand(null);
+    setHoveredHand(null);
     setActiveRiverCard(null);
     riverSolver.reset();
 
@@ -309,6 +318,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     const board5 = [...turnChunk.board, riverCard];
 
     setSelectedHand(null);
+    setHoveredHand(null);
     setActiveRiverCard(riverCard);
     riverSolver.solveRiver({
       board: board5,
@@ -325,7 +335,6 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     });
   };
 
-  // When a live Tier C river solve completes, enter the solved river tree seamlessly!
   useEffect(() => {
     if (!riverSolver.result || activeRiverCard === null) return;
     setStreet('river');
@@ -356,7 +365,6 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
     [decisionNode],
   );
 
-  // Group spots by texture for the left-rail Flop Picker
   const spotsByTexture = useMemo(() => {
     const groups = new Map<FlopTextureGroup, ManifestSpotEntry[]>();
     for (const spot of visibleSpots) {
@@ -374,12 +382,18 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
         ? turnChunk.board
         : flopChunk?.board ?? [];
 
+  const previewCell = hoveredHand
+    ? (matrixCells[hoveredHand] ?? null)
+    : selectedHand
+      ? (matrixCells[selectedHand] ?? null)
+      : null;
+
   return (
-    <main className="w-full px-3 py-4 sm:px-5 lg:px-6 xl:px-8">
+    <main className="w-full px-3 py-3 sm:px-5 lg:px-6 xl:px-8">
       {manifestError && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2 rounded-xl border border-[#C43E1A]/40 bg-[#FDEEE9] p-3.5 text-xs text-[#8E1C14]"
+          className="mb-3 flex items-start gap-2 rounded-xl border border-[#C83E37]/40 bg-[#FEF2F2] p-3 text-xs text-[#991B1B]"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{manifestError}</span>
@@ -389,132 +403,301 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
       {showingAllFallback && (
         <div
           role="status"
-          className="mb-4 flex items-start gap-2 rounded-xl border border-[#8DA8CE]/70 bg-[#EBF1FA] px-3.5 py-2 text-xs text-[#24416B]"
+          className="mb-3 flex items-center gap-2 rounded-lg border border-[#93C5FD] bg-[#EFF6FF] px-3 py-1.5 text-xs text-[#1E40AF]"
         >
-          <Trophy className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
-            Showing all calibrated Phase 2 spots across Cash 100bb, MTT 40bb, and MTT 20bb. Full
-            275-spot catalog loads once batch solve completes.
+            Showing all {manifest?.spots.length ?? 0} calibrated spots across Cash 100bb, MTT 40bb,
+            and MTT 20bb.
           </span>
         </div>
       )}
 
-      {/* Full-width 3-column Postflop Explorer workbench */}
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start xl:grid-cols-[310px_minmax(0,1fr)_340px]">
-        {/* Left Rail: Flop & Formation Catalog Picker */}
-        <aside
-          aria-label="Spot and flop catalog"
-          className="flex min-w-0 flex-col gap-3 rounded-xl border border-[#D4DCD5] bg-white p-3.5 sm:p-4"
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-bold text-[#141C18]">Solved spots</h2>
-            <span className="font-mono-num text-[11px] text-[#4A5A51]">
-              {visibleSpots.length} available
-            </span>
-          </div>
+      {/* Full-width 3-column workbench — Action controls & summary in Left Rail so ALL 13 rows fit above the fold! */}
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start xl:grid-cols-[300px_minmax(0,1fr)_320px]">
+        {/* Left Rail: Active Decision Context & Actions + Solved Spots Picker */}
+        <div className="flex min-w-0 flex-col gap-3">
+          {/* Active Node Summary + Clickable Actions right in the Left Rail */}
+          {!chunkLoading && decisionNode && activeChunk && (
+            <section
+              aria-label="Current decision and actions"
+              className="rounded-xl border border-[#D5DEE9] bg-white p-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#1D4ED8]">
+                  {activeFormation
+                    ? `${activeFormation.ipSeat} vs ${activeFormation.oopSeat} · ${activeFormation.potType}`
+                    : 'Active Spot'}
+                </span>
+                <span className="font-mono-num rounded bg-[#EFF6FF] px-2 py-0.5 text-xs font-bold text-[#0F172A]">
+                  {formatBoardBadges(currentBoard)}
+                </span>
+              </div>
 
-          {visibleSpots.length === 0 ? (
-            <p className="text-xs text-[#4A5A51]">
-              No solved spots found in manifest yet. Run <code className="font-mono-num">open-gto-batch calibrate</code> to export chunks.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {[...spotsByTexture.entries()].map(([texture, spots]) => (
-                <div key={texture}>
-                  <h3 className="mb-1.5 text-xs font-semibold text-[#4A5A51]">
-                    {TEXTURE_LABELS[texture] ?? texture}
-                  </h3>
-                  <div className="space-y-1.5">
-                    {spots.map((spot) => {
-                      const f = formationsById.get(spot.formationId);
-                      const isSelected = spot.spotKey === selectedSpotKey;
-                      return (
-                        <button
-                          key={spot.spotKey}
-                          type="button"
-                          onClick={() => setSelectedSpotKey(spot.spotKey)}
-                          className={`focus-ring flex w-full flex-col items-start rounded-lg border p-2.5 text-left transition-colors ${
-                            isSelected
-                              ? 'border-[#174B38] bg-[#EAEFEA]'
-                              : 'border-[#D4DCD5] bg-[#F8FAF8] hover:border-[#174B38]/60 hover:bg-white'
-                          }`}
-                        >
-                          <div className="flex w-full items-center justify-between gap-2">
-                            <span className="font-mono-num text-sm font-bold text-[#141C18]">
-                              {spot.flop}
-                            </span>
-                            <span
-                              className={`rounded-sm px-1.5 py-0.5 font-mono-num text-[10px] font-semibold ${
-                                f?.gameType === 'mtt'
-                                  ? 'bg-[#EBF1FA] text-[#24416B]'
-                                  : 'bg-white text-[#174B38] ring-1 ring-[#D4DCD5]'
-                              }`}
-                            >
-                              {f ? `${f.gameType === 'mtt' ? 'MTT' : 'Cash'} ${f.stackBb}bb` : ''}
-                            </span>
-                          </div>
-                          <span className="mt-0.5 text-xs font-medium text-[#141C18]">
-                            {f?.label ?? spot.formationId}
-                          </span>
-                          <span className="mt-1 font-mono-num text-[10px] text-[#4A5A51]">
-                            Exploit {spot.exploitabilityPct.toFixed(2)}% ·{' '}
-                            {(spot.flopBytesBr / 1024).toFixed(1)} KB br · {spot.turnChunkCount}{' '}
-                            turns
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <h1 className="text-base font-bold text-[#0F172A]">{actingSeatLabel} to act</h1>
+                <span className="font-mono-num text-[11px] text-[#475569]">
+                  Pot {(decisionNode.pot / 10).toFixed(1)} · {(decisionNode.remainingStack / 10).toFixed(0)}bb
+                </span>
+              </div>
+
+              <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                {buildPlainEnglishPostflopSummary(decisionNode, actingSeatLabel)}
+              </p>
+
+              {street === 'river' && riverSolver.result && (
+                <p className="mt-1.5 rounded-md bg-[#EFF6FF] px-2 py-1 font-mono-num text-[11px] font-semibold text-[#1D4ED8]">
+                  Solved live ({riverSolver.result.elapsedMs} ms · {riverSolver.result.mode.toUpperCase()}{' '}
+                  {riverSolver.result.threads}T · {riverSolver.result.exploitabilityPct.toFixed(2)}% pot)
+                </p>
+              )}
+
+              <div
+                aria-hidden="true"
+                className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-[#DDE3EC]"
+              >
+                {decisionNode.actions.map((act) => {
+                  const token = getPostflopActionToken(act.kind, act.potPct);
+                  return (
+                    <div
+                      key={`bar-${act.label}`}
+                      style={{ width: `${act.aggFreqPct}%`, backgroundColor: token.bg }}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="mt-3 flex flex-col gap-1.5">
+                {decisionNode.actions.map((act, idx) => {
+                  if (act.aggFreqPct < 3 && visibleActions.length > 0) return null;
+                  const token = getPostflopActionToken(act.kind, act.potPct);
+                  return (
+                    <button
+                      key={`act-${act.label}-${idx}`}
+                      type="button"
+                      onClick={() => handleTakeAction(idx)}
+                      className="focus-ring flex w-full items-center justify-between rounded-lg border border-[#D5DEE9] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#1D4ED8] hover:bg-white"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="h-3 w-3 rounded-xs"
+                          style={{ backgroundColor: token.bg }}
+                        />
+                        <span>{act.label}</span>
+                      </span>
+                      <span className="font-mono-num text-[#475569]">
+                        {act.aggFreqPct.toFixed(1)}%
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           )}
-        </aside>
 
-        {/* Center Canvas: Line Breadcrumb -> Summary Card -> Action Bar -> Grid / Hand Groups */}
-        <section aria-label="Postflop strategy explorer" className="flex min-w-0 flex-col gap-3.5">
-          {/* Line Breadcrumb */}
-          <nav
-            aria-label="Action line breadcrumb"
-            className="flex flex-wrap items-center gap-1 rounded-xl border border-[#D4DCD5] bg-white px-3.5 py-2.5 text-xs"
+          {/* Solved Spots Picker (with All / Current toggle!) */}
+          <aside
+            aria-label="Spot and flop catalog"
+            className="rounded-xl border border-[#D5DEE9] bg-white p-3.5"
           >
-            {activeFormation && (
-              <span className="mr-1 font-semibold text-[#174B38]">
-                {activeFormation.ipSeat} vs {activeFormation.oopSeat} {activeFormation.potType}
-              </span>
-            )}
-            {trail.map((step, idx) => (
-              <span key={`${step.street}-${step.nodeIdx}-${idx}`} className="inline-flex items-center">
-                <ChevronRight className="mx-0.5 h-3.5 w-3.5 text-[#9BA8A0]" aria-hidden="true" />
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <h2 className="text-xs font-bold text-[#0F172A]">
+                Solved spots ({visibleSpots.length})
+              </h2>
+              {manifest && manifest.spots.length > visibleSpots.length && (
                 <button
                   type="button"
-                  onClick={() => handleJumpBreadcrumb(idx)}
-                  className={`focus-ring rounded-md px-2 py-0.5 font-medium transition-colors ${
-                    idx === trail.length - 1
-                      ? 'bg-[#174B38] text-white'
-                      : 'bg-[#F3F5F2] text-[#141C18] hover:bg-[#EAEFEA]'
-                  }`}
+                  onClick={() => setShowAllSpots(true)}
+                  className="focus-ring text-[11px] font-semibold text-[#1D4ED8] hover:underline"
                 >
-                  {step.label}
+                  Show all ({manifest.spots.length})
                 </button>
-              </span>
-            ))}
-            {trail.length > 1 && (
-              <button
-                type="button"
-                onClick={() => handleJumpBreadcrumb(0)}
-                className="focus-ring ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-[#4A5A51] hover:bg-[#F3F5F2] hover:text-[#141C18]"
-              >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>Reset to flop</span>
-              </button>
+              )}
+              {showAllSpots && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllSpots(false)}
+                  className="focus-ring text-[11px] font-semibold text-[#475569] hover:text-[#0F172A]"
+                >
+                  Filter by header
+                </button>
+              )}
+            </div>
+
+            {visibleSpots.length === 0 ? (
+              <p className="text-xs text-[#475569]">
+                No solved spots found in manifest yet. Run{' '}
+                <code className="font-mono-num">open-gto-batch calibrate</code>.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {[...spotsByTexture.entries()].map(([texture, spots]) => (
+                  <div key={texture}>
+                    <h3 className="mb-1 text-[11px] font-semibold text-[#475569]">
+                      {TEXTURE_LABELS[texture] ?? texture}
+                    </h3>
+                    <div className="space-y-1.5">
+                      {spots.map((spot) => {
+                        const f = formationsById.get(spot.formationId);
+                        const isSelected = spot.spotKey === selectedSpotKey;
+                        return (
+                          <button
+                            key={spot.spotKey}
+                            type="button"
+                            onClick={() => setSelectedSpotKey(spot.spotKey)}
+                            className={`focus-ring flex w-full flex-col items-start rounded-lg border p-2 text-left transition-colors ${
+                              isSelected
+                                ? 'border-[#1D4ED8] bg-[#EFF6FF]'
+                                : 'border-[#D5DEE9] bg-[#F8FAFC] hover:border-[#1D4ED8]/60 hover:bg-white'
+                            }`}
+                          >
+                            <div className="flex w-full items-center justify-between gap-2">
+                              <span className="font-mono-num text-xs font-bold text-[#0F172A]">
+                                {spot.flop}
+                              </span>
+                              <span
+                                className={`rounded px-1.5 py-0.5 font-mono-num text-[10px] font-semibold ${
+                                  f?.gameType === 'mtt'
+                                    ? 'bg-[#DBEAFE] text-[#1E40AF]'
+                                    : 'bg-white text-[#0E7C66] ring-1 ring-[#D5DEE9]'
+                                }`}
+                              >
+                                {f ? `${f.gameType === 'mtt' ? 'MTT' : 'Cash'} ${f.stackBb}bb` : ''}
+                              </span>
+                            </div>
+                            <span className="mt-0.5 text-[11px] font-medium text-[#0F172A]">
+                              {f?.label ?? spot.formationId}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
-          </nav>
+          </aside>
+        </div>
+
+        {/* Center Canvas: Compact Breadcrumb + Ultra-Slim View/Legend Strip -> Maximized 14px Grid -> Hover HUD */}
+        <section aria-label="Postflop strategy explorer" className="flex min-w-0 flex-col gap-2">
+          {/* Compact Breadcrumb + Grid/Groups + Simplified strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D5DEE9] bg-white px-3 py-2 text-xs">
+            <nav aria-label="Action line breadcrumb" className="flex flex-wrap items-center gap-1">
+              {trail.map((step, idx) => (
+                <span
+                  key={`${step.street}-${step.nodeIdx}-${idx}`}
+                  className="inline-flex items-center"
+                >
+                  {idx > 0 && (
+                    <ChevronRight className="mx-0.5 h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleJumpBreadcrumb(idx)}
+                    className={`focus-ring rounded-md px-2 py-0.5 font-semibold transition-colors ${
+                      idx === trail.length - 1
+                        ? 'bg-[#1D4ED8] text-white'
+                        : 'bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]'
+                    }`}
+                  >
+                    {step.label}
+                  </button>
+                </span>
+              ))}
+              {trail.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleJumpBreadcrumb(0)}
+                  aria-label="Reset line to flop"
+                  className="focus-ring ml-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </nav>
+
+            {decisionNode && (
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  role="tablist"
+                  aria-label="Strategy view"
+                  className="inline-flex rounded-lg border border-[#D5DEE9] bg-[#F1F5F9] p-0.5"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewTab === 'grid'}
+                    onClick={() => setViewTab('grid')}
+                    className={`focus-ring inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${
+                      viewTab === 'grid'
+                        ? 'bg-white text-[#0F172A] shadow-2xs'
+                        : 'text-[#475569]'
+                    }`}
+                  >
+                    <Grid3x3 className="h-3 w-3" aria-hidden="true" />
+                    <span>13×13 Grid</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewTab === 'groups'}
+                    onClick={() => setViewTab('groups')}
+                    className={`focus-ring inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${
+                      viewTab === 'groups'
+                        ? 'bg-white text-[#0F172A] shadow-2xs'
+                        : 'text-[#475569]'
+                    }`}
+                  >
+                    <Layers className="h-3 w-3" aria-hidden="true" />
+                    <span>Hand Groups</span>
+                  </button>
+                </div>
+
+                {viewTab === 'grid' && (
+                  <>
+                    <label className="hidden cursor-pointer items-center gap-1 rounded-md border border-[#D5DEE9] bg-[#F1F5F9] px-2 py-1 text-[11px] font-semibold text-[#0F172A] sm:inline-flex">
+                      <input
+                        type="checkbox"
+                        checked={showGuides}
+                        onChange={(e) => setShowGuides(e.target.checked)}
+                        className="accent-[#1D4ED8]"
+                      />
+                      <span>Guides</span>
+                    </label>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isSimplifiedView}
+                      onClick={toggleSimplified}
+                      className="focus-ring inline-flex items-center gap-1.5 rounded-md border border-[#D5DEE9] bg-[#F1F5F9] px-2 py-1 text-[11px] font-semibold text-[#0F172A]"
+                    >
+                      <span>Simplified</span>
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex h-3.5 w-6 items-center rounded-full p-0.5 transition-colors ${
+                          isSimplifiedView ? 'bg-[#1D4ED8]' : 'bg-[#94A3B8]'
+                        }`}
+                      >
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full bg-white transition-transform ${
+                            isSimplifiedView ? 'translate-x-2.5' : 'translate-x-0'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
 
           {chunkError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-[#C43E1A]/40 bg-[#FDEEE9] p-3 text-xs text-[#8E1C14]"
+              className="flex items-start gap-2 rounded-xl border border-[#C83E37]/40 bg-[#FEF2F2] p-3 text-xs text-[#991B1B]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{chunkError}</span>
@@ -522,24 +705,23 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
           )}
 
           {chunkLoading && (
-            <div className="flex items-center gap-2 rounded-xl border border-[#D4DCD5] bg-white p-5 text-sm text-[#4A5A51]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#174B38]" aria-hidden="true" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#D5DEE9] bg-white p-5 text-sm text-[#475569]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#1D4ED8]" aria-hidden="true" />
               <span>Loading compressed strategy chunk…</span>
             </div>
           )}
 
-          {/* Live Tier C River Solve Progress Banner */}
           {riverSolver.solving && (
             <div
               aria-live="polite"
-              className="rounded-xl border border-[#174B38]/40 bg-white p-4"
+              className="rounded-xl border border-[#1D4ED8]/40 bg-white p-3.5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#141C18]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#0F172A]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Cpu className="h-4 w-4 text-[#174B38]" aria-hidden="true" />
+                  <Cpu className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
                   Solving river live in browser (Tier C WASM)…
                   {riverSolver.progress && (
-                    <span className="font-mono-num text-[#174B38]">
+                    <span className="font-mono-num text-[#1D4ED8]">
                       iter {riverSolver.progress.iteration} ·{' '}
                       {riverSolver.progress.exploitabilityPct.toFixed(2)}% pot
                     </span>
@@ -548,7 +730,7 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
                 <button
                   type="button"
                   onClick={riverSolver.cancel}
-                  className="focus-ring inline-flex items-center gap-1 rounded-md border border-[#C43E1A] bg-[#FDEEE9] px-2.5 py-1 text-[11px] text-[#8E1C14]"
+                  className="focus-ring inline-flex items-center gap-1 rounded-md border border-[#C83E37] bg-[#FEF2F2] px-2.5 py-1 text-[11px] text-[#991B1B]"
                 >
                   <Square className="h-3 w-3" aria-hidden="true" />
                   Cancel
@@ -560,161 +742,69 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
           {riverSolver.error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-[#C43E1A]/40 bg-[#FDEEE9] p-3 text-xs text-[#8E1C14]"
+              className="flex items-start gap-2 rounded-xl border border-[#C83E37]/40 bg-[#FEF2F2] p-3 text-xs text-[#991B1B]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{riverSolver.error}</span>
             </div>
           )}
 
-          {/* Summary Card First + Action Bar when at a Decision Node */}
+          {/* Maximized 14px Matrix OR Beginner Hand Groups */}
           {!chunkLoading && decisionNode && activeChunk && (
             <>
-              <div className="rounded-xl border border-[#D4DCD5] bg-white p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-base font-bold text-[#141C18] sm:text-lg">
-                        {actingSeatLabel} to act
-                      </h1>
-                      <span className="rounded-md bg-[#EAEFEA] px-2 py-0.5 font-mono-num text-xs font-semibold text-[#174B38]">
-                        {formatBoardBadges(currentBoard)}
-                      </span>
-                      <span className="font-mono-num text-xs text-[#4A5A51]">
-                        Pot {(decisionNode.pot / 10).toFixed(1)}bb · Stack{' '}
-                        {(decisionNode.remainingStack / 10).toFixed(1)}bb
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-[#141C18]">
-                      {buildPlainEnglishPostflopSummary(decisionNode, actingSeatLabel)}
-                    </p>
-                    {street === 'river' && riverSolver.result && (
-                      <p className="mt-1 font-mono-num text-[11px] text-[#174B38]">
-                        Solved live in browser ({riverSolver.result.elapsedMs} ms ·{' '}
-                        {riverSolver.result.mode.toUpperCase()} {riverSolver.result.threads}T ·
-                        exploit {riverSolver.result.exploitabilityPct.toFixed(2)}% pot)
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div
-                      role="tablist"
-                      aria-label="Strategy view"
-                      className="inline-flex rounded-lg border border-[#D4DCD5] bg-[#F3F5F2] p-0.5"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={viewTab === 'grid'}
-                        onClick={() => setViewTab('grid')}
-                        className={`focus-ring inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
-                          viewTab === 'grid'
-                            ? 'bg-white text-[#141C18] shadow-2xs'
-                            : 'text-[#4A5A51]'
-                        }`}
-                      >
-                        <Grid3x3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>13x13 Grid</span>
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={viewTab === 'groups'}
-                        onClick={() => setViewTab('groups')}
-                        className={`focus-ring inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
-                          viewTab === 'groups'
-                            ? 'bg-white text-[#141C18] shadow-2xs'
-                            : 'text-[#4A5A51]'
-                        }`}
-                      >
-                        <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Hand Groups</span>
-                      </button>
-                    </div>
-
-                    {viewTab === 'grid' && (
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={isSimplifiedView}
-                        onClick={toggleSimplified}
-                        className="focus-ring inline-flex items-center gap-2 rounded-lg border border-[#D4DCD5] bg-[#F3F5F2] px-3 py-1.5 text-xs font-semibold text-[#141C18]"
-                      >
-                        <span>Simplified</span>
-                        <span
-                          aria-hidden="true"
-                          className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
-                            isSimplifiedView ? 'bg-[#174B38]' : 'bg-[#B5C0B9]'
-                          }`}
-                        >
-                          <span
-                            className={`h-3 w-3 rounded-full bg-white transition-transform ${
-                              isSimplifiedView ? 'translate-x-3' : 'translate-x-0'
-                            }`}
-                          />
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Stacked overall action bar */}
-                <div
-                  aria-hidden="true"
-                  className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[#E3E8E5]"
-                >
-                  {decisionNode.actions.map((act) => {
-                    const token = getPostflopActionToken(act.kind, act.potPct);
-                    return (
-                      <div
-                        key={`bar-${act.label}`}
-                        style={{ width: `${act.aggFreqPct}%`, backgroundColor: token.bg }}
-                      />
-                    );
-                  })}
-                </div>
-
-                {/* Clickable Action Bar (actions <3% hidden per roadmap spec) */}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {decisionNode.actions.map((act, idx) => {
-                    if (act.aggFreqPct < 3 && visibleActions.length > 0) return null;
-                    const token = getPostflopActionToken(act.kind, act.potPct);
-                    return (
-                      <button
-                        key={`act-${act.label}-${idx}`}
-                        type="button"
-                        onClick={() => handleTakeAction(idx)}
-                        className="focus-ring inline-flex items-center gap-2 rounded-lg border border-[#D4DCD5] bg-[#F8FAF8] px-3 py-2 text-xs font-semibold text-[#141C18] transition-colors hover:border-[#174B38] hover:bg-white"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="h-3 w-3 rounded-xs"
-                          style={{ backgroundColor: token.bg }}
-                        />
-                        <span>{act.label}</span>
-                        <span className="font-mono-num text-[#4A5A51]">
-                          {act.aggFreqPct.toFixed(1)}%
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Matrix or Beginner Hand Groups Tab */}
               {viewTab === 'grid' ? (
-                <div className="mx-auto w-full max-w-[700px]">
+                <>
                   <PostflopMatrix
                     cells={matrixCells}
                     actions={decisionNode.actions}
                     isSimplifiedView={isSimplifiedView}
+                    showBeginnerGuides={showGuides}
                     selectedHand={selectedHand}
                     onSelectHand={(hand) =>
                       setSelectedHand((prev) => (prev === hand ? null : hand))
                     }
+                    onHoverHand={setHoveredHand}
                   />
-                </div>
+
+                  {/* Zero-Click Hover HUD */}
+                  <div
+                    aria-live="polite"
+                    className="flex min-h-[38px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D5DEE9] bg-white px-3.5 py-2 text-xs"
+                  >
+                    {previewCell ? (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-num rounded bg-[#1D4ED8] px-2 py-0.5 font-bold text-white">
+                            {previewCell.hand}
+                          </span>
+                          <span className="font-mono-num text-[#475569]">
+                            {previewCell.combos.length} combos ({previewCell.totalWeight.toFixed(2)} wt)
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 font-semibold text-[#0F172A]">
+                          {decisionNode.actions.map((act, idx) => {
+                            const pct = Math.round(previewCell.freqs[idx] ?? 0);
+                            if (pct === 0) return null;
+                            const tok = getPostflopActionToken(act.kind, act.potPct);
+                            return (
+                              <span key={`hud-${act.label}`} className="inline-flex items-center gap-1">
+                                <span
+                                  className="h-2.5 w-2.5 rounded-xs"
+                                  style={{ backgroundColor: tok.bg }}
+                                />
+                                {act.label} <span className="font-mono-num">{pct}%</span>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : (
+                      <span className="text-[#475569]">
+                        Hover any hand to inspect exact frequencies — click to pin suit combos on the right.
+                      </span>
+                    )}
+                  </div>
+                </>
               ) : (
                 <HandGroupsPanel groups={handGroups} actions={decisionNode.actions} />
               )}
@@ -724,15 +814,15 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
           {/* Chance Node -> Pick Turn Card (Tier B Lazy Chunk) */}
           {!chunkLoading && chanceNode && flopChunk && (
             <div className="space-y-3">
-              <div className="rounded-xl border border-[#174B38]/40 bg-white p-4">
-                <h2 className="text-base font-bold text-[#141C18]">
+              <div className="rounded-xl border border-[#1D4ED8]/40 bg-white p-4">
+                <h2 className="text-base font-bold text-[#0F172A]">
                   Flop action complete — deal a turn card
                 </h2>
-                <p className="mt-1 text-xs text-[#4A5A51]">
+                <p className="mt-1 text-xs text-[#475569]">
                   Line <code className="font-mono-num font-semibold">{chanceNode.lineId}</code> ·
                   Pot {(chanceNode.pot / 10).toFixed(1)}bb · Stack{' '}
-                  {(chanceNode.remainingStack / 10).toFixed(1)}bb. Pick any turn card to fetch its
-                  lazy Tier B strategy chunk (suit-equivalent turns share canonical files).
+                  {(chanceNode.remainingStack / 10).toFixed(1)}bb. Pick any turn card to load its
+                  lazy Tier B chunk (suit-equivalent cards reuse canonical files).
                 </p>
               </div>
               <RunoutPicker
@@ -748,15 +838,15 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
           {/* Turn Leaf Node -> Pick River Card (Tier C Live Browser WASM Solve) */}
           {!chunkLoading && turnLeafNode && turnChunk && (
             <div className="space-y-3">
-              <div className="rounded-xl border border-[#174B38]/40 bg-white p-4">
-                <h2 className="text-base font-bold text-[#141C18]">
+              <div className="rounded-xl border border-[#1D4ED8]/40 bg-white p-4">
+                <h2 className="text-base font-bold text-[#0F172A]">
                   Turn action complete — solve any river live in your browser
                 </h2>
-                <p className="mt-1 text-xs text-[#4A5A51]">
+                <p className="mt-1 text-xs text-[#475569]">
                   Pot {(turnLeafNode.pot / 10).toFixed(1)}bb · Stack{' '}
                   {(turnLeafNode.remainingStack / 10).toFixed(1)}bb. Picking a river card feeds the
-                  exact turn-end ranges directly into the browser WASM engine (Tier C) and opens the
-                  solved river strategy right here.
+                  exact turn-end ranges into the WebAssembly engine and opens the solved river right
+                  here.
                 </p>
               </div>
               <RunoutPicker
@@ -770,11 +860,10 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
             </div>
           )}
 
-          {/* Terminal Fold / Showdown Node */}
           {!chunkLoading && currentNode?.type === 'terminal' && (
-            <div className="rounded-xl border border-[#D4DCD5] bg-white p-5">
-              <h2 className="text-base font-bold text-[#141C18]">Hand reached showdown or fold</h2>
-              <p className="mt-1 text-xs text-[#4A5A51]">
+            <div className="rounded-xl border border-[#D5DEE9] bg-white p-5">
+              <h2 className="text-base font-bold text-[#0F172A]">Hand reached showdown or fold</h2>
+              <p className="mt-1 text-xs text-[#475569]">
                 Pot {(currentNode.pot / 10).toFixed(1)}bb. Click any step in the breadcrumb bar
                 above to explore another branch.
               </p>
@@ -782,8 +871,8 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
           )}
         </section>
 
-        {/* Right Rail: Combo Inspector + Quick Spot Metrics */}
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* Right Rail: Combo Inspector + Solver Verification */}
+        <div className="flex min-w-0 flex-col gap-3">
           {decisionNode && (
             <ComboInspector
               cell={selectedHand ? (matrixCells[selectedHand] ?? null) : null}
@@ -795,38 +884,38 @@ export function PostflopScreen({ gameType, format, mttStackBb }: PostflopScreenP
           {activeSpot && activeFormation && (
             <aside
               aria-label="Spot solver metadata"
-              className="hidden rounded-xl border border-[#D4DCD5] bg-white p-4 text-xs text-[#4A5A51] xl:block"
+              className="hidden rounded-xl border border-[#D5DEE9] bg-white p-4 text-xs text-[#475569] xl:block"
             >
-              <h2 className="text-sm font-bold text-[#141C18]">Solver verification</h2>
+              <h2 className="text-sm font-bold text-[#0F172A]">Solver verification</h2>
               <dl className="mt-2.5 space-y-2">
                 <div className="flex justify-between gap-2">
                   <dt>Exploitability</dt>
-                  <dd className="font-mono-num font-semibold text-[#174B38]">
+                  <dd className="font-mono-num font-semibold text-[#0E7C66]">
                     {activeSpot.exploitabilityPct.toFixed(3)}% pot
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt>Max 5% rounding drift</dt>
-                  <dd className="font-mono-num font-semibold text-[#141C18]">
+                  <dd className="font-mono-num font-semibold text-[#0F172A]">
                     {activeSpot.maxRoundingDriftPct.toFixed(2)}%
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt>Flop chunk (Brotli)</dt>
-                  <dd className="font-mono-num font-semibold text-[#141C18]">
+                  <dd className="font-mono-num font-semibold text-[#0F172A]">
                     {(activeSpot.flopBytesBr / 1024).toFixed(1)} KB
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt>Turn chunks stored</dt>
-                  <dd className="font-mono-num font-semibold text-[#141C18]">
+                  <dd className="font-mono-num font-semibold text-[#0F172A]">
                     {activeSpot.turnChunkCount} ({(activeSpot.turnBytesBrTotal / 1024).toFixed(0)}{' '}
                     KB br)
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt>Rake / Ante</dt>
-                  <dd className="font-mono-num font-semibold text-[#141C18]">
+                  <dd className="font-mono-num font-semibold text-[#0F172A]">
                     {activeFormation.rakeRate === 0
                       ? `0% · ${activeFormation.anteBb}bb BBA`
                       : `${Math.round(activeFormation.rakeRate * 100)}% (${activeFormation.rakeCap / 10}bb cap)`}
