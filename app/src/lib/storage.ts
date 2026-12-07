@@ -1,4 +1,5 @@
 import type { GameType, StackDepthBb, TableFormat } from '@schema/preflop.types';
+import type { ModeRoute } from '../shell/routes';
 
 const KEYS = {
   gameType: 'opengto.gameType.v1',
@@ -6,6 +7,7 @@ const KEYS = {
   mttStackBb: 'opengto.mttStackBb.v1',
   simplifiedView: 'opengto.simplifiedView.v1',
   hasSelectedFormat: 'opengto.hasSelectedFormat.v1',
+  lastMode: 'opengto.lastMode.v1',
 } as const;
 
 function safeGet(key: string): string | null {
@@ -63,4 +65,16 @@ export function loadSimplifiedView(): boolean {
 
 export function saveSimplifiedView(enabled: boolean): void {
   safeSet(KEYS.simplifiedView, enabled ? 'true' : 'false');
+}
+
+const MODE_VALUES: readonly ModeRoute[] = ['/learn', '/practise', '/explore'];
+
+/** The mode (Learn, Practise or Explore) the user was last in, or null on a first visit. */
+export function loadLastMode(): ModeRoute | null {
+  const raw = safeGet(KEYS.lastMode);
+  return MODE_VALUES.find((mode) => mode === raw) ?? null;
+}
+
+export function saveLastMode(mode: ModeRoute): void {
+  safeSet(KEYS.lastMode, mode);
 }
