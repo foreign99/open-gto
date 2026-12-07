@@ -55,8 +55,8 @@
 
   /* Action palette: passive teal through apricot to red for aggressive.
      Each fill has a paired ink; the pair is contrast-tested. */
-  --action-fold: #DDE3EC;
-  --action-fold-ink: #334155;
+  --action-fold: #1C2633;
+  --action-fold-ink: #9AA8BC;
   --action-call: #0E7C66;
   --action-call-ink: #FFFFFF;
   --action-raise-small: #F4A261;
