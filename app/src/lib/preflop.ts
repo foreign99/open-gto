@@ -86,6 +86,8 @@ export function mapSeatAcrossFormats(seat: Seat, nextFormat: TableFormat): Seat 
   return seat;
 }
 
+export { classifyOpen, type OpenState } from './charts';
+
 export function findChart(
   dataset: PreflopDataset,
   heroSeat: Seat,

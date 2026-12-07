@@ -67,13 +67,23 @@ const SITUATIONS: ReadonlyArray<{ id: Situation; label: string }> = [
   { id: 'facing-3bet', label: 'Facing 3-bet' },
 ];
 
+const ALL_SITUATIONS: readonly Situation[] = ['open', 'facing-open', 'facing-3bet'];
+
 interface PreflopScreenProps {
   gameType: GameType;
   format: TableFormat;
   mttStackBb: StackDepthBb;
+  /** Situations the user can pick between. The picker is hidden when fewer than two are given. */
+  situations?: readonly Situation[];
 }
 
-export function PreflopScreen({ gameType, format, mttStackBb }: PreflopScreenProps) {
+export function PreflopScreen({
+  gameType,
+  format,
+  mttStackBb,
+  situations = ALL_SITUATIONS,
+}: PreflopScreenProps) {
+  const visibleSituations = SITUATIONS.filter((tab) => situations.includes(tab.id));
   const stackBb: StackDepthBb = gameType === 'cash' ? 100 : mttStackBb === 20 ? 20 : 40;
   const datasetKey = resolveDatasetKey(gameType, format, stackBb);
 
@@ -220,13 +230,15 @@ export function PreflopScreen({ gameType, format, mttStackBb }: PreflopScreenPro
             aria-label="Situation and opponent"
             className="rounded-xl border border-[#D5DEE9] bg-white p-3.5"
           >
+            {visibleSituations.length > 1 && (
+              <>
             <h2 className="mb-1.5 text-xs font-semibold text-[#475569]">Situation</h2>
             <div
               role="tablist"
               aria-label="Preflop situation"
               className="grid grid-cols-3 gap-1 rounded-lg border border-[#D5DEE9] bg-[#F1F5F9] p-1"
             >
-              {SITUATIONS.map((tab) => {
+              {visibleSituations.map((tab) => {
                 const isActive = situation === tab.id;
                 return (
                   <button
@@ -249,6 +261,8 @@ export function PreflopScreen({ gameType, format, mttStackBb }: PreflopScreenPro
                 );
               })}
             </div>
+              </>
+            )}
 
             {situation !== 'open' && validVillains.length > 0 && (
               <div className="mt-3">
