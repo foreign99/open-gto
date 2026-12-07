@@ -42,6 +42,7 @@ function validateHand(
   entry: unknown,
   path: string,
   errors: ValidationIssue[],
+  situation?: string,
 ): void {
   if (!isRecord(entry)) {
     errors.push({ path, message: `Hand "${handKey}" must be an object` });
@@ -60,6 +61,13 @@ function validateHand(
       message: `Hand "${handKey}" must have finite raise, allin, call, fold values between 0 and 100`,
     });
     return;
+  }
+
+  if (situation === 'open' && call > 0) {
+    errors.push({
+      path,
+      message: `Hand "${handKey}" has a call share in an opening chart (opening charts are raise or fold)`,
+    });
   }
 
   const total = raise + allin + call + fold;
@@ -214,7 +222,13 @@ function validateChart(
       });
       continue;
     }
-    validateHand(canonical, chart.hands[canonical], `${chartPath}.hands.${canonical}`, errors);
+    validateHand(
+      canonical,
+      chart.hands[canonical],
+      `${chartPath}.hands.${canonical}`,
+      errors,
+      chart.situation,
+    );
   }
 }
 

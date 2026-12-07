@@ -36,10 +36,11 @@ describe('classifyOpen', () => {
 });
 
 describe('raiseFrequency', () => {
-  it('folds a tiny all-in share into the raise and leaves a real one out', () => {
+  it('adds the all-in share to the raise, since an all-in is a raise when opening', () => {
     expect(raiseFrequency({ raise: 40, call: 0, fold: 60 })).toBe(40);
     expect(raiseFrequency({ raise: 40, allin: 0.4, call: 0, fold: 59.6 })).toBeCloseTo(40.4);
-    expect(raiseFrequency({ raise: 40, allin: 10, call: 0, fold: 50 })).toBe(40);
+    expect(raiseFrequency({ raise: 40, allin: 10, call: 0, fold: 50 })).toBe(50);
+    expect(raiseFrequency({ raise: 0, allin: 100, call: 0, fold: 0 })).toBe(100);
   });
 });
 

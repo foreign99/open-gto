@@ -20,13 +20,12 @@ export function classifyOpen(raisePct: number): OpenState {
 }
 
 /**
- * How often a hand is raised, as a percentage, for opening charts. A small all-in share
- * (under 0.5) is folded into the raise; a larger one is left out so callers can show it
- * separately.
+ * How often a hand is raised, as a percentage, for opening charts: the raise share plus
+ * the all-in share. In an opening spot an all-in is a raise, so every screen that tells the
+ * learner a number or grades an answer uses this value, and the rest is the fold share.
  */
 export function raiseFrequency(freq: HandFrequencies): number {
-  const allin = freq.allin ?? 0;
-  return allin < 0.5 ? freq.raise + allin : freq.raise;
+  return Math.min(100, freq.raise + (freq.allin ?? 0));
 }
 
 /**
