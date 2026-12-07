@@ -1,173 +1,135 @@
-import type { HandFrequencies, Situation } from '@schema/preflop.types';
+import type { HandFrequencies, Seat6Max } from '@schema/preflop.types';
 import { X } from 'lucide-react';
-import { useEffect } from 'react';
-import { describeHandGuidance, getHandTypeDescription } from '../lib/preflop';
-import { getPreflopAllinColor, getPreflopRaiseColor } from './PreflopMatrix';
+import { useEffect, useRef } from 'react';
+import { classifyOpen, raiseFrequency } from '../lib/charts';
+import { explainHand } from '../lib/explain';
+import { OPEN_STATE_LABEL } from '../lib/open-state-style';
+import { comboCount, formatPercent, getSeatInfo, handName, TOTAL_COMBOS } from '../lib/preflop';
+import '../styles/learn.css';
 
 interface HandDetailSheetProps {
+  /** The hand to show, such as "KTs", or null when the sheet is closed. */
   hand: string | null;
   frequencies: HandFrequencies | null;
-  situation: Situation;
+  seat: Seat6Max;
+  openSizeBb: number;
+  /** The chart's own wording for the raise, such as "Raise to 3bb". */
   raiseLabel: string;
-  allinLabel?: string;
-  spotTitle: string;
   onClose: () => void;
 }
 
+/**
+ * A modal dialog about one hand: its name, its state in words, the exact raise share, the
+ * number of combinations and the one-line explanation. Focus moves in when it opens, Escape
+ * or the close button closes it. A bottom sheet on phones.
+ */
 export function HandDetailSheet({
   hand,
   frequencies,
-  situation,
+  seat,
+  openSizeBb,
   raiseLabel,
-  allinLabel,
-  spotTitle,
   onClose,
 }: HandDetailSheetProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const isOpen = hand !== null && frequencies !== null;
+
   useEffect(() => {
-    if (!hand) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+    const element = dialog.current;
+    if (!element) return;
+    if (isOpen && !element.open) element.showModal();
+    if (!isOpen && element.open) element.close();
+  }, [isOpen]);
+
+  // A click on the dimmed backdrop lands on the dialog element itself, not on its content.
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    const closeOnBackdrop = (event: MouseEvent) => {
+      if (event.target === element) onClose();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [hand, onClose]);
+    element.addEventListener('click', closeOnBackdrop);
+    return () => element.removeEventListener('click', closeOnBackdrop);
+  }, [onClose]);
 
-  const raisePalette = getPreflopRaiseColor(situation);
-  const allinPalette = getPreflopAllinColor();
-  const allinPct = frequencies?.allin ?? 0;
-  const showAllin = Boolean(allinLabel) || allinPct > 0;
-
-  const detailContent =
-    hand && frequencies ? (
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono-num text-2xl font-bold text-[#0F172A]">{hand}</span>
-              <span className="text-xs text-[#475569]">{getHandTypeDescription(hand)}</span>
-            </div>
-            <p className="mt-0.5 text-xs text-[#475569]">{spotTitle}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close hand detail"
-            className="focus-ring rounded-lg border border-[#D5DEE9] p-1.5 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-[#DDE3EC]"
-        >
-          {allinPct > 0 && (
-            <div style={{ width: `${allinPct}%`, backgroundColor: allinPalette.bg }} />
-          )}
-          {frequencies.raise > 0 && (
-            <div style={{ width: `${frequencies.raise}%`, backgroundColor: raisePalette.bg }} />
-          )}
-          {frequencies.call > 0 && (
-            <div style={{ width: `${frequencies.call}%`, backgroundColor: '#0E7C66' }} />
-          )}
-          {frequencies.fold > 0 && (
-            <div style={{ width: `${frequencies.fold}%`, backgroundColor: '#DDE3EC' }} />
-          )}
-        </div>
-
-        <dl className={`mt-4 grid gap-2 ${showAllin ? 'grid-cols-2' : 'grid-cols-3'}`}>
-          {showAllin && (
-            <div className="rounded-lg border border-[#D5DEE9] bg-[#F8FAFC] p-2.5">
-              <dt className="flex items-center gap-1.5 text-xs font-medium text-[#475569]">
-                <span
-                  aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-xs"
-                  style={{ backgroundColor: allinPalette.bg }}
-                />
-                {allinLabel ?? 'All-In'}
-              </dt>
-              <dd className="mt-1 font-mono-num text-lg font-bold text-[#0F172A]">
-                {Math.round(allinPct)}%
-              </dd>
-            </div>
-          )}
-
-          <div className="rounded-lg border border-[#D5DEE9] bg-[#F8FAFC] p-2.5">
-            <dt className="flex items-center gap-1.5 text-xs font-medium text-[#475569]">
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-xs"
-                style={{ backgroundColor: raisePalette.bg }}
-              />
-              {raiseLabel}
-            </dt>
-            <dd className="mt-1 font-mono-num text-lg font-bold text-[#0F172A]">
-              {Math.round(frequencies.raise)}%
-            </dd>
-          </div>
-
-          <div className="rounded-lg border border-[#D5DEE9] bg-[#F8FAFC] p-2.5">
-            <dt className="flex items-center gap-1.5 text-xs font-medium text-[#475569]">
-              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-xs bg-[#0E7C66]" />
-              Call
-            </dt>
-            <dd className="mt-1 font-mono-num text-lg font-bold text-[#0F172A]">
-              {Math.round(frequencies.call)}%
-            </dd>
-          </div>
-
-          <div className="rounded-lg border border-[#D5DEE9] bg-[#F8FAFC] p-2.5">
-            <dt className="flex items-center gap-1.5 text-xs font-medium text-[#475569]">
-              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-xs bg-[#DDE3EC]" />
-              Fold
-            </dt>
-            <dd className="mt-1 font-mono-num text-lg font-bold text-[#0F172A]">
-              {Math.round(frequencies.fold)}%
-            </dd>
-          </div>
-        </dl>
-
-        <p className="mt-3.5 text-sm leading-relaxed text-[#0F172A]">
-          {describeHandGuidance(hand, frequencies, raiseLabel, allinLabel)}
-        </p>
-      </div>
-    ) : (
-      <div className="text-sm text-[#475569]">
-        <p className="font-semibold text-[#0F172A]">Tap any hand in the grid</p>
-        <p className="mt-1 text-xs leading-relaxed">
-          Inspect exact raise, shove, call, and fold percentages along with combo counts and a
-          plain-English beginner baseline.
-        </p>
-      </div>
-    );
+  const raisePct = frequencies ? raiseFrequency(frequencies) : 0;
+  const allinPct = frequencies && (frequencies.allin ?? 0) >= 0.5 ? (frequencies.allin ?? 0) : 0;
+  const state = classifyOpen(raisePct);
+  const combos = hand ? comboCount(hand) : 0;
 
   return (
-    <>
-      <aside
-        aria-label="Selected hand frequencies"
-        className="hidden rounded-xl border border-[#D5DEE9] bg-white p-4 xl:block"
-      >
-        {detailContent}
-      </aside>
-
-      {hand && frequencies && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${hand} strategy details`}
-          className="fixed inset-0 z-50 flex items-end bg-[#0F172A]/45 xl:hidden"
-          onClick={onClose}
-        >
-          <div
-            className="w-full rounded-t-2xl border-t border-[#D5DEE9] bg-white p-5 pb-7 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#D5DEE9]" aria-hidden="true" />
-            {detailContent}
+    <dialog
+      ref={dialog}
+      aria-labelledby="learn-sheet-title"
+      className="learn-sheet"
+      onClose={onClose}
+    >
+      {isOpen && hand && (
+        <div className="learn-sheet-body">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="learn-sheet-title" className="text-xl font-bold text-[var(--ink-primary)]">
+                {handName(hand)}
+              </h2>
+              <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
+                <span className="font-mono-num font-semibold text-[var(--ink-primary)]">{hand}</span>
+                {' from the '}
+                {getSeatInfo(seat).name}
+                {'. '}
+                {raiseLabel}.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
+
+          <p className="mt-4 text-base font-semibold text-[var(--ink-primary)]">
+            {OPEN_STATE_LABEL[state]}
+          </p>
+
+          <div
+            aria-hidden="true"
+            className="mt-2 flex h-3 w-full overflow-hidden rounded-full bg-[var(--action-fold)]"
+          >
+            <div
+              className="h-full bg-[var(--action-raise-mid)]"
+              style={{ width: `${Math.min(100, raisePct)}%` }}
+            />
+          </div>
+
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
+              <dt className="text-xs text-[var(--ink-muted)]">Raise</dt>
+              <dd className="font-mono-num mt-1 text-lg font-bold">{formatPercent(raisePct)}</dd>
+            </div>
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
+              <dt className="text-xs text-[var(--ink-muted)]">Fold</dt>
+              <dd className="font-mono-num mt-1 text-lg font-bold">
+                {formatPercent(Math.max(0, 100 - raisePct - allinPct))}
+              </dd>
+            </div>
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
+              <dt className="text-xs text-[var(--ink-muted)]">Combinations</dt>
+              <dd className="font-mono-num mt-1 text-lg font-bold">{combos}</dd>
+            </div>
+          </dl>
+          <p className="mt-2 text-xs text-[var(--ink-muted)]">
+            Combinations are the ways to be dealt this hand, out of {TOTAL_COMBOS.toLocaleString('en-US')}{' '}
+            possible two-card hands.
+            {allinPct > 0 && ` Also goes all in ${formatPercent(allinPct)} of the time.`}
+          </p>
+
+          <p className="mt-4 text-sm leading-relaxed text-[var(--ink-primary)]">
+            {explainHand({ seat, hand, raisePct, openSizeBb })}
+          </p>
         </div>
       )}
-    </>
+    </dialog>
   );
 }

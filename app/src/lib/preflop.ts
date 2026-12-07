@@ -1,105 +1,155 @@
 import {
   ALL_CANONICAL_HANDS,
-  EARLY_SEATS_9MAX,
   getComboCount,
-  getSeatsForFormat,
-  type HandFrequencies,
+  RANKS,
   type PreflopChart,
-  type PreflopDataset,
-  type Seat,
-  type Situation,
-  type TableFormat,
+  type Seat6Max,
 } from '@schema/preflop.types';
-
-export interface SeatMetadata {
-  seat: Seat;
-  fullName: string;
-  dualLabel9Max?: string;
-  dualLabel6Max?: string;
-  isEarly9Max: boolean;
-}
-
-const SEAT_META: Record<Seat, SeatMetadata> = {
-  UTG: {
-    seat: 'UTG',
-    fullName: 'Under the Gun',
-    dualLabel6Max: 'UTG (LJ in 9-max)',
-    isEarly9Max: true,
-  },
-  'UTG+1': { seat: 'UTG+1', fullName: 'Under the Gun +1', isEarly9Max: true },
-  'UTG+2': { seat: 'UTG+2', fullName: 'Under the Gun +2', isEarly9Max: true },
-  LJ: {
-    seat: 'LJ',
-    fullName: 'Lojack',
-    dualLabel9Max: 'LJ (UTG in 6-max)',
-    isEarly9Max: false,
-  },
-  HJ: { seat: 'HJ', fullName: 'Hijack', isEarly9Max: false },
-  CO: { seat: 'CO', fullName: 'Cutoff', isEarly9Max: false },
-  BTN: { seat: 'BTN', fullName: 'Button', isEarly9Max: false },
-  SB: { seat: 'SB', fullName: 'Small Blind', isEarly9Max: false },
-  BB: { seat: 'BB', fullName: 'Big Blind', isEarly9Max: false },
-};
-
-export function getSeatMetadata(seat: Seat, format: TableFormat): SeatMetadata {
-  const base = SEAT_META[seat];
-  return {
-    ...base,
-    isEarly9Max:
-      format === '9max' && EARLY_SEATS_9MAX.includes(seat as (typeof EARLY_SEATS_9MAX)[number]),
-  };
-}
-
-export function getSeatDisplayLabel(seat: Seat, format: TableFormat): string {
-  const meta = getSeatMetadata(seat, format);
-  if (format === '9max' && meta.dualLabel9Max) return meta.dualLabel9Max;
-  if (format === '6max' && meta.dualLabel6Max) return meta.dualLabel6Max;
-  return seat;
-}
-
-export function getValidHeroSeats(format: TableFormat, situation: Situation): Seat[] {
-  const seats = getSeatsForFormat(format);
-  if (situation === 'open') return seats.filter((seat) => seat !== 'BB');
-  if (situation === 'facing-open') return seats.slice(1);
-  return seats.slice(0, -1);
-}
-
-export function getValidVillainSeats(
-  format: TableFormat,
-  heroSeat: Seat,
-  situation: Situation,
-): Seat[] {
-  if (situation === 'open') return [];
-  const seats = getSeatsForFormat(format);
-  const heroIdx = seats.indexOf(heroSeat);
-  if (heroIdx === -1) return [];
-  return situation === 'facing-open' ? seats.slice(0, heroIdx) : seats.slice(heroIdx + 1);
-}
-
-export function mapSeatAcrossFormats(seat: Seat, nextFormat: TableFormat): Seat {
-  if (nextFormat === '9max') {
-    return seat === 'UTG' ? 'LJ' : seat;
-  }
-  if (seat === 'UTG+1' || seat === 'UTG+2' || seat === 'LJ') {
-    return 'UTG';
-  }
-  return seat;
-}
+import { raiseFrequency } from './charts';
 
 export { classifyOpen, type OpenState } from './charts';
 
-export function findChart(
-  dataset: PreflopDataset,
-  heroSeat: Seat,
-  situation: Situation,
-  villainSeat: Seat | null,
-): PreflopChart | undefined {
-  return dataset.charts.find(
-    (chart) =>
-      chart.heroSeat === heroSeat &&
-      chart.situation === situation &&
-      chart.villainSeat === (situation === 'open' ? null : villainSeat),
-  );
+/** The seats that have an opening chart. The big blind never opens. */
+export type OpeningSeat = Exclude<Seat6Max, 'BB'>;
+
+export interface SeatInfo {
+  seat: Seat6Max;
+  /** Plain name, for example "cutoff". Lower case so it reads inside a sentence. */
+  name: string;
+  /** Short label with the name spelled out, for example "CO (cutoff)". */
+  label: string;
+  /** One line on where the seat sits, for a beginner. */
+  gloss: string;
+}
+
+const SEAT_INFO: Record<Seat6Max, SeatInfo> = {
+  UTG: {
+    seat: 'UTG',
+    name: 'under the gun',
+    label: 'UTG (under the gun)',
+    gloss: 'First to act before the flop. Five players are still to act behind you.',
+  },
+  HJ: {
+    seat: 'HJ',
+    name: 'hijack',
+    label: 'HJ (hijack)',
+    gloss: 'Two seats before the button. Four players are still to act behind you.',
+  },
+  CO: {
+    seat: 'CO',
+    name: 'cutoff',
+    label: 'CO (cutoff)',
+    gloss: 'The seat just before the button. Three players are still to act behind you.',
+  },
+  BTN: {
+    seat: 'BTN',
+    name: 'button',
+    label: 'BTN (button)',
+    gloss: 'Last to act after the flop, the best seat. Only the two blinds are left to act.',
+  },
+  SB: {
+    seat: 'SB',
+    name: 'small blind',
+    label: 'SB (small blind)',
+    gloss: 'You have half a big blind in already. Only the big blind is left to act.',
+  },
+  BB: {
+    seat: 'BB',
+    name: 'big blind',
+    label: 'BB (big blind)',
+    gloss: 'The last blind. The hand is over if everyone folds to you.',
+  },
+};
+
+/** The five seats with an opening chart, first to act first. */
+export const OPENING_SEATS: readonly OpeningSeat[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
+
+/** Why the big blind cannot be picked, in one line. */
+export const BB_REASON = 'The big blind never opens: if everyone folds, the hand is over.';
+
+export function getSeatInfo(seat: Seat6Max): SeatInfo {
+  return SEAT_INFO[seat];
+}
+
+/** The seat as it reads after "From", for example "the cutoff" or "under the gun". */
+export function seatPhrase(seat: Seat6Max): string {
+  const { name } = SEAT_INFO[seat];
+  return seat === 'UTG' ? name : `the ${name}`;
+}
+
+/** The canonical hand label for a grid position: pairs on the diagonal, suited above it, offsuit below. */
+export function handAt(row: number, col: number): string {
+  if (row === col) return `${RANKS[row]}${RANKS[col]}`;
+  if (row < col) return `${RANKS[row]}${RANKS[col]}s`;
+  return `${RANKS[col]}${RANKS[row]}o`;
+}
+
+const RANK_NAME: Record<string, string> = {
+  A: 'Ace',
+  K: 'King',
+  Q: 'Queen',
+  J: 'Jack',
+  T: 'Ten',
+  '9': 'Nine',
+  '8': 'Eight',
+  '7': 'Seven',
+  '6': 'Six',
+  '5': 'Five',
+  '4': 'Four',
+  '3': 'Three',
+  '2': 'Two',
+};
+
+const PAIR_PLURAL: Record<string, string> = {
+  A: 'Aces',
+  K: 'Kings',
+  Q: 'Queens',
+  J: 'Jacks',
+  T: 'Tens',
+  '9': 'Nines',
+  '8': 'Eights',
+  '7': 'Sevens',
+  '6': 'Sixes',
+  '5': 'Fives',
+  '4': 'Fours',
+  '3': 'Threes',
+  '2': 'Twos',
+};
+
+/** A hand written out: "KTs" is "King Ten suited", "99" is "Pair of Nines". */
+export function handName(hand: string): string {
+  const high = hand[0];
+  const low = hand[1];
+  if (hand.length === 2) return `Pair of ${PAIR_PLURAL[high]}`;
+  const kind = hand[2] === 's' ? 'suited' : 'offsuit';
+  return `${RANK_NAME[high]} ${RANK_NAME[low]} ${kind}`;
+}
+
+/** How many of the 1,326 two-card hands this hand label covers: pairs 6, suited 4, offsuit 12. */
+export function comboCount(hand: string): number {
+  return getComboCount(hand);
+}
+
+export const TOTAL_COMBOS = 1326;
+
+/**
+ * The share of all 1,326 starting hands a chart raises, from 0 to 100. Each hand counts by
+ * its combinations (pairs 6, suited 4, offsuit 12) and by how often it is raised.
+ */
+export function openingPercentage(chart: Pick<PreflopChart, 'hands'>): number {
+  let raised = 0;
+  for (const hand of ALL_CANONICAL_HANDS) {
+    const freq = chart.hands[hand];
+    if (!freq) continue;
+    raised += (comboCount(hand) * raiseFrequency(freq)) / 100;
+  }
+  return (raised / TOTAL_COMBOS) * 100;
+}
+
+/** A percentage for people: whole numbers, with "under 1%" for a tiny share. */
+export function formatPercent(pct: number): string {
+  if (pct > 0 && pct < 1) return 'under 1%';
+  return `${Math.round(pct)}%`;
 }
 
 export interface RangeSummary {
@@ -111,8 +161,7 @@ export interface RangeSummary {
   playedCombos: number;
 }
 
-const TOTAL_COMBOS = 1326;
-
+/** Combination-weighted action shares of any chart, each 0 to 100. Used by the data checks. */
 export function computeRangeSummary(chart: PreflopChart): RangeSummary {
   let allinCombos = 0;
   let raiseCombos = 0;
@@ -122,7 +171,7 @@ export function computeRangeSummary(chart: PreflopChart): RangeSummary {
   for (const hand of ALL_CANONICAL_HANDS) {
     const freq = chart.hands[hand];
     if (!freq) continue;
-    const combos = getComboCount(hand);
+    const combos = comboCount(hand);
     allinCombos += (combos * (freq.allin ?? 0)) / 100;
     raiseCombos += (combos * freq.raise) / 100;
     callCombos += (combos * freq.call) / 100;
@@ -138,63 +187,4 @@ export function computeRangeSummary(chart: PreflopChart): RangeSummary {
     playedPct: (playedCombos / TOTAL_COMBOS) * 100,
     playedCombos,
   };
-}
-
-export type DominantAction = 'allin' | 'raise' | 'call' | 'fold';
-
-export interface HandStrategyClassification {
-  dominant: DominantAction;
-  dominantFrequency: number;
-  isMixed: boolean;
-}
-
-const MIXED_THRESHOLD = 95;
-
-export function classifyHandStrategy(freq: HandFrequencies): HandStrategyClassification {
-  const entries: Array<[DominantAction, number]> = [
-    ['allin', freq.allin ?? 0],
-    ['raise', freq.raise],
-    ['call', freq.call],
-    ['fold', freq.fold],
-  ];
-  entries.sort((a, b) => b[1] - a[1]);
-  const [dominant, dominantFrequency] = entries[0];
-  const nonZeroCount = entries.filter(([, pct]) => pct >= 5).length;
-  return {
-    dominant,
-    dominantFrequency,
-    isMixed: dominantFrequency < MIXED_THRESHOLD && nonZeroCount > 1,
-  };
-}
-
-export function getHandTypeDescription(hand: string): string {
-  if (hand.length === 2) return 'Pocket pair (6 combos)';
-  return hand.endsWith('s') ? 'Suited hand (4 combos)' : 'Offsuit hand (12 combos)';
-}
-
-export function describeHandGuidance(
-  hand: string,
-  freq: HandFrequencies,
-  raiseLabel: string,
-  allinLabel = 'All-In',
-): string {
-  const { dominant, dominantFrequency, isMixed } = classifyHandStrategy(freq);
-  const labelFor = (action: DominantAction): string => {
-    if (action === 'allin') return allinLabel.toLowerCase();
-    if (action === 'raise') return raiseLabel.toLowerCase();
-    return action;
-  };
-  const actionText = labelFor(dominant);
-
-  if (!isMixed) {
-    return `Pure ${actionText}: play ${hand} as a ${actionText} every time in this spot.`;
-  }
-
-  const parts: string[] = [];
-  if ((freq.allin ?? 0) > 0) parts.push(`${allinLabel.toLowerCase()} ${Math.round(freq.allin ?? 0)}%`);
-  if (freq.raise > 0) parts.push(`${raiseLabel.toLowerCase()} ${Math.round(freq.raise)}%`);
-  if (freq.call > 0) parts.push(`call ${Math.round(freq.call)}%`);
-  if (freq.fold > 0) parts.push(`fold ${Math.round(freq.fold)}%`);
-
-  return `Mixed border hand (${parts.join(', ')}). Simplifying to ${actionText} (${Math.round(dominantFrequency)}%) is a solid beginner baseline.`;
 }
