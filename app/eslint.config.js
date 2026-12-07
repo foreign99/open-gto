@@ -30,34 +30,10 @@ export default tseslint.config(
     },
   },
   {
-    // B11 must fix these a11y issues and delete this block.
-    files: ['src/components/HandDetailSheet.tsx'],
-    rules: {
-      'jsx-a11y/click-events-have-key-events': 'off',
-      'jsx-a11y/no-noninteractive-element-interactions': 'off',
-      'jsx-a11y/no-static-element-interactions': 'off',
-    },
-  },
-  {
     // B15 must fix these a11y issues and delete this block.
     files: ['src/components/PostflopMatrix.tsx'],
     rules: {
       'jsx-a11y/role-supports-aria-props': 'off',
-    },
-  },
-  {
-    // B11 must fix these a11y issues and delete this block.
-    files: ['src/components/PreflopMatrix.tsx'],
-    rules: {
-      'jsx-a11y/role-supports-aria-props': 'off',
-    },
-  },
-  {
-    // B16 must fix these a11y issues and delete this block.
-    files: ['src/components/QuickGuideDrawer.tsx'],
-    rules: {
-      'jsx-a11y/click-events-have-key-events': 'off',
-      'jsx-a11y/no-noninteractive-element-interactions': 'off',
     },
   },
 );

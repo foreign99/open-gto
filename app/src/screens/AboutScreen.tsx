@@ -104,9 +104,10 @@ export function AboutScreen() {
             board and see how often each hand bets, checks or folds.
           </p>
           <p>
-            It is marked as a preview because it covers only a few fixed spots and has had fewer
-            checks than the opening charts. Use it to get a feel for how a board changes play, not
-            as a finished reference. These are the checking figures for each spot:
+            It is marked as a preview because the starting ranges fed into those solves were rough
+            estimates, and it covers only a few fixed spots. The solves will be redone from the
+            real opening charts. Use it to get a feel for how a board changes play, not as a
+            finished reference. These are the checking figures for each spot:
           </p>
           <PostflopFigures />
         </AboutSection>
