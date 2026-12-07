@@ -19,5 +19,5 @@
       "@schema/*": ["../schema/*"]
     }
   },
-  "include": ["src", "tests", "../schema", "vite.config.ts"]
+  "include": ["src", "tests", "../schema", "vite.config.ts", "e2e", "playwright.config.ts"]
 }

@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src tests scripts && cd ../schema && eslint -c ../app/eslint.config.js ."
+    "test:e2e": "playwright test",
+    "lint": "eslint src tests scripts e2e playwright.config.ts && cd ../schema && eslint -c ../app/eslint.config.js ."
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.1.4",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.2",

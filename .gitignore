@@ -11,6 +11,12 @@ solver-wasm/target/
 solver-wasm/pkg/
 batch/target/
 
+# Playwright output
+app/test-results/
+app/playwright-report/
+app/blob-report/
+app/playwright/.cache/
+
 # Logs & OS artifacts
 *.log
 npm-debug.log*
