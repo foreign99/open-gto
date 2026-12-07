@@ -9,6 +9,11 @@ export interface ExplainHandInput {
   raisePct: number;
   /** Table raise size in big blinds (2, 2.5 or 3). */
   openSizeBb: number;
+  /**
+   * How to name the hand in the sentence, for example the two cards a drill actually dealt
+   * ("K♠9♣"). When left out, suits are picked from the hand class.
+   */
+  handLabel?: string;
 }
 
 type OpeningSeat = Exclude<Seat6Max, 'BB'>;
@@ -616,7 +621,7 @@ export function explainHand(input: ExplainHandInput): string {
   const seed = hashText(`${seat}|${hand}|${state}`);
   const ctx: Ctx = {
     ...SEAT_WORDS[seat],
-    n: nameHand(hand),
+    n: input.handLabel ?? nameHand(hand),
     hand,
     freq: describeFrequency(raisePct),
   };

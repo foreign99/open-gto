@@ -268,3 +268,16 @@ describe('consistency with the data', () => {
     }
   });
 });
+
+describe('explainHand hand label', () => {
+  it('names the hand with the label it is given, such as the cards a drill dealt', () => {
+    const line = explainHand({
+      seat: 'BTN',
+      hand: 'K9o',
+      raisePct: 55,
+      openSizeBb: 2.5,
+      handLabel: 'K♠9♣',
+    });
+    expect(line).toContain('K♠9♣');
+  });
+});

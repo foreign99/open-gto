@@ -6,7 +6,7 @@ import { OPEN_STATE_LABEL, openStateStyle } from '../../lib/open-state-style';
 import { PRIMARY_BUTTON } from './buttons';
 import { GradeBadge } from './GradeKey';
 import { ANSWER_LABEL, GRADE_LABEL } from './grade-text';
-import { HandCards } from './PlayingCard';
+import { HandCards, SUIT_SYMBOL } from './PlayingCard';
 import { questionText, raiseSizeText, SEAT_INFO, toActText } from './seat-info';
 
 /** What was just answered, shown until the player moves on. */
@@ -141,6 +141,7 @@ function RevealPanel({ reveal }: { reveal: Reveal }) {
           hand: card.hand,
           raisePct: card.raisePct,
           openSizeBb: card.openSizeBb,
+          handLabel: card.faces.map((face) => `${face.rank}${SUIT_SYMBOL[face.suit]}`).join(''),
         })}
       </p>
     </div>

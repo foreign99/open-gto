@@ -1,6 +1,6 @@
 import type { CardFace, Suit } from '../../lib/drill';
 
-const SUIT_SYMBOL: Record<Suit, string> = { s: '♠', h: '♥', d: '♦', c: '♣' };
+export const SUIT_SYMBOL: Record<Suit, string> = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const SUIT_NAME: Record<Suit, string> = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
 const RANK_NAME: Record<string, string> = {
   A: 'Ace',
