@@ -83,11 +83,11 @@ export function PractiseScreen() {
   };
 
   const body = () => {
-    if (dataset === null) return <p className="mt-4 text-base text-[var(--ink-muted)]">Loading charts.</p>;
+    if (dataset === null) return <p className="text-base text-[var(--ink-muted)]">Loading charts.</p>;
     if (!canDrillOn(dataset)) {
       return (
-        <p className="mt-4 text-base">
-          Practice is switched off in this build. The charts are still placeholders, and drilling on
+        <p className="text-base">
+          Practice is switched off in this build because the charts are placeholders. Drilling on
           them would teach wrong answers.
         </p>
       );
@@ -132,7 +132,7 @@ export function PractiseScreen() {
     <main className="mx-auto w-full max-w-xl px-4 py-6 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Practise</h1>
       <PlaceholderBanner dataset={dataset} className="mt-4" />
-      {body()}
+      <div className="mt-4">{body()}</div>
     </main>
   );
 }

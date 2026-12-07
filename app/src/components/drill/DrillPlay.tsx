@@ -115,15 +115,7 @@ function AnswerButtons({
   );
 }
 
-function RevealPanel({
-  reveal,
-  nextRef,
-  onNext,
-}: {
-  reveal: Reveal;
-  nextRef: RefObject<HTMLButtonElement | null>;
-  onNext: () => void;
-}) {
+function RevealPanel({ reveal }: { reveal: Reveal }) {
   const { card, answer, grade } = reveal;
   const state = classifyOpen(card.raisePct);
   const chip = openStateStyle(state);
@@ -151,7 +143,24 @@ function RevealPanel({
           openSizeBb: card.openSizeBb,
         })}
       </p>
-      <button ref={nextRef} type="button" onClick={onNext} className={`${PRIMARY_BUTTON} mt-4 w-full`}>
+    </div>
+  );
+}
+
+/**
+ * Next sticks just above the phone's bottom bar, so it stays in thumb reach however long
+ * the explanation is. From tablet width the bottom bar is gone and it sticks to the edge.
+ */
+function NextBar({
+  nextRef,
+  onNext,
+}: {
+  nextRef: RefObject<HTMLButtonElement | null>;
+  onNext: () => void;
+}) {
+  return (
+    <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] z-20 -mx-4 mt-4 bg-[var(--bg-canvas)] px-4 py-3 md:bottom-0">
+      <button ref={nextRef} type="button" onClick={onNext} className={`${PRIMARY_BUTTON} w-full`}>
         Next
         <span className="practise-key font-mono-num ml-3" aria-hidden="true">
           Space
@@ -166,7 +175,6 @@ export function DrillPlay({ card, status, reveal, onAnswer, onNext }: DrillPlayP
   const containerRef = useRef<HTMLDivElement>(null);
   const raiseRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const info = SEAT_INFO[card.seat];
   useDrillKeys(containerRef, reveal, onAnswer, onNext);
 
   // After answering, focus Next. For a new card, focus Raise.
@@ -176,6 +184,7 @@ export function DrillPlay({ card, status, reveal, onAnswer, onNext }: DrillPlayP
   }, [shownId, reveal]);
 
   const shown = reveal?.card ?? card;
+  const info = SEAT_INFO[shown.seat];
   const position = status.done + (reveal ? 0 : 1);
   const label = status.retry && !reveal
     ? `Second look at a missed hand (${status.done} of ${status.total} done)`
@@ -209,7 +218,10 @@ export function DrillPlay({ card, status, reveal, onAnswer, onNext }: DrillPlayP
       <p className="mt-5 text-center text-lg font-semibold">{questionText()}</p>
 
       {reveal ? (
-        <RevealPanel reveal={reveal} nextRef={nextRef} onNext={onNext} />
+        <>
+          <RevealPanel reveal={reveal} />
+          <NextBar nextRef={nextRef} onNext={onNext} />
+        </>
       ) : (
         <AnswerButtons card={card} onAnswer={onAnswer} raiseRef={raiseRef} />
       )}
