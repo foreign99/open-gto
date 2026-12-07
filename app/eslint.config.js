@@ -20,20 +20,4 @@ export default tseslint.config(
   },
   // Temporary per-file overrides for existing a11y gaps (G00 is no-behaviour-change).
   // Each block is owned by the named task: fix the issue, then delete the block.
-  {
-    // B15 must fix these a11y issues and delete this block.
-    files: ['src/components/ComboInspector.tsx'],
-    rules: {
-      'jsx-a11y/click-events-have-key-events': 'off',
-      'jsx-a11y/no-noninteractive-element-interactions': 'off',
-      'jsx-a11y/no-static-element-interactions': 'off',
-    },
-  },
-  {
-    // B15 must fix these a11y issues and delete this block.
-    files: ['src/components/PostflopMatrix.tsx'],
-    rules: {
-      'jsx-a11y/role-supports-aria-props': 'off',
-    },
-  },
 );
