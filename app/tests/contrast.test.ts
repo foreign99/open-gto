@@ -1,0 +1,113 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const CSS_PATH = new URL('../src/styles/index.css', import.meta.url);
+const MIN_TEXT_RATIO = 4.5;
+
+/** Reads every `--name: #rrggbb;` declaration from the first :root block. */
+export function parseTokens(css: string): Map<string, string> {
+  const root = /:root\s*\{([\s\S]*?)\n\}/.exec(css);
+  if (!root) throw new Error('No :root block found in index.css');
+  const tokens = new Map<string, string>();
+  for (const match of root[1].matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+    tokens.set(match[1], match[2]);
+  }
+  return tokens;
+}
+
+function channelToLinear(value: number): number {
+  const c = value / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+/** WCAG 2.x relative luminance of a #rrggbb colour. */
+export function relativeLuminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const r = channelToLinear((n >> 16) & 255);
+  const g = channelToLinear((n >> 8) & 255);
+  const b = channelToLinear(n & 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two #rrggbb colours (1 to 21). */
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Extend these lists when you add a token. A text token must be listed against
+ * every surface it is meant to sit on.
+ */
+const SURFACES = ['--bg-canvas', '--bg-surface', '--bg-subtle', '--bg-raised'] as const;
+
+const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[] }> = [
+  { text: '--ink-primary', surfaces: SURFACES },
+  { text: '--ink-muted', surfaces: SURFACES },
+  { text: '--ink-faint', surfaces: SURFACES },
+  { text: '--brand-primary', surfaces: SURFACES },
+  { text: '--brand-hover', surfaces: SURFACES },
+  { text: '--brand-primary', surfaces: ['--brand-soft'] },
+  { text: '--ink-primary', surfaces: ['--brand-soft', '--matrix-tray'] },
+  { text: '--ink-muted', surfaces: ['--matrix-tray'] },
+  { text: '--matrix-oor-ink', surfaces: ['--matrix-oor-bg'] },
+  { text: '--warn-ink', surfaces: ['--warn-bg'] },
+  { text: '--early-seat-ink', surfaces: ['--early-seat-bg'] },
+];
+
+/** Fill and the ink printed on it. */
+const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
+  ['--brand-primary', '--brand-ink'],
+  ['--action-fold', '--action-fold-ink'],
+  ['--action-call', '--action-call-ink'],
+  ['--action-raise-small', '--action-raise-small-ink'],
+  ['--action-raise-mid', '--action-raise-mid-ink'],
+  ['--action-raise-big', '--action-raise-big-ink'],
+  ['--action-raise-over', '--action-raise-over-ink'],
+];
+
+describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
+  const tokens = parseTokens(readFileSync(CSS_PATH, 'utf8'));
+  const colour = (name: string): string => {
+    const value = tokens.get(name);
+    if (!value) throw new Error(`Token ${name} is not defined as a #rrggbb colour in :root`);
+    return value;
+  };
+
+  it('computes known reference ratios', () => {
+    expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#777777', '#FFFFFF')).toBeCloseTo(4.48, 2);
+  });
+
+  it('declares the Obsidian & Ice base colours', () => {
+    expect(colour('--bg-canvas')).toBe('#0B0F14');
+    expect(colour('--bg-surface')).toBe('#111722');
+    expect(colour('--bg-raised')).toBe('#18212D');
+    expect(colour('--ink-primary')).toBe('#F1F5F9');
+    expect(colour('--ink-muted')).toBe('#94A3B8');
+    expect(colour('--brand-primary')).toBe('#38BDF8');
+    expect(colour('--brand-ink')).toBe('#0B0F14');
+    expect(colour('--border-hairline')).toBe('#1E293B');
+    expect(colour('--border-strong')).toBe('#334155');
+  });
+
+  for (const { text, surfaces } of TEXT_ON_SURFACES) {
+    for (const surface of surfaces) {
+      it(`${text} on ${surface}`, () => {
+        expect(contrastRatio(colour(text), colour(surface))).toBeGreaterThanOrEqual(
+          MIN_TEXT_RATIO,
+        );
+      });
+    }
+  }
+
+  for (const [fill, ink] of FILL_AND_INK) {
+    it(`${ink} on ${fill}`, () => {
+      expect(contrastRatio(colour(ink), colour(fill))).toBeGreaterThanOrEqual(MIN_TEXT_RATIO);
+    });
+  }
+
+  it('sets color-scheme: dark on the root', () => {
+    expect(readFileSync(CSS_PATH, 'utf8')).toMatch(/:root\s*\{[^}]*color-scheme:\s*dark/);
+  });
+});

@@ -9,29 +9,52 @@
 @import "tailwindcss";
 
 :root {
-  /* Nordic Teal & Coral — Daylight Studio Tokens */
-  --bg-canvas: #F4F6FA;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
-  --border-hairline: #D5DEE9;
-  --border-soft: #E6EDF5;
-  --ink-primary: #0F172A;
-  --ink-muted: #475569;
-  --brand-primary: #1D4ED8;
-  --brand-hover: #1E40AF;
-  --brand-soft: #EFF6FF;
+  /* Obsidian & Ice: the only theme. Change colours here and nowhere else.
+     Every text token is contrast-tested against the surfaces it sits on in
+     tests/contrast.test.ts; add new tokens to the pair list there. */
+  color-scheme: dark;
+
+  /* Surfaces, darkest to lightest */
+  --bg-canvas: #0B0F14;
+  --bg-surface: #111722;
+  --bg-subtle: #151D29;
+  --bg-raised: #18212D;
+
+  /* Borders */
+  --border-soft: #172131;
+  --border-hairline: #1E293B;
+  --border-strong: #334155;
+
+  /* Text */
+  --ink-primary: #F1F5F9;
+  --ink-muted: #94A3B8;
+  /* Faintest text that is still allowed on any surface (4.5:1 or better). Never use #64748B. */
+  --ink-faint: #8392A8;
+
+  /* Accent. --brand-ink is the text colour to put on a --brand-primary fill. */
+  --brand-primary: #38BDF8;
+  --brand-hover: #7DD3FC;
+  --brand-soft: #0E2A3B;
+  --brand-ink: #0B0F14;
+  --focus-ring: #7DD3FC;
+
+  /* Notices (placeholder banner, warnings) */
+  --warn-bg: #2A1F0B;
+  --warn-border: #7A5A16;
+  --warn-ink: #FCD34D;
 
   /* Matrix framing tray */
-  --matrix-tray: #1B2432;
-  --matrix-tray-border: #2E3B4E;
-  --matrix-oor-bg: #253143;
-  --matrix-oor-ink: #7C8DA3;
+  --matrix-tray: #0E141C;
+  --matrix-tray-border: #243044;
+  --matrix-oor-bg: #1A2331;
+  --matrix-oor-ink: #8FA0B6;
 
   /* Felt table signature tokens (Seat Selector) */
   --felt-surface: #0F5C4D;
-  --felt-rail: #1B2432;
+  --felt-rail: #18212D;
 
-  /* Semantic colorblind-friendly action palette (WCAG AA+ paired inks) */
+  /* Action palette: passive teal through apricot to red for aggressive.
+     Each fill has a paired ink; the pair is contrast-tested. */
   --action-fold: #DDE3EC;
   --action-fold-ink: #334155;
   --action-call: #0E7C66;
@@ -39,21 +62,27 @@
   --action-raise-small: #F4A261;
   --action-raise-small-ink: #261405;
   --action-raise-mid: #D8573B;
-  --action-raise-mid-ink: #FFFFFF;
+  --action-raise-mid-ink: #1A0803;
   --action-raise-big: #C83E37;
   --action-raise-big-ink: #FFFFFF;
   --action-raise-over: #7F1D3A;
   --action-raise-over-ink: #FFFFFF;
 
-  /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint */
-  --early-seat-bg: #EFF6FF;
-  --early-seat-border: #93C5FD;
-  --early-seat-ink: #1E40AF;
+  /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint (not shown in the release) */
+  --early-seat-bg: #0E2A3B;
+  --early-seat-border: #1E5F85;
+  --early-seat-ink: #7DD3FC;
 }
 
 @layer base {
   html {
     font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  body {
+    margin: 0;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
   }
@@ -65,7 +94,7 @@
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #1D4ED8;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
