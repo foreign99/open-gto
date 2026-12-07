@@ -1,9 +1,13 @@
 import {
   ALL_CANONICAL_HANDS,
   getSeatsForFormat,
+  OPEN_SIZES_BB,
+  OPENING_SEATS_6MAX,
   type HandFrequencies,
   type PreflopChart,
   type PreflopDataset,
+  type ProvenanceCheck,
+  type RangeProvenance,
   type Seat,
   type Situation,
   type StackDepthBb,
@@ -168,6 +172,18 @@ function validateChart(
     validateSeatOrder(chart, getSeatsForFormat(datasetFormat), chartPath, errors);
   }
 
+  if (
+    typeof chart.openSizeBb !== 'number' ||
+    !Number.isFinite(chart.openSizeBb) ||
+    chart.openSizeBb <= 0 ||
+    chart.openSizeBb > 10
+  ) {
+    errors.push({
+      path: `${chartPath}.openSizeBb`,
+      message: 'openSizeBb must be a finite number greater than 0 and at most 10',
+    });
+  }
+
   if (typeof chart.raiseLabel !== 'string' || chart.raiseLabel.trim().length === 0) {
     errors.push({ path: `${chartPath}.raiseLabel`, message: 'raiseLabel must be non-empty' });
   }
@@ -202,6 +218,105 @@ function validateChart(
   }
 }
 
+function validateProvenance(provenance: unknown, errors: ValidationIssue[]): void {
+  const path = 'source.provenance';
+  if (!isRecord(provenance)) {
+    errors.push({ path, message: 'Solved datasets require source.provenance' });
+    return;
+  }
+  const p = provenance as Partial<RangeProvenance>;
+  for (const key of ['engine', 'engineCommit', 'solvedAt'] as const) {
+    if (typeof p[key] !== 'string' || p[key].trim().length === 0) {
+      errors.push({ path: `${path}.${key}`, message: `${key} must be a non-empty string` });
+    }
+  }
+  if (!isRecord(p.params)) {
+    errors.push({ path: `${path}.params`, message: 'params must be an object' });
+  }
+  if (typeof p.iterations !== 'number' || !Number.isFinite(p.iterations) || p.iterations <= 0) {
+    errors.push({ path: `${path}.iterations`, message: 'iterations must be a positive number' });
+  }
+  if (
+    typeof p.exploitabilityPctPot !== 'number' ||
+    !Number.isFinite(p.exploitabilityPctPot) ||
+    p.exploitabilityPctPot < 0
+  ) {
+    errors.push({
+      path: `${path}.exploitabilityPctPot`,
+      message: 'exploitabilityPctPot must be a non-negative number',
+    });
+  }
+  if (p.realization !== 'flat' && p.realization !== 'calibrated') {
+    errors.push({ path: `${path}.realization`, message: 'realization must be "flat" or "calibrated"' });
+  }
+  if (p.rake !== null) {
+    const rake = p.rake as { percentage?: unknown; capBb?: unknown } | undefined;
+    if (!isRecord(rake) || typeof rake.percentage !== 'number' || typeof rake.capBb !== 'number') {
+      errors.push({ path: `${path}.rake`, message: 'rake must be null or { percentage, capBb }' });
+    }
+  }
+  if (!Array.isArray(p.checks)) {
+    errors.push({ path: `${path}.checks`, message: 'checks must be an array' });
+    return;
+  }
+  p.checks.forEach((check: unknown, i: number) => {
+    const c = check as Partial<ProvenanceCheck> | null;
+    if (
+      !isRecord(c) ||
+      typeof c.name !== 'string' ||
+      typeof c.passed !== 'boolean' ||
+      typeof c.detail !== 'string'
+    ) {
+      errors.push({
+        path: `${path}.checks[${i}]`,
+        message: 'each check needs a string name, a boolean passed and a string detail',
+      });
+    }
+  });
+}
+
+function validateSource(dataset: PreflopDataset, errors: ValidationIssue[]): void {
+  const { status } = dataset.source;
+  if (status !== 'dev-placeholder' && status !== 'solved') {
+    errors.push({
+      path: 'source.status',
+      message: 'source.status must be "dev-placeholder" or "solved"',
+    });
+    return;
+  }
+  if (dataset.isDevPlaceholder && status !== 'dev-placeholder') {
+    errors.push({
+      path: 'source.status',
+      message: 'Dev placeholder datasets must set source.status to "dev-placeholder"',
+    });
+  }
+  if (!dataset.isDevPlaceholder && status !== 'solved') {
+    errors.push({
+      path: 'source.status',
+      message: 'Datasets that are not placeholders must set source.status to "solved"',
+    });
+  }
+  if (status === 'solved') validateProvenance(dataset.source.provenance, errors);
+}
+
+function validateReleaseOpeningCharts(charts: PreflopChart[], errors: ValidationIssue[]): void {
+  const have = new Set(
+    charts
+      .filter((chart) => chart?.situation === 'open')
+      .map((chart) => `${chart.heroSeat}@${chart.openSizeBb}`),
+  );
+  for (const seat of OPENING_SEATS_6MAX) {
+    for (const size of OPEN_SIZES_BB) {
+      if (!have.has(`${seat}@${size}`)) {
+        errors.push({
+          path: 'charts',
+          message: `Missing opening chart for ${seat} at ${size}bb (15 expected: 5 seats x 3 sizes)`,
+        });
+      }
+    }
+  }
+}
+
 export function validatePreflopDataset(input: unknown): ValidationResult {
   const errors: ValidationIssue[] = [];
   if (!isRecord(input)) {
@@ -209,8 +324,8 @@ export function validatePreflopDataset(input: unknown): ValidationResult {
   }
 
   const dataset = input as unknown as PreflopDataset;
-  if (dataset.schemaVersion !== 2) {
-    errors.push({ path: 'schemaVersion', message: 'schemaVersion must be 2' });
+  if (dataset.schemaVersion !== 3) {
+    errors.push({ path: 'schemaVersion', message: 'schemaVersion must be 3' });
   }
 
   if (dataset.gameType !== 'cash' && dataset.gameType !== 'mtt') {
@@ -245,11 +360,8 @@ export function validatePreflopDataset(input: unknown): ValidationResult {
 
   if (!isRecord(dataset.source) || typeof dataset.source.label !== 'string') {
     errors.push({ path: 'source', message: 'source metadata is required' });
-  } else if (dataset.isDevPlaceholder && dataset.source.status !== 'dev-placeholder') {
-    errors.push({
-      path: 'source.status',
-      message: 'Dev placeholder datasets must set source.status to "dev-placeholder"',
-    });
+  } else {
+    validateSource(dataset, errors);
   }
 
   if (!Array.isArray(dataset.charts) || dataset.charts.length === 0) {
@@ -260,6 +372,10 @@ export function validatePreflopDataset(input: unknown): ValidationResult {
   const seenIds = new Set<string>();
   for (let i = 0; i < dataset.charts.length; i++) {
     validateChart(dataset.charts[i], dataset.format, i, seenIds, errors);
+  }
+
+  if (dataset.gameType === 'cash' && dataset.format === '6max' && dataset.stackBb === 100) {
+    validateReleaseOpeningCharts(dataset.charts, errors);
   }
 
   return { valid: errors.length === 0, errors };

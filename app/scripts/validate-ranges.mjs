@@ -45,7 +45,7 @@ for (const file of files) {
       console.error(`  ... and ${result.errors.length - 20} more error(s)`);
     }
   } else {
-    const placeholderTag = parsed.isDevPlaceholder ? ' [DEV PLACEHOLDER]' : ' [CLEARED]';
+    const placeholderTag = parsed.isDevPlaceholder ? ' [DEV PLACEHOLDER]' : ' [SOLVED]';
     console.log(
       `[OK]   ${file}: ${parsed.charts.length} charts x 169 hands verified${placeholderTag}`,
     );

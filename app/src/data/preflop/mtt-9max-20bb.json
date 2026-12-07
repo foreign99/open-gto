@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "gameType": "mtt",
   "format": "9max",
   "stackBb": 20,
@@ -12,8 +12,7 @@
   },
   "source": {
     "status": "dev-placeholder",
-    "label": "Synthetic dev placeholder charts — replace once preflop range source is cleared",
-    "clearedDate": null
+    "label": "Synthetic placeholder charts, to be replaced by solved charts"
   },
   "isDevPlaceholder": true,
   "charts": [
@@ -23,6 +22,7 @@
       "heroSeat": "UTG",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": false,
@@ -34,9 +34,10 @@
           "fold": 100
         },
         "33": {
-          "raise": 5,
+          "raise": 35,
+          "allin": 65,
           "call": 0,
-          "fold": 95
+          "fold": 0
         },
         "44": {
           "raise": 35,
@@ -98,9 +99,9 @@
           "fold": 0
         },
         "A9s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "A8s": {
           "raise": 0,
@@ -228,9 +229,9 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "Q8s": {
           "raise": 0,
@@ -273,14 +274,14 @@
           "fold": 0
         },
         "KJo": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "QJo": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "JJ": {
           "raise": 100,
@@ -333,24 +334,24 @@
           "fold": 100
         },
         "ATo": {
-          "raise": 20,
+          "raise": 60,
           "call": 0,
-          "fold": 80
+          "fold": 40
         },
         "KTo": {
-          "raise": 35,
+          "raise": 70,
           "call": 0,
-          "fold": 65
+          "fold": 30
         },
         "QTo": {
-          "raise": 20,
+          "raise": 60,
           "call": 0,
-          "fold": 80
+          "fold": 40
         },
         "JTo": {
-          "raise": 20,
+          "raise": 55,
           "call": 0,
-          "fold": 80
+          "fold": 45
         },
         "TT": {
           "raise": 100,
@@ -885,15 +886,16 @@
       "heroSeat": "UTG+1",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": false,
       "summaryNote": "Very tight 9-max open range: almost identical to UTG with a few extra suited connectors. At 20bb with a Big Blind Ante, mix direct open-shoves with small pairs and suited aces.",
       "hands": {
         "22": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "33": {
           "raise": 35,
@@ -920,8 +922,7 @@
           "fold": 0
         },
         "77": {
-          "raise": 35,
-          "allin": 65,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -961,14 +962,14 @@
           "fold": 0
         },
         "A9s": {
+          "raise": 50,
+          "call": 0,
+          "fold": 50
+        },
+        "A8s": {
           "raise": 15,
           "call": 0,
           "fold": 85
-        },
-        "A8s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A7s": {
           "raise": 0,
@@ -1026,9 +1027,9 @@
           "fold": 0
         },
         "K9s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "K8s": {
           "raise": 0,
@@ -1091,9 +1092,9 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "Q8s": {
           "raise": 0,
@@ -1156,9 +1157,9 @@
           "fold": 0
         },
         "J9s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "J8s": {
           "raise": 0,
@@ -1196,24 +1197,24 @@
           "fold": 100
         },
         "ATo": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "KTo": {
-          "raise": 60,
+          "raise": 95,
           "call": 0,
-          "fold": 40
+          "fold": 5
         },
         "QTo": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "JTo": {
-          "raise": 45,
+          "raise": 80,
           "call": 0,
-          "fold": 55
+          "fold": 20
         },
         "TT": {
           "raise": 100,
@@ -1221,9 +1222,9 @@
           "fold": 0
         },
         "T9s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "T8s": {
           "raise": 0,
@@ -1748,15 +1749,17 @@
       "heroSeat": "UTG+2",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": false,
       "summaryNote": "Still early in a 9-handed ring: stay disciplined and avoid dominated offsuit broadways. At 20bb with a Big Blind Ante, mix direct open-shoves with small pairs and suited aces.",
       "hands": {
         "22": {
-          "raise": 15,
+          "raise": 35,
+          "allin": 65,
           "call": 0,
-          "fold": 85
+          "fold": 0
         },
         "33": {
           "raise": 35,
@@ -1783,8 +1786,7 @@
           "fold": 0
         },
         "77": {
-          "raise": 35,
-          "allin": 65,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -1824,19 +1826,20 @@
           "fold": 0
         },
         "A9s": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "A8s": {
+          "raise": 65,
+          "allin": 35,
+          "call": 0,
+          "fold": 0
+        },
+        "A7s": {
           "raise": 5,
           "call": 0,
           "fold": 95
-        },
-        "A7s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A6s": {
           "raise": 0,
@@ -1844,9 +1847,9 @@
           "fold": 100
         },
         "A5s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "A4s": {
           "raise": 0,
@@ -1889,14 +1892,14 @@
           "fold": 0
         },
         "K9s": {
+          "raise": 55,
+          "call": 0,
+          "fold": 45
+        },
+        "K8s": {
           "raise": 15,
           "call": 0,
           "fold": 85
-        },
-        "K8s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K7s": {
           "raise": 0,
@@ -1954,9 +1957,9 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 30,
+          "raise": 70,
           "call": 0,
-          "fold": 70
+          "fold": 30
         },
         "Q8s": {
           "raise": 0,
@@ -2019,9 +2022,9 @@
           "fold": 0
         },
         "J9s": {
-          "raise": 15,
+          "raise": 55,
           "call": 0,
-          "fold": 85
+          "fold": 45
         },
         "J8s": {
           "raise": 0,
@@ -2059,24 +2062,24 @@
           "fold": 100
         },
         "ATo": {
-          "raise": 80,
+          "raise": 100,
           "call": 0,
-          "fold": 20
+          "fold": 0
         },
         "KTo": {
-          "raise": 90,
+          "raise": 100,
           "call": 0,
-          "fold": 10
+          "fold": 0
         },
         "QTo": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "JTo": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "TT": {
           "raise": 100,
@@ -2084,9 +2087,9 @@
           "fold": 0
         },
         "T9s": {
-          "raise": 15,
+          "raise": 55,
           "call": 0,
-          "fold": 85
+          "fold": 45
         },
         "T8s": {
           "raise": 0,
@@ -2611,6 +2614,7 @@
       "heroSeat": "LJ",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": true,
@@ -2641,8 +2645,7 @@
           "fold": 0
         },
         "66": {
-          "raise": 35,
-          "allin": 65,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -2687,9 +2690,9 @@
           "fold": 0
         },
         "A9s": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "A8s": {
           "raise": 65,
@@ -2698,9 +2701,10 @@
           "fold": 0
         },
         "A7s": {
-          "raise": 0,
+          "raise": 65,
+          "allin": 35,
           "call": 0,
-          "fold": 100
+          "fold": 0
         },
         "A6s": {
           "raise": 0,
@@ -2708,14 +2712,15 @@
           "fold": 100
         },
         "A5s": {
+          "raise": 65,
+          "allin": 35,
+          "call": 0,
+          "fold": 0
+        },
+        "A4s": {
           "raise": 15,
           "call": 0,
           "fold": 85
-        },
-        "A4s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A3s": {
           "raise": 0,
@@ -2753,19 +2758,19 @@
           "fold": 0
         },
         "K9s": {
+          "raise": 85,
+          "call": 0,
+          "fold": 15
+        },
+        "K8s": {
           "raise": 50,
           "call": 0,
           "fold": 50
         },
-        "K8s": {
+        "K7s": {
           "raise": 10,
           "call": 0,
           "fold": 90
-        },
-        "K7s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K6s": {
           "raise": 0,
@@ -2818,14 +2823,14 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 60,
+          "raise": 100,
           "call": 0,
-          "fold": 40
+          "fold": 0
         },
         "Q8s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "Q7s": {
           "raise": 0,
@@ -2883,14 +2888,14 @@
           "fold": 0
         },
         "J9s": {
-          "raise": 50,
+          "raise": 85,
           "call": 0,
-          "fold": 50
+          "fold": 15
         },
         "J8s": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "J7s": {
           "raise": 0,
@@ -2948,14 +2953,14 @@
           "fold": 0
         },
         "T9s": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "T8s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "T7s": {
           "raise": 0,
@@ -2988,9 +2993,9 @@
           "fold": 100
         },
         "A9o": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "K9o": {
           "raise": 0,
@@ -3013,9 +3018,9 @@
           "fold": 100
         },
         "98s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "97s": {
           "raise": 0,
@@ -3475,6 +3480,7 @@
       "heroSeat": "HJ",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": true,
@@ -3499,8 +3505,7 @@
           "fold": 0
         },
         "55": {
-          "raise": 35,
-          "allin": 65,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -3567,9 +3572,10 @@
           "fold": 0
         },
         "A6s": {
-          "raise": 20,
+          "raise": 65,
+          "allin": 35,
           "call": 0,
-          "fold": 80
+          "fold": 0
         },
         "A5s": {
           "raise": 65,
@@ -3584,9 +3590,10 @@
           "fold": 0
         },
         "A3s": {
-          "raise": 0,
+          "raise": 65,
+          "allin": 35,
           "call": 0,
-          "fold": 100
+          "fold": 0
         },
         "A2s": {
           "raise": 0,
@@ -3624,19 +3631,19 @@
           "fold": 0
         },
         "K8s": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "K7s": {
+          "raise": 70,
+          "call": 0,
+          "fold": 30
+        },
+        "K6s": {
           "raise": 35,
           "call": 0,
           "fold": 65
-        },
-        "K6s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K5s": {
           "raise": 0,
@@ -3689,19 +3696,19 @@
           "fold": 0
         },
         "Q8s": {
+          "raise": 85,
+          "call": 0,
+          "fold": 15
+        },
+        "Q7s": {
           "raise": 45,
           "call": 0,
           "fold": 55
         },
-        "Q7s": {
+        "Q6s": {
           "raise": 5,
           "call": 0,
           "fold": 95
-        },
-        "Q6s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "Q5s": {
           "raise": 0,
@@ -3754,14 +3761,14 @@
           "fold": 0
         },
         "J8s": {
-          "raise": 60,
+          "raise": 95,
           "call": 0,
-          "fold": 40
+          "fold": 5
         },
         "J7s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "J6s": {
           "raise": 0,
@@ -3819,14 +3826,14 @@
           "fold": 0
         },
         "T8s": {
-          "raise": 45,
+          "raise": 80,
           "call": 0,
-          "fold": 55
+          "fold": 20
         },
         "T7s": {
-          "raise": 0,
+          "raise": 30,
           "call": 0,
-          "fold": 100
+          "fold": 70
         },
         "T6s": {
           "raise": 0,
@@ -3854,39 +3861,39 @@
           "fold": 100
         },
         "A9o": {
-          "raise": 35,
+          "raise": 70,
           "call": 0,
-          "fold": 65
+          "fold": 30
         },
         "K9o": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
-        },
-        "Q9o": {
-          "raise": 20,
-          "call": 0,
-          "fold": 80
-        },
-        "J9o": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
-        },
-        "T9o": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
-        },
-        "98s": {
           "raise": 40,
           "call": 0,
           "fold": 60
         },
-        "97s": {
-          "raise": 0,
+        "Q9o": {
+          "raise": 55,
           "call": 0,
-          "fold": 100
+          "fold": 45
+        },
+        "J9o": {
+          "raise": 40,
+          "call": 0,
+          "fold": 60
+        },
+        "T9o": {
+          "raise": 40,
+          "call": 0,
+          "fold": 60
+        },
+        "98s": {
+          "raise": 80,
+          "call": 0,
+          "fold": 20
+        },
+        "97s": {
+          "raise": 15,
+          "call": 0,
+          "fold": 85
         },
         "96s": {
           "raise": 0,
@@ -3914,14 +3921,14 @@
           "fold": 100
         },
         "A8o": {
-          "raise": 0,
+          "raise": 30,
           "call": 0,
-          "fold": 100
+          "fold": 70
         },
         "K8o": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "Q8o": {
           "raise": 0,
@@ -3944,9 +3951,9 @@
           "fold": 100
         },
         "87s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "86s": {
           "raise": 0,
@@ -4341,6 +4348,7 @@
       "heroSeat": "CO",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": true,
@@ -4353,8 +4361,7 @@
           "fold": 0
         },
         "33": {
-          "raise": 35,
-          "allin": 65,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -4501,19 +4508,19 @@
           "fold": 0
         },
         "K6s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "K5s": {
           "raise": 70,
           "call": 0,
           "fold": 30
         },
-        "K5s": {
+        "K4s": {
           "raise": 30,
           "call": 0,
           "fold": 70
-        },
-        "K4s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K3s": {
           "raise": 0,
@@ -4561,19 +4568,19 @@
           "fold": 0
         },
         "Q7s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "Q6s": {
           "raise": 80,
           "call": 0,
           "fold": 20
         },
-        "Q6s": {
+        "Q5s": {
           "raise": 40,
           "call": 0,
           "fold": 60
-        },
-        "Q5s": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
         },
         "Q4s": {
           "raise": 0,
@@ -4626,19 +4633,19 @@
           "fold": 0
         },
         "J7s": {
+          "raise": 90,
+          "call": 0,
+          "fold": 10
+        },
+        "J6s": {
           "raise": 55,
           "call": 0,
           "fold": 45
         },
-        "J6s": {
+        "J5s": {
           "raise": 15,
           "call": 0,
           "fold": 85
-        },
-        "J5s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "J4s": {
           "raise": 0,
@@ -4691,14 +4698,14 @@
           "fold": 0
         },
         "T7s": {
-          "raise": 65,
+          "raise": 100,
           "call": 0,
-          "fold": 35
+          "fold": 0
         },
         "T6s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "T5s": {
           "raise": 0,
@@ -4726,24 +4733,24 @@
           "fold": 0
         },
         "K9o": {
-          "raise": 80,
+          "raise": 100,
           "call": 0,
-          "fold": 20
+          "fold": 0
         },
         "Q9o": {
-          "raise": 95,
+          "raise": 100,
           "call": 0,
-          "fold": 5
+          "fold": 0
         },
         "J9o": {
-          "raise": 80,
+          "raise": 100,
           "call": 0,
-          "fold": 20
+          "fold": 0
         },
         "T9o": {
-          "raise": 80,
+          "raise": 100,
           "call": 0,
-          "fold": 20
+          "fold": 0
         },
         "98s": {
           "raise": 100,
@@ -4751,14 +4758,14 @@
           "fold": 0
         },
         "97s": {
-          "raise": 55,
+          "raise": 90,
           "call": 0,
-          "fold": 45
+          "fold": 10
         },
         "96s": {
-          "raise": 0,
+          "raise": 40,
           "call": 0,
-          "fold": 100
+          "fold": 60
         },
         "95s": {
           "raise": 0,
@@ -4781,44 +4788,44 @@
           "fold": 100
         },
         "A8o": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "K8o": {
-          "raise": 40,
+          "raise": 80,
           "call": 0,
-          "fold": 60
+          "fold": 20
         },
         "Q8o": {
-          "raise": 15,
-          "call": 0,
-          "fold": 85
-        },
-        "J8o": {
-          "raise": 25,
-          "call": 0,
-          "fold": 75
-        },
-        "T8o": {
-          "raise": 15,
-          "call": 0,
-          "fold": 85
-        },
-        "98o": {
-          "raise": 10,
-          "call": 0,
-          "fold": 90
-        },
-        "87s": {
           "raise": 50,
           "call": 0,
           "fold": 50
         },
-        "86s": {
-          "raise": 0,
+        "J8o": {
+          "raise": 65,
           "call": 0,
-          "fold": 100
+          "fold": 35
+        },
+        "T8o": {
+          "raise": 50,
+          "call": 0,
+          "fold": 50
+        },
+        "98o": {
+          "raise": 50,
+          "call": 0,
+          "fold": 50
+        },
+        "87s": {
+          "raise": 90,
+          "call": 0,
+          "fold": 10
+        },
+        "86s": {
+          "raise": 25,
+          "call": 0,
+          "fold": 75
         },
         "85s": {
           "raise": 0,
@@ -4841,19 +4848,19 @@
           "fold": 100
         },
         "A7o": {
-          "raise": 30,
+          "raise": 70,
           "call": 0,
-          "fold": 70
+          "fold": 30
         },
         "K7o": {
-          "raise": 5,
+          "raise": 40,
           "call": 0,
-          "fold": 95
+          "fold": 60
         },
         "Q7o": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "J7o": {
           "raise": 0,
@@ -4876,9 +4883,9 @@
           "fold": 100
         },
         "76s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "75s": {
           "raise": 0,
@@ -4901,9 +4908,9 @@
           "fold": 100
         },
         "A6o": {
-          "raise": 0,
+          "raise": 30,
           "call": 0,
-          "fold": 100
+          "fold": 70
         },
         "K6o": {
           "raise": 0,
@@ -5208,6 +5215,7 @@
       "heroSeat": "BTN",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": true,
@@ -5289,8 +5297,7 @@
           "fold": 0
         },
         "A7s": {
-          "raise": 65,
-          "allin": 35,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -5306,8 +5313,7 @@
           "fold": 0
         },
         "A4s": {
-          "raise": 65,
-          "allin": 35,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -5379,14 +5385,14 @@
           "fold": 0
         },
         "K3s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "K2s": {
           "raise": 65,
           "call": 0,
           "fold": 35
-        },
-        "K2s": {
-          "raise": 30,
-          "call": 0,
-          "fold": 70
         },
         "AQo": {
           "raise": 100,
@@ -5439,19 +5445,19 @@
           "fold": 0
         },
         "Q4s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "Q3s": {
           "raise": 75,
           "call": 0,
           "fold": 25
         },
-        "Q3s": {
+        "Q2s": {
           "raise": 40,
           "call": 0,
           "fold": 60
-        },
-        "Q2s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "AJo": {
           "raise": 100,
@@ -5499,24 +5505,24 @@
           "fold": 0
         },
         "J5s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "J4s": {
           "raise": 90,
           "call": 0,
           "fold": 10
         },
-        "J4s": {
+        "J3s": {
           "raise": 50,
           "call": 0,
           "fold": 50
         },
-        "J3s": {
+        "J2s": {
           "raise": 10,
           "call": 0,
           "fold": 90
-        },
-        "J2s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "ATo": {
           "raise": 100,
@@ -5564,19 +5570,19 @@
           "fold": 0
         },
         "T5s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "T4s": {
           "raise": 60,
           "call": 0,
           "fold": 40
         },
-        "T4s": {
-          "raise": 25,
-          "call": 0,
-          "fold": 75
-        },
         "T3s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "T2s": {
           "raise": 0,
@@ -5624,14 +5630,14 @@
           "fold": 0
         },
         "95s": {
+          "raise": 70,
+          "call": 0,
+          "fold": 30
+        },
+        "94s": {
           "raise": 35,
           "call": 0,
           "fold": 65
-        },
-        "94s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "93s": {
           "raise": 0,
@@ -5684,14 +5690,14 @@
           "fold": 0
         },
         "85s": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "84s": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "83s": {
           "raise": 0,
@@ -5714,44 +5720,44 @@
           "fold": 0
         },
         "Q7o": {
-          "raise": 90,
+          "raise": 100,
           "call": 0,
-          "fold": 10
+          "fold": 0
         },
         "J7o": {
-          "raise": 60,
+          "raise": 100,
           "call": 0,
-          "fold": 40
+          "fold": 0
         },
         "T7o": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "97o": {
-          "raise": 60,
-          "call": 0,
-          "fold": 40
-        },
-        "87o": {
-          "raise": 60,
-          "call": 0,
-          "fold": 40
-        },
-        "76s": {
           "raise": 95,
           "call": 0,
           "fold": 5
         },
-        "75s": {
-          "raise": 35,
+        "87o": {
+          "raise": 95,
           "call": 0,
-          "fold": 65
+          "fold": 5
+        },
+        "76s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "75s": {
+          "raise": 70,
+          "call": 0,
+          "fold": 30
         },
         "74s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "73s": {
           "raise": 0,
@@ -5769,49 +5775,49 @@
           "fold": 0
         },
         "K6o": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "Q6o": {
-          "raise": 50,
+          "raise": 85,
           "call": 0,
-          "fold": 50
+          "fold": 15
         },
         "J6o": {
-          "raise": 20,
+          "raise": 60,
           "call": 0,
-          "fold": 80
+          "fold": 40
         },
         "T6o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "96o": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
-        },
-        "86o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "76o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "65s": {
           "raise": 30,
           "call": 0,
           "fold": 70
         },
-        "64s": {
-          "raise": 0,
+        "96o": {
+          "raise": 45,
           "call": 0,
-          "fold": 100
+          "fold": 55
+        },
+        "86o": {
+          "raise": 30,
+          "call": 0,
+          "fold": 70
+        },
+        "76o": {
+          "raise": 30,
+          "call": 0,
+          "fold": 70
+        },
+        "65s": {
+          "raise": 70,
+          "call": 0,
+          "fold": 30
+        },
+        "64s": {
+          "raise": 5,
+          "call": 0,
+          "fold": 95
         },
         "63s": {
           "raise": 0,
@@ -5824,24 +5830,24 @@
           "fold": 100
         },
         "A5o": {
-          "raise": 65,
+          "raise": 100,
           "call": 0,
-          "fold": 35
+          "fold": 0
         },
         "K5o": {
-          "raise": 40,
+          "raise": 75,
           "call": 0,
-          "fold": 60
+          "fold": 25
         },
         "Q5o": {
-          "raise": 10,
+          "raise": 50,
           "call": 0,
-          "fold": 90
+          "fold": 50
         },
         "J5o": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "T5o": {
           "raise": 0,
@@ -5869,9 +5875,9 @@
           "fold": 100
         },
         "54s": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "53s": {
           "raise": 0,
@@ -5884,19 +5890,19 @@
           "fold": 100
         },
         "A4o": {
-          "raise": 25,
+          "raise": 65,
           "call": 0,
-          "fold": 75
+          "fold": 35
         },
         "K4o": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "Q4o": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "J4o": {
           "raise": 0,
@@ -5944,9 +5950,9 @@
           "fold": 100
         },
         "A3o": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "K3o": {
           "raise": 0,
@@ -6071,6 +6077,7 @@
       "heroSeat": "SB",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Raise 2.5bb",
       "allinLabel": "Shove 20bb",
       "isReusedApproximation": true,
@@ -6152,8 +6159,7 @@
           "fold": 0
         },
         "A7s": {
-          "raise": 65,
-          "allin": 35,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -6169,8 +6175,7 @@
           "fold": 0
         },
         "A4s": {
-          "raise": 65,
-          "allin": 35,
+          "raise": 100,
           "call": 0,
           "fold": 0
         },
@@ -6237,19 +6242,19 @@
           "fold": 0
         },
         "K4s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "K3s": {
           "raise": 90,
           "call": 0,
           "fold": 10
         },
-        "K3s": {
+        "K2s": {
           "raise": 55,
           "call": 0,
           "fold": 45
-        },
-        "K2s": {
-          "raise": 15,
-          "call": 0,
-          "fold": 85
         },
         "AQo": {
           "raise": 100,
@@ -6302,19 +6307,19 @@
           "fold": 0
         },
         "Q4s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "Q3s": {
           "raise": 65,
           "call": 0,
           "fold": 35
         },
-        "Q3s": {
+        "Q2s": {
           "raise": 25,
           "call": 0,
           "fold": 75
-        },
-        "Q2s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "AJo": {
           "raise": 100,
@@ -6362,19 +6367,19 @@
           "fold": 0
         },
         "J5s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "J4s": {
           "raise": 75,
           "call": 0,
           "fold": 25
         },
-        "J4s": {
-          "raise": 40,
-          "call": 0,
-          "fold": 60
-        },
         "J3s": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "J2s": {
           "raise": 0,
@@ -6422,24 +6427,24 @@
           "fold": 0
         },
         "T6s": {
-          "raise": 90,
+          "raise": 100,
           "call": 0,
-          "fold": 10
+          "fold": 0
         },
         "T5s": {
+          "raise": 85,
+          "call": 0,
+          "fold": 15
+        },
+        "T4s": {
           "raise": 50,
           "call": 0,
           "fold": 50
         },
-        "T4s": {
+        "T3s": {
           "raise": 10,
           "call": 0,
           "fold": 90
-        },
-        "T3s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "T2s": {
           "raise": 0,
@@ -6487,14 +6492,14 @@
           "fold": 0
         },
         "95s": {
+          "raise": 60,
+          "call": 0,
+          "fold": 40
+        },
+        "94s": {
           "raise": 20,
           "call": 0,
           "fold": 80
-        },
-        "94s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "93s": {
           "raise": 0,
@@ -6542,14 +6547,14 @@
           "fold": 0
         },
         "86s": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "85s": {
-          "raise": 35,
+          "raise": 70,
           "call": 0,
-          "fold": 65
+          "fold": 30
         },
         "84s": {
           "raise": 0,
@@ -6577,44 +6582,44 @@
           "fold": 0
         },
         "Q7o": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "J7o": {
-          "raise": 50,
-          "call": 0,
-          "fold": 50
-        },
-        "T7o": {
-          "raise": 60,
-          "call": 0,
-          "fold": 40
-        },
-        "97o": {
-          "raise": 45,
-          "call": 0,
-          "fold": 55
-        },
-        "87o": {
-          "raise": 45,
-          "call": 0,
-          "fold": 55
-        },
-        "76s": {
           "raise": 85,
           "call": 0,
           "fold": 15
         },
-        "75s": {
-          "raise": 20,
+        "T7o": {
+          "raise": 95,
           "call": 0,
-          "fold": 80
+          "fold": 5
+        },
+        "97o": {
+          "raise": 85,
+          "call": 0,
+          "fold": 15
+        },
+        "87o": {
+          "raise": 85,
+          "call": 0,
+          "fold": 15
+        },
+        "76s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "75s": {
+          "raise": 60,
+          "call": 0,
+          "fold": 40
         },
         "74s": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "73s": {
           "raise": 0,
@@ -6627,49 +6632,49 @@
           "fold": 100
         },
         "A6o": {
-          "raise": 90,
+          "raise": 100,
           "call": 0,
-          "fold": 10
+          "fold": 0
         },
         "K6o": {
-          "raise": 65,
+          "raise": 100,
           "call": 0,
-          "fold": 35
+          "fold": 0
         },
         "Q6o": {
-          "raise": 35,
+          "raise": 75,
           "call": 0,
-          "fold": 65
+          "fold": 25
         },
         "J6o": {
-          "raise": 10,
+          "raise": 45,
           "call": 0,
-          "fold": 90
+          "fold": 55
         },
         "T6o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "96o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "86o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "76o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "65s": {
           "raise": 20,
           "call": 0,
           "fold": 80
+        },
+        "96o": {
+          "raise": 30,
+          "call": 0,
+          "fold": 70
+        },
+        "86o": {
+          "raise": 20,
+          "call": 0,
+          "fold": 80
+        },
+        "76o": {
+          "raise": 15,
+          "call": 0,
+          "fold": 85
+        },
+        "65s": {
+          "raise": 55,
+          "call": 0,
+          "fold": 45
         },
         "64s": {
           "raise": 0,
@@ -6687,24 +6692,24 @@
           "fold": 100
         },
         "A5o": {
-          "raise": 55,
+          "raise": 90,
           "call": 0,
-          "fold": 45
+          "fold": 10
         },
         "K5o": {
-          "raise": 25,
+          "raise": 65,
           "call": 0,
-          "fold": 75
+          "fold": 35
         },
         "Q5o": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "J5o": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "T5o": {
           "raise": 0,
@@ -6747,14 +6752,14 @@
           "fold": 100
         },
         "A4o": {
-          "raise": 15,
+          "raise": 50,
           "call": 0,
-          "fold": 85
+          "fold": 50
         },
         "K4o": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "Q4o": {
           "raise": 0,
@@ -6807,9 +6812,9 @@
           "fold": 100
         },
         "A3o": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "K3o": {
           "raise": 0,
@@ -6934,6 +6939,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -7802,6 +7808,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -8670,6 +8677,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -9540,6 +9548,7 @@
       "heroSeat": "LJ",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -10408,6 +10417,7 @@
       "heroSeat": "LJ",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -11278,6 +11288,7 @@
       "heroSeat": "LJ",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -12148,6 +12159,7 @@
       "heroSeat": "HJ",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -13016,6 +13028,7 @@
       "heroSeat": "HJ",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -13886,6 +13899,7 @@
       "heroSeat": "HJ",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -14756,6 +14770,7 @@
       "heroSeat": "HJ",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -15630,6 +15645,7 @@
       "heroSeat": "CO",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -16498,6 +16514,7 @@
       "heroSeat": "CO",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -17368,6 +17385,7 @@
       "heroSeat": "CO",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -18238,6 +18256,7 @@
       "heroSeat": "CO",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -19112,6 +19131,7 @@
       "heroSeat": "CO",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -19992,6 +20012,7 @@
       "heroSeat": "BTN",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -20860,6 +20881,7 @@
       "heroSeat": "BTN",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -21730,6 +21752,7 @@
       "heroSeat": "BTN",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -22600,6 +22623,7 @@
       "heroSeat": "BTN",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -23474,6 +23498,7 @@
       "heroSeat": "BTN",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -24354,6 +24379,7 @@
       "heroSeat": "BTN",
       "villainSeat": "CO",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -25244,6 +25270,7 @@
       "heroSeat": "SB",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -26113,6 +26140,7 @@
       "heroSeat": "SB",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -26983,6 +27011,7 @@
       "heroSeat": "SB",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -27855,6 +27884,7 @@
       "heroSeat": "SB",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -28729,6 +28759,7 @@
       "heroSeat": "SB",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -29608,6 +29639,7 @@
       "heroSeat": "SB",
       "villainSeat": "CO",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -30495,6 +30527,7 @@
       "heroSeat": "SB",
       "villainSeat": "BTN",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -31395,6 +31428,7 @@
       "heroSeat": "BB",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -32266,6 +32300,7 @@
       "heroSeat": "BB",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -33138,6 +33173,7 @@
       "heroSeat": "BB",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": false,
@@ -34012,6 +34048,7 @@
       "heroSeat": "BB",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -34887,6 +34924,7 @@
       "heroSeat": "BB",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -35767,6 +35805,7 @@
       "heroSeat": "BB",
       "villainSeat": "CO",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -36653,6 +36692,7 @@
       "heroSeat": "BB",
       "villainSeat": "BTN",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -37549,6 +37589,7 @@
       "heroSeat": "BB",
       "villainSeat": "SB",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "allinLabel": "Reshove 20bb",
       "isReusedApproximation": true,
@@ -38443,6 +38484,7 @@
       "heroSeat": "UTG",
       "villainSeat": "UTG+1",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -39310,6 +39352,7 @@
       "heroSeat": "UTG",
       "villainSeat": "UTG+2",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -40177,6 +40220,7 @@
       "heroSeat": "UTG",
       "villainSeat": "LJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -41044,6 +41088,7 @@
       "heroSeat": "UTG",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -41911,6 +41956,7 @@
       "heroSeat": "UTG",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -42778,6 +42824,7 @@
       "heroSeat": "UTG",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -43645,6 +43692,7 @@
       "heroSeat": "UTG",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -44513,6 +44561,7 @@
       "heroSeat": "UTG",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -45381,6 +45430,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "UTG+2",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -46249,6 +46299,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "LJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -47117,6 +47168,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -47985,6 +48037,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -48853,6 +48906,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -49721,6 +49775,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -50591,6 +50646,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -51461,6 +51517,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "LJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -52331,6 +52388,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -53201,6 +53259,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -54071,6 +54130,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -54941,6 +55001,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -55814,6 +55875,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
@@ -56687,6 +56749,7 @@
       "heroSeat": "LJ",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -57560,6 +57623,7 @@
       "heroSeat": "LJ",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -58433,6 +58497,7 @@
       "heroSeat": "LJ",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -59306,6 +59371,7 @@
       "heroSeat": "LJ",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -60183,6 +60249,7 @@
       "heroSeat": "LJ",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -61060,6 +61127,7 @@
       "heroSeat": "HJ",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -61941,6 +62009,7 @@
       "heroSeat": "HJ",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -62822,6 +62891,7 @@
       "heroSeat": "HJ",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -63708,6 +63778,7 @@
       "heroSeat": "HJ",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -64594,6 +64665,7 @@
       "heroSeat": "CO",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -65482,6 +65554,7 @@
       "heroSeat": "CO",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -66374,6 +66447,7 @@
       "heroSeat": "CO",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -67266,6 +67340,7 @@
       "heroSeat": "BTN",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -68170,6 +68245,7 @@
       "heroSeat": "BTN",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,
@@ -69074,6 +69150,7 @@
       "heroSeat": "SB",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": true,

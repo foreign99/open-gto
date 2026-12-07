@@ -1,5 +1,8 @@
+import type { PreflopChart } from '@schema/preflop.types';
 import { describe, expect, it } from 'vitest';
+import { OPEN_SIZES_BB, OPENING_SEATS_6MAX } from '../../schema/preflop.types';
 import { validatePreflopDataset } from '../../schema/validate-preflop';
+import { computeRangeSummary } from '../src/lib/preflop';
 import cash6Max from '../src/data/preflop/cash-6max-100bb.json';
 import cash9Max from '../src/data/preflop/cash-9max-100bb.json';
 import mtt6Max20 from '../src/data/preflop/mtt-6max-20bb.json';
@@ -7,9 +10,9 @@ import mtt6Max40 from '../src/data/preflop/mtt-6max-40bb.json';
 import mtt9Max20 from '../src/data/preflop/mtt-9max-20bb.json';
 import mtt9Max40 from '../src/data/preflop/mtt-9max-40bb.json';
 
-describe('preflop JSON schema v2 validator (Cash & MTT)', () => {
+describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
   const datasets = [
-    ['cash-6max-100bb', cash6Max, 35],
+    ['cash-6max-100bb', cash6Max, 45],
     ['cash-9max-100bb', cash9Max, 80],
     ['mtt-6max-40bb', mtt6Max40, 35],
     ['mtt-9max-40bb', mtt9Max40, 80],
@@ -64,5 +67,113 @@ describe('preflop JSON schema v2 validator (Cash & MTT)', () => {
       true,
     );
     expect(result.errors.some((e) => e.message.includes('must act before hero'))).toBe(true);
+  });
+
+  describe('release opening charts', () => {
+    const openCharts = cash6Max.charts.filter((c) => c.situation === 'open');
+
+    it('has 15 opening charts: five seats by three sizes, with the expected ids', () => {
+      expect(openCharts).toHaveLength(15);
+      for (const seat of OPENING_SEATS_6MAX) {
+        for (const size of OPEN_SIZES_BB) {
+          const id = `cash-100bb-6max-${seat.toLowerCase()}-open-${size}`;
+          const chart = openCharts.find((c) => c.id === id);
+          expect(chart, id).toBeDefined();
+          expect(chart?.openSizeBb).toBe(size);
+        }
+      }
+    });
+
+    it('labels the SB raise half a big blind above the table size', () => {
+      const sb = openCharts.find((c) => c.id === 'cash-100bb-6max-sb-open-2.5');
+      expect(sb?.raiseLabel).toBe('Raise to 3bb');
+      const btn = openCharts.find((c) => c.id === 'cash-100bb-6max-btn-open-2.5');
+      expect(btn?.raiseLabel).toBe('Raise to 2.5bb');
+    });
+
+    it('tightens each seat as the raise size grows', () => {
+      for (const seat of OPENING_SEATS_6MAX) {
+        const played = [2, 2.5, 3].map((size) => {
+          const chart = openCharts.find(
+            (c) => c.heroSeat === seat && c.openSizeBb === size,
+          ) as PreflopChart;
+          return computeRangeSummary(chart).playedPct;
+        });
+        expect(played[0], seat).toBeGreaterThan(played[1]);
+        expect(played[1], seat).toBeGreaterThan(played[2]);
+      }
+    });
+
+    it('rejects a missing opening chart', () => {
+      const broken = structuredClone(cash6Max);
+      broken.charts = broken.charts.filter((c) => c.id !== 'cash-100bb-6max-co-open-3');
+      const result = validatePreflopDataset(broken);
+      expect(result.valid).toBe(false);
+      expect(result.errors.some((e) => e.message.includes('CO at 3bb'))).toBe(true);
+    });
+  });
+
+  it('rejects duplicate chart ids', () => {
+    const broken = structuredClone(cash6Max);
+    broken.charts[1].id = broken.charts[0].id;
+    const result = validatePreflopDataset(broken);
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.message.includes('Duplicate chart id'))).toBe(true);
+  });
+
+  it('rejects a chart without a valid openSizeBb', () => {
+    for (const bad of [undefined, 0, -1, Number.NaN, '2.5']) {
+      const broken = structuredClone(cash6Max) as unknown as {
+        charts: Record<string, unknown>[];
+      };
+      broken.charts[0].openSizeBb = bad;
+      const result = validatePreflopDataset(broken);
+      expect(result.valid, String(bad)).toBe(false);
+      expect(result.errors.some((e) => e.path === 'charts[0].openSizeBb')).toBe(true);
+    }
+  });
+
+  it('rejects schema version 2', () => {
+    const broken = { ...structuredClone(cash6Max), schemaVersion: 2 };
+    expect(validatePreflopDataset(broken).valid).toBe(false);
+  });
+
+  it('requires provenance on solved datasets and accepts it when complete', () => {
+    const solved = {
+      ...structuredClone(cash6Max),
+      isDevPlaceholder: false,
+      source: { status: 'solved', label: 'Solved' },
+    };
+    const missing = validatePreflopDataset(solved);
+    expect(missing.valid).toBe(false);
+    expect(missing.errors.some((e) => e.path === 'source.provenance')).toBe(true);
+
+    const complete = {
+      ...solved,
+      source: {
+        status: 'solved',
+        label: 'Solved',
+        provenance: {
+          engine: 'cfr-poker-lab sixmax-preflop',
+          engineCommit: '9477fde18f95bda2115c33ac51a279de1a2a2e7f',
+          params: { stack: 100 },
+          iterations: 1000,
+          exploitabilityPctPot: 1.2,
+          realization: 'flat',
+          rake: { percentage: 5, capBb: 3 },
+          solvedAt: '2026-12-07',
+          checks: [{ name: 'stability', passed: true, detail: 'max change 0.4 points' }],
+        },
+      },
+    };
+    expect(validatePreflopDataset(complete).errors).toEqual([]);
+  });
+
+  it('rejects a placeholder flag that disagrees with source.status', () => {
+    const broken = structuredClone(cash6Max);
+    broken.isDevPlaceholder = false;
+    const result = validatePreflopDataset(broken);
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.path === 'source.status')).toBe(true);
   });
 });

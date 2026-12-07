@@ -46,7 +46,7 @@ describe('preflop domain helpers', () => {
   });
 
   it('computes combo-weighted action percentages summing to 100% for Cash and 20bb MTT', () => {
-    const btnOpen = cash6Max.charts.find((c) => c.id === 'cash-100bb-6max-btn-open') as PreflopChart;
+    const btnOpen = cash6Max.charts.find((c) => c.id === 'cash-100bb-6max-btn-open-2.5') as PreflopChart;
     const summary = computeRangeSummary(btnOpen);
     expect(summary.allinPct + summary.raisePct + summary.callPct + summary.foldPct).toBeCloseTo(
       100,

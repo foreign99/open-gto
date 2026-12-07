@@ -35,10 +35,33 @@ export interface RakeProfile {
   environment: 'online' | 'live' | 'mtt-chipev';
 }
 
+/** One named trust check recorded with a solved dataset. */
+export interface ProvenanceCheck {
+  name: string;
+  passed: boolean;
+  detail: string;
+}
+
+/** How a solved dataset was produced. Absent on placeholder data. */
+export interface RangeProvenance {
+  engine: string;
+  engineCommit: string;
+  params: Record<string, unknown>;
+  iterations: number;
+  exploitabilityPctPot: number;
+  realization: 'flat' | 'calibrated';
+  rake: { percentage: number; capBb: number } | null;
+  solvedAt: string;
+  checks: ProvenanceCheck[];
+}
+
 export interface RangeSourceMetadata {
-  status: 'dev-placeholder' | 'cleared';
+  status: 'dev-placeholder' | 'solved';
   label: string;
-  clearedDate: string | null;
+  /** Unused since schema v3; tolerated in older files. */
+  clearedDate?: string | null;
+  /** Required when status is 'solved'. */
+  provenance?: RangeProvenance;
 }
 
 export interface PreflopChart {
@@ -47,6 +70,12 @@ export interface PreflopChart {
   heroSeat: Seat;
   villainSeat: Seat | null;
   situation: Situation;
+  /**
+   * Table raise size in big blinds (2, 2.5 or 3 for release charts). The SB chart for
+   * table size 2.5 records openSizeBb 2.5 and raiseLabel "Raise to 3bb". For facing-open
+   * and facing-3bet charts it is the size of the opening raise being faced.
+   */
+  openSizeBb: number;
   raiseLabel: string;
   allinLabel?: string;
   isReusedApproximation: boolean;
@@ -55,7 +84,7 @@ export interface PreflopChart {
 }
 
 export interface PreflopDataset {
-  schemaVersion: 2;
+  schemaVersion: 3;
   gameType: GameType;
   format: TableFormat;
   stackBb: StackDepthBb;
@@ -65,6 +94,15 @@ export interface PreflopDataset {
   isDevPlaceholder: boolean;
   charts: PreflopChart[];
 }
+
+/** Opening raise sizes (big blinds) offered for the 6-max 100bb cash release. */
+export const OPEN_SIZES_BB: readonly number[] = [2, 2.5, 3];
+
+/** Default opening raise size (big blinds). */
+export const DEFAULT_OPEN_SIZE_BB = 2.5;
+
+/** Seats that have an opening chart in the 6-max release dataset (the BB has none). */
+export const OPENING_SEATS_6MAX: readonly Seat6Max[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
 
 export const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'] as const;
 
