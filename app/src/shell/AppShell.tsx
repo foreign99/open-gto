@@ -1,5 +1,6 @@
 import { BookOpen, Compass, HelpCircle, Target, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import { Footer } from '../components/Footer';
 import { BrandMark } from './BrandMark';
 import { routeHref, type ModeRoute, type RoutePath } from './routes';
 
@@ -124,6 +125,7 @@ export function AppShell({ route, onOpenGuide, children }: AppShellProps) {
         className="flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] outline-none md:pb-0"
       >
         {children}
+        <Footer />
       </div>
 
       <nav

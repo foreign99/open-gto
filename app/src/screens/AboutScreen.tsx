@@ -1,24 +1,151 @@
+import { useState } from 'react';
+import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/AboutSection';
+import { ChartsSection } from '../components/about/ChartsSection';
+import { PostflopFigures } from '../components/about/PostflopFigures';
+import { ENGINE_REPO_URL, ISSUES_URL, SOURCE_REPO_URL } from '../components/about/format';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
+import { useOpeningDataset } from '../shell/useOpeningDataset';
+import { routeHref } from '../shell/routes';
 
-/**
- * Stub. Task B16 writes the real page. The engine benchmark is reachable only from here,
- * behind a disclosure. (SolverSpikeScreen renders its own <main>, which B16 should change.)
- */
-export function AboutScreen() {
+const TRUST_CHECKS = [
+  'No seat can gain more than a small amount by changing its play. This is measured inside the model.',
+  'Repeated runs, and runs with different numbers of rounds, give the same answer.',
+  'When the game is cut down to two players, the result matches a known two-player answer.',
+  'Postflop values are spot-checked against real postflop solves.',
+  'Each seat’s opening percentage is compared with commonly published ballpark figures. This is a warning light only: if a number looks far off, we investigate. We never adjust charts to hit a target.',
+] as const;
+
+function EngineBenchmark() {
+  const [isOpen, setIsOpen] = useState(false);
   return (
-    <main className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold tracking-tight">About the solver</h1>
-      <p className="mt-2 max-w-prose text-sm text-[var(--ink-muted)]">
+    <details
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
+      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+    >
+      <summary className="focus-ring cursor-pointer rounded-xl px-4 py-3 text-base font-semibold text-[var(--ink-primary)]">
+        Engine benchmark
+      </summary>
+      <div className="border-t border-[var(--border-hairline)]">
+        {isOpen && <SolverSpikeScreen />}
+      </div>
+    </details>
+  );
+}
+
+/** About the solver: what it is, how the charts were made, where the model is weak. */
+export function AboutScreen() {
+  const dataset = useOpeningDataset();
+
+  return (
+    <main className="mx-auto w-full max-w-3xl px-4 pb-6 pt-6 sm:px-6">
+      <h1 className="text-3xl font-bold tracking-tight">About the solver</h1>
+      <p className="mt-2 text-base text-[var(--ink-muted)]">
         How the answers in Open GTO are computed, and where they are weak.
       </p>
-      <details className="mt-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <summary className="focus-ring cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold">
-          For the curious: engine benchmark
-        </summary>
-        <div className="border-t border-[var(--border-hairline)]">
-          <SolverSpikeScreen />
-        </div>
-      </details>
+
+      <div className="mt-6">
+        <AboutSection id="about-what" title="What this is">
+          <p>
+            A solver is a program that plays a poker situation against itself, over and over, until
+            neither side can improve by changing its play. The strategy that comes out is what the
+            charts show.
+          </p>
+          <p>
+            Open GTO runs a solver for you ahead of time and shows the result. Learn lets you read
+            the opening charts, Practise quizzes you on them, and Explore lets you look at a few
+            postflop spots.
+          </p>
+        </AboutSection>
+
+        <AboutSection id="about-charts" title="How the opening charts were computed">
+          <ChartsSection dataset={dataset} />
+        </AboutSection>
+
+        <AboutSection id="about-weak" title="What the model assumes, and where it is weak">
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              <strong className="text-[var(--ink-primary)]">Play after the flop is estimated.</strong>{' '}
+              For most pots the solver does not play out the flop, turn and river. It uses an
+              estimate of what each hand is worth once the flop comes.
+            </li>
+            <li>
+              <strong className="text-[var(--ink-primary)]">Pots that see a flop count as two players.</strong>{' '}
+              In some single-raised pots the model allows three, approximately.
+            </li>
+            <li>
+              <strong className="text-[var(--ink-primary)]">There is no single correct answer.</strong>{' '}
+              Six-player poker has no guaranteed &ldquo;right&rdquo; strategy, so the results are a
+              careful approximation.
+            </li>
+            <li>
+              <strong className="text-[var(--ink-primary)]">Marginal hands can differ from other tools.</strong>{' '}
+              Hands near the edge of a range are where solvers disagree most. Treat them as close
+              calls.
+            </li>
+          </ul>
+        </AboutSection>
+
+        <AboutSection id="about-trust" title="How to trust it">
+          <p>A chart is published only when it passes these checks:</p>
+          <ol className="list-decimal space-y-2 pl-5">
+            {TRUST_CHECKS.map((check) => (
+              <li key={check}>{check}</li>
+            ))}
+          </ol>
+          <p>
+            If some charts fail, the ones that pass are published and the rest are held back. The
+            owner looks at every chart before it is published.
+          </p>
+        </AboutSection>
+
+        <AboutSection id="about-explore" title="The postflop explorer">
+          <p>
+            Explore shows a small set of postflop spots that were solved ahead of time. You pick a
+            board and see how often each hand bets, checks or folds.
+          </p>
+          <p>
+            It is marked as a preview because it covers only a few fixed spots and has had fewer
+            checks than the opening charts. Use it to get a feel for how a board changes play, not
+            as a finished reference. These are the checking figures for each spot:
+          </p>
+          <PostflopFigures />
+        </AboutSection>
+
+        <AboutSection id="about-curious" title="For the curious">
+          <p>
+            This part uses engine terms. It runs the solver engine in your browser and times it on
+            this device.
+          </p>
+          <EngineBenchmark />
+        </AboutSection>
+
+        <AboutSection id="about-licence" title="Licence and credits">
+          <p>
+            Open GTO is free and licensed under AGPL-3.0. It is built on{' '}
+            <strong className="text-[var(--ink-primary)]">postflop-solver</strong> by Wataru
+            Inariba and{' '}
+            <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
+            Nordbye, both also AGPL.
+          </p>
+          <p>
+            The code is on <ExternalLink href={SOURCE_REPO_URL}>GitHub</ExternalLink>. To report a
+            mistake or suggest a change, use the{' '}
+            <ExternalLink href={ISSUES_URL}>issues page</ExternalLink>.
+          </p>
+        </AboutSection>
+
+        <AboutSection id="about-study" title="Study tool only">
+          <p>
+            Open GTO is for study away from the table. Do not use it during live or online play.
+            It has no hand importers, no tools that read your screen and no overlays, and none will be added.
+          </p>
+          <p>
+            <a href={routeHref('/learn')} className={LINK_CLASS}>
+              Back to Learn
+            </a>
+          </p>
+        </AboutSection>
+      </div>
     </main>
   );
 }
