@@ -128,7 +128,7 @@ function RevealPanel({ reveal }: { reveal: Reveal }) {
       <div className="mt-3 flex items-center gap-3">
         <span
           style={chip.style}
-          className={`font-mono-num inline-flex min-h-10 min-w-14 items-center justify-center rounded-lg border border-[var(--matrix-tray-border)] px-2 text-base font-semibold ${chip.className}`}
+          className={`font-mono-num inline-flex min-h-10 min-w-14 items-center justify-center rounded-[3px] px-2 text-base font-semibold ${chip.className}`}
         >
           {card.hand}
         </span>
@@ -160,7 +160,7 @@ function NextBar({
   onNext: () => void;
 }) {
   return (
-    <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] z-20 -mx-4 mt-4 bg-[var(--bg-canvas)] px-4 py-3 md:bottom-0">
+    <div className="sticky bottom-[calc(var(--bottom-bar-height)+env(safe-area-inset-bottom,0px))] z-20 -mx-4 mt-4 bg-[var(--bg-canvas)] px-4 py-3 md:bottom-0">
       <button ref={nextRef} type="button" onClick={onNext} className={`${PRIMARY_BUTTON} w-full`}>
         Next
         <span className="practise-key font-mono-num ml-3" aria-hidden="true">

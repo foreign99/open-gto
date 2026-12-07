@@ -58,7 +58,7 @@ export function ComboInspector({ cell, actions, onClose }: ComboInspectorProps) 
               type="button"
               onClick={onClose}
               aria-label="Clear the selected hand"
-              className="focus-ring inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              className="focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

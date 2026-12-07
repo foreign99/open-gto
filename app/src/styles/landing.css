@@ -95,14 +95,6 @@
   position: relative;
   overflow: hidden;
   padding-top: 40px;
-  /* Room for the fixed bottom bar on phones. */
-  padding-bottom: 4rem;
-}
-
-@media (min-width: 768px) {
-  .landing-footer {
-    padding-bottom: 0;
-  }
 }
 
 .landing-wordmark {

@@ -87,7 +87,7 @@ function StateSwatch({ state }: { state: OpenState }) {
     <span
       aria-hidden="true"
       style={style}
-      className={`inline-block h-9 w-9 shrink-0 rounded-md border border-[var(--matrix-tray-border)] ${className}`}
+      className={`inline-block h-10 w-10 shrink-0 rounded-md border border-[var(--matrix-tray-border)] ${className}`}
     />
   );
 }
