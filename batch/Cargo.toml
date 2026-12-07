@@ -1,0 +1,18 @@
+[package]
+name = "open-gto-batch"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "Offline native Rust batch solver and OGTO v1 chunk exporter for Open GTO."
+
+[dependencies]
+brotli = { version = "7.0", default-features = false, features = ["std"] }
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage"] }
+postflop-solver = { git = "https://github.com/foreign99/postflop-solver", rev = "9d1509fe5077d019825f833eed04b16d342dfda1", default-features = false, features = ["rayon"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3

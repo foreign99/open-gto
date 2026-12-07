@@ -1,7 +1,9 @@
-import type { TableFormat } from '@schema/preflop.types';
+import type { GameType, StackDepthBb, TableFormat } from '@schema/preflop.types';
 
 const KEYS = {
+  gameType: 'opengto.gameType.v1',
   format: 'opengto.format.v1',
+  mttStackBb: 'opengto.mttStackBb.v1',
   simplifiedView: 'opengto.simplifiedView.v1',
   hasSelectedFormat: 'opengto.hasSelectedFormat.v1',
 } as const;
@@ -22,6 +24,14 @@ function safeSet(key: string, value: string): void {
   }
 }
 
+export function loadSavedGameType(): GameType {
+  return safeGet(KEYS.gameType) === 'mtt' ? 'mtt' : 'cash';
+}
+
+export function saveGameType(gameType: GameType): void {
+  safeSet(KEYS.gameType, gameType);
+}
+
 export function loadSavedFormat(): TableFormat | null {
   const raw = safeGet(KEYS.format);
   if (raw === '6max' || raw === '9max') return raw;
@@ -33,14 +43,22 @@ export function saveFormat(format: TableFormat): void {
   safeSet(KEYS.hasSelectedFormat, 'true');
 }
 
+export function loadSavedMttStack(): StackDepthBb {
+  const raw = safeGet(KEYS.mttStackBb);
+  if (raw === '20') return 20;
+  return 40;
+}
+
+export function saveMttStack(stackBb: StackDepthBb): void {
+  safeSet(KEYS.mttStackBb, String(stackBb));
+}
+
 export function hasSelectedFormatBefore(): boolean {
   return safeGet(KEYS.hasSelectedFormat) === 'true' && loadSavedFormat() !== null;
 }
 
 export function loadSimplifiedView(): boolean {
-  const raw = safeGet(KEYS.simplifiedView);
-  if (raw === 'false') return false;
-  return true;
+  return safeGet(KEYS.simplifiedView) !== 'false';
 }
 
 export function saveSimplifiedView(enabled: boolean): void {

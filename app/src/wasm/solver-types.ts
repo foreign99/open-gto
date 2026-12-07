@@ -1,3 +1,5 @@
+import type { DecodedPostflopChunk } from '@schema/postflop.types';
+
 export type SolverMode = 'mt' | 'st';
 
 export interface SolverSpotConfig {
@@ -19,6 +21,20 @@ export interface SolverSpotConfig {
   targetExploitabilityPct: number;
   maxIterations: number;
   timeBudgetMs: number;
+}
+
+export interface RiverSolveRequest {
+  board: number[];
+  oopRawRange: Float32Array;
+  ipRawRange: Float32Array;
+  startingPot: number;
+  effectiveStack: number;
+  rakeRate: number;
+  rakeCap: number;
+  betSizes: string;
+  raiseSizes: string;
+  targetExploitabilityPct: number;
+  maxIterations: number;
 }
 
 export interface RootActionFrequency {
@@ -58,6 +74,18 @@ export interface SolverCompleteEvent {
   rootActions: RootActionFrequency[];
 }
 
+export interface RiverSolveCompleteEvent {
+  type: 'river-complete';
+  runId: string;
+  mode: SolverMode;
+  threads: number;
+  elapsedMs: number;
+  iterations: number;
+  exploitabilityPct: number;
+  estimatedMemoryMb: number;
+  chunk: DecodedPostflopChunk;
+}
+
 export interface SolverErrorEvent {
   type: 'error';
   runId: string;
@@ -77,6 +105,7 @@ export type WorkerOutboundMessage =
   | SolverReadyEvent
   | SolverProgressEvent
   | SolverCompleteEvent
+  | RiverSolveCompleteEvent
   | SolverErrorEvent;
 
 export interface StartSolveCommand {
@@ -88,9 +117,21 @@ export interface StartSolveCommand {
   memoryBudgetMb: number;
 }
 
+export interface StartRiverSolveCommand {
+  type: 'solve-river';
+  runId: string;
+  request: RiverSolveRequest;
+  preferMultiThread: boolean;
+  use16Bit: boolean;
+  memoryBudgetMb: number;
+}
+
 export interface ProbeEnvironmentCommand {
   type: 'probe';
   preferMultiThread: boolean;
 }
 
-export type WorkerInboundMessage = StartSolveCommand | ProbeEnvironmentCommand;
+export type WorkerInboundMessage =
+  | StartSolveCommand
+  | StartRiverSolveCommand
+  | ProbeEnvironmentCommand;

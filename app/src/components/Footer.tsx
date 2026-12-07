@@ -1,10 +1,10 @@
 export function Footer() {
   return (
-    <footer className="mt-10 border-t border-[#D4DCD5] bg-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-[#4A5A51] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="mt-8 w-full border-t border-[#D4DCD5] bg-white">
+      <div className="flex w-full flex-col gap-2 px-4 py-4 text-xs text-[#4A5A51] sm:flex-row sm:items-center sm:justify-between sm:px-6 xl:px-8">
         <p>
-          Study tool only — never use during live or online play. Solutions represent heads-up
-          baselines.
+          Study tool only — never use during live or online play. Heads-up baselines only; MTT mode
+          is ChipEV (no ICM adjustment).
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <span>Licensed under AGPL-3.0</span>

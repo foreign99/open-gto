@@ -1,22 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/foreign99/open-gto/schema/preflop.schema.json",
-  "title": "Open GTO Preflop Dataset",
+  "title": "Open GTO Preflop Dataset (v2 — Cash & MTT ChipEV)",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
+    "gameType",
     "format",
     "stackBb",
+    "anteBb",
     "rakeProfile",
     "source",
     "isDevPlaceholder",
     "charts"
   ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "const": 2 },
+    "gameType": { "enum": ["cash", "mtt"] },
     "format": { "enum": ["6max", "9max"] },
-    "stackBb": { "const": 100 },
+    "stackBb": { "enum": [20, 40, 60, 100] },
+    "anteBb": { "type": "number", "minimum": 0, "maximum": 5 },
     "isDevPlaceholder": { "type": "boolean" },
     "rakeProfile": {
       "type": "object",
@@ -26,7 +30,7 @@
         "label": { "type": "string", "minLength": 1 },
         "percentage": { "type": "number", "minimum": 0, "maximum": 20 },
         "capBb": { "type": "number", "minimum": 0, "maximum": 20 },
-        "environment": { "enum": ["online", "live"] }
+        "environment": { "enum": ["online", "live", "mtt-chipev"] }
       }
     },
     "source": {
@@ -63,6 +67,7 @@
           "villainSeat": { "type": ["string", "null"] },
           "situation": { "enum": ["open", "facing-open", "facing-3bet"] },
           "raiseLabel": { "type": "string", "minLength": 1 },
+          "allinLabel": { "type": "string", "minLength": 1 },
           "isReusedApproximation": { "type": "boolean" },
           "summaryNote": { "type": "string", "minLength": 1 },
           "hands": {
@@ -75,6 +80,7 @@
               "required": ["raise", "call", "fold"],
               "properties": {
                 "raise": { "type": "number", "minimum": 0, "maximum": 100 },
+                "allin": { "type": "number", "minimum": 0, "maximum": 100 },
                 "call": { "type": "number", "minimum": 0, "maximum": 100 },
                 "fold": { "type": "number", "minimum": 0, "maximum": 100 }
               }

@@ -1,10 +1,12 @@
 import type {
+  GameType,
   PreflopDataset,
   Seat,
   Situation,
+  StackDepthBb,
   TableFormat,
 } from '@schema/preflop.types';
-import { AlertTriangle, Info } from 'lucide-react';
+import { AlertTriangle, Info, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   computeRangeSummary,
@@ -16,13 +18,47 @@ import {
 } from '../lib/preflop';
 import { loadSimplifiedView, saveSimplifiedView } from '../lib/storage';
 import { HandDetailSheet } from './HandDetailSheet';
-import { getPreflopRaiseColor, PreflopMatrix } from './PreflopMatrix';
+import {
+  getPreflopAllinColor,
+  getPreflopRaiseColor,
+  PreflopMatrix,
+} from './PreflopMatrix';
 import { SeatSelector } from './SeatSelector';
 
-const DATASET_LOADERS: Record<TableFormat, () => Promise<PreflopDataset>> = {
-  '6max': () => import('../data/preflop/6max.json').then((m) => m.default as PreflopDataset),
-  '9max': () => import('../data/preflop/9max.json').then((m) => m.default as PreflopDataset),
+type DatasetKey =
+  | 'cash-6max-100'
+  | 'cash-9max-100'
+  | 'mtt-6max-40'
+  | 'mtt-9max-40'
+  | 'mtt-6max-20'
+  | 'mtt-9max-20';
+
+const DATASET_LOADERS: Record<DatasetKey, () => Promise<PreflopDataset>> = {
+  'cash-6max-100': () =>
+    import('../data/preflop/cash-6max-100bb.json').then((m) => m.default as PreflopDataset),
+  'cash-9max-100': () =>
+    import('../data/preflop/cash-9max-100bb.json').then((m) => m.default as PreflopDataset),
+  'mtt-6max-40': () =>
+    import('../data/preflop/mtt-6max-40bb.json').then((m) => m.default as PreflopDataset),
+  'mtt-9max-40': () =>
+    import('../data/preflop/mtt-9max-40bb.json').then((m) => m.default as PreflopDataset),
+  'mtt-6max-20': () =>
+    import('../data/preflop/mtt-6max-20bb.json').then((m) => m.default as PreflopDataset),
+  'mtt-9max-20': () =>
+    import('../data/preflop/mtt-9max-20bb.json').then((m) => m.default as PreflopDataset),
 };
+
+function resolveDatasetKey(
+  gameType: GameType,
+  format: TableFormat,
+  mttStackBb: StackDepthBb,
+): DatasetKey {
+  if (gameType === 'cash') {
+    return format === '6max' ? 'cash-6max-100' : 'cash-9max-100';
+  }
+  const stack = mttStackBb === 20 ? 20 : 40;
+  return `mtt-${format}-${stack}` as DatasetKey;
+}
 
 const SITUATIONS: ReadonlyArray<{ id: Situation; label: string }> = [
   { id: 'open', label: 'Open' },
@@ -31,10 +67,15 @@ const SITUATIONS: ReadonlyArray<{ id: Situation; label: string }> = [
 ];
 
 interface PreflopScreenProps {
+  gameType: GameType;
   format: TableFormat;
+  mttStackBb: StackDepthBb;
 }
 
-export function PreflopScreen({ format }: PreflopScreenProps) {
+export function PreflopScreen({ gameType, format, mttStackBb }: PreflopScreenProps) {
+  const stackBb: StackDepthBb = gameType === 'cash' ? 100 : mttStackBb === 20 ? 20 : 40;
+  const datasetKey = resolveDatasetKey(gameType, format, stackBb);
+
   const [dataset, setDataset] = useState<PreflopDataset | null>(null);
   const [situation, setSituation] = useState<Situation>('open');
   const [heroSeat, setHeroSeat] = useState<Seat>(format === '6max' ? 'BTN' : 'LJ');
@@ -44,20 +85,19 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
 
   useEffect(() => {
     let active = true;
-    DATASET_LOADERS[format]().then((loaded) => {
+    DATASET_LOADERS[datasetKey]().then((loaded) => {
       if (active) setDataset(loaded);
     });
     return () => {
       active = false;
     };
-  }, [format]);
+  }, [datasetKey]);
 
   const validHeroSeats = useMemo(
     () => getValidHeroSeats(format, situation),
     [format, situation],
   );
 
-  // Keep hero seat valid when format or situation changes
   useEffect(() => {
     setHeroSeat((current) => {
       const mapped = mapSeatAcrossFormats(current, format);
@@ -71,7 +111,6 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
     [format, heroSeat, situation],
   );
 
-  // Keep villain seat valid whenever hero, format, or situation changes
   useEffect(() => {
     if (situation === 'open') {
       setVillainSeat(null);
@@ -102,7 +141,10 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
   };
 
   const raisePalette = getPreflopRaiseColor(situation);
+  const allinPalette = getPreflopAllinColor();
   const raiseLabel = activeChart?.raiseLabel ?? 'Raise';
+  const allinLabel = activeChart?.allinLabel;
+  const hasAllin = Boolean(allinLabel) || (summary !== null && summary.allinPct > 0);
 
   const spotTitle = useMemo(() => {
     const heroText = getSeatDisplayLabel(heroSeat, format);
@@ -117,26 +159,44 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
   }, [format, heroSeat, situation, villainSeat]);
 
   return (
-    <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
-      {dataset?.isDevPlaceholder && (
-        <div
-          role="status"
-          className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#D8B470] bg-[#FDF7E8] px-3.5 py-2.5 text-xs text-[#593E0A]"
-        >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B12]" aria-hidden="true" />
-          <p>
-            <strong className="font-semibold">Dev placeholder ranges:</strong> these charts are
-            synthetic baselines used to verify the schema and UI while the production preflop range
-            source is being cleared. Rake profile target:{' '}
-            <span className="font-mono-num">{dataset.rakeProfile.label}</span>.
-          </p>
-        </div>
-      )}
+    <main className="w-full px-3 py-4 sm:px-5 lg:px-6 xl:px-8">
+      <div className="mb-4 flex flex-col gap-2">
+        {dataset?.isDevPlaceholder && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-xl border border-[#D8B470] bg-[#FDF7E8] px-3.5 py-2 text-xs text-[#593E0A]"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B12]" aria-hidden="true" />
+            <p>
+              <strong className="font-semibold">Dev placeholder ranges:</strong> synthetic baselines
+              while the production preflop range source is being cleared. Profile:{' '}
+              <span className="font-mono-num">{dataset.rakeProfile.label}</span>.
+            </p>
+          </div>
+        )}
 
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
-        {/* Left column: Seat selector, situation tabs, villain picker, desktop detail card */}
+        {gameType === 'mtt' && (
+          <div
+            role="note"
+            className="flex items-start gap-2.5 rounded-xl border border-[#8DA8CE]/70 bg-[#EBF1FA] px-3.5 py-2 text-xs text-[#24416B]"
+          >
+            <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-[#24416B]" aria-hidden="true" />
+            <p>
+              <strong className="font-semibold">ChipEV tournament baseline ({stackBb}bb, 1bb BBA, 0% rake):</strong>{' '}
+              covers early and mid-stage MTT play. Does not model ICM bubble or final-table payout
+              pressure.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Full-width responsive workbench: 1-col mobile, 2-col lg, 3-col xl */}
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start xl:grid-cols-[340px_minmax(0,1fr)_320px]">
+        {/* Left Rail: Seat selector + Situation + Villain picker */}
         <div className="flex min-w-0 flex-col gap-4">
           <SeatSelector
+            gameType={gameType}
+            stackBb={stackBb}
             format={format}
             heroSeat={heroSeat}
             villainSeat={villainSeat}
@@ -218,20 +278,9 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
               </div>
             )}
           </section>
-
-          <HandDetailSheet
-            hand={selectedHand}
-            frequencies={
-              selectedHand && activeChart ? (activeChart.hands[selectedHand] ?? null) : null
-            }
-            situation={situation}
-            raiseLabel={raiseLabel}
-            spotTitle={spotTitle}
-            onClose={() => setSelectedHand(null)}
-          />
         </div>
 
-        {/* Right column: Summary bar, legend, simplified toggle, and 13x13 matrix */}
+        {/* Center Canvas: Summary bar + 13x13 Matrix */}
         <section aria-label="Preflop range chart" className="flex min-w-0 flex-col gap-3.5">
           {activeChart && summary ? (
             <>
@@ -239,7 +288,7 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h1 className="text-base font-bold text-[#141C18] sm:text-lg">{spotTitle}</h1>
-                    <p className="mt-0.5 max-w-[60ch] text-xs leading-relaxed text-[#4A5A51] sm:text-sm">
+                    <p className="mt-0.5 max-w-[68ch] text-xs leading-relaxed text-[#4A5A51] sm:text-sm">
                       {activeChart.summaryNote}
                     </p>
                   </div>
@@ -267,7 +316,6 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
                   </button>
                 </div>
 
-                {/* Share of hands played + stacked action bar */}
                 <div className="mt-3.5">
                   <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-xs">
                     <span className="font-semibold text-[#141C18]">
@@ -288,6 +336,14 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
                     aria-hidden="true"
                     className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#E3E8E5]"
                   >
+                    {summary.allinPct > 0 && (
+                      <div
+                        style={{
+                          width: `${summary.allinPct}%`,
+                          backgroundColor: allinPalette.bg,
+                        }}
+                      />
+                    )}
                     {summary.raisePct > 0 && (
                       <div
                         style={{
@@ -314,8 +370,21 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
                     )}
                   </div>
 
-                  {/* Always-visible text + color legend */}
                   <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                    {hasAllin && (
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[#141C18]">
+                        <span
+                          aria-hidden="true"
+                          className="h-3 w-3 rounded-xs"
+                          style={{ backgroundColor: allinPalette.bg }}
+                        />
+                        <span>{allinLabel ?? 'All-In'}</span>
+                        <span className="font-mono-num text-[#4A5A51]">
+                          {summary.allinPct.toFixed(1)}%
+                        </span>
+                      </span>
+                    )}
+
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#141C18]">
                       <span
                         aria-hidden="true"
@@ -330,10 +399,7 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
 
                     {situation !== 'open' && (
                       <span className="inline-flex items-center gap-1.5 font-medium text-[#141C18]">
-                        <span
-                          aria-hidden="true"
-                          className="h-3 w-3 rounded-xs bg-[#1B7A47]"
-                        />
+                        <span aria-hidden="true" className="h-3 w-3 rounded-xs bg-[#1B7A47]" />
                         <span>Call</span>
                         <span className="font-mono-num text-[#4A5A51]">
                           {summary.callPct.toFixed(1)}%
@@ -365,23 +431,76 @@ export function PreflopScreen({ format }: PreflopScreenProps) {
                 )}
               </div>
 
-              <PreflopMatrix
-                hands={activeChart.hands}
-                situation={situation}
-                raiseLabel={raiseLabel}
-                isSimplifiedView={isSimplifiedView}
-                selectedHand={selectedHand}
-                onSelectHand={(hand) =>
-                  setSelectedHand((prev) => (prev === hand ? null : hand))
-                }
-              />
+              <div className="mx-auto w-full max-w-[700px]">
+                <PreflopMatrix
+                  hands={activeChart.hands}
+                  situation={situation}
+                  raiseLabel={raiseLabel}
+                  allinLabel={allinLabel}
+                  isSimplifiedView={isSimplifiedView}
+                  selectedHand={selectedHand}
+                  onSelectHand={(hand) =>
+                    setSelectedHand((prev) => (prev === hand ? null : hand))
+                  }
+                />
+              </div>
             </>
           ) : (
             <div className="rounded-xl border border-[#D4DCD5] bg-white p-6 text-sm text-[#4A5A51]">
-              Select a valid seat and opponent to view the preflop range chart.
+              Loading {gameType === 'mtt' ? `MTT ${stackBb}bb` : '100bb Cash'} {format} charts…
             </div>
           )}
         </section>
+
+        {/* Right Rail: Hand Detail Inspector + Game Context */}
+        <div className="flex min-w-0 flex-col gap-4">
+          <HandDetailSheet
+            hand={selectedHand}
+            frequencies={
+              selectedHand && activeChart ? (activeChart.hands[selectedHand] ?? null) : null
+            }
+            situation={situation}
+            raiseLabel={raiseLabel}
+            allinLabel={allinLabel}
+            spotTitle={spotTitle}
+            onClose={() => setSelectedHand(null)}
+          />
+
+          {dataset && (
+            <aside
+              aria-label="Game rules and assumptions"
+              className="hidden rounded-xl border border-[#D4DCD5] bg-white p-4 text-xs text-[#4A5A51] xl:block"
+            >
+              <h2 className="text-sm font-bold text-[#141C18]">Spot assumptions</h2>
+              <dl className="mt-2.5 space-y-2">
+                <div className="flex justify-between gap-2">
+                  <dt>Format</dt>
+                  <dd className="font-mono-num font-semibold text-[#141C18]">
+                    {format === '6max' ? '6-Max' : '9-Max'} {gameType === 'cash' ? 'Cash' : 'MTT'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt>Effective stack</dt>
+                  <dd className="font-mono-num font-semibold text-[#141C18]">{dataset.stackBb}bb</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt>Ante</dt>
+                  <dd className="font-mono-num font-semibold text-[#141C18]">
+                    {dataset.anteBb > 0 ? `${dataset.anteBb}bb BBA` : 'None'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt>Rake</dt>
+                  <dd className="font-mono-num font-semibold text-[#141C18]">
+                    {dataset.rakeProfile.percentage === 0
+                      ? '0% (tournament)'
+                      : `${dataset.rakeProfile.percentage}% (${dataset.rakeProfile.capBb}bb cap)`}
+                  </dd>
+                </div>
+              </dl>
+            </aside>
+          )}
+        </div>
       </div>
     </main>
   );

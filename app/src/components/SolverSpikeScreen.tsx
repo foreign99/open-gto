@@ -56,7 +56,7 @@ export function SolverSpikeScreen() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-3 py-5 sm:px-6 sm:py-6">
+    <main className="w-full px-3 py-5 sm:px-5 lg:px-6 xl:px-8">
       <div className="mb-5">
         <h1 className="text-xl font-bold tracking-tight text-[#141C18] sm:text-2xl">
           Phase 1 Engine Go/No-Go Spike

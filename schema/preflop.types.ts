@@ -1,4 +1,8 @@
+export type GameType = 'cash' | 'mtt';
+
 export type TableFormat = '6max' | '9max';
+
+export type StackDepthBb = 20 | 40 | 60 | 100;
 
 export type Seat6Max = 'UTG' | 'HJ' | 'CO' | 'BTN' | 'SB' | 'BB';
 
@@ -19,6 +23,7 @@ export type Situation = 'open' | 'facing-open' | 'facing-3bet';
 
 export interface HandFrequencies {
   raise: number;
+  allin?: number;
   call: number;
   fold: number;
 }
@@ -27,7 +32,7 @@ export interface RakeProfile {
   label: string;
   percentage: number;
   capBb: number;
-  environment: 'online' | 'live';
+  environment: 'online' | 'live' | 'mtt-chipev';
 }
 
 export interface RangeSourceMetadata {
@@ -43,15 +48,18 @@ export interface PreflopChart {
   villainSeat: Seat | null;
   situation: Situation;
   raiseLabel: string;
+  allinLabel?: string;
   isReusedApproximation: boolean;
   summaryNote: string;
   hands: Record<string, HandFrequencies>;
 }
 
 export interface PreflopDataset {
-  schemaVersion: 1;
+  schemaVersion: 2;
+  gameType: GameType;
   format: TableFormat;
-  stackBb: 100;
+  stackBb: StackDepthBb;
+  anteBb: number;
   rakeProfile: RakeProfile;
   source: RangeSourceMetadata;
   isDevPlaceholder: boolean;
@@ -75,6 +83,8 @@ export const SEATS_9MAX: readonly Seat9Max[] = [
 ];
 
 export const EARLY_SEATS_9MAX: readonly Seat9Max[] = ['UTG', 'UTG+1', 'UTG+2'];
+
+export const MTT_STACK_DEPTHS: readonly StackDepthBb[] = [40, 20];
 
 export function getSeatsForFormat(format: TableFormat): readonly Seat[] {
   return format === '6max' ? SEATS_6MAX : SEATS_9MAX;

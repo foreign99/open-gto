@@ -6,15 +6,18 @@ interface PreflopMatrixProps {
   hands: Record<string, HandFrequencies>;
   situation: Situation;
   raiseLabel: string;
+  allinLabel?: string;
   isSimplifiedView: boolean;
   selectedHand: string | null;
   onSelectHand: (hand: string) => void;
 }
 
+const ALLIN_STYLE = { bg: '#8E1C14', ink: '#FFFFFF' };
+
 const RAISE_COLORS: Record<Situation, { bg: string; ink: string }> = {
   open: { bg: '#E07126', ink: '#1C0C02' },
   'facing-open': { bg: '#C43E1A', ink: '#FFFFFF' },
-  'facing-3bet': { bg: '#8E1C14', ink: '#FFFFFF' },
+  'facing-3bet': { bg: '#C43E1A', ink: '#FFFFFF' },
 };
 
 const CALL_STYLE = { bg: '#1B7A47', ink: '#FFFFFF' };
@@ -24,7 +27,12 @@ export function getPreflopRaiseColor(situation: Situation): { bg: string; ink: s
   return RAISE_COLORS[situation];
 }
 
+export function getPreflopAllinColor(): { bg: string; ink: string } {
+  return ALLIN_STYLE;
+}
+
 function getSolidStyle(action: DominantAction, situation: Situation): { bg: string; ink: string } {
+  if (action === 'allin') return ALLIN_STYLE;
   if (action === 'raise') return RAISE_COLORS[situation];
   if (action === 'call') return CALL_STYLE;
   return FOLD_STYLE;
@@ -40,6 +48,7 @@ export function PreflopMatrix({
   hands,
   situation,
   raiseLabel,
+  allinLabel = 'All-In',
   isSimplifiedView,
   selectedHand,
   onSelectHand,
@@ -57,8 +66,7 @@ export function PreflopMatrix({
     else return;
 
     event.preventDefault();
-    const target = cellRefs.current[nextRow * 13 + nextCol];
-    target?.focus();
+    cellRefs.current[nextRow * 13 + nextCol]?.focus();
   };
 
   return (
@@ -70,18 +78,22 @@ export function PreflopMatrix({
       {RANKS.map((_, row) =>
         RANKS.map((__, col) => {
           const hand = getHandKey(row, col);
-          const freq = hands[hand] ?? { raise: 0, call: 0, fold: 100 };
+          const freq = hands[hand] ?? { raise: 0, allin: 0, call: 0, fold: 100 };
+          const allinPct = freq.allin ?? 0;
           const { dominant, isMixed } = classifyHandStrategy(freq);
           const isSelected = selectedHand === hand;
           const solid = getSolidStyle(dominant, situation);
 
-          const raiseStop = freq.raise;
-          const callStop = freq.raise + freq.call;
-          const detailedBg = `linear-gradient(90deg, ${raisePalette.bg} 0% ${raiseStop}%, ${CALL_STYLE.bg} ${raiseStop}% ${callStop}%, ${FOLD_STYLE.bg} ${callStop}% 100%)`;
+          const allinStop = allinPct;
+          const raiseStop = allinStop + freq.raise;
+          const callStop = raiseStop + freq.call;
+          const detailedBg = `linear-gradient(90deg, ${ALLIN_STYLE.bg} 0% ${allinStop}%, ${raisePalette.bg} ${allinStop}% ${raiseStop}%, ${CALL_STYLE.bg} ${raiseStop}% ${callStop}%, ${FOLD_STYLE.bg} ${callStop}% 100%)`;
 
-          const ariaLabel = `${hand}: ${raiseLabel} ${Math.round(freq.raise)}%, Call ${Math.round(
-            freq.call,
-          )}%, Fold ${Math.round(freq.fold)}%`;
+          const ariaParts = [];
+          if (allinPct > 0) ariaParts.push(`${allinLabel} ${Math.round(allinPct)}%`);
+          ariaParts.push(`${raiseLabel} ${Math.round(freq.raise)}%`);
+          ariaParts.push(`Call ${Math.round(freq.call)}%`);
+          ariaParts.push(`Fold ${Math.round(freq.fold)}%`);
 
           return (
             <button
@@ -91,7 +103,7 @@ export function PreflopMatrix({
               }}
               type="button"
               role="gridcell"
-              aria-label={ariaLabel}
+              aria-label={`${hand}: ${ariaParts.join(', ')}`}
               aria-pressed={isSelected}
               onClick={() => onSelectHand(hand)}
               onKeyDown={(e) => handleKeyDown(e, row, col)}
@@ -121,9 +133,7 @@ export function PreflopMatrix({
                 <span
                   aria-hidden="true"
                   title="Mixed frequency hand — tap for exact split"
-                  style={{
-                    backgroundColor: solid.ink,
-                  }}
+                  style={{ backgroundColor: solid.ink }}
                   className="absolute top-[2px] right-[2px] h-[4px] w-[4px] rounded-full opacity-85 sm:top-[3px] sm:right-[3px] sm:h-[5px] sm:w-[5px]"
                 />
               )}

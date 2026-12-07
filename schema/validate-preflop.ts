@@ -6,6 +6,7 @@ import {
   type PreflopDataset,
   type Seat,
   type Situation,
+  type StackDepthBb,
   type TableFormat,
 } from './preflop.types.ts';
 
@@ -22,6 +23,7 @@ export interface ValidationResult {
 const SUM_TOLERANCE = 0.01;
 const CANONICAL_HAND_SET = new Set<string>(ALL_CANONICAL_HANDS);
 const VALID_SITUATIONS = new Set<Situation>(['open', 'facing-open', 'facing-3bet']);
+const VALID_STACKS = new Set<StackDepthBb>([20, 40, 60, 100]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -42,16 +44,21 @@ function validateHand(
     return;
   }
 
-  const { raise, call, fold } = entry as Partial<HandFrequencies>;
-  if (!isValidPercent(raise) || !isValidPercent(call) || !isValidPercent(fold)) {
+  const { raise, allin = 0, call, fold } = entry as Partial<HandFrequencies>;
+  if (
+    !isValidPercent(raise) ||
+    !isValidPercent(allin) ||
+    !isValidPercent(call) ||
+    !isValidPercent(fold)
+  ) {
     errors.push({
       path,
-      message: `Hand "${handKey}" must have finite raise, call, fold values between 0 and 100`,
+      message: `Hand "${handKey}" must have finite raise, allin, call, fold values between 0 and 100`,
     });
     return;
   }
 
-  const total = raise + call + fold;
+  const total = raise + allin + call + fold;
   if (Math.abs(total - 100) > SUM_TOLERANCE) {
     errors.push({
       path,
@@ -174,8 +181,7 @@ function validateChart(
     return;
   }
 
-  const handKeys = Object.keys(chart.hands);
-  for (const key of handKeys) {
+  for (const key of Object.keys(chart.hands)) {
     if (!CANONICAL_HAND_SET.has(key)) {
       errors.push({
         path: `${chartPath}.hands.${key}`,
@@ -203,8 +209,12 @@ export function validatePreflopDataset(input: unknown): ValidationResult {
   }
 
   const dataset = input as unknown as PreflopDataset;
-  if (dataset.schemaVersion !== 1) {
-    errors.push({ path: 'schemaVersion', message: 'schemaVersion must be 1' });
+  if (dataset.schemaVersion !== 2) {
+    errors.push({ path: 'schemaVersion', message: 'schemaVersion must be 2' });
+  }
+
+  if (dataset.gameType !== 'cash' && dataset.gameType !== 'mtt') {
+    errors.push({ path: 'gameType', message: 'gameType must be "cash" or "mtt"' });
   }
 
   if (dataset.format !== '6max' && dataset.format !== '9max') {
@@ -212,8 +222,12 @@ export function validatePreflopDataset(input: unknown): ValidationResult {
     return { valid: false, errors };
   }
 
-  if (dataset.stackBb !== 100) {
-    errors.push({ path: 'stackBb', message: 'stackBb must be 100' });
+  if (!VALID_STACKS.has(dataset.stackBb)) {
+    errors.push({ path: 'stackBb', message: 'stackBb must be 20, 40, 60, or 100' });
+  }
+
+  if (typeof dataset.anteBb !== 'number' || !Number.isFinite(dataset.anteBb) || dataset.anteBb < 0) {
+    errors.push({ path: 'anteBb', message: 'anteBb must be a non-negative finite number' });
   }
 
   if (typeof dataset.isDevPlaceholder !== 'boolean') {
@@ -222,6 +236,11 @@ export function validatePreflopDataset(input: unknown): ValidationResult {
 
   if (!isRecord(dataset.rakeProfile) || typeof dataset.rakeProfile.label !== 'string') {
     errors.push({ path: 'rakeProfile', message: 'rakeProfile is required with a label' });
+  } else if (dataset.gameType === 'mtt' && dataset.rakeProfile.percentage !== 0) {
+    errors.push({
+      path: 'rakeProfile.percentage',
+      message: 'Tournament (MTT ChipEV) datasets must use 0% rake',
+    });
   }
 
   if (!isRecord(dataset.source) || typeof dataset.source.label !== 'string') {

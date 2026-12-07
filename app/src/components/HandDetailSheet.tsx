@@ -2,13 +2,14 @@ import type { HandFrequencies, Situation } from '@schema/preflop.types';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { describeHandGuidance, getHandTypeDescription } from '../lib/preflop';
-import { getPreflopRaiseColor } from './PreflopMatrix';
+import { getPreflopAllinColor, getPreflopRaiseColor } from './PreflopMatrix';
 
 interface HandDetailSheetProps {
   hand: string | null;
   frequencies: HandFrequencies | null;
   situation: Situation;
   raiseLabel: string;
+  allinLabel?: string;
   spotTitle: string;
   onClose: () => void;
 }
@@ -18,6 +19,7 @@ export function HandDetailSheet({
   frequencies,
   situation,
   raiseLabel,
+  allinLabel,
   spotTitle,
   onClose,
 }: HandDetailSheetProps) {
@@ -31,6 +33,9 @@ export function HandDetailSheet({
   }, [hand, onClose]);
 
   const raisePalette = getPreflopRaiseColor(situation);
+  const allinPalette = getPreflopAllinColor();
+  const allinPct = frequencies?.allin ?? 0;
+  const showAllin = Boolean(allinLabel) || allinPct > 0;
 
   const detailContent =
     hand && frequencies ? (
@@ -57,6 +62,9 @@ export function HandDetailSheet({
           aria-hidden="true"
           className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-[#E3E8E5]"
         >
+          {allinPct > 0 && (
+            <div style={{ width: `${allinPct}%`, backgroundColor: allinPalette.bg }} />
+          )}
           {frequencies.raise > 0 && (
             <div style={{ width: `${frequencies.raise}%`, backgroundColor: raisePalette.bg }} />
           )}
@@ -68,7 +76,23 @@ export function HandDetailSheet({
           )}
         </div>
 
-        <dl className="mt-4 grid grid-cols-3 gap-2">
+        <dl className={`mt-4 grid gap-2 ${showAllin ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          {showAllin && (
+            <div className="rounded-lg border border-[#D4DCD5] bg-[#F8FAF8] p-2.5">
+              <dt className="flex items-center gap-1.5 text-xs font-medium text-[#4A5A51]">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-xs"
+                  style={{ backgroundColor: allinPalette.bg }}
+                />
+                {allinLabel ?? 'All-In'}
+              </dt>
+              <dd className="mt-1 font-mono-num text-lg font-bold text-[#141C18]">
+                {Math.round(allinPct)}%
+              </dd>
+            </div>
+          )}
+
           <div className="rounded-lg border border-[#D4DCD5] bg-[#F8FAF8] p-2.5">
             <dt className="flex items-center gap-1.5 text-xs font-medium text-[#4A5A51]">
               <span
@@ -105,36 +129,34 @@ export function HandDetailSheet({
         </dl>
 
         <p className="mt-3.5 text-sm leading-relaxed text-[#141C18]">
-          {describeHandGuidance(hand, frequencies, raiseLabel)}
+          {describeHandGuidance(hand, frequencies, raiseLabel, allinLabel)}
         </p>
       </div>
     ) : (
       <div className="text-sm text-[#4A5A51]">
         <p className="font-semibold text-[#141C18]">Tap any hand in the grid</p>
         <p className="mt-1 text-xs leading-relaxed">
-          Inspect exact raise, call, and fold percentages along with combo counts and a plain-English
-          beginner baseline.
+          Inspect exact raise, shove, call, and fold percentages along with combo counts and a
+          plain-English beginner baseline.
         </p>
       </div>
     );
 
   return (
     <>
-      {/* Desktop inline detail panel */}
       <aside
         aria-label="Selected hand frequencies"
-        className="hidden rounded-xl border border-[#D4DCD5] bg-white p-4 lg:block"
+        className="hidden rounded-xl border border-[#D4DCD5] bg-white p-4 xl:block"
       >
         {detailContent}
       </aside>
 
-      {/* Mobile bottom sheet */}
       {hand && frequencies && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`${hand} strategy details`}
-          className="fixed inset-0 z-50 flex items-end bg-[#141C18]/45 lg:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-[#141C18]/45 xl:hidden"
           onClick={onClose}
         >
           <div

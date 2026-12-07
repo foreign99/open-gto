@@ -1,18 +1,20 @@
-# Preflop Range Source & Rake Profiles (Phase 1 Status)
+# Preflop Range Source, Rake & Ante Profiles
 
 > **Status: OPEN BLOCKER FOR PRODUCTION PREFLOP DATA**
-> Production 6-max and 9-max preflop charts require a legally cleared source (own solves or written redistribution permission) before shipping. All JSON charts currently in `app/src/data/preflop/` are marked `"isDevPlaceholder": true` and exist solely to validate the schema, build pipeline, and UI.
+> Production 6-max and 9-max preflop charts (both Cash and MTT) require a legally cleared source (own solves or written redistribution permission) before shipping. All JSON charts currently in `app/src/data/preflop/` are marked `"isDevPlaceholder": true` and exist solely to validate schema v2, the build gate, and UI flows.
 
-## Planned Rake Profiles
+## Planned Rake & Ante Profiles
 
-| Format | Environment | Rake Profile (Target) | Notes |
-| --- | --- | --- | --- |
-| 6-Max (100bb) | Online low-stakes cash | 5% rake, 3bb cap (e.g., NL50–NL100 online baseline) | State exact assumption in app header/method page once final ranges are cleared |
-| 9-Max (100bb) | Live low-stakes cash | 10% rake, $5–$6 cap (~2.5bb–3bb at $1/$2 or $1/$3) | Reused post-LJ spots labeled as approximations due to early-seat card removal |
+| Game | Format | Stack | Rake Profile | Ante | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **Cash** | 6-Max | 100bb | 5% rake, 3bb cap (online low-stakes baseline) | None | Standard online cash ring |
+| **Cash** | 9-Max | 100bb | 10% rake, 3bb cap (~$5–$6 at $1/$2–$1/$3 live) | None | Post-LJ spots labeled as approximations |
+| **Tournament (MTT ChipEV)** | 6-Max | 40bb, 20bb | 0% rake | 1bb Big Blind Ante | ChipEV baseline only (no ICM bubble adjustment); 20bb includes `allin` shove/reshove frequencies |
+| **Tournament (MTT ChipEV)** | 9-Max | 40bb, 20bb | 0% rake | 1bb Big Blind Ante | ChipEV baseline only; 9-seat ring with early-seat tint (`UTG`, `UTG+1`, `UTG+2`) |
 
 ## 9-Max Seat Mapping Standard
 
-Open GTO uses the full 9-seat ring for 9-Max:
+Open GTO uses the full 9-seat ring for 9-Max in both Cash and Tournament modes:
 
 1. `UTG` (early — distinct tint)
 2. `UTG+1` (early — distinct tint)

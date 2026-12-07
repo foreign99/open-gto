@@ -1,12 +1,16 @@
 import {
   getSeatsForFormat,
+  type GameType,
   type Seat,
   type Situation,
+  type StackDepthBb,
   type TableFormat,
 } from '@schema/preflop.types';
 import { getSeatDisplayLabel, getSeatMetadata } from '../lib/preflop';
 
 interface SeatSelectorProps {
+  gameType: GameType;
+  stackBb: StackDepthBb;
   format: TableFormat;
   heroSeat: Seat;
   villainSeat: Seat | null;
@@ -42,6 +46,8 @@ const COORDS_9MAX: Record<string, SeatCoord> = {
 };
 
 export function SeatSelector({
+  gameType,
+  stackBb,
   format,
   heroSeat,
   villainSeat,
@@ -156,7 +162,7 @@ export function SeatSelector({
             fontSize="12"
             fontWeight="600"
           >
-            {format === '6max' ? '6-Max Cash' : '9-Max Cash'}
+            {format === '6max' ? '6-Max' : '9-Max'} {gameType === 'cash' ? 'Cash' : 'MTT ChipEV'}
           </text>
           <text
             x="190"
@@ -166,7 +172,7 @@ export function SeatSelector({
             fontSize="10.5"
             fontFamily="IBM Plex Mono, monospace"
           >
-            100bb effective
+            {stackBb}bb{gameType === 'mtt' ? ' · 1bb BBA' : ' effective'}
           </text>
         </svg>
 
