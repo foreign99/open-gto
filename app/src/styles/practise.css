@@ -1,0 +1,160 @@
+/* Practise screen. Tokens only; class names are prefixed so they cannot clash. */
+
+/* Four-colour deck: the suit is also a symbol and is named, so colour is never the only cue. */
+.drill-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 4.5rem;
+  height: 6.25rem;
+  border-radius: 0.625rem;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  line-height: 1;
+}
+.drill-card-rank {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.drill-card-suit {
+  font-size: 2.25rem;
+}
+.drill-card[data-suit='s'] {
+  color: var(--ink-primary);
+}
+.drill-card[data-suit='h'] {
+  color: var(--action-raise-mid);
+}
+.drill-card[data-suit='d'] {
+  color: var(--brand-primary);
+}
+.drill-card[data-suit='c'] {
+  color: var(--warn-ink);
+}
+
+/* Grade badges: a word, never colour alone. */
+.practise-grade {
+  display: inline-block;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.practise-grade[data-grade='best'] {
+  background: var(--action-call);
+  color: var(--action-call-ink);
+}
+.practise-grade[data-grade='fine'] {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+.practise-grade[data-grade='rarely'] {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-color: var(--warn-border);
+}
+.practise-grade[data-grade='mistake'] {
+  background: var(--action-raise-over);
+  color: var(--action-raise-over-ink);
+}
+
+/* Option pills (radio inputs) on the setup screen. */
+.practise-option {
+  display: inline-flex;
+  min-height: 3rem;
+  min-width: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  padding: 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+input:checked + .practise-option {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-ink);
+}
+input:focus-visible + .practise-option {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+input:disabled + .practise-option {
+  color: var(--ink-faint);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* Answer buttons. */
+.practise-answer {
+  display: flex;
+  min-height: 5rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 1rem;
+  border: 2px solid var(--border-strong);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.practise-answer[data-kind='raise'] {
+  background: var(--action-raise-mid);
+  border-color: var(--action-raise-mid);
+  color: var(--action-raise-mid-ink);
+}
+.practise-answer[data-kind='fold'] {
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+}
+.practise-answer:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.practise-key {
+  border-radius: 0.375rem;
+  border: 1px solid currentColor;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.practise-bar {
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-hairline);
+}
+.practise-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--brand-primary);
+}
+
+/* Short reveal. Never blocks input: it is only a fade, and the buttons work from frame one. */
+@media (prefers-reduced-motion: no-preference) {
+  .practise-reveal {
+    animation: practise-reveal 160ms ease-out;
+  }
+}
+@keyframes practise-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
