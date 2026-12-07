@@ -1,0 +1,121 @@
+/* Landing page only. Custom properties are prefixed --landing-. */
+.landing-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* Static dot texture, faded toward the edges. Never carries information. */
+.landing-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--border-hairline) 1px, transparent 1px);
+  background-size: 10px 10px;
+  mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 20%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 20%, transparent 85%);
+}
+
+.landing-hero > * {
+  position: relative;
+}
+
+.landing-grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 1px;
+}
+
+.landing-grid-skeleton {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--bg-raised);
+}
+
+.landing-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.landing-cell[aria-pressed='true'] {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: -2px;
+  position: relative;
+  z-index: 1;
+}
+
+.landing-cell:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  position: relative;
+  z-index: 2;
+}
+
+.landing-ruled {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-hairline);
+  border-left: 1px solid var(--border-hairline);
+}
+
+.landing-cell-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+@media (min-width: 768px) {
+  .landing-ruled {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .landing-span-wide {
+    grid-column: span 7;
+  }
+  .landing-span-narrow {
+    grid-column: span 5;
+  }
+}
+
+.landing-footer {
+  position: relative;
+  overflow: hidden;
+  padding-top: 40px;
+  /* Room for the fixed bottom bar on phones. */
+  padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+  .landing-footer {
+    padding-bottom: 0;
+  }
+}
+
+.landing-wordmark {
+  margin-top: 24px;
+  margin-bottom: -0.2em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  font-weight: 700;
+  font-size: clamp(3.4rem, 17vw, 14rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--ink-primary);
+  opacity: 0.08;
+}
