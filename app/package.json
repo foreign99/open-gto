@@ -1,0 +1,37 @@
+{
+  "name": "open-gto-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "description": "Free, open-source, browser-only beginner GTO poker trainer (6-max & 9-max, 100bb cash).",
+  "scripts": {
+    "validate:ranges": "node scripts/validate-ranges.mjs",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "dev": "npm run validate:ranges && vite",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "npm run validate:ranges",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3"
+  }
+}

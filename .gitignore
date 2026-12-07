@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+app/node_modules/
+
+# Build outputs
+app/dist/
+app/src/wasm/pkg/
+target/
+solver-wasm/target/
+solver-wasm/pkg/
+batch/target/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local env & editors
+.env
+.env.local
+.vscode/*
+!.vscode/extensions.json

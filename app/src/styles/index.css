@@ -1,0 +1,68 @@
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F3F5F2;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EAEFEA;
+  --border-hairline: #D4DCD5;
+  --ink-primary: #141C18;
+  --ink-muted: #4A5A51;
+
+  /* Felt table signature tokens */
+  --felt-surface: #174B38;
+  --felt-rail: #23302A;
+  --felt-ring: rgba(243, 245, 242, 0.22);
+
+  /* Semantic poker action palette (WCAG AA+ paired inks) */
+  --action-fold: #E3E8E5;
+  --action-fold-ink: #3C4B44;
+  --action-call: #1B7A47;
+  --action-call-ink: #FFFFFF;
+  --action-raise-small: #F2A359;
+  --action-raise-small-ink: #261304;
+  --action-raise-mid: #DE6F26;
+  --action-raise-mid-ink: #1C0C02;
+  --action-raise-big: #C43E1A;
+  --action-raise-big-ink: #FFFFFF;
+  --action-raise-over: #8E1C14;
+  --action-raise-over-ink: #FFFFFF;
+
+  /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint */
+  --early-seat-bg: #EBF1FA;
+  --early-seat-border: #8DA8CE;
+  --early-seat-ink: #24416B;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  .font-mono-num {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #174B38;
+  outline-offset: 2px;
+}
+
+/* Hide scrollbars cleanly on horizontal mobile seat strip while keeping touch scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

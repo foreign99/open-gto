@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/foreign99/open-gto/schema/preflop.schema.json",
+  "title": "Open GTO Preflop Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "format",
+    "stackBb",
+    "rakeProfile",
+    "source",
+    "isDevPlaceholder",
+    "charts"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "format": { "enum": ["6max", "9max"] },
+    "stackBb": { "const": 100 },
+    "isDevPlaceholder": { "type": "boolean" },
+    "rakeProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "percentage", "capBb", "environment"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "percentage": { "type": "number", "minimum": 0, "maximum": 20 },
+        "capBb": { "type": "number", "minimum": 0, "maximum": 20 },
+        "environment": { "enum": ["online", "live"] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "label", "clearedDate"],
+      "properties": {
+        "status": { "enum": ["dev-placeholder", "cleared"] },
+        "label": { "type": "string", "minLength": 1 },
+        "clearedDate": { "type": ["string", "null"] }
+      }
+    },
+    "charts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "format",
+          "heroSeat",
+          "villainSeat",
+          "situation",
+          "raiseLabel",
+          "isReusedApproximation",
+          "summaryNote",
+          "hands"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "format": { "enum": ["6max", "9max"] },
+          "heroSeat": { "type": "string" },
+          "villainSeat": { "type": ["string", "null"] },
+          "situation": { "enum": ["open", "facing-open", "facing-3bet"] },
+          "raiseLabel": { "type": "string", "minLength": 1 },
+          "isReusedApproximation": { "type": "boolean" },
+          "summaryNote": { "type": "string", "minLength": 1 },
+          "hands": {
+            "type": "object",
+            "minProperties": 169,
+            "maxProperties": 169,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["raise", "call", "fold"],
+              "properties": {
+                "raise": { "type": "number", "minimum": 0, "maximum": 100 },
+                "call": { "type": "number", "minimum": 0, "maximum": 100 },
+                "fold": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
