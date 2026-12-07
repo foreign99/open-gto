@@ -1,0 +1,40 @@
+/* Explore screen only. Custom properties are prefixed with the screen name. */
+:root {
+  /* A fold fill that stays visible on the dark surfaces (the shared fold fill is nearly
+     the same shade as the page). Ink on it is 6:1 or better. */
+  --explore-fold-bg: #475569;
+  --explore-fold-ink: #f1f5f9;
+}
+
+/* Grid cell sizing: square cells on phones, fixed height on wide screens. */
+.explore-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 24px;
+}
+
+@media (min-width: 1024px) {
+  .explore-cell {
+    aspect-ratio: auto;
+    height: 42px;
+  }
+}
+
+.explore-cell-selected {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 1px;
+  z-index: 10;
+}
+
+.explore-cell:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  z-index: 20;
+}
+
+/* Suit colours for the card picker (four-colour deck), all 4.5:1 or better on the dark surfaces. */
+:root {
+  --explore-suit-heart: #f87171;
+  --explore-suit-diamond: #7dd3fc;
+  --explore-suit-club: #4ade80;
+}
