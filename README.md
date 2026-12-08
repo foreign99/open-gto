@@ -1,8 +1,10 @@
-# Open GTO
+# GTO Libre
 
-A free poker study tool that runs in your browser. It is for people who know the rules of No-Limit Hold'em, play micro-stakes online or home games, and have never used a solver. A solver is a program that works out how often each action should be used in a spot. Open GTO shows the results in plain words.
+*Find the equilibrium. Take the edge.*
 
-> **Study tool notice:** Open GTO is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
+A free poker study tool that runs in your browser. It is for people who know the rules of No-Limit Hold'em, play micro-stakes online or home games, and have never used a solver. A solver is a program that works out how often each action should be used in a spot. GTO Libre shows the results in plain words. (The repository and its storage keys still carry the earlier working name, Open GTO.)
+
+> **Study tool notice:** GTO Libre is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
 
 > **Placeholder charts:** the opening charts in this repository are placeholders. They are rough stand-ins made by a script, not real strategy, and must not be studied from. They will be replaced when the solver work is finished (see "Where the charts come from"). A production build refuses to run the drill on placeholders. The development server runs it so the screens can be built and tested.
 
@@ -12,14 +14,16 @@ Three modes, designed for phones first, plus a page about how the answers are ma
 
 | Mode | What it does |
 | --- | --- |
-| Learn | Opening charts for a six-player cash game with 100 big blind stacks. Pick a seat and a raise size, read the 13 by 13 grid, and tap a hand for a short explanation. |
-| Practise | A raise-or-fold drill on those charts. Sessions of about 20 hands, three kinds of grade (best, fine, mistake, with "rarely right" between fine and mistake), a list of hands to review, and accuracy per seat. Progress is stored in your browser only. |
+| Learn | Opening charts for six-player and nine-player cash games with 100 big blind stacks. Pick a table size, a seat on the table and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. |
+| Practise | A raise-or-fold drill on those charts, at either table size. Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, three kinds of grade (best, fine, mistake, with "rarely right" between fine and mistake), a list of hands to review, and accuracy per seat, kept apart for each table size. Progress is stored in your browser only. |
 | Explore | The postflop explorer, shown as a preview. It walks through a few solved spots on the flop, turn and river. Its starting hands were rough estimates, so treat it as a demonstration. |
 | About the solver | How the answers are computed, what the model assumes, where it is weak, and the engine benchmark. |
 
-Included: 6-max, 100 big blind cash opening charts for five seats (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds; the small blind raises half a big blind more). The big blind has no opening chart.
+Included: 100 big blind cash opening charts for six-player tables (UTG, HJ, CO, BTN, SB) and nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB), at three raise sizes (2, 2.5 and 3 big blinds; the small blind raises half a big blind more). The big blind has no opening chart. The app shows whichever raise sizes the data holds for a seat.
 
-Not included: 9-max and tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters and no "EV loss" figures (the data holds frequencies, not values).
+The release waits for solved charts at both table sizes. The nine-player placeholder file holds one raise size only.
+
+Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters and no "EV loss" figures (the data holds frequencies, not values).
 
 ## Where the charts come from
 
@@ -73,7 +77,7 @@ Without them the build or the solver and Explore screens will fail. Both are ign
 
 The name is set in one place, so a rename is a short list of edits. Change these:
 
-1. `PRODUCT_NAME` (and, if the repository moves, `SOURCE_URL`) in `app/src/lib/brand.ts`. Every screen, the footer, the page header and the large wordmark read from it.
+1. `PRODUCT_NAME` (and, if the repository moves, `SOURCE_URL`) in `app/src/lib/brand.ts`. Every screen, the footer and the page header read from it. The tagline is `TAGLINE` in the same file. The logo is drawn in `app/src/shell/BrandMark.tsx` and again, with fixed colours, in `app/public/favicon.svg`.
 2. The title and description in `app/index.html`. A page head cannot import code, so the name is written out there. A unit test (`app/tests/brand.test.ts`) fails if the title or description no longer contains `PRODUCT_NAME`.
 3. The package names: `name` in `app/package.json` and `app/package-lock.json`.
 4. This README, `NOTICE`, and the files in `docs/`.
@@ -82,7 +86,7 @@ Leave `STORAGE_PREFIX` alone unless you must change it. It starts every browser 
 
 ## Licence and credits
 
-Open GTO is free software under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](./LICENSE) for the full text. Any changes to the solver, including over a network, must be published under the same licence.
+GTO Libre is free software under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](./LICENSE) for the full text. Any changes to the solver, including over a network, must be published under the same licence.
 
 Built on, and thanks to:
 
