@@ -61,11 +61,11 @@ async function playSession(page: Page, chart: Map<string, number>): Promise<Play
     const grade = ((await page.locator('[data-grade]').first().textContent()) ?? '').trim() as GradeName;
     expect(GRADES).toContain(grade);
     const sentence = (await page.getByText(/^The computed strategy /).first().textContent()) ?? '';
-    const shownRaise = parseRevealPercent(sentence);
+    const { value: shownRaise, tolerance } = parseRevealPercent(sentence);
     expect(Math.abs(shownRaise - raisePct), `${hand} reveal vs Learn chart`).toBeLessThanOrEqual(1);
 
     const chosenShown = answer === 'raise' ? shownRaise : 100 - shownRaise;
-    expect(gradesPossibleFor(chosenShown), `${hand} ${answer} at ${chosenShown}% shown ${grade}`).toContain(grade);
+    expect(gradesPossibleFor(chosenShown, tolerance), `${hand} ${answer} at ${chosenShown}% shown ${grade}`).toContain(grade);
     played.push({ retry, hand, answer, grade, shownPercent: chosenShown });
 
     await page.keyboard.press('Space');
@@ -89,6 +89,20 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
   await page.getByRole('button', { name: 'Start a 20 hand session' }).click();
   await expect(page.getByText('1 of 20')).toBeVisible();
   await expect(raiseButton(page)).toBeFocused();
+  await expect(page.getByText('Progress will not be saved in this browser.')).toHaveCount(0);
+
+  // Keys do nothing while a dialog is open: the question stays unanswered.
+  await page.getByRole('button', { name: 'Quick guide' }).click();
+  await expect(page.getByRole('dialog', { name: 'Quick guide' })).toBeVisible();
+  await page.keyboard.press('r');
+  await page.keyboard.press('f');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Quick guide' })).toBeHidden();
+  await expect(page.getByText('1 of 20')).toBeVisible();
+  await expect(raiseButton(page)).toBeVisible();
+  await expect(nextButton(page)).toHaveCount(0);
+  await raiseButton(page).focus(); // closing the guide returns focus to its opener
 
   const played = await playSession(page, chart);
   await expect(finished(page)).toBeVisible();
@@ -101,7 +115,11 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
   expect(missed.length).toBeGreaterThan(0);
 
   // Every miss comes back as a second look, and the end screen counts first attempts only.
-  expect(retries.map((p) => p.hand).sort()).toEqual(missed.map((p) => p.hand).sort());
+  // (A miss on the very last card of the session is not asked again.)
+  const lastPlayed = played[played.length - 1];
+  const lastIsFirstMiss = !lastPlayed.retry && !isCorrect(lastPlayed.grade);
+  const expectedRetries = lastIsFirstMiss ? missed.slice(0, -1) : missed;
+  expect(retries.map((p) => p.hand).sort()).toEqual(expectedRetries.map((p) => p.hand).sort());
   await expect(page.getByText(`You got ${right} of ${first.length} right the first time.`)).toBeVisible();
   const review = page.locator('section[aria-labelledby="practise-missed"] > ul > li');
   await expect(review).toHaveCount(missed.length);

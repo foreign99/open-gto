@@ -21,8 +21,11 @@ export function gradeFor(p: number): GradeName {
  * The reveal shows a percentage rounded to a whole number, so a hand at 4.6% reads "5%" but
  * is graded a mistake. Any grade the rule gives for a value that rounds to `shown` is accepted.
  */
-export function gradesPossibleFor(shown: number): GradeName[] {
-  const grades = new Set<GradeName>([gradeFor(Math.max(0, shown - 0.5)), gradeFor(Math.min(100, shown + 0.4999))]);
+export function gradesPossibleFor(shown: number, tolerance = 0.5): GradeName[] {
+  const grades = new Set<GradeName>([
+    gradeFor(Math.max(0, shown - tolerance)),
+    gradeFor(Math.min(100, shown + tolerance - 0.0001)),
+  ]);
   return [...grades];
 }
 
@@ -60,9 +63,13 @@ export async function readLearnChart(page: Page): Promise<Map<string, number>> {
   return chart;
 }
 
-/** The frequency in brackets in "The computed strategy raises this hand about 3 times in 10 (30%)." */
-export function parseRevealPercent(text: string): number {
-  const match = /\((\d+)%\)/.exec(text);
+/**
+ * The frequency in brackets in "The computed strategy raises this hand about one time in
+ * four (25%)." Near a threshold it has one decimal place, such as "(24.9%)". `tolerance` is
+ * how far the true value can be from the shown one (half a unit of the last digit).
+ */
+export function parseRevealPercent(text: string): { value: number; tolerance: number } {
+  const match = /\((\d+(?:\.(\d))?)%\)/.exec(text);
   if (!match) throw new Error(`No percentage in "${text}"`);
-  return Number(match[1]);
+  return { value: Number(match[1]), tolerance: match[2] === undefined ? 0.5 : 0.05 };
 }
