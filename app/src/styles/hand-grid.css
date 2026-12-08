@@ -86,6 +86,20 @@
     scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Opening chart cells fill in a wave from AA down to 22: each cell starts a step after the
+   diagonal before it (--cell-wave, set by HandGrid), when the chart first draws and whenever
+   it changes. Hover and press stay instant. The list follows the transition above. */
+.hand-grid-cell.open-cell {
+  --wave-delay: calc(var(--cell-wave, 0) * 16ms);
+  transition-delay: var(--wave-delay), 0s, var(--wave-delay), var(--wave-delay), 0s, 0s;
+}
+
+@starting-style {
+  .hand-grid-cell.open-cell {
+    --cell-raise: 0%;
+  }
+}
+
 /* White names stay sharp where they cross from red into the dark part of a mixed cell. */
 .hand-grid-cell.open-cell:not(.open-cell-fold) {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
