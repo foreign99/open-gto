@@ -1,4 +1,4 @@
-import { ISSUES_URL, SOURCE_REPO_URL } from './about/format';
+import { ISSUES_URL, SOURCE_URL } from '../lib/brand';
 import { LINK_CLASS } from './about/AboutSection';
 import { routeHref } from '../shell/routes';
 
@@ -13,7 +13,7 @@ export function Footer() {
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-0">
           <li className="flex min-h-10 items-center">Licensed under AGPL-3.0</li>
           <li>
-            <a href={SOURCE_REPO_URL} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
               Source on GitHub
             </a>
           </li>

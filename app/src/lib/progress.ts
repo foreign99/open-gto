@@ -1,3 +1,4 @@
+import { STORAGE_PREFIX } from './brand';
 import { ALL_CANONICAL_HANDS, OPEN_SIZES_BB, type Seat6Max } from '@schema/preflop.types';
 import {
   DRILL_SEATS,
@@ -17,8 +18,8 @@ export { emptyGradeCounts, type GradeCounts };
  * reads as 0.
  */
 export const PROGRESS_VERSION = 1;
-export const PROGRESS_STORAGE_KEY = 'opengto.progress.v1';
-export const SETUP_STORAGE_KEY = 'opengto.drillSetup.v1';
+export const PROGRESS_STORAGE_KEY = `${STORAGE_PREFIX}.progress.v1`;
+export const SETUP_STORAGE_KEY = `${STORAGE_PREFIX}.drillSetup.v1`;
 /** The review list keeps this many hands, most recent first. */
 export const REVIEW_LIMIT = 50;
 /**

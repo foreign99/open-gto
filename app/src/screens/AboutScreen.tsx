@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/AboutSection';
 import { ChartsSection } from '../components/about/ChartsSection';
 import { PostflopFigures } from '../components/about/PostflopFigures';
-import { ENGINE_REPO_URL, ISSUES_URL, SOURCE_REPO_URL } from '../components/about/format';
+import { ENGINE_REPO_URL } from '../components/about/format';
+import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 import { routeHref } from '../shell/routes';
@@ -40,7 +41,7 @@ export function AboutScreen() {
     <main className="mx-auto w-full max-w-3xl px-4 pb-6 pt-6 sm:px-6">
       <h1 className="text-3xl font-bold tracking-tight">About the solver</h1>
       <p className="mt-2 text-base text-[var(--ink-muted)]">
-        How the answers in Open GTO are computed, and where they are weak.
+        How the answers in {PRODUCT_NAME} are computed, and where they are weak.
       </p>
 
       <div className="mt-6">
@@ -51,9 +52,9 @@ export function AboutScreen() {
             charts show.
           </p>
           <p>
-            Open GTO runs a solver for you ahead of time and shows the result. Learn lets you read
-            the opening charts, Practise quizzes you on them, and Explore lets you look at a few
-            postflop spots.
+            {PRODUCT_NAME} runs a solver for you ahead of time and shows the result. Learn lets you
+            read the opening charts, Practise quizzes you on them, and Explore lets you look at a
+            few postflop spots.
           </p>
         </AboutSection>
 
@@ -122,14 +123,14 @@ export function AboutScreen() {
 
         <AboutSection id="about-licence" title="Licence and credits">
           <p>
-            Open GTO is free and licensed under AGPL-3.0. It is built on{' '}
+            {PRODUCT_NAME} is free and licensed under AGPL-3.0. It is built on{' '}
             <strong className="text-[var(--ink-primary)]">postflop-solver</strong> by Wataru
             Inariba and{' '}
             <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
             Nordbye, both also AGPL.
           </p>
           <p>
-            The code is on <ExternalLink href={SOURCE_REPO_URL}>GitHub</ExternalLink>. To report a
+            The code is on <ExternalLink href={SOURCE_URL}>GitHub</ExternalLink>. To report a
             mistake or suggest a change, use the{' '}
             <ExternalLink href={ISSUES_URL}>issues page</ExternalLink>.
           </p>
@@ -137,8 +138,8 @@ export function AboutScreen() {
 
         <AboutSection id="about-study" title="Study tool only">
           <p>
-            Open GTO is for study away from the table. Do not use it during live or online play.
-            It has no hand importers, no tools that read your screen and no overlays, and none will be added.
+            {PRODUCT_NAME} is for study away from the table. Do not use it during live or online
+            play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
           </p>
           <p>
             <a href={routeHref('/learn')} className={LINK_CLASS}>
