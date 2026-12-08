@@ -37,7 +37,7 @@ export function OpeningPreview() {
   return (
     <section
       aria-labelledby="landing-chart-title"
-      className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 sm:p-5"
+      className="-mx-4 border-y border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:p-5"
     >
       <h2 id="landing-chart-title" className="text-base font-semibold">
         Button, everyone folded to you
@@ -45,7 +45,7 @@ export function OpeningPreview() {
       <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
         What to do with each starting hand when you raise to 2.5 big blinds.
       </p>
-      <div className="mt-3 rounded-lg border border-[var(--matrix-tray-border)] bg-[var(--matrix-tray)] p-1.5">
+      <div className="mt-3 rounded-lg border border-[var(--matrix-tray-border)] bg-[var(--matrix-tray)] p-1 -mx-3 sm:mx-0 sm:p-1.5">
         {chart ? (
           <HandGrid
             chart={chart}

@@ -14,7 +14,7 @@ export function LandingScreen({ onOpenGuide }: LandingScreenProps) {
   return (
     <main>
       <div className="landing-hero">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:items-center md:gap-12 md:py-16">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 md:py-16">
           <div>
             <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
               Learn which hands to play, then practise until it sticks.

@@ -56,13 +56,11 @@ export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onC
             {missed.map(({ card, answer, grade, bestAnswer, retryGrade }) => (
               <li
                 key={card.id}
-                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5"
+                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="scale-75 origin-left" style={{ width: '9.5rem' }}>
-                    <HandCards faces={card.faces} />
-                  </div>
-                  <div>
+                  <HandCards faces={card.faces} compact />
+                  <div className="min-w-0">
                     <p className="text-base font-semibold">
                       <span className="font-mono-num">{card.hand}</span> from {seatName(card.seat)}
                     </p>

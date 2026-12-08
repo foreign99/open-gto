@@ -12,7 +12,7 @@ interface ViewControlsProps {
 }
 
 function tabClass(active: boolean): string {
-  return `focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
+  return `focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
     active
       ? 'bg-[var(--brand-primary)] text-[var(--brand-ink)]'
       : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -56,7 +56,7 @@ export function ViewControls({
 
       {viewTab === 'grid' && (
         <>
-          <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]">
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]">
             <input
               type="checkbox"
               checked={showGuides}
@@ -70,7 +70,7 @@ export function ViewControls({
             role="switch"
             aria-checked={isSimplified}
             onClick={onToggleSimplified}
-            className="focus-ring inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]"
+            className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]"
           >
             <span>Simplified colours</span>
             <span

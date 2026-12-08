@@ -118,7 +118,7 @@ export function SolverSpikeScreen() {
         className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3"
       >
         <div className="flex flex-wrap items-center gap-4">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--ink-primary)]">
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--ink-primary)]">
             <input
               type="checkbox"
               checked={preferMultiThread}
@@ -129,7 +129,7 @@ export function SolverSpikeScreen() {
             <span>Use WASM threads (auto falls back to single-thread)</span>
           </label>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--ink-primary)]">
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--ink-primary)]">
             <input
               type="checkbox"
               checked={use16Bit}
@@ -145,7 +145,7 @@ export function SolverSpikeScreen() {
           <button
             type="button"
             onClick={spike.cancelSolve}
-            className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[var(--warn-border)] bg-[var(--warn-bg)] px-3 py-2 text-sm font-semibold text-[var(--warn-ink)] hover:bg-[var(--bg-raised)]"
+            className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--warn-border)] bg-[var(--warn-bg)] px-3 py-2 text-sm font-semibold text-[var(--warn-ink)] hover:bg-[var(--bg-raised)]"
           >
             <Square className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Cancel solve</span>
@@ -192,7 +192,7 @@ export function SolverSpikeScreen() {
               type="button"
               disabled={isSolving}
               onClick={() => handleRun(spot)}
-              className="focus-ring mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] transition-colors hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="focus-ring mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--brand-ink)] transition-colors hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Play className="h-4 w-4" aria-hidden="true" />
               <span>Run {spot.street} benchmark</span>

@@ -53,6 +53,16 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   { text: '--matrix-oor-ink', surfaces: ['--matrix-oor-bg'] },
   { text: '--warn-ink', surfaces: ['--warn-bg'] },
   { text: '--early-seat-ink', surfaces: ['--early-seat-bg'] },
+  // Card suits sit on the card face (--bg-raised, part of SURFACES) and in the Explore card picker.
+  { text: '--suit-spade', surfaces: [...SURFACES, '--bg-subtle'] },
+  { text: '--suit-heart', surfaces: [...SURFACES, '--bg-subtle'] },
+  { text: '--suit-diamond', surfaces: [...SURFACES, '--bg-subtle'] },
+  { text: '--suit-club', surfaces: [...SURFACES, '--bg-subtle'] },
+  // Real pairings found in the screens: selected spot (muted on brand-soft), grade badge text,
+  // fold label on the shared fold fill, dimmed Explore cells.
+  { text: '--ink-muted', surfaces: ['--brand-soft', '--warn-bg'] },
+  { text: '--ink-primary', surfaces: ['--action-fold'] },
+  { text: '--ink-faint', surfaces: ['--matrix-tray'] },
 ];
 
 /** Fill and the ink printed on it. */
@@ -64,6 +74,11 @@ const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
   ['--action-raise-mid', '--action-raise-mid-ink'],
   ['--action-raise-big', '--action-raise-big-ink'],
   ['--action-raise-over', '--action-raise-over-ink'],
+];
+
+/** Non-text edges that must be visible (3:1, WCAG 1.4.11) against the surfaces a cell sits on. */
+const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string[] }> = [
+  { edge: '--cell-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
 ];
 
 describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
@@ -105,6 +120,14 @@ describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
     it(`${ink} on ${fill}`, () => {
       expect(contrastRatio(colour(ink), colour(fill))).toBeGreaterThanOrEqual(MIN_TEXT_RATIO);
     });
+  }
+
+  for (const { edge, surfaces } of EDGES_ON_SURFACES) {
+    for (const surface of surfaces) {
+      it(`${edge} edge on ${surface} (3:1)`, () => {
+        expect(contrastRatio(colour(edge), colour(surface))).toBeGreaterThanOrEqual(3);
+      });
+    }
   }
 
   it('sets color-scheme: dark on the root', () => {

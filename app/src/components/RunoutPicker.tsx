@@ -1,10 +1,10 @@
 import '../styles/explore.css';
 
 const SUITS = [
-  { suitIdx: 3, symbol: '♠', label: 'Spades', color: 'text-[var(--ink-primary)]' },
-  { suitIdx: 2, symbol: '♥', label: 'Hearts', color: 'text-[var(--explore-suit-heart)]' },
-  { suitIdx: 1, symbol: '♦', label: 'Diamonds', color: 'text-[var(--explore-suit-diamond)]' },
-  { suitIdx: 0, symbol: '♣', label: 'Clubs', color: 'text-[var(--explore-suit-club)]' },
+  { suitIdx: 3, symbol: '♠', label: 'Spades', color: 'text-[var(--suit-spade)]' },
+  { suitIdx: 2, symbol: '♥', label: 'Hearts', color: 'text-[var(--suit-heart)]' },
+  { suitIdx: 1, symbol: '♦', label: 'Diamonds', color: 'text-[var(--suit-diamond)]' },
+  { suitIdx: 0, symbol: '♣', label: 'Clubs', color: 'text-[var(--suit-club)]' },
 ] as const;
 
 const RANKS_DESC = [
@@ -45,16 +45,16 @@ export function RunoutPicker({
   return (
     <section
       aria-label={title}
-      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 sm:p-4"
+      className="-mx-2 border-y border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-3.5 sm:mx-0 sm:rounded-xl sm:border sm:p-4"
     >
-      <div className="mb-2.5">
+      <div className="mb-2.5 px-1 sm:px-0">
         <h2 className="text-sm font-bold text-[var(--ink-primary)]">{title}</h2>
         <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{subtitle}</p>
       </div>
 
       <div className="space-y-1.5">
         {SUITS.map((suit) => (
-          <div key={suit.label} className="grid grid-cols-13 gap-1">
+          <div key={suit.label} className="grid grid-cols-13 gap-px sm:gap-1">
             {RANKS_DESC.map((rank) => {
               const card = rank.rankIdx * 4 + suit.suitIdx;
               const isDead = deadSet.has(card);
@@ -68,7 +68,7 @@ export function RunoutPicker({
                   aria-label={`${rank.name} of ${suit.label.toLowerCase()}${isDead ? ', already on the board' : ''}`}
                   aria-pressed={isSelected}
                   onClick={() => onSelectCard(card)}
-                  className={`focus-ring flex h-8 min-w-0 items-center justify-center rounded-md border font-mono-num text-xs font-semibold transition-colors ${
+                  className={`runout-cell focus-ring flex h-10 min-w-0 items-center justify-center rounded-md border font-mono-num text-xs font-semibold transition-colors ${
                     isSelected
                       ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-ink)]'
                       : isDead

@@ -207,6 +207,16 @@
   outline-offset: -2px;
 }
 
+/* Phones: let the chart use 8px of the page gutter so cells stay at least 24px at 360px wide. */
+@media (max-width: 639px) {
+  .learn-matrix {
+    width: calc(100% + 1rem);
+    max-width: none;
+    margin-inline: -0.5rem;
+    padding: 0.125rem;
+  }
+}
+
 @media (min-width: 640px) {
   .learn-matrix {
     --learn-head: 1.5rem;
