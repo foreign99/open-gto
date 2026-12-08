@@ -128,17 +128,10 @@ export function PractiseScreen() {
     if (dataset === null) return <p className="text-base text-[var(--ink-muted)]">Loading charts.</p>;
     if (!canDrillOn(dataset)) {
       return (
-        <div className="flex max-w-2xl flex-col gap-5">
-          <p className="text-base">
-            Drills are switched off in this build because the charts are placeholders. Drilling on
-            them would teach wrong answers.
-          </p>
-          <TableSizeSwitch
-            name="practise-table-size"
-            format={format}
-            onChange={(next) => handleChange(withFormat(setup, next))}
-          />
-        </div>
+        <p className="max-w-2xl text-base">
+          Drills are switched off in this build because the charts are placeholders. Drilling on
+          them would teach wrong answers.
+        </p>
       );
     }
     if (session === null) {
@@ -148,7 +141,6 @@ export function PractiseScreen() {
           setup={setup}
           progress={progress}
           onChange={handleChange}
-          onFormat={(next) => handleChange(withFormat(setup, next))}
           onStart={handleStart}
           onStartReview={handleReview}
           onReset={() => {
@@ -195,7 +187,17 @@ export function PractiseScreen() {
           {notice}
         </p>
       )}
-      <div className="mt-4">{body()}</div>
+      {session === null && (
+        // Outside body() so the switch, and keyboard focus on it, survives while charts load.
+        <div className="mt-5">
+          <TableSizeSwitch
+            name="practise-table-size"
+            format={format}
+            onChange={(next) => handleChange(withFormat(storedSetup, next))}
+          />
+        </div>
+      )}
+      <div className="mt-5">{body()}</div>
     </main>
   );
 }

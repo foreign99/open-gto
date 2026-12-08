@@ -13,7 +13,7 @@ import {
   TOTAL_COMBOS,
   type AnyOpeningSeat,
 } from '../lib/preflop';
-import { exampleFaces, PlayingCard, SuitText } from './drill/PlayingCard';
+import { exampleFaces, PlayingCard, SUIT_SYMBOL, SuitText } from './drill/PlayingCard';
 import '../styles/learn.css';
 
 /** The spot a hand is looked up in. */
@@ -51,13 +51,16 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
   const raisePct = raiseFrequency(frequencies);
   const allinPct = (frequencies.allin ?? 0) >= 0.5 ? (frequencies.allin ?? 0) : 0;
   const { format, seat, openSizeBb, raiseLabel } = spot;
+  const faces = exampleFaces(hand);
+  // The sentence names the same two cards that are drawn above it.
+  const handLabel = faces.map((face) => `${face.rank}${SUIT_SYMBOL[face.suit]}`).join('');
 
   return (
     <div className="learn-sheet-body">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="drill-hand-compact flex shrink-0 gap-1.5" aria-hidden="true">
-            {exampleFaces(hand).map((face) => (
+            {faces.map((face) => (
               <PlayingCard key={`${face.rank}${face.suit}`} face={face} />
             ))}
           </div>
@@ -100,7 +103,7 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
       </p>
 
       <p className="mt-4 text-sm leading-relaxed text-[var(--ink-primary)]">
-        <SuitText text={explainHand({ seat, hand, raisePct, openSizeBb, format })} />
+        <SuitText text={explainHand({ seat, hand, raisePct, openSizeBb, format, handLabel })} />
       </p>
     </div>
   );
@@ -164,10 +167,19 @@ export function HandDetailSheet({ hand, frequencies, spot, onClose }: HandDetail
   );
 }
 
+/** What a screen reader hears when a hand is chosen: the panel itself is read on demand. */
+function panelStatus(hand: string, frequencies: HandFrequencies): string {
+  const raisePct = raiseFrequency(frequencies);
+  return `${handName(hand)}: ${OPEN_STATE_LABEL[classifyOpen(raisePct)]}, ${formatPercent(raisePct)}. Details are in the Selected hand panel.`;
+}
+
 /** The hand detail as a panel beside the chart, for screens wide enough to hold both. */
 export function HandDetailPanel({ hand, frequencies, spot }: Omit<HandDetailSheetProps, 'onClose'>) {
   return (
-    <section aria-label="Selected hand" aria-live="polite" className="learn-panel">
+    <section aria-label="Selected hand" className="learn-panel">
+      <p role="status" className="sr-only">
+        {hand !== null && frequencies !== null ? panelStatus(hand, frequencies) : ''}
+      </p>
       {hand !== null && frequencies !== null ? (
         <HandDetail hand={hand} frequencies={frequencies} spot={spot} titleId="learn-panel-title" />
       ) : (

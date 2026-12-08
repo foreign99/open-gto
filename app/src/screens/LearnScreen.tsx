@@ -35,6 +35,12 @@ import { useMediaQuery } from '../shell/useMediaQuery';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 import '../styles/learn.css';
 
+/** The hand chosen in the chart, and whether its detail was opened as a dialog or in the panel. */
+interface HandSelection {
+  hand: string;
+  shownIn: 'dialog' | 'panel';
+}
+
 /** From this width the hand detail sits beside the chart instead of opening as a dialog. */
 const PANEL_QUERY = '(min-width: 1536px)';
 
@@ -62,14 +68,14 @@ export function LearnScreen() {
   const format = learnFormat(prefs);
   const dataset = useOpeningDataset(format);
   const [showExact, setShowExact] = useState(false);
-  const [selectedHand, setSelectedHand] = useState<string | null>(null);
+  const [selection, setSelection] = useState<HandSelection | null>(null);
   const returnFocusTo = useRef<HTMLButtonElement | null>(null);
   const hasPanel = useMediaQuery(PANEL_QUERY);
 
   useEffect(() => saveLearnPrefs(prefs), [prefs]);
 
   const closeSheet = useCallback(() => {
-    setSelectedHand(null);
+    setSelection(null);
     returnFocusTo.current?.focus();
   }, []);
 
@@ -82,6 +88,9 @@ export function LearnScreen() {
   );
   const chart = dataset ? findOpenChart(dataset, seat, openSizeBb) : undefined;
   const spot: HandSpot = { format, seat, openSizeBb, raiseLabel: chart?.raiseLabel ?? '' };
+  // A hand picked in the panel must not pop the dialog open when the window gets narrower.
+  const isShown = selection !== null && (hasPanel || selection.shownIn === 'dialog');
+  const selectedHand = isShown ? selection.hand : null;
   const frequencies = selectedHand && chart ? (chart.hands[selectedHand] ?? null) : null;
 
   return (
@@ -134,7 +143,7 @@ export function LearnScreen() {
             opensDialog={!hasPanel}
             onSelectHand={(hand, cell) => {
               returnFocusTo.current = cell;
-              setSelectedHand(hand);
+              setSelection({ hand, shownIn: hasPanel ? 'panel' : 'dialog' });
             }}
           />
         </section>
@@ -150,9 +159,12 @@ export function LearnScreen() {
         </div>
       </div>
 
-      {!hasPanel && (
-        <HandDetailSheet hand={selectedHand} frequencies={frequencies} spot={spot} onClose={closeSheet} />
-      )}
+      <HandDetailSheet
+        hand={hasPanel ? null : selectedHand}
+        frequencies={hasPanel ? null : frequencies}
+        spot={spot}
+        onClose={closeSheet}
+      />
     </main>
   );
 }

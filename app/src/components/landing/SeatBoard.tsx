@@ -11,6 +11,7 @@ import {
 import { PlaceholderBanner } from '../../shell/PlaceholderBanner';
 import { useOpeningDataset } from '../../shell/useOpeningDataset';
 import { SuitText } from '../drill/PlayingCard';
+import { seatLabelWithShare } from '../SeatSelector';
 import { ChartLegend } from '../learn/ChartLegend';
 import { describeBigBlinds, raiseToBb } from '../learn/RaiseSizeControl';
 import { SeatPicker } from '../table/SeatTable';
@@ -67,7 +68,7 @@ export function SeatBoard() {
           onSelect={(option) => {
             if (option !== 'BB') setSeat(option);
           }}
-          seatLabel={(option) => getSeatInfo(option, format).label}
+          seatLabel={(option) => seatLabelWithShare(getSeatInfo(option, format).label, shares.get(option))}
           isDisabled={(option) => option === 'BB'}
           detail={(option) => (option === 'BB' ? 'no chart' : shares.get(option))}
           centre={

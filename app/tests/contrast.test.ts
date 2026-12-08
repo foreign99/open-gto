@@ -51,8 +51,7 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   { text: '--ink-primary', surfaces: ['--brand-soft', '--matrix-tray'] },
   { text: '--ink-muted', surfaces: ['--matrix-tray'] },
   { text: '--matrix-oor-ink', surfaces: ['--matrix-oor-bg'] },
-  { text: '--warn-ink', surfaces: ['--warn-bg'] },
-  { text: '--early-seat-ink', surfaces: ['--early-seat-bg'] },
+  { text: '--warn-ink', surfaces: ['--warn-bg', '--bg-canvas'] },
   // Card suits in running text and in the Explore card picker.
   { text: '--suit-spade', surfaces: [...SURFACES, '--bg-subtle'] },
   { text: '--suit-heart', surfaces: [...SURFACES, '--bg-subtle'] },
@@ -83,9 +82,14 @@ const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
   ['--action-raise-over', '--action-raise-over-ink'],
 ];
 
-/** Non-text edges that must be visible (3:1, WCAG 1.4.11) against the surfaces a cell sits on. */
+/** Non-text edges that must be visible (3:1, WCAG 1.4.11) against the surfaces they sit on. */
 const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string[] }> = [
   { edge: '--cell-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
+  // Seats, segmented radios and option buttons: the outline is what marks an unchosen one.
+  {
+    edge: '--control-edge',
+    surfaces: ['--bg-canvas', '--bg-surface', '--bg-subtle', '--bg-raised'],
+  },
 ];
 
 describe('theme contrast (WCAG 2.x, 4.5:1)', () => {

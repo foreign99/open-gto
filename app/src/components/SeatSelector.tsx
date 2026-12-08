@@ -11,6 +11,11 @@ interface SeatSelectorProps {
   detail?: (seat: AnyOpeningSeat) => string | undefined;
 }
 
+/** The seat's name for a screen reader, with the share of hands it raises when that is shown. */
+export function seatLabelWithShare(label: string, share: string | undefined): string {
+  return share === undefined ? label : `${label}, raises ${share} of hands`;
+}
+
 /**
  * Seat picker for the opening seats, drawn as the table at every width. The big blind is
  * shown but cannot be chosen, and the reason is printed below.
@@ -18,6 +23,7 @@ interface SeatSelectorProps {
 export function SeatSelector({ format, seat, onSelect, detail }: SeatSelectorProps) {
   const seats: readonly Seat[] = [...openingSeats(format), 'BB'];
   const info = getSeatInfo(seat, format);
+  const shareOf = (option: Seat) => (option === 'BB' ? undefined : detail?.(option));
   return (
     <section aria-label="Seat" className="min-w-0">
       <SeatPicker
@@ -28,9 +34,9 @@ export function SeatSelector({ format, seat, onSelect, detail }: SeatSelectorPro
         onSelect={(option) => {
           if (option !== 'BB') onSelect(option);
         }}
-        seatLabel={(option) => getSeatInfo(option, format).label}
+        seatLabel={(option) => seatLabelWithShare(getSeatInfo(option, format).label, shareOf(option))}
         isDisabled={(option) => option === 'BB'}
-        detail={(option) => (option === 'BB' ? undefined : detail?.(option))}
+        detail={shareOf}
         centre={
           <>
             <span>{seatCount(format)} players</span>
