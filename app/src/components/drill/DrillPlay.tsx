@@ -268,7 +268,7 @@ function Verdict({ reveal }: { reveal: Reveal }) {
 function RevealDetail({ reveal }: { reveal: Reveal }) {
   const { card } = reveal;
   const state = classifyOpen(card.raisePct);
-  const chip = openStateStyle(state);
+  const chip = openStateStyle(state, card.raisePct);
   return (
     <div className="practise-reveal rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
       <div className="flex items-center gap-3">

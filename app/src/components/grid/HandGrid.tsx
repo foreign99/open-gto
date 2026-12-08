@@ -81,6 +81,17 @@ export function positionOf(hand: string): Position | null {
 
 const samePlace = (a: Position | null, b: Position) => a !== null && a.row === b.row && a.col === b.col;
 
+/** The hand's name with its "s" or "o" set smaller, so the two ranks read first. */
+function HandName({ hand }: { hand: string }) {
+  const suffix = hand.length === 3 ? hand[2] : '';
+  return (
+    <span className="hand-grid-hand">
+      {hand.slice(0, 2)}
+      {suffix && <span className="hand-grid-suffix">{suffix}</span>}
+    </span>
+  );
+}
+
 /** The ring around the chosen hand. It slides from one cell to the next. */
 function SelectionRing({ at }: { at: Position | null }) {
   return (
@@ -129,8 +140,9 @@ export function HandGrid({
     const className = `hand-grid-cell font-mono-num ${cell.className ?? ''}`;
     if (cell.isStatic) {
       return (
-        <span role="img" aria-label={cell.label} className={className} style={cell.style}>
-          {hand}
+        <span role="img" aria-label={cell.label} data-hand={hand} className={className} style={cell.style}>
+          <HandName hand={hand} />
+          {cell.marks}
         </span>
       );
     }
@@ -145,6 +157,7 @@ export function HandGrid({
         aria-label={cell.label}
         aria-haspopup={opensDialog ? 'dialog' : undefined}
         aria-pressed={opensDialog ? undefined : isSelected}
+        data-hand={hand}
         className={className}
         style={cell.style}
         onClick={(event) => onSelectHand(hand, event.currentTarget)}
@@ -154,7 +167,7 @@ export function HandGrid({
         }}
         onKeyDown={(event) => handleKeyDown(event, at)}
       >
-        {hand}
+        <HandName hand={hand} />
         {cell.marks}
       </button>
     );
@@ -165,15 +178,24 @@ export function HandGrid({
       <div role="grid" aria-label={label} aria-rowcount={14} aria-colcount={14} className="hand-grid-body">
         <div role="row" className="hand-grid-row hand-grid-heads">
           <span role="presentation" />
-          {RANKS.map((rank) => (
-            <span key={rank} role="columnheader" className="hand-grid-head font-mono-num">
+          {RANKS.map((rank, col) => (
+            <span
+              key={rank}
+              role="columnheader"
+              data-active={selectedAt?.col === col || undefined}
+              className="hand-grid-head font-mono-num"
+            >
               {rank}
             </span>
           ))}
         </div>
         {RANKS.map((rowRank, row) => (
           <div key={rowRank} role="row" className="hand-grid-row">
-            <span role="rowheader" className="hand-grid-head font-mono-num">
+            <span
+              role="rowheader"
+              data-active={selectedAt?.row === row || undefined}
+              className="hand-grid-head font-mono-num"
+            >
               {rowRank}
             </span>
             {RANKS.map((colRank, col) => (

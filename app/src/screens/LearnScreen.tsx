@@ -95,15 +95,16 @@ export function LearnScreen() {
 
   return (
     <main className="page py-6 sm:py-8">
-      <h1 className="text-2xl font-bold tracking-tight">Opening charts</h1>
-      <p className="mt-2 max-w-2xl text-base text-[var(--ink-muted)]">
-        Which hands to raise when everyone before you has folded, in a {tableSizeWord(format)} cash
-        game with 100 big blind stacks. Pick a seat and a raise size, then tap any hand.
-      </p>
+      <div className="learn-layout">
+        <header className="learn-intro">
+          <h1 className="text-2xl font-bold tracking-tight">Opening charts</h1>
+          <p className="mt-2 max-w-2xl text-base text-[var(--ink-muted)]">
+            Which hands to raise when everyone before you has folded, in a {tableSizeWord(format)}{' '}
+            cash game with 100 big blind stacks. Pick a seat and a raise size, then tap any hand.
+          </p>
+          <PlaceholderBanner dataset={dataset} className="mt-5 max-w-3xl" />
+        </header>
 
-      <PlaceholderBanner dataset={dataset} className="mt-5 max-w-3xl" />
-
-      <div className="learn-layout mt-6">
         <div className="learn-side">
           <TableSizeSwitch
             name="learn-table-size"
@@ -212,10 +213,12 @@ function ChartSection({
   }
   return (
     <>
-      <h2 className="text-lg font-semibold" aria-live="polite">
-        From {seatPhrase(seat)} you raise about {formatPercent(openingPercentage(chart))} of hands.
-      </h2>
-      <ChartLegend showExact={showExact} />
+      <div className="learn-chart-head">
+        <h2 className="text-lg font-semibold" aria-live="polite">
+          From {seatPhrase(seat)} you raise about {formatPercent(openingPercentage(chart))} of hands.
+        </h2>
+        <ChartLegend showExact={showExact} />
+      </div>
       <PreflopMatrix
         hands={chart.hands}
         showExact={showExact}

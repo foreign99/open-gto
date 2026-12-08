@@ -13,44 +13,56 @@ export interface OpenStateStyle {
   className: string;
 }
 
-/** The chart has its own three colours (styles/index.css), separate from the page accent. */
-const RAISE_FILL = 'var(--open-raise)';
-const FOLD_FILL = 'var(--open-fold)';
-const FOLD_EDGE = '1px solid var(--open-fold-edge)';
-/** Adds the corner that marks a "sometimes" cell (see styles/index.css). */
-const SOMETIMES_CLASS = 'open-sometimes';
+/** The share drawn for a "sometimes" sample with no hand behind it, as in a legend. */
+const SAMPLE_MIX_PCT = 50;
+/** A "sometimes" hand is raised at least 5% of the time; below this its red would read as a
+    stray edge, so the three-state view draws at least this much. The exact view does not. */
+const MIN_MIX_FILL = 10;
+
+/** Draws the cell in two colours (styles/index.css): raise from the left, fold for the rest. */
+const OPEN_CELL_CLASS = 'open-cell';
+
+function clampPct(pct: number): number {
+  return Math.min(100, Math.max(0, pct));
+}
 
 /**
- * The one shared look for an opening-chart cell in its three-state view, so Learn, the
- * landing preview and the drill reveal all match. Each state has its own colour, and
- * "sometimes" also carries a corner mark, so the states do not depend on colour alone.
+ * A cell filled with the raise colour for `filledPct` of its width and the fold colour for the
+ * rest. The share is a CSS property, so a change of seat slides the fill instead of snapping.
  */
-export function openStateStyle(state: OpenState): OpenStateStyle {
-  if (state === 'always') {
-    return { style: { background: RAISE_FILL, color: 'var(--open-raise-ink)' }, className: '' };
-  }
-  if (state === 'sometimes') {
+function splitFill(filledPct: number): OpenStateStyle {
+  const pct = clampPct(filledPct);
+  if (pct === 0) {
     return {
-      style: { background: 'var(--open-mixed)', color: 'var(--open-mixed-ink)' },
-      className: SOMETIMES_CLASS,
+      style: { '--cell-raise': '0%', color: 'var(--open-fold-ink)' } as CSSProperties,
+      className: `${OPEN_CELL_CLASS} open-cell-fold`,
     };
   }
   return {
-    style: { background: FOLD_FILL, border: FOLD_EDGE, color: 'var(--open-fold-ink)' },
-    className: '',
+    style: { '--cell-raise': `${pct}%`, color: 'var(--open-raise-ink)' } as CSSProperties,
+    className: pct === 100 ? `${OPEN_CELL_CLASS} open-cell-full` : OPEN_CELL_CLASS,
   };
 }
 
 /**
- * The cell look for the "exact percentages" view: a bar in the raise colour along the bottom
- * edge whose width is the raise share, so a 40% hand has a bar 40% of the cell wide. The
- * label stays on the fold colour. `raisePct` is 0 to 100.
+ * The one shared look for an opening-chart cell, so Learn, the landing preview, the drill and
+ * the Quick guide all match. Two colours only: an "always" hand is all red, a folded hand is
+ * dark, and a mixed hand is red for the share it is raised. How full the cell is reads without
+ * colour. `raisePct` (0 to 100) sets the fill of a "sometimes" hand.
  */
-export function exactFillStyle(raisePct: number): CSSProperties {
-  const pct = Math.min(100, Math.max(0, raisePct));
-  return {
-    background: `linear-gradient(to right, ${RAISE_FILL} ${pct}%, transparent ${pct}%) bottom / 100% 22% no-repeat, ${FOLD_FILL}`,
-    border: FOLD_EDGE,
-    color: 'var(--ink-primary)',
-  };
+export function openStateStyle(state: OpenState, raisePct = SAMPLE_MIX_PCT): OpenStateStyle {
+  if (state === 'always') return splitFill(100);
+  if (state === 'never') return splitFill(0);
+  return splitFill(Math.max(MIN_MIX_FILL, raisePct));
+}
+
+/** The "exact percentages" view: every cell is filled to its exact raise share, 0 to 100. */
+export function exactFillStyle(raisePct: number): OpenStateStyle {
+  return splitFill(raisePct);
+}
+
+/** The share as printed inside a cell in the exact view: "45", or "<1" for a tiny share. */
+export function cellPercent(raisePct: number): string {
+  if (raisePct > 0 && raisePct < 1) return '<1';
+  return String(Math.round(raisePct));
 }

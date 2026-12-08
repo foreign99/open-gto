@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextPosition, positionOf } from '../src/components/grid/HandGrid';
-import { OPEN_STATE_LABEL, openStateStyle } from '../src/lib/open-state-style';
+import { cellPercent, exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../src/lib/open-state-style';
 import { raiseToBb } from '../src/components/learn/RaiseSizeControl';
 
 describe('nextPosition', () => {
@@ -56,16 +56,30 @@ describe('positionOf', () => {
 });
 
 describe('openStateStyle', () => {
-  it('gives the three states different fills and a different shape cue', () => {
-    const always = openStateStyle('always');
-    const sometimes = openStateStyle('sometimes');
-    const never = openStateStyle('never');
-    const fills = [always.style.background, sometimes.style.background, never.style.background];
-    expect(new Set(fills).size).toBe(3);
-    // The corner mark is the cue that does not depend on colour.
-    expect(sometimes.className).toBe('open-sometimes');
-    expect(always.className).toBe('');
-    expect(never.className).toBe('');
+  const share = (look: { style: object }) => (look.style as Record<string, string>)['--cell-raise'];
+
+  it('fills a cell with red for the share it is raised, so the states differ by more than hue', () => {
+    expect(share(openStateStyle('always'))).toBe('100%');
+    expect(share(openStateStyle('never'))).toBe('0%');
+    expect(share(openStateStyle('sometimes', 35))).toBe('35%');
+    expect(share(openStateStyle('sometimes'))).toBe('50%');
+    // A thin sliver of red would look like a stray edge.
+    expect(share(openStateStyle('sometimes', 6))).toBe('10%');
+  });
+
+  it('prints dark cells in the fold ink and the rest in the raise ink', () => {
+    expect(openStateStyle('never').className).toContain('open-cell-fold');
+    expect(openStateStyle('always').className).toContain('open-cell-full');
+    expect(openStateStyle('sometimes', 35).style.color).toBe('var(--open-raise-ink)');
+    expect(openStateStyle('never').style.color).toBe('var(--open-fold-ink)');
+  });
+
+  it('fills the exact view to the exact share and prints it', () => {
+    expect(share(exactFillStyle(97))).toBe('97%');
+    expect(share(exactFillStyle(140))).toBe('100%');
+    expect(cellPercent(44.6)).toBe('45');
+    expect(cellPercent(0.4)).toBe('<1');
+    expect(cellPercent(0)).toBe('0');
   });
 
   it('labels all three states', () => {

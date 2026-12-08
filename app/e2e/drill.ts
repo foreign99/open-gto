@@ -53,7 +53,7 @@ export async function readLearnChart(page: Page): Promise<Map<string, number>> {
     .getByRole('grid', { name: 'Starting hands, 13 by 13' })
     .getByRole('button')
     .evaluateAll((buttons) =>
-      buttons.map((b) => [b.textContent ?? '', b.getAttribute('aria-label') ?? ''] as const),
+      buttons.map((b) => [b.getAttribute('data-hand') ?? '', b.getAttribute('aria-label') ?? ''] as const),
     );
   const chart = new Map<string, number>();
   for (const [hand, label] of cells) {
