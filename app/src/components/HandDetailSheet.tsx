@@ -1,43 +1,124 @@
-import type { HandFrequencies, Seat6Max } from '@schema/preflop.types';
+import type { HandFrequencies, TableFormat } from '@schema/preflop.types';
 import { X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
 import { explainHand } from '../lib/explain';
 import { OPEN_STATE_LABEL } from '../lib/open-state-style';
 import {
   comboCount,
   formatPercent,
-  getSeatInfo,
   handName,
+  seatPhrase,
   spellOutBigBlinds,
   TOTAL_COMBOS,
+  type AnyOpeningSeat,
 } from '../lib/preflop';
+import { exampleFaces, PlayingCard, SuitText } from './drill/PlayingCard';
 import '../styles/learn.css';
+
+/** The spot a hand is looked up in. */
+export interface HandSpot {
+  format: TableFormat;
+  seat: AnyOpeningSeat;
+  openSizeBb: number;
+  /** The chart's own wording for the raise, such as "Raise to 3bb". */
+  raiseLabel: string;
+}
+
+interface HandDetailProps {
+  hand: string;
+  frequencies: HandFrequencies;
+  spot: HandSpot;
+  titleId: string;
+  /** Rendered at the top right, beside the title: the dialog puts its close button here. */
+  action?: ReactNode;
+}
+
+function Figure({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
+      <dt className="text-xs text-[var(--ink-muted)]">{label}</dt>
+      <dd className="font-mono-num mt-1 text-lg font-bold">{value}</dd>
+    </div>
+  );
+}
+
+/**
+ * One hand in one spot: two example cards, its name, its state in words, the exact raise
+ * share, the number of combinations and the one-line explanation.
+ */
+export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDetailProps) {
+  const raisePct = raiseFrequency(frequencies);
+  const allinPct = (frequencies.allin ?? 0) >= 0.5 ? (frequencies.allin ?? 0) : 0;
+  const { format, seat, openSizeBb, raiseLabel } = spot;
+
+  return (
+    <div className="learn-sheet-body">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="drill-hand-compact flex shrink-0 gap-1.5" aria-hidden="true">
+            {exampleFaces(hand).map((face) => (
+              <PlayingCard key={`${face.rank}${face.suit}`} face={face} />
+            ))}
+          </div>
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-xl font-bold text-[var(--ink-primary)]">
+              {handName(hand)}
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
+              <span className="font-mono-num font-semibold text-[var(--ink-primary)]">{hand}</span>
+              {' from '}
+              {seatPhrase(seat)}
+              {'. '}
+              {spellOutBigBlinds(raiseLabel)}.
+            </p>
+          </div>
+        </div>
+        {action}
+      </div>
+
+      <p className="mt-4 text-base font-semibold text-[var(--ink-primary)]">
+        {OPEN_STATE_LABEL[classifyOpen(raisePct)]}
+      </p>
+
+      <div
+        aria-hidden="true"
+        className="mt-2 flex h-3 w-full overflow-hidden rounded-full border border-[var(--cell-edge)] bg-[var(--action-fold)]"
+      >
+        <div className="h-full bg-[var(--brand-primary)]" style={{ width: `${Math.min(100, raisePct)}%` }} />
+      </div>
+
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+        <Figure label="Raise" value={formatPercent(raisePct)} />
+        <Figure label="Fold" value={formatPercent(Math.max(0, frequencies.fold))} />
+        <Figure label="Combinations" value={comboCount(hand)} />
+      </dl>
+      <p className="mt-2 text-xs text-[var(--ink-muted)]">
+        Combinations are the ways to be dealt this hand, out of {TOTAL_COMBOS.toLocaleString('en-US')}{' '}
+        possible two-card hands.
+        {allinPct > 0 && ` The raise includes going all in ${formatPercent(allinPct)} of the time.`}
+      </p>
+
+      <p className="mt-4 text-sm leading-relaxed text-[var(--ink-primary)]">
+        <SuitText text={explainHand({ seat, hand, raisePct, openSizeBb, format })} />
+      </p>
+    </div>
+  );
+}
 
 interface HandDetailSheetProps {
   /** The hand to show, such as "KTs", or null when the sheet is closed. */
   hand: string | null;
   frequencies: HandFrequencies | null;
-  seat: Seat6Max;
-  openSizeBb: number;
-  /** The chart's own wording for the raise, such as "Raise to 3bb". */
-  raiseLabel: string;
+  spot: HandSpot;
   onClose: () => void;
 }
 
 /**
- * A modal dialog about one hand: its name, its state in words, the exact raise share, the
- * number of combinations and the one-line explanation. Focus moves in when it opens, Escape
- * or the close button closes it. A bottom sheet on phones.
+ * The hand detail as a modal dialog. Focus moves in when it opens, Escape or the close
+ * button closes it. A bottom sheet on phones.
  */
-export function HandDetailSheet({
-  hand,
-  frequencies,
-  seat,
-  openSizeBb,
-  raiseLabel,
-  onClose,
-}: HandDetailSheetProps) {
+export function HandDetailSheet({ hand, frequencies, spot, onClose }: HandDetailSheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const isOpen = hand !== null && frequencies !== null;
 
@@ -59,33 +140,15 @@ export function HandDetailSheet({
     return () => element.removeEventListener('click', closeOnBackdrop);
   }, [onClose]);
 
-  const raisePct = frequencies ? raiseFrequency(frequencies) : 0;
-  const allinPct = frequencies && (frequencies.allin ?? 0) >= 0.5 ? (frequencies.allin ?? 0) : 0;
-  const state = classifyOpen(raisePct);
-  const combos = hand ? comboCount(hand) : 0;
-
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="learn-sheet-title"
-      className="learn-sheet"
-      onClose={onClose}
-    >
-      {isOpen && hand && (
-        <div className="learn-sheet-body">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 id="learn-sheet-title" className="text-xl font-bold text-[var(--ink-primary)]">
-                {handName(hand)}
-              </h2>
-              <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
-                <span className="font-mono-num font-semibold text-[var(--ink-primary)]">{hand}</span>
-                {' from the '}
-                {getSeatInfo(seat).name}
-                {'. '}
-                {spellOutBigBlinds(raiseLabel)}.
-              </p>
-            </div>
+    <dialog ref={dialog} aria-labelledby="learn-sheet-title" className="learn-sheet" onClose={onClose}>
+      {hand !== null && frequencies !== null && (
+        <HandDetail
+          hand={hand}
+          frequencies={frequencies}
+          spot={spot}
+          titleId="learn-sheet-title"
+          action={
             <button
               type="button"
               onClick={onClose}
@@ -94,49 +157,27 @@ export function HandDetailSheet({
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          </div>
+          }
+        />
+      )}
+    </dialog>
+  );
+}
 
-          <p className="mt-4 text-base font-semibold text-[var(--ink-primary)]">
-            {OPEN_STATE_LABEL[state]}
-          </p>
-
-          <div
-            aria-hidden="true"
-            className="mt-2 flex h-3 w-full overflow-hidden rounded-full bg-[var(--action-fold)]"
-          >
-            <div
-              className="h-full bg-[var(--action-raise-mid)]"
-              style={{ width: `${Math.min(100, raisePct)}%` }}
-            />
-          </div>
-
-          <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
-              <dt className="text-xs text-[var(--ink-muted)]">Raise</dt>
-              <dd className="font-mono-num mt-1 text-lg font-bold">{formatPercent(raisePct)}</dd>
-            </div>
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
-              <dt className="text-xs text-[var(--ink-muted)]">Fold</dt>
-              <dd className="font-mono-num mt-1 text-lg font-bold">
-                {formatPercent(Math.max(0, frequencies?.fold ?? 0))}
-              </dd>
-            </div>
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
-              <dt className="text-xs text-[var(--ink-muted)]">Combinations</dt>
-              <dd className="font-mono-num mt-1 text-lg font-bold">{combos}</dd>
-            </div>
-          </dl>
-          <p className="mt-2 text-xs text-[var(--ink-muted)]">
-            Combinations are the ways to be dealt this hand, out of {TOTAL_COMBOS.toLocaleString('en-US')}{' '}
-            possible two-card hands.
-            {allinPct > 0 && ` The raise includes going all in ${formatPercent(allinPct)} of the time.`}
-          </p>
-
-          <p className="mt-4 text-sm leading-relaxed text-[var(--ink-primary)]">
-            {explainHand({ seat, hand, raisePct, openSizeBb })}
+/** The hand detail as a panel beside the chart, for screens wide enough to hold both. */
+export function HandDetailPanel({ hand, frequencies, spot }: Omit<HandDetailSheetProps, 'onClose'>) {
+  return (
+    <section aria-label="Selected hand" aria-live="polite" className="learn-panel">
+      {hand !== null && frequencies !== null ? (
+        <HandDetail hand={hand} frequencies={frequencies} spot={spot} titleId="learn-panel-title" />
+      ) : (
+        <div className="learn-sheet-body">
+          <h2 className="text-base font-semibold">Pick a hand</h2>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Choose any hand in the chart to see how often to raise it from this seat, and why.
           </p>
         </div>
       )}
-    </dialog>
+    </section>
   );
 }

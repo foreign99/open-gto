@@ -1,4 +1,5 @@
 import type { CardFace, Suit } from '../../lib/drill';
+import '../../styles/cards.css';
 
 export const SUIT_SYMBOL: Record<Suit, string> = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const SUIT_NAME: Record<Suit, string> = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
@@ -24,7 +25,7 @@ export function cardName(face: CardFace): string {
 }
 
 /**
- * One playing card. Four-colour deck (see practise.css), and the suit is always also a
+ * One playing card. Four-colour deck (see cards.css), and the suit is always also a
  * symbol and in the accessible name, so nothing depends on telling colours apart.
  */
 export function PlayingCard({ face }: { face: CardFace }) {
@@ -40,8 +41,7 @@ export function PlayingCard({ face }: { face: CardFace }) {
   );
 }
 
-/** The two hole cards side by side. */
-/** `compact` is the small size used in lists. */
+/** The two hole cards side by side. `compact` is the small size used in lists. */
 export function HandCards({
   faces,
   compact = false,
@@ -59,4 +59,33 @@ export function HandCards({
       <PlayingCard face={faces[1]} />
     </div>
   );
+}
+
+const SYMBOL_SUIT: Record<string, Suit> = { '♠': 's', '♥': 'h', '♦': 'd', '♣': 'c' };
+
+/** Text with its suit symbols coloured like the four-colour deck. The symbol stays in the text. */
+export function SuitText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/([♠♥♦♣])/).map((part, index) => {
+        const suit = SYMBOL_SUIT[part];
+        return suit ? (
+          <span key={index} className={`suit-${suit}`}>
+            {part}
+          </span>
+        ) : (
+          part
+        );
+      })}
+    </>
+  );
+}
+
+/** Two cards that show a hand class: "KTs" as two spades, "KTo" and pairs as a spade and a heart. */
+export function exampleFaces(hand: string): [CardFace, CardFace] {
+  const second: Suit = hand[2] === 's' ? 's' : 'h';
+  return [
+    { rank: hand[0], suit: 's' },
+    { rank: hand[1], suit: second },
+  ];
 }

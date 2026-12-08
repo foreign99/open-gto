@@ -13,6 +13,8 @@ interface PreflopMatrixProps {
   /** False: three states (always, sometimes, never). True: the fill follows the exact raise share. */
   showExact: boolean;
   selectedHand: string | null;
+  /** True when choosing a hand opens the detail dialog; false when it fills a panel in the page. */
+  opensDialog: boolean;
   /** Called on tap, Enter or Space. `cell` is the button, so the caller can return focus to it. */
   onSelectHand: (hand: string, cell: HTMLButtonElement) => void;
 }
@@ -52,7 +54,13 @@ function cellName(hand: string, raisePct: number, showExact: boolean): string {
  * The 13 by 13 opening chart: pairs on the diagonal, suited hands above it, offsuit below.
  * One tab stop; arrow keys move between cells, Home and End jump along the row.
  */
-export function PreflopMatrix({ hands, showExact, selectedHand, onSelectHand }: PreflopMatrixProps) {
+export function PreflopMatrix({
+  hands,
+  showExact,
+  selectedHand,
+  opensDialog,
+  onSelectHand,
+}: PreflopMatrixProps) {
   const cells = useRef<Array<HTMLButtonElement | null>>([]);
   const [active, setActive] = useState<Position>({ row: 0, col: 0 });
 
@@ -96,7 +104,8 @@ export function PreflopMatrix({ hands, showExact, selectedHand, onSelectHand }: 
                     type="button"
                     tabIndex={isActive ? 0 : -1}
                     aria-label={cellName(hand, raisePct, showExact)}
-                    aria-haspopup="dialog"
+                    aria-haspopup={opensDialog ? 'dialog' : undefined}
+                    aria-pressed={opensDialog ? undefined : selectedHand === hand}
                     data-selected={selectedHand === hand}
                     className={`learn-cell font-mono-num ${look.className}`}
                     style={look.style}

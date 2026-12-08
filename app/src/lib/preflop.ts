@@ -4,12 +4,13 @@ import {
   getOpeningSeatsForFormat,
   RANKS,
   type PreflopChart,
+  type PreflopDataset,
   type Seat,
   type Seat6Max,
   type Seat9Max,
   type TableFormat,
 } from '@schema/preflop.types';
-import { raiseFrequency } from './charts';
+import { findOpenChart, raiseFrequency } from './charts';
 
 export { classifyOpen, type OpenState } from './charts';
 
@@ -192,6 +193,19 @@ export function openingPercentage(chart: Pick<PreflopChart, 'hands'>): number {
     raised += (comboCount(hand) * raiseFrequency(freq)) / 100;
   }
   return (raised / TOTAL_COMBOS) * 100;
+}
+
+/**
+ * The share of hands each seat of the dataset raises at one table raise size, as text such
+ * as "27%". A seat with no chart at that size is left out.
+ */
+export function seatOpeningShares(dataset: PreflopDataset, openSizeBb: number): Map<Seat, string> {
+  const shares = new Map<Seat, string>();
+  for (const seat of openingSeats(dataset.format)) {
+    const chart = findOpenChart(dataset, seat, openSizeBb);
+    if (chart) shares.set(seat, formatPercent(openingPercentage(chart)));
+  }
+  return shares;
 }
 
 /** A percentage for people: whole numbers, with "under 1%" for a tiny share. */

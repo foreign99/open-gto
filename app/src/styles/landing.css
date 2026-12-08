@@ -21,7 +21,94 @@
   position: relative;
 }
 
+/* Copy first, then the board. Side by side from 1024px; the board takes the larger share. */
+.landing-hero-in {
+  display: grid;
+  gap: 2rem;
+  padding-block: 2rem;
+}
+
+.landing-hero-in > * {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .landing-hero-in {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 3rem;
+    align-items: center;
+    padding-block: 3.5rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .landing-hero-in {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: 4rem;
+  }
+}
+
+/* The board: a table and its chart. Stacked while the board is narrow, side by side once it
+   is wide enough for both. */
+.landing-board {
+  container-type: inline-size;
+  margin-inline: -1rem;
+  padding: 1rem;
+  border-block: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.landing-board-body {
+  --seat-table-max: 26rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.landing-board-body > * {
+  min-width: 0;
+}
+
+.landing-tray {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--matrix-tray-border);
+  border-radius: 0.5rem;
+  background: var(--matrix-tray);
+}
+
+/* Phones: the chart uses half of the board's padding so cells stay at least 24px at 360px. */
+@media (max-width: 639px) {
+  .landing-tray {
+    max-width: none;
+    margin-inline: -0.5rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .landing-board {
+    margin-inline: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 1rem;
+  }
+}
+
+@container (min-width: 46rem) {
+  .landing-board-body {
+    --seat-table-max: 34rem;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .landing-tray {
+    max-width: none;
+  }
+}
+
 .landing-grid {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(13, minmax(0, 1fr));
   gap: 1px;
@@ -39,7 +126,7 @@
   padding: 0;
   border: 0;
   border-radius: 2px;
-  font-size: 12px;
+  font-size: clamp(12px, 2.4cqw, 15px);
   line-height: 1;
   letter-spacing: -0.04em;
   overflow: hidden;
@@ -60,6 +147,8 @@
   z-index: 2;
 }
 
+/* What is in the product: ruled cells, one per row on phones, two from 768px, four across on
+   wide screens. */
 .landing-ruled {
   display: grid;
   grid-template-columns: 1fr;
@@ -81,33 +170,12 @@
 
 @media (min-width: 768px) {
   .landing-ruled {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  .landing-span-wide {
-    grid-column: span 7;
-  }
-  .landing-span-narrow {
-    grid-column: span 5;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.landing-footer {
-  position: relative;
-  overflow: hidden;
-  padding-top: 40px;
-}
-
-.landing-wordmark {
-  margin-top: 24px;
-  margin-bottom: -0.2em;
-  text-align: center;
-  white-space: nowrap;
-  user-select: none;
-  pointer-events: none;
-  font-weight: 700;
-  font-size: clamp(3.4rem, 17vw, 14rem);
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  color: var(--ink-primary);
-  opacity: 0.08;
+@media (min-width: 1280px) {
+  .landing-ruled {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

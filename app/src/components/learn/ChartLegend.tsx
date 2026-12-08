@@ -2,17 +2,23 @@ import type { OpenState } from '../../lib/charts';
 import { exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../../lib/open-state-style';
 import '../../styles/learn.css';
 
-const STATES: readonly { state: OpenState; note: string; sample: string }[] = [
-  { state: 'always', note: 'solid: raise every time, or very nearly', sample: 'AA' },
-  { state: 'sometimes', note: 'marked corner: a mix of raising and folding', sample: 'K9o' },
-  { state: 'never', note: 'plain: fold every time, or very nearly', sample: '72o' },
+const STATES: readonly { state: OpenState; sample: string }[] = [
+  { state: 'always', sample: 'AA' },
+  { state: 'sometimes', sample: 'K9o' },
+  { state: 'never', sample: '72o' },
 ];
 
-/** What the three cell looks mean, or what the fill means in the exact view. */
+const LIST_CLASS = 'm-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm';
+
+/** The three cell looks in words, for the line under the chart. */
+export const CHART_STATE_HELP =
+  'Solid cells are raised every time or very nearly, cells with a marked corner are a mix of raising and folding, and plain cells are folded.';
+
+/** What the three cell looks mean, or what the bar means in the exact view. */
 export function ChartLegend({ showExact }: { showExact: boolean }) {
   if (showExact) {
     return (
-      <ul aria-label="Legend" className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
+      <ul aria-label="Legend" className={LIST_CLASS}>
         <li className="flex items-center gap-2.5">
           <span
             className="learn-swatch font-mono-num"
@@ -29,11 +35,11 @@ export function ChartLegend({ showExact }: { showExact: boolean }) {
     );
   }
   return (
-    <ul aria-label="Legend" className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
-      {STATES.map(({ state, note, sample }) => {
+    <ul aria-label="Legend" className={LIST_CLASS}>
+      {STATES.map(({ state, sample }) => {
         const { style, className } = openStateStyle(state);
         return (
-          <li key={state} className="flex items-center gap-2.5">
+          <li key={state} className="flex items-center gap-2">
             <span
               className={`learn-swatch font-mono-num ${className}`}
               style={style}
@@ -41,12 +47,7 @@ export function ChartLegend({ showExact }: { showExact: boolean }) {
             >
               {sample}
             </span>
-            <span>
-              <strong className="font-semibold text-[var(--ink-primary)]">
-                {OPEN_STATE_LABEL[state]}
-              </strong>{' '}
-              <span className="text-[var(--ink-muted)]">({note})</span>
-            </span>
+            <span className="font-semibold text-[var(--ink-primary)]">{OPEN_STATE_LABEL[state]}</span>
           </li>
         );
       })}

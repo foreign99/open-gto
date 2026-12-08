@@ -1,14 +1,16 @@
-import { OPEN_SIZES_BB, type Seat6Max } from '@schema/preflop.types';
-import '../../styles/learn.css';
+import type { Seat } from '@schema/preflop.types';
+import '../../styles/table.css';
 
 interface RaiseSizeControlProps {
-  seat: Seat6Max;
+  seat: Seat;
+  /** The table raise sizes that have a chart for this seat, smallest first. */
+  sizes: readonly number[];
   openSizeBb: number;
   onChange: (openSizeBb: number) => void;
 }
 
 /** What the player actually raises to. The small blind raises half a big blind more. */
-export function raiseToBb(seat: Seat6Max, openSizeBb: number): number {
+export function raiseToBb(seat: Seat, openSizeBb: number): number {
   return seat === 'SB' ? openSizeBb + 0.5 : openSizeBb;
 }
 
@@ -17,13 +19,13 @@ export function describeBigBlinds(bb: number): string {
   return `${bb} big blinds`;
 }
 
-/** Three raise sizes as radio buttons. The labels show what the chosen seat raises to. */
-export function RaiseSizeControl({ seat, openSizeBb, onChange }: RaiseSizeControlProps) {
+/** The raise sizes as radio buttons. The labels show what the chosen seat raises to. */
+export function RaiseSizeControl({ seat, sizes, openSizeBb, onChange }: RaiseSizeControlProps) {
   return (
-    <fieldset className="learn-sizes">
-      <legend className="mb-2 text-sm font-semibold text-[var(--ink-primary)]">Raise size</legend>
-      {OPEN_SIZES_BB.map((size) => (
-        <label key={size} className="learn-size">
+    <fieldset className="segments">
+      <legend className="mb-2 p-0 text-sm font-semibold text-[var(--ink-primary)]">Raise size</legend>
+      {sizes.map((size) => (
+        <label key={size} className="segment">
           <input
             type="radio"
             name="learn-size"

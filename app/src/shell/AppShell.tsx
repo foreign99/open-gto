@@ -79,7 +79,7 @@ export function AppShell({ route, onOpenGuide, children }: AppShellProps) {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="flex min-h-14 w-full items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 xl:px-8">
+        <div className="page flex min-h-14 items-center justify-between gap-3">
           <a
             href={routeHref('/')}
             aria-label={`${PRODUCT_NAME}, home`}

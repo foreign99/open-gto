@@ -35,8 +35,8 @@ function EngineBenchmark() {
 
 /** About the solver: what it is, how the charts were made, where the model is weak. */
 export function AboutScreen() {
-  const dataset = useOpeningDataset();
-  const chartsAreSolved = dataset !== null && solvedProvenance(dataset) !== null;
+  const datasets = [useOpeningDataset('6max'), useOpeningDataset('9max')];
+  const chartsAreSolved = datasets.every((dataset) => dataset !== null && solvedProvenance(dataset) !== null);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-6 pt-6 sm:px-6">
@@ -60,7 +60,7 @@ export function AboutScreen() {
         </AboutSection>
 
         <AboutSection id="about-charts" title="How the opening charts were computed">
-          <ChartsSection dataset={dataset} />
+          <ChartsSection datasets={datasets} />
         </AboutSection>
 
         <AboutSection id="about-weak" title="What the model assumes, and where it is weak">
@@ -76,8 +76,8 @@ export function AboutScreen() {
             </li>
             <li>
               <strong className="text-[var(--ink-primary)]">There is no single correct answer.</strong>{' '}
-              Six-player poker has no guaranteed &ldquo;right&rdquo; strategy, so the results are a
-              careful approximation.
+              Poker with more than two players has no guaranteed &ldquo;right&rdquo; strategy, so the
+              results are a careful approximation.
             </li>
             <li>
               <strong className="text-[var(--ink-primary)]">Marginal hands can differ from other tools.</strong>{' '}

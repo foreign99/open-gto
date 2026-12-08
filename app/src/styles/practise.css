@@ -1,55 +1,5 @@
 /* Practise screen. Tokens only; class names are prefixed so they cannot clash. */
 
-/* Ivory cards, four-colour deck: the suit is also a symbol and is named, so colour is never
-   the only cue. */
-.drill-card {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
-  width: 4.5rem;
-  height: 6.25rem;
-  border-radius: 0.625rem;
-  border: 1px solid var(--card-face);
-  background: var(--card-face);
-  color: var(--card-spade);
-  line-height: 1;
-  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.45);
-}
-/* Small cards for the missed-hands list: real sizes, no scaling. */
-.drill-hand-compact .drill-card {
-  width: 2.75rem;
-  height: 3.75rem;
-  border-width: 1px;
-  border-radius: 0.5rem;
-}
-.drill-hand-compact .drill-card-rank {
-  font-size: 1.25rem;
-}
-.drill-hand-compact .drill-card-suit {
-  font-size: 1.25rem;
-}
-.drill-card-rank {
-  font-size: 2rem;
-  font-weight: 700;
-}
-.drill-card-suit {
-  font-size: 2.25rem;
-}
-.drill-card[data-suit='s'] {
-  color: var(--card-spade);
-}
-.drill-card[data-suit='h'] {
-  color: var(--card-heart);
-}
-.drill-card[data-suit='d'] {
-  color: var(--card-diamond);
-}
-.drill-card[data-suit='c'] {
-  color: var(--card-club);
-}
-
 /* Grade badges stay inside the two tones: a word and an icon, never colour alone. Best is the
    only filled badge; the others differ by border style. */
 .practise-grade {
@@ -179,5 +129,166 @@ input:disabled + .practise-option {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---- Layouts: one column on phones, columns side by side from 1024px ---- */
+.practise-setup,
+.practise-play,
+.practise-summary {
+  display: grid;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.practise-setup > *,
+.practise-play > *,
+.practise-summary > * {
+  min-width: 0;
+}
+
+.practise-play {
+  gap: 1.25rem;
+}
+
+/* Phones: a smaller, flatter table, smaller cards and no caption, so the answer buttons stay on
+   the first screen. The seat and the players still to act are written out above the table. */
+@media (max-width: 639px) {
+  .practise-play {
+    gap: 1rem;
+  }
+
+  .practise-play-table {
+    --seat-table-max: 19rem;
+  }
+
+  .practise-play-table .seat-table {
+    aspect-ratio: 16 / 9;
+  }
+
+  .practise-play-caption {
+    display: none;
+  }
+
+  .practise-play-hand .drill-card {
+    width: 4rem;
+    height: 5.5rem;
+  }
+
+  .practise-play-hand .drill-card-rank {
+    font-size: 1.75rem;
+  }
+
+  .practise-play-hand .drill-card-suit {
+    font-size: 2rem;
+  }
+
+  .practise-play .practise-answer {
+    min-height: 4.5rem;
+  }
+}
+
+/* Short phones: a smaller table and smaller cards, for the same reason. */
+@media (max-width: 639px) and (max-height: 779px) {
+  .practise-play-table {
+    --seat-table-max: 15rem;
+  }
+
+  .practise-play-table .seat-table-seat {
+    min-width: 2.5rem;
+    min-height: 2rem;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.8125rem;
+  }
+
+  .practise-play-hand .drill-card {
+    width: 3.75rem;
+    height: 5rem;
+  }
+
+  .practise-play-hand .drill-card-rank {
+    font-size: 1.625rem;
+  }
+
+  .practise-play-hand .drill-card-suit {
+    font-size: 1.75rem;
+  }
+}
+
+/* The grade key rides along only where there is a spare column. */
+.practise-play-key {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .practise-setup {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'controls progress'
+      'controls key';
+    grid-template-rows: auto 1fr;
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .practise-setup-controls {
+    grid-area: controls;
+  }
+
+  .practise-setup-progress {
+    grid-area: progress;
+  }
+
+  .practise-setup-key {
+    grid-area: key;
+  }
+
+  .practise-play {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'table hand';
+    column-gap: 3rem;
+    row-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .practise-play-head {
+    grid-area: head;
+  }
+
+  .practise-play-table {
+    grid-area: table;
+  }
+
+  .practise-play-hand {
+    grid-area: hand;
+    max-width: 36rem;
+  }
+
+  .practise-summary {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+}
+
+@media (min-width: 1536px) {
+  .practise-setup {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'controls progress key';
+    grid-template-rows: auto;
+  }
+
+  .practise-play {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-areas:
+      'head head head'
+      'table hand key';
+  }
+
+  .practise-play-key {
+    display: block;
+    grid-area: key;
   }
 }

@@ -8,7 +8,7 @@ const FOOTER_LINK = `${LINK_CLASS} inline-flex min-h-10 items-center`;
 export function Footer() {
   return (
     <footer className="mt-8 w-full border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-      <div className="flex w-full flex-col gap-3 px-4 py-5 text-sm text-[var(--ink-muted)] sm:px-6 lg:px-8">
+      <div className="page flex flex-col gap-3 py-5 text-sm text-[var(--ink-muted)]">
         <p>Study tool only. Do not use it during live or online play.</p>
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-0">
           <li className="flex min-h-10 items-center">Licensed under AGPL-3.0</li>
