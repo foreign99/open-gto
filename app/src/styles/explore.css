@@ -1,0 +1,71 @@
+/* Explore screen. Laid out like Learn: from 1024px the notice, the spot and the decision sit
+   in a narrow rail and the strategy takes the rest of the page from the top, so the grid can
+   grow to the shared --hand-grid-size. From 1536px the chosen hand gets its own column. */
+.explore-layout {
+  /* The line and view controls sit above the grid here, so it leaves them 3.5rem more than
+     the shared size does and the whole grid still fits on the screen. */
+  --hand-grid-size: clamp(30rem, calc(100dvh - 14rem), 64rem);
+  display: grid;
+  gap: 1rem;
+  grid-template-areas:
+    'rail'
+    'main'
+    'detail';
+}
+
+.explore-rail,
+.explore-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.explore-rail {
+  grid-area: rail;
+}
+
+.explore-main {
+  grid-area: main;
+}
+
+.explore-detail {
+  grid-area: detail;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .explore-layout {
+    grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'rail main'
+      'detail main';
+    column-gap: clamp(1.25rem, 2vw, 2rem);
+    align-items: start;
+  }
+
+  /* As wide as the grid, so the controls above it and the legend below line up with it. */
+  .explore-main {
+    max-width: var(--hand-grid-size);
+  }
+}
+
+@media (min-width: 1536px) {
+  .explore-layout {
+    grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr) minmax(18rem, 22rem);
+    grid-template-rows: auto;
+    grid-template-areas: 'rail main detail';
+  }
+}
+
+/* Phones: the grid runs to the edges of the screen (the page gutter is 0.75rem here). */
+@media (max-width: 639px) {
+  .explore-grid .hand-grid {
+    width: calc(100% + 1.5rem);
+    max-width: none;
+    margin-inline: -0.75rem;
+    border-inline: 0;
+    border-radius: 0;
+  }
+}

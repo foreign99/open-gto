@@ -1,6 +1,6 @@
 export function PreviewNotice() {
   return (
-    <header className="mb-3 rounded-xl border border-[var(--warn-border)] bg-[var(--warn-bg)] p-3.5 sm:p-4">
+    <header className="rounded-xl border border-[var(--warn-border)] bg-[var(--warn-bg)] p-3.5 sm:p-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-md bg-[var(--warn-ink)] px-2 py-0.5 text-xs font-bold tracking-wide text-[var(--warn-bg)] uppercase">
           Preview
