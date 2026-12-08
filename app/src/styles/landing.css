@@ -36,8 +36,16 @@
   .landing-hero-in {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 3rem;
-    align-items: center;
+    align-items: start;
     padding-block: 3.5rem;
+  }
+
+  /* The board is taller than the window, so the headline and buttons start at the top and
+     stay in view while the board scrolls past. */
+  .landing-hero-copy {
+    position: sticky;
+    top: 6rem;
+    padding-top: 2rem;
   }
 }
 

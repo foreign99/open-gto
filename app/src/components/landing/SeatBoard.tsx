@@ -48,10 +48,10 @@ export function SeatBoard() {
     <section aria-labelledby="landing-board-title" className="landing-board">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h2 id="landing-board-title" className="text-base font-semibold">
+          <h2 id="landing-board-title" className="text-lg font-semibold">
             Pick a seat to see its chart
           </h2>
-          <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
+          <p className="mt-0.5 text-base text-[var(--ink-muted)]">
             Everyone before you has folded and you raise to{' '}
             {describeBigBlinds(raiseToBb(seat, DEFAULT_OPEN_SIZE_BB))}.
           </p>
@@ -96,7 +96,7 @@ export function SeatBoard() {
           </div>
           <p
             aria-live="polite"
-            className="font-mono-num mt-3 min-h-6 text-sm font-semibold text-[var(--ink-primary)]"
+            className="font-mono-num mt-3 min-h-6 text-base font-semibold text-[var(--ink-primary)]"
           >
             {chart ? (
               <SuitText text={describeHandReadout(selected, pct, classifyOpen(pct))} />
