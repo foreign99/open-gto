@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { freshLoad, openRoute } from './helpers';
+import { freshLoad, openRoute, pickRadio } from './helpers';
 
 const NEW_SEATS = [
   'UTG+1 (under the gun plus one)',
@@ -13,7 +13,7 @@ const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 
 
 /** Checks a radio by the start of its name: a seat's name can end with the share it raises. */
 async function pick(page: Page, name: string): Promise<void> {
-  await page.getByRole('radio', { name }).check({ force: true });
+  await pickRadio(page, name);
 }
 
 async function expectNoSidewaysScroll(page: Page): Promise<void> {

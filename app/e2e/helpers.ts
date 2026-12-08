@@ -40,6 +40,16 @@ export async function freshLoad(page: Page, path = '/'): Promise<void> {
   await page.goto(path);
 }
 
+/**
+ * Chooses a radio by clicking its visible chip, as a person does. The input itself is visually
+ * hidden, and a forced click on it can miss while the page is still settling.
+ */
+export async function pickRadio(page: Page, name: string, options: { exact?: boolean } = {}): Promise<void> {
+  const radio = page.getByRole('radio', { name, ...options });
+  await page.locator('label').filter({ has: radio }).click();
+  await expect(radio).toBeChecked();
+}
+
 /** The navigation link a visitor sees at this size: top links on desktop, bottom bar on a phone. */
 export function modeLink(page: Page, name: 'Learn' | 'Practise' | 'Explore', isMobile: boolean): Locator {
   const nav = page.getByRole('navigation', { name: isMobile ? 'Modes' : 'Main' });

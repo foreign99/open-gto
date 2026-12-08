@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { freshLoad, openRoute } from './helpers';
+import { freshLoad, openRoute, pickRadio } from './helpers';
 
 const SEATS = [
   { short: 'UTG', radio: 'UTG (under the gun)' },
@@ -15,13 +15,13 @@ const sentence = (page: Page) => page.getByText(/you raise about (\d+|under 1)% 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 
 async function pickSeat(page: Page, radio: string): Promise<void> {
-  await page.getByRole('radio', { name: radio }).check({ force: true });
+  await pickRadio(page, radio);
 }
 
 /** The size radios read "2 big blinds" for most seats; the small blind raises half a blind more. */
 async function pickSize(page: Page, size: string, small: boolean): Promise<void> {
   const raiseTo = small ? String(Number(size) + 0.5) : size;
-  await page.getByRole('radio', { name: `${raiseTo} big blinds`, exact: true }).check({ force: true });
+  await pickRadio(page, `${raiseTo} big blinds`, { exact: true });
 }
 
 async function openingPercent(page: Page): Promise<number> {
