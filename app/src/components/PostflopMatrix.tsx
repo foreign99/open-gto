@@ -134,7 +134,7 @@ export function PostflopMatrix({
                   key={hand}
                   role="img"
                   aria-label={`${describeHandKey(hand)}: the player would not hold this hand here`}
-                  className={`explore-cell ${textClass} flex items-center justify-center rounded-[3px] bg-[var(--matrix-oor-bg)] font-medium text-[var(--matrix-oor-ink)] select-none sm:rounded-[4px]`}
+                  className={`explore-cell ${textClass} flex items-center justify-center rounded-[3px] bg-[var(--matrix-oor-bg)] shadow-[inset_0_0_0_1px_var(--matrix-oor-edge)] font-medium text-[var(--matrix-oor-ink)] select-none sm:rounded-[4px]`}
                 >
                   {hand}
                 </div>

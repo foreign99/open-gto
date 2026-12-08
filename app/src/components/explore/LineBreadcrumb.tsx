@@ -26,7 +26,7 @@ export function LineBreadcrumb({ trail, onJump }: LineBreadcrumbProps) {
               type="button"
               onClick={() => onJump(idx)}
               aria-current={isLast ? 'step' : undefined}
-              className={`focus-ring min-h-8 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
+              className={`focus-ring min-h-10 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
                 isLast
                   ? 'bg-[var(--brand-primary)] text-[var(--brand-ink)]'
                   : 'bg-[var(--bg-raised)] text-[var(--ink-primary)] hover:bg-[var(--border-strong)]'

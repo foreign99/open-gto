@@ -37,7 +37,7 @@ function topLinkClass(isActive: boolean, display: string): string {
 }
 
 function bottomLinkClass(isActive: boolean): string {
-  return `focus-ring relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
+  return `focus-ring relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
     isActive ? 'text-[var(--brand-primary)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
   }`;
 }
@@ -66,7 +66,7 @@ export function AppShell({ route, onOpenGuide, children }: AppShellProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+    <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <a
         href={`#${CONTENT_ID}`}
         onClick={skipToContent}
@@ -122,9 +122,9 @@ export function AppShell({ route, onOpenGuide, children }: AppShellProps) {
         id={CONTENT_ID}
         ref={contentRef}
         tabIndex={-1}
-        className="flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] outline-none md:pb-0"
+        className="flex flex-1 flex-col pb-[calc(var(--bottom-bar-height)+env(safe-area-inset-bottom,0px))] outline-none md:pb-0"
       >
-        {children}
+        <div className="flex-1">{children}</div>
         <Footer />
       </div>
 

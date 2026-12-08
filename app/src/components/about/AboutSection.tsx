@@ -7,7 +7,7 @@ interface AboutSectionProps {
 }
 
 export const LINK_CLASS =
-  'focus-ring font-medium text-[var(--brand-primary)] underline underline-offset-2 hover:text-[var(--brand-hover)]';
+  'focus-ring pointer-coarse:py-3 font-medium text-[var(--brand-primary)] underline underline-offset-2 hover:text-[var(--brand-hover)]';
 
 /** One titled section of the About page. */
 export function AboutSection({ id, title, children }: AboutSectionProps) {

@@ -41,12 +41,19 @@ export function PlayingCard({ face }: { face: CardFace }) {
 }
 
 /** The two hole cards side by side. */
-export function HandCards({ faces }: { faces: readonly [CardFace, CardFace] }) {
+/** `compact` is the small size used in lists. */
+export function HandCards({
+  faces,
+  compact = false,
+}: {
+  faces: readonly [CardFace, CardFace];
+  compact?: boolean;
+}) {
   return (
     <div
       role="group"
       aria-label={`Your hand: ${cardName(faces[0])} and ${cardName(faces[1])}`}
-      className="flex justify-center gap-3"
+      className={compact ? 'drill-hand-compact flex shrink-0 gap-2' : 'flex justify-center gap-3'}
     >
       <PlayingCard face={faces[0]} />
       <PlayingCard face={faces[1]} />

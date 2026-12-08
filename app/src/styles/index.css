@@ -43,11 +43,19 @@
   --warn-border: #7A5A16;
   --warn-ink: #FCD34D;
 
+  /* Bottom mode bar on phones: 3.5rem of links plus its 1px top border. Content keeps this
+     much padding (plus the safe area) so nothing sits under the bar. */
+  --bottom-bar-height: calc(3.5rem + 1px);
+
   /* Matrix framing tray */
   --matrix-tray: #0E141C;
   --matrix-tray-border: #243044;
   --matrix-oor-bg: #1A2331;
   --matrix-oor-ink: #8FA0B6;
+  /* Hairline edge of a chart cell. Fold cells use the lighter one so they read as cells on
+     both the canvas and the surface; out-of-range cells use the quiet one. */
+  --cell-edge: #64748B;
+  --matrix-oor-edge: #2B374A;
 
   /* Felt table signature tokens (Seat Selector) */
   --felt-surface: #0F5C4D;
@@ -55,8 +63,10 @@
 
   /* Action palette: passive teal through apricot to red for aggressive.
      Each fill has a paired ink; the pair is contrast-tested. */
-  --action-fold: #1C2633;
-  --action-fold-ink: #9AA8BC;
+  /* Fold cell: 1.9:1 or more against the canvas and the surface, plus a --cell-edge ring;
+     its label reaches 8:1. Learn, the landing grid, the drill and Explore all use it. */
+  --action-fold: #3B485C;
+  --action-fold-ink: #F1F5F9;
   --action-call: #0E7C66;
   --action-call-ink: #FFFFFF;
   --action-raise-small: #F4A261;
@@ -67,6 +77,13 @@
   --action-raise-big-ink: #FFFFFF;
   --action-raise-over: #7F1D3A;
   --action-raise-over-ink: #FFFFFF;
+
+  /* Card suits (four-colour deck), each 4.5:1 or better on every surface and on --bg-raised.
+     The suit is always also a symbol and part of the accessible name. */
+  --suit-spade: #F1F5F9;
+  --suit-heart: #F87171;
+  --suit-diamond: #7DD3FC;
+  --suit-club: #4ADE80;
 
   /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint (not shown in the release) */
   --early-seat-bg: #0E2A3B;
@@ -125,4 +142,25 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Touch: every button and summary is at least 40px square. Chart and card cells are exempt
+   (they are allowed down to 24px, see their own classes). */
+@media (pointer: coarse) {
+  button:not(.learn-cell):not(.landing-cell):not(.explore-cell):not(.runout-cell),
+  summary {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

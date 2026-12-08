@@ -21,6 +21,7 @@ export interface OpenStateStyle {
 export const OPEN_RAISE_FILL = 'color-mix(in srgb, var(--action-raise-mid) 80%, var(--bg-canvas))';
 
 const OPEN_INK = 'var(--ink-primary)';
+const FOLD_EDGE = '1px solid var(--cell-edge)';
 
 /**
  * The one shared look for an opening-chart cell in its three-state view, so Learn, the
@@ -43,7 +44,7 @@ export function openStateStyle(state: OpenState): OpenStateStyle {
     };
   }
   return {
-    style: { background: 'var(--action-fold)', color: 'var(--action-fold-ink)' },
+    style: { background: 'var(--action-fold)', border: FOLD_EDGE, color: 'var(--action-fold-ink)' },
     className: '',
   };
 }
@@ -56,6 +57,7 @@ export function exactFillStyle(raisePct: number): CSSProperties {
   const pct = Math.min(100, Math.max(0, raisePct));
   return {
     background: `linear-gradient(to top, ${OPEN_RAISE_FILL} ${pct}%, var(--action-fold) ${pct}%)`,
+    border: FOLD_EDGE,
     color: OPEN_INK,
   };
 }

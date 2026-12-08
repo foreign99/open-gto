@@ -15,6 +15,19 @@
   color: var(--ink-primary);
   line-height: 1;
 }
+/* Small cards for the missed-hands list: real sizes, no scaling. */
+.drill-hand-compact .drill-card {
+  width: 2.75rem;
+  height: 3.75rem;
+  border-width: 1px;
+  border-radius: 0.5rem;
+}
+.drill-hand-compact .drill-card-rank {
+  font-size: 1.25rem;
+}
+.drill-hand-compact .drill-card-suit {
+  font-size: 1.25rem;
+}
 .drill-card-rank {
   font-size: 2rem;
   font-weight: 700;
@@ -23,16 +36,16 @@
   font-size: 2.25rem;
 }
 .drill-card[data-suit='s'] {
-  color: var(--ink-primary);
+  color: var(--suit-spade);
 }
 .drill-card[data-suit='h'] {
-  color: var(--action-raise-mid);
+  color: var(--suit-heart);
 }
 .drill-card[data-suit='d'] {
-  color: var(--brand-primary);
+  color: var(--suit-diamond);
 }
 .drill-card[data-suit='c'] {
-  color: var(--warn-ink);
+  color: var(--suit-club);
 }
 
 /* Grade badges: a word, never colour alone. */

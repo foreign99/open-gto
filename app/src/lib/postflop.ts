@@ -28,8 +28,8 @@ export interface ActionColorToken {
   simplifiedLabel: string;
 }
 
-const FOLD_FILL = 'var(--explore-fold-bg)';
-const FOLD_INK = 'var(--explore-fold-ink)';
+const FOLD_FILL = 'var(--action-fold)';
+const FOLD_INK = 'var(--action-fold-ink)';
 
 export function getPostflopActionToken(
   kind: PostflopActionKind,
