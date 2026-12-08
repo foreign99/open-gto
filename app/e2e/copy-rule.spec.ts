@@ -63,12 +63,8 @@ test('no dash punctuation appears in visible text on any screen', async ({ page,
   expect([...new Set(found)], 'visible text with dashes').toEqual([]);
 });
 
-// App bug, not fixed here (the suite does not edit app/src): the engine benchmark on About
-// shows a range with an en dash. Offending string:
-//   "A♠7♦2♣ 9♥ turn node with 3 bet sizes (33%, 66%, 125%) solving across
-//    all 48 river runouts. Target: 2–15s on desktop."
-// Remove the fixme once the copy reads "2 to 15s".
-test.fixme('no dash punctuation inside the engine benchmark on About', async ({ page, isMobile }) => {
+// The benchmark text lives behind a disclosure, so it gets its own check.
+test('no dash punctuation inside the engine benchmark on About', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the same text is checked once, on desktop');
   await openRoute(page, 'about');
   await page.getByText('Engine benchmark', { exact: true }).click();

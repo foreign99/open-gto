@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { openRoute, visibleText } from './helpers';
 
@@ -20,11 +20,24 @@ async function checkDownTo(page: Page, picker: string): Promise<void> {
   await expect(target).toBeVisible();
 }
 
+/**
+ * The spot list. On narrow screens it is collapsed behind a "Change spot" button, so open it
+ * first. Spot buttons are the ones that carry aria-pressed; the toggle itself does not.
+ */
+async function spotButtons(page: Page): Promise<Locator> {
+  // Wait until a spot is loaded and selected: before that the list is briefly shown in full.
+  await expect(decision(page)).toBeVisible();
+  const region = page.getByRole('region', { name: 'Solved spots' });
+  const toggle = region.getByRole('button', { name: 'Change spot' });
+  if (await toggle.isVisible()) await toggle.click();
+  return region.locator('button[aria-pressed]');
+}
+
 test('Explore opens on a real decision in plain words', async ({ page }) => {
   await openRoute(page, 'explore');
   await expect(page.getByText('Preview', { exact: true })).toBeVisible();
 
-  const spots = page.getByRole('region', { name: 'Solved spots' }).getByRole('button');
+  const spots = await spotButtons(page);
   await expect(spots).toHaveCount(2);
   await expect(spots.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(spots.first()).toContainText('Button raised, big blind called');
@@ -64,8 +77,8 @@ test('stepping through the flop and turn reaches a river solved in the browser',
 
 test('the second spot loads and the grid view has a legend', async ({ page }) => {
   await openRoute(page, 'explore');
-  const spots = page.getByRole('region', { name: 'Solved spots' }).getByRole('button');
-  await spots.nth(1).click();
+  await (await spotButtons(page)).nth(1).click();
+  const spots = await spotButtons(page);
   await expect(spots.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(spots.first()).toHaveAttribute('aria-pressed', 'false');
   await expect(spots.nth(1)).toContainText('K♠ Q♦ 8♣');

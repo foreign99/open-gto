@@ -210,7 +210,7 @@ export function SolverSpikeScreen() {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-primary)]">
             <span>
               Solving ({spike.progress.mode.toUpperCase()} · {spike.progress.threads} thread
-              {spike.progress.threads > 1 ? 's' : ''}) — iteration {spike.progress.iteration} /{' '}
+              {spike.progress.threads > 1 ? 's' : ''}), iteration {spike.progress.iteration} /{' '}
               {spike.progress.maxIterations}
             </span>
             <span className="font-mono-num text-[var(--brand-primary)]">
