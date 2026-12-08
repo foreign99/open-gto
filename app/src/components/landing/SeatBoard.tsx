@@ -13,10 +13,10 @@ import { useOpeningDataset } from '../../shell/useOpeningDataset';
 import { SuitText } from '../drill/PlayingCard';
 import { seatLabelWithShare } from '../SeatSelector';
 import { ChartLegend } from '../learn/ChartLegend';
+import { PreflopMatrix } from '../PreflopMatrix';
 import { describeBigBlinds, raiseToBb } from '../learn/RaiseSizeControl';
 import { SeatPicker } from '../table/SeatTable';
 import { TableSizeSwitch } from '../table/TableSizeSwitch';
-import { HandGrid } from './HandGrid';
 import { describeHandReadout } from './handReadout';
 
 const START_SEAT: AnyOpeningSeat = 'BTN';
@@ -81,11 +81,14 @@ export function SeatBoard() {
         <div className="min-w-0">
           <div className="landing-tray">
             {chart ? (
-              <HandGrid
-                chart={chart}
-                selected={selected}
-                onSelect={setSelected}
+              <PreflopMatrix
+                hands={chart.hands}
+                showExact={false}
+                selectedHand={selected}
+                opensDialog={false}
+                onSelectHand={setSelected}
                 label={`Opening chart for ${seatPhrase(seat)}`}
+                selectsOnFocus
               />
             ) : (
               <div className="landing-grid-skeleton animate-pulse motion-reduce:animate-none" />

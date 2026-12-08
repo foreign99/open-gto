@@ -1,4 +1,3 @@
-import '../styles/explore.css';
 
 const SUITS = [
   { suitIdx: 3, symbol: '♠', label: 'Spades', color: 'text-[var(--suit-spade)]' },

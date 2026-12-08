@@ -16,7 +16,7 @@ function HeroCopy({ onOpenGuide }: LandingScreenProps) {
     <div>
       <p className="font-mono-num text-sm font-medium text-[var(--brand-primary)]">{TAGLINE}</p>
       <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-        Learn which hands to play, then practise until it sticks.
+        Play the right hands from every seat.
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
         Charts for which hands to raise from each seat at six-player and nine-player cash tables,

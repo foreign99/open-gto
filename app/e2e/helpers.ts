@@ -13,7 +13,7 @@ export const ROUTE_HASH: Record<RouteName, string> = {
 
 /** The h1 (or the screen's own title) that proves a route has rendered. */
 export const ROUTE_HEADING: Record<RouteName, string> = {
-  landing: 'Learn which hands to play, then practise until it sticks.',
+  landing: 'Play the right hands from every seat.',
   learn: 'Opening charts',
   practise: 'Practise',
   explore: 'Explore the flop, turn and river',

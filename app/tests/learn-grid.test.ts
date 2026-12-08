@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextPosition } from '../src/components/PreflopMatrix';
+import { nextPosition, positionOf } from '../src/components/grid/HandGrid';
 import { OPEN_STATE_LABEL, openStateStyle } from '../src/lib/open-state-style';
 import { raiseToBb } from '../src/components/learn/RaiseSizeControl';
 
@@ -21,6 +21,37 @@ describe('nextPosition', () => {
   it('ignores other keys', () => {
     expect(nextPosition('a', { row: 1, col: 1 })).toBeNull();
     expect(nextPosition('Enter', { row: 1, col: 1 })).toBeNull();
+  });
+});
+
+describe('nextPosition with cells that cannot take focus', () => {
+  const blocked = new Set(['3,4', '3,5', '0,0']);
+  const canFocus = ({ row, col }: { row: number; col: number }) => !blocked.has(`${row},${col}`);
+
+  it('steps over them', () => {
+    expect(nextPosition('ArrowRight', { row: 3, col: 3 }, canFocus)).toEqual({ row: 3, col: 6 });
+    expect(nextPosition('ArrowLeft', { row: 3, col: 6 }, canFocus)).toEqual({ row: 3, col: 3 });
+  });
+
+  it('stays put when nothing further on can take focus', () => {
+    expect(nextPosition('ArrowLeft', { row: 0, col: 1 }, canFocus)).toEqual({ row: 0, col: 1 });
+  });
+
+  it('sends Home to the first cell of the row that can take focus', () => {
+    expect(nextPosition('Home', { row: 0, col: 7 }, canFocus)).toEqual({ row: 0, col: 1 });
+  });
+});
+
+describe('positionOf', () => {
+  it('puts suited hands above the diagonal, offsuit below and pairs on it', () => {
+    expect(positionOf('AKs')).toEqual({ row: 0, col: 1 });
+    expect(positionOf('AKo')).toEqual({ row: 1, col: 0 });
+    expect(positionOf('77')).toEqual({ row: 7, col: 7 });
+    expect(positionOf('T9s')).toEqual({ row: 4, col: 5 });
+  });
+
+  it('gives null for text that is not a hand', () => {
+    expect(positionOf('XYs')).toBeNull();
   });
 });
 

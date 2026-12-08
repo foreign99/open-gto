@@ -16,7 +16,6 @@ import type {
 import type { GameType, StackDepthBb, TableFormat } from '@schema/preflop.types';
 import { AlertCircle, Cpu, Loader2, Square } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import '../styles/explore.css';
 import {
   aggregateHandGroups,
   aggregateMatrixCells,
@@ -473,14 +472,17 @@ export function PostflopScreen({
 
           {showDecision && viewTab === 'grid' && (
             <>
-              <PostflopMatrix
-                cells={matrixCells}
-                actions={decisionNode.actions}
-                isSimplifiedView={isSimplifiedView}
-                showBeginnerGuides={showGuides}
-                selectedHand={selectedHand}
-                onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
-              />
+              {/* Phones: the grid uses 8px of the page gutter on each side, as on Learn. */}
+              <div className="max-sm:-mx-2">
+                <PostflopMatrix
+                  cells={matrixCells}
+                  actions={decisionNode.actions}
+                  isSimplifiedView={isSimplifiedView}
+                  showBeginnerGuides={showGuides}
+                  selectedHand={selectedHand}
+                  onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
+                />
+              </div>
               <SelectedHandLine cell={selectedCell} actions={decisionNode.actions} />
               <GridLegend
                 actions={decisionNode.actions}
