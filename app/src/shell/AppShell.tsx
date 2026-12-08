@@ -30,16 +30,18 @@ interface AppShellProps {
 }
 
 function topLinkClass(isActive: boolean, display: string): string {
-  return `focus-ring ${display} min-h-10 items-center rounded-lg px-3 text-sm font-semibold transition-colors ${
+  return `focus-ring ${display} min-h-10 items-center px-3 text-sm font-semibold transition-colors ${
     isActive
-      ? 'bg-[var(--bg-raised)] text-[var(--ink-primary)]'
-      : 'text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]'
+      ? 'text-[var(--ink-primary)] shadow-[inset_0_-2px_0_var(--brand-primary)]'
+      : 'rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]'
   }`;
 }
 
 function bottomLinkClass(isActive: boolean): string {
-  return `focus-ring relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
-    isActive ? 'text-[var(--brand-primary)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+  return `focus-ring relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors ${
+    isActive
+      ? 'font-bold text-[var(--brand-primary)]'
+      : 'font-semibold text-[var(--ink-faint)] hover:text-[var(--ink-primary)]'
   }`;
 }
 
@@ -146,7 +148,7 @@ export function AppShell({ route, onOpenGuide, children }: AppShellProps) {
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-6 top-0 h-0.5 rounded-b bg-[var(--brand-primary)]"
+                    className="absolute inset-x-0 top-0 h-[3px] bg-[var(--brand-primary)]"
                   />
                 )}
                 <Icon className="h-5 w-5" aria-hidden="true" />

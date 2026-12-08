@@ -53,7 +53,7 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   { text: '--matrix-oor-ink', surfaces: ['--matrix-oor-bg'] },
   { text: '--warn-ink', surfaces: ['--warn-bg'] },
   { text: '--early-seat-ink', surfaces: ['--early-seat-bg'] },
-  // Card suits sit on the card face (--bg-raised, part of SURFACES) and in the Explore card picker.
+  // Card suits in running text and in the Explore card picker.
   { text: '--suit-spade', surfaces: [...SURFACES, '--bg-subtle'] },
   { text: '--suit-heart', surfaces: [...SURFACES, '--bg-subtle'] },
   { text: '--suit-diamond', surfaces: [...SURFACES, '--bg-subtle'] },
@@ -61,7 +61,12 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   // Real pairings found in the screens: selected spot (muted on brand-soft), grade badge text,
   // fold label on the shared fold fill, dimmed Explore cells.
   { text: '--ink-muted', surfaces: ['--brand-soft', '--warn-bg'] },
-  { text: '--ink-primary', surfaces: ['--action-fold'] },
+  { text: '--ink-primary', surfaces: ['--action-fold', '--open-mixed'] },
+  // Playing cards: suit inks on the ivory card face.
+  { text: '--card-spade', surfaces: ['--card-face'] },
+  { text: '--card-heart', surfaces: ['--card-face'] },
+  { text: '--card-diamond', surfaces: ['--card-face'] },
+  { text: '--card-club', surfaces: ['--card-face'] },
   { text: '--ink-faint', surfaces: ['--matrix-tray'] },
 ];
 
@@ -94,16 +99,16 @@ describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
     expect(contrastRatio('#777777', '#FFFFFF')).toBeCloseTo(4.48, 2);
   });
 
-  it('declares the Obsidian & Ice base colours', () => {
-    expect(colour('--bg-canvas')).toBe('#0B0F14');
-    expect(colour('--bg-surface')).toBe('#111722');
-    expect(colour('--bg-raised')).toBe('#18212D');
-    expect(colour('--ink-primary')).toBe('#F1F5F9');
-    expect(colour('--ink-muted')).toBe('#94A3B8');
-    expect(colour('--brand-primary')).toBe('#38BDF8');
-    expect(colour('--brand-ink')).toBe('#0B0F14');
-    expect(colour('--border-hairline')).toBe('#1E293B');
-    expect(colour('--border-strong')).toBe('#334155');
+  it('declares the Graphite & Champagne base colours', () => {
+    expect(colour('--bg-canvas')).toBe('#111110');
+    expect(colour('--bg-surface')).toBe('#191816');
+    expect(colour('--bg-raised')).toBe('#23211D');
+    expect(colour('--ink-primary')).toBe('#F3EFE6');
+    expect(colour('--ink-muted')).toBe('#B4AD9F');
+    expect(colour('--brand-primary')).toBe('#D6BC8B');
+    expect(colour('--brand-ink')).toBe('#1A1711');
+    expect(colour('--border-hairline')).toBe('#2E2B26');
+    expect(colour('--border-strong')).toBe('#575044');
   });
 
   for (const { text, surfaces } of TEXT_ON_SURFACES) {

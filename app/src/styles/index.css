@@ -1,72 +1,76 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/jetbrains-mono/600.css";
-@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/ibm-plex-mono/700.css";
 @import "tailwindcss";
 
 :root {
-  /* Obsidian & Ice: the only theme. Change colours here and nowhere else.
-     Every text token is contrast-tested against the surfaces it sits on in
+  /* Graphite & Champagne: the only theme. Warm dark, two tones. Change colours here and
+     nowhere else. Every text token is contrast-tested against the surfaces it sits on in
      tests/contrast.test.ts; add new tokens to the pair list there. */
   color-scheme: dark;
 
   /* Surfaces, darkest to lightest */
-  --bg-canvas: #0B0F14;
-  --bg-surface: #111722;
-  --bg-subtle: #151D29;
-  --bg-raised: #18212D;
+  --bg-canvas: #111110;
+  --bg-surface: #191816;
+  --bg-subtle: #1D1B18;
+  --bg-raised: #23211D;
 
   /* Borders */
-  --border-soft: #172131;
-  --border-hairline: #1E293B;
-  --border-strong: #334155;
+  --border-soft: #24221E;
+  --border-hairline: #2E2B26;
+  --border-strong: #575044;
 
   /* Text */
-  --ink-primary: #F1F5F9;
-  --ink-muted: #94A3B8;
-  /* Faintest text that is still allowed on any surface (4.5:1 or better). Never use #64748B. */
-  --ink-faint: #8392A8;
+  --ink-primary: #F3EFE6;
+  --ink-muted: #B4AD9F;
+  /* Faintest text that is still allowed on any surface (4.5:1 or better). */
+  --ink-faint: #9C9587;
 
-  /* Accent. --brand-ink is the text colour to put on a --brand-primary fill. */
-  --brand-primary: #38BDF8;
-  --brand-hover: #7DD3FC;
-  --brand-soft: #0E2A3B;
-  --brand-ink: #0B0F14;
-  --focus-ring: #7DD3FC;
+  /* Accent (champagne). --brand-ink is the text colour to put on a --brand-primary fill. */
+  --brand-primary: #D6BC8B;
+  --brand-hover: #E3CDA3;
+  --brand-soft: #33291A;
+  --brand-ink: #1A1711;
+  --focus-ring: #F0DFBD;
 
   /* Notices (placeholder banner, warnings) */
-  --warn-bg: #2A1F0B;
+  --warn-bg: #33270F;
   --warn-border: #7A5A16;
-  --warn-ink: #FCD34D;
+  --warn-ink: #F2C66D;
 
   /* Bottom mode bar on phones: 3.5rem of links plus its 1px top border. Content keeps this
      much padding (plus the safe area) so nothing sits under the bar. */
   --bottom-bar-height: calc(3.5rem + 1px);
 
   /* Matrix framing tray */
-  --matrix-tray: #0E141C;
-  --matrix-tray-border: #243044;
-  --matrix-oor-bg: #1A2331;
-  --matrix-oor-ink: #8FA0B6;
-  /* Hairline edge of a chart cell. Fold cells use the lighter one so they read as cells on
-     both the canvas and the surface; out-of-range cells use the quiet one. */
-  --cell-edge: #64748B;
-  --matrix-oor-edge: #2B374A;
+  --matrix-tray: #161513;
+  --matrix-tray-border: #2E2B26;
+  --matrix-oor-bg: #1F1D1A;
+  --matrix-oor-ink: #A59E90;
+  /* Hairline edge of a chart cell (3:1 on the canvas, the surface and the tray), so a fold
+     cell still reads as a cell. Out-of-range cells use the quiet one. */
+  --cell-edge: #6F6758;
+  --matrix-oor-edge: #38342D;
 
-  /* Felt table signature tokens (Seat Selector) */
-  --felt-surface: #0F5C4D;
-  --felt-rail: #18212D;
+  /* Opening chart, "sometimes" state: a half-tone cell. Its champagne corner is drawn by
+     .open-sometimes below. */
+  --open-mixed: #5A4F3C;
 
-  /* Action palette: passive teal through apricot to red for aggressive.
+  /* The six-seat table. Green is used for the felt and nowhere else in the opening charts. */
+  --felt-surface: #1F4D3F;
+  --felt-rail: #3A3327;
+
+  /* Action palette for Explore: passive teal through apricot to red for aggressive.
      Each fill has a paired ink; the pair is contrast-tested. */
-  /* Fold cell: 1.9:1 or more against the canvas and the surface, plus a --cell-edge ring;
-     its label reaches 8:1. Learn, the landing grid, the drill and Explore all use it. */
-  --action-fold: #3B485C;
-  --action-fold-ink: #F1F5F9;
+  /* Fold cell: a dark cell with a --cell-edge ring and a muted label. Learn, the landing
+     grid, the drill and Explore all use it. */
+  --action-fold: #1F1D1A;
+  --action-fold-ink: #B4AD9F;
   --action-call: #0E7C66;
   --action-call-ink: #FFFFFF;
   --action-raise-small: #F4A261;
@@ -78,22 +82,29 @@
   --action-raise-over: #7F1D3A;
   --action-raise-over-ink: #FFFFFF;
 
-  /* Card suits (four-colour deck), each 4.5:1 or better on every surface and on --bg-raised.
+  /* Card suits in running text (four-colour deck), each 4.5:1 or better on every surface.
      The suit is always also a symbol and part of the accessible name. */
-  --suit-spade: #F1F5F9;
-  --suit-heart: #F87171;
-  --suit-diamond: #7DD3FC;
-  --suit-club: #4ADE80;
+  --suit-spade: #F3EFE6;
+  --suit-heart: #F08A80;
+  --suit-diamond: #8AB8EE;
+  --suit-club: #7CC798;
+
+  /* Playing cards: an ivory face with darker suit inks, each 4.5:1 or better on the face. */
+  --card-face: #F3EFE6;
+  --card-spade: #1A1711;
+  --card-heart: #B3261E;
+  --card-diamond: #1D5FA8;
+  --card-club: #1E6B3A;
 
   /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint (not shown in the release) */
-  --early-seat-bg: #0E2A3B;
-  --early-seat-border: #1E5F85;
-  --early-seat-ink: #7DD3FC;
+  --early-seat-bg: #33291A;
+  --early-seat-border: #7A6540;
+  --early-seat-ink: #E3CDA3;
 }
 
 @layer base {
   html {
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
   }
@@ -105,7 +116,7 @@
   }
 
   .font-mono-num {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -121,6 +132,23 @@
 
 .cell-light-shadow {
   text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+/* Opening chart, "sometimes": a champagne corner on the half-tone cell, so the state reads
+   by shape and not only by colour. */
+.open-sometimes {
+  position: relative;
+}
+.open-sometimes::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40%;
+  height: 40%;
+  background: var(--brand-primary);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
 }
 
 .diag-mark::after {
