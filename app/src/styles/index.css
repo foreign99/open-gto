@@ -61,7 +61,7 @@
      .open-sometimes below. */
   --open-mixed: #5A4F3C;
 
-  /* The six-seat table. Green is used for the felt and nowhere else in the opening charts. */
+  /* The poker table. Green is used for the felt and nowhere else in the opening charts. */
   --felt-surface: #1F4D3F;
   --felt-rail: #3A3327;
 
@@ -96,7 +96,7 @@
   --card-diamond: #1D5FA8;
   --card-club: #1E6B3A;
 
-  /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint (not shown in the release) */
+  /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint */
   --early-seat-bg: #33291A;
   --early-seat-border: #7A6540;
   --early-seat-ink: #E3CDA3;
@@ -107,6 +107,15 @@
     font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
+    /* Keep a focused control clear of the sticky header and, on phones, the bottom bar. */
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
   }
 
   body {
@@ -119,6 +128,15 @@
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Page container: the full width of the window with a fluid gutter, so wide screens are used
+   and the header, the content and the footer share one left edge. */
+.page {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
 }
 
 .focus-ring:focus-visible {

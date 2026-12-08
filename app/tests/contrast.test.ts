@@ -68,6 +68,8 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   { text: '--card-diamond', surfaces: ['--card-face'] },
   { text: '--card-club', surfaces: ['--card-face'] },
   { text: '--ink-faint', surfaces: ['--matrix-tray'] },
+  // The words printed on the felt of the table.
+  { text: '--ink-primary', surfaces: ['--felt-surface'] },
 ];
 
 /** Fill and the ink printed on it. */

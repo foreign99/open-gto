@@ -59,6 +59,7 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
   const settings = describeSettings(dataset);
   return (
     <>
+      <h3 className="pt-2 text-base font-bold text-[var(--ink-primary)]">{tableTitle(dataset)}</h3>
       <p>
         These charts were solved on the project owner&apos;s own computer, with open-source
         software. Here is exactly how.
@@ -84,9 +85,9 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
         </FactRow>
         <FactRow label="Solved on">{formatSolvedDate(provenance.solvedAt)}</FactRow>
       </dl>
-      <h3 className="pt-2 text-base font-bold text-[var(--ink-primary)]">
+      <h4 className="pt-2 text-base font-bold text-[var(--ink-primary)]">
         Checks <span className="font-normal text-[var(--ink-muted)]">({summariseChecks(provenance.checks)})</span>
-      </h3>
+      </h4>
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4">
         <CheckList checks={provenance.checks} />
       </div>
@@ -94,8 +95,9 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
   );
 }
 
-function PlaceholderCharts({ dataset }: { dataset: PreflopDataset }) {
-  const settings = describeSettings(dataset);
+/** What the placeholder charts are and what will replace them, with one line per table size. */
+function PlaceholderCharts({ datasets, isPartial }: { datasets: readonly PreflopDataset[]; isPartial: boolean }) {
+  const which = isPartial ? `${datasets.map(tableWord).join(' and ')} ` : '';
   return (
     <>
       <div
@@ -104,8 +106,8 @@ function PlaceholderCharts({ dataset }: { dataset: PreflopDataset }) {
       >
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <p className="text-base font-semibold">
-          The charts shown in the app right now are placeholders. They are not real strategy yet, so
-          do not study them or copy them.
+          The {which}charts shown in the app right now are placeholders. They are not real strategy
+          yet, so do not study them or copy them.
         </p>
       </div>
       <p>
@@ -113,10 +115,18 @@ function PlaceholderCharts({ dataset }: { dataset: PreflopDataset }) {
         the open-source solver <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink>,
         run on the project owner&apos;s own computer, with no vendors and no bought or copied charts.
       </p>
-      <p>
-        The table they will describe: {formatSettingsLine(settings)} {formatRaiseSizes(settings)}{' '}
-        The small blind raises or folds. {settings.rake}
-      </p>
+      <p>The tables they will describe:</p>
+      <ul className="list-disc space-y-2 pl-5">
+        {datasets.map((dataset) => {
+          const settings = describeSettings(dataset);
+          return (
+            <li key={dataset.format}>
+              {formatSettingsLine(settings)} {formatRaiseSizes(settings)} The small blind raises or
+              folds. {settings.rake}
+            </li>
+          );
+        })}
+      </ul>
       <p>
         Before any chart replaces a placeholder it has to pass the checks listed under How to
         trust it, and the owner looks at it first. When real charts are in, this section will show
@@ -126,12 +136,30 @@ function PlaceholderCharts({ dataset }: { dataset: PreflopDataset }) {
   );
 }
 
-export function ChartsSection({ dataset }: { dataset: PreflopDataset | null }) {
-  if (!dataset) return <p>Loading the chart details.</p>;
-  const provenance = solvedProvenance(dataset);
-  return provenance ? (
-    <SolvedCharts dataset={dataset} provenance={provenance} />
-  ) : (
-    <PlaceholderCharts dataset={dataset} />
+function tableWord(dataset: PreflopDataset): string {
+  return dataset.format === '9max' ? 'nine-player' : 'six-player';
+}
+
+function tableTitle(dataset: PreflopDataset): string {
+  return dataset.format === '9max' ? 'Nine-player tables' : 'Six-player tables';
+}
+
+/** One block per solved table size, then one block for the table sizes that are still placeholders. */
+export function ChartsSection({ datasets }: { datasets: readonly (PreflopDataset | null)[] }) {
+  const loaded = datasets.filter((dataset) => dataset !== null);
+  if (loaded.length < datasets.length) return <p>Loading the chart details.</p>;
+  const placeholders = loaded.filter((dataset) => solvedProvenance(dataset) === null);
+  return (
+    <>
+      {loaded.map((dataset) => {
+        const provenance = solvedProvenance(dataset);
+        return provenance ? (
+          <SolvedCharts key={dataset.format} dataset={dataset} provenance={provenance} />
+        ) : null;
+      })}
+      {placeholders.length > 0 && (
+        <PlaceholderCharts datasets={placeholders} isPartial={placeholders.length < loaded.length} />
+      )}
+    </>
   );
 }

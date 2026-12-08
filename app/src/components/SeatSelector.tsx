@@ -1,74 +1,47 @@
-import type { CSSProperties } from 'react';
-import type { Seat6Max } from '@schema/preflop.types';
-import { BB_REASON, getSeatInfo, OPENING_SEATS } from '../lib/preflop';
-import '../styles/learn.css';
+import type { Seat, TableFormat } from '@schema/preflop.types';
+import { BB_REASON, getSeatInfo, openingSeats, type AnyOpeningSeat } from '../lib/preflop';
+import { SeatPicker } from './table/SeatTable';
+import { seatCount } from './table/TableSizeSwitch';
 
 interface SeatSelectorProps {
-  seat: Seat6Max;
-  onSelect: (seat: Seat6Max) => void;
-}
-
-/** Where each seat sits on the table graphic, as percentages of its box. */
-const SEAT_POSITION: Record<Seat6Max, { x: number; y: number }> = {
-  BTN: { x: 86, y: 72 },
-  SB: { x: 50, y: 90 },
-  BB: { x: 14, y: 72 },
-  UTG: { x: 14, y: 28 },
-  HJ: { x: 50, y: 10 },
-  CO: { x: 86, y: 28 },
-};
-
-/** Table order, clockwise from the seat after the big blind, so the row of chips reads first to act first. */
-const SEAT_ORDER: readonly Seat6Max[] = [...OPENING_SEATS, 'BB'];
-
-function positionStyle(seat: Seat6Max): CSSProperties {
-  const { x, y } = SEAT_POSITION[seat];
-  return { '--learn-x': `${x}%`, '--learn-y': `${y}%` } as CSSProperties;
+  format: TableFormat;
+  seat: AnyOpeningSeat;
+  onSelect: (seat: AnyOpeningSeat) => void;
+  /** A short second line on each seat, such as the share of hands it raises. */
+  detail?: (seat: AnyOpeningSeat) => string | undefined;
 }
 
 /**
- * Seat picker for the five opening seats. A row of chips on phones and a table graphic from
- * 640px up. The big blind is shown but cannot be chosen, and the reason is printed below.
- * Real radio inputs, so arrow keys move between seats.
+ * Seat picker for the opening seats, drawn as the table at every width. The big blind is
+ * shown but cannot be chosen, and the reason is printed below.
  */
-export function SeatSelector({ seat, onSelect }: SeatSelectorProps) {
-  const info = getSeatInfo(seat);
+export function SeatSelector({ format, seat, onSelect, detail }: SeatSelectorProps) {
+  const seats: readonly Seat[] = [...openingSeats(format), 'BB'];
+  const info = getSeatInfo(seat, format);
   return (
     <section aria-label="Seat" className="min-w-0">
-      <fieldset className="learn-seats">
-        <legend className="mb-2 text-sm font-semibold text-[var(--ink-primary)]">
-          Your seat
-        </legend>
-        <div className="learn-table-felt" aria-hidden="true">
-          6 players, 100 big blinds
-        </div>
-        {SEAT_ORDER.map((option) => {
-          const isBigBlind = option === 'BB';
-          return (
-            <label key={option} className="learn-seat" style={positionStyle(option)}>
-              <input
-                type="radio"
-                name="learn-seat"
-                value={option}
-                checked={option === seat}
-                disabled={isBigBlind}
-                aria-label={getSeatInfo(option).label}
-                onChange={() => onSelect(option)}
-              />
-              <span aria-hidden="true">{option}</span>
-              {option === 'BTN' && (
-                <span className="learn-dealer" aria-hidden="true">
-                  D
-                </span>
-              )}
-            </label>
-          );
-        })}
-      </fieldset>
-      <p className="mt-3 text-sm text-[var(--ink-muted)]">{BB_REASON}</p>
+      <SeatPicker
+        legend="Your seat"
+        name="learn-seat"
+        seats={seats}
+        value={seat}
+        onSelect={(option) => {
+          if (option !== 'BB') onSelect(option);
+        }}
+        seatLabel={(option) => getSeatInfo(option, format).label}
+        isDisabled={(option) => option === 'BB'}
+        detail={(option) => (option === 'BB' ? undefined : detail?.(option))}
+        centre={
+          <>
+            <span>{seatCount(format)} players</span>
+            <span className="font-normal">100 big blinds each</span>
+          </>
+        }
+      />
       <p className="mt-3 text-sm text-[var(--ink-primary)]" aria-live="polite">
         <strong className="font-semibold">{info.label}:</strong> {info.gloss}
       </p>
+      <p className="mt-1.5 text-sm text-[var(--ink-muted)]">{BB_REASON}</p>
     </section>
   );
 }

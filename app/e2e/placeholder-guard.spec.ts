@@ -14,7 +14,9 @@ test('Practise refuses to start on placeholder charts', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Start a 20 hand session/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Raise/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Fold/ })).toHaveCount(0);
-  await expect(page.getByRole('radio')).toHaveCount(0);
+  // The table size can still be changed, but no seat or raise size is on offer.
+  await expect(page.getByRole('radio', { name: 'CO (cutoff)' })).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: '2.5 big blinds', exact: true })).toHaveCount(0);
 });
 
 test('Learn says the charts are placeholders', async ({ page }) => {

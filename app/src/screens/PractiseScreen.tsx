@@ -1,18 +1,22 @@
+import { DEFAULT_OPEN_SIZE_BB, type TableFormat } from '@schema/preflop.types';
 import { useMemo, useRef, useState } from 'react';
 import { DrillPlay, type Reveal } from '../components/drill/DrillPlay';
 import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
+import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
 import {
   answer,
   buildReviewSession,
   buildSession,
   chartsFor,
   drillChartsFromDataset,
+  drillSeats,
   gradeCard,
   isFinished,
   nextCard,
   sessionStatus,
   summarise,
+  type DrillChart,
   type OpenAnswer,
   type Session,
 } from '../lib/drill';
@@ -22,7 +26,9 @@ import {
   loadSetup,
   recordAnswer,
   resetProgress,
+  reviewForFormat,
   saveSetup,
+  setupFormat,
   storageAvailable,
   type DrillSetup as Setup,
 } from '../lib/progress';
@@ -35,13 +41,30 @@ function freshSeed(): number {
   return (Date.now() ^ Math.floor(performance.now() * 1000)) >>> 0;
 }
 
+/** The setup after a change of table size. A seat the new table lacks becomes "all seats". */
+function withFormat(setup: Setup, format: TableFormat): Setup {
+  const keepsSeat = setup.seat === 'all' || drillSeats(format).includes(setup.seat);
+  const seat = keepsSeat ? setup.seat : 'all';
+  const { openSizeBb } = setup;
+  return format === '9max' ? { seat, openSizeBb, format } : { seat, openSizeBb };
+}
+
+/** The setup with a raise size these charts have, when the chosen one has no chart at all. */
+function withUsableSize(setup: Setup, charts: readonly DrillChart[]): Setup {
+  const sizes = charts.map((chart) => chart.openSizeBb);
+  if (sizes.length === 0 || sizes.includes(setup.openSizeBb)) return setup;
+  const openSizeBb = sizes.includes(DEFAULT_OPEN_SIZE_BB) ? DEFAULT_OPEN_SIZE_BB : sizes[0];
+  return { ...setup, openSizeBb };
+}
+
 /**
  * Practise: setup, then one card at a time, then a summary. Session state is the plain data
  * from lib/drill.ts; `reveal` holds the answer being shown until the player moves on.
  */
 export function PractiseScreen() {
-  const dataset = useOpeningDataset();
-  const [setup, setSetup] = useState<Setup>(loadSetup);
+  const [storedSetup, setSetup] = useState<Setup>(loadSetup);
+  const format = setupFormat(storedSetup);
+  const dataset = useOpeningDataset(format);
   const [progress, setProgress] = useState(loadProgress);
   // The in-memory progress is the truth while the page is open; storage is a best-effort copy.
   const progressRef = useRef(progress);
@@ -50,6 +73,7 @@ export function PractiseScreen() {
   const [session, setSession] = useState<Session | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const allCharts = useMemo(() => (dataset ? drillChartsFromDataset(dataset) : []), [dataset]);
+  const setup = withUsableSize(storedSetup, allCharts);
 
   const startSession = (next: Session) => {
     if (next.cards.length === 0) {
@@ -59,12 +83,15 @@ export function PractiseScreen() {
     setNotice(null);
     setReveal(null);
     setSession(next);
+    // The setup page is longer than a question, so start each session from the top.
+    window.scrollTo({ top: 0 });
   };
   const handleStart = () => {
     saveSetup(setup);
     startSession(buildSession(chartsFor(allCharts, setup.seat, setup.openSizeBb), freshSeed()));
   };
-  const handleReview = () => startSession(buildReviewSession(progress.review, allCharts, freshSeed()));
+  const handleReview = () =>
+    startSession(buildReviewSession(reviewForFormat(progress, format), allCharts, freshSeed()));
   const handleReviewMissed = (session: Session) => {
     const missed = summarise(session).missed.map((m) => m.card);
     startSession(buildReviewSession(missed, allCharts, freshSeed()));
@@ -82,6 +109,7 @@ export function PractiseScreen() {
     const firstAttempt = sessionStatus(session).retry === false;
     const result = recordAnswer(progressRef.current, {
       seat: card.seat,
+      format: card.format,
       openSizeBb: card.openSizeBb,
       hand: card.hand,
       raisePct: card.raisePct,
@@ -100,10 +128,17 @@ export function PractiseScreen() {
     if (dataset === null) return <p className="text-base text-[var(--ink-muted)]">Loading charts.</p>;
     if (!canDrillOn(dataset)) {
       return (
-        <p className="text-base">
-          Drills are switched off in this build because the charts are placeholders. Drilling on
-          them would teach wrong answers.
-        </p>
+        <div className="flex max-w-2xl flex-col gap-5">
+          <p className="text-base">
+            Drills are switched off in this build because the charts are placeholders. Drilling on
+            them would teach wrong answers.
+          </p>
+          <TableSizeSwitch
+            name="practise-table-size"
+            format={format}
+            onChange={(next) => handleChange(withFormat(setup, next))}
+          />
+        </div>
       );
     }
     if (session === null) {
@@ -113,6 +148,7 @@ export function PractiseScreen() {
           setup={setup}
           progress={progress}
           onChange={handleChange}
+          onFormat={(next) => handleChange(withFormat(setup, next))}
           onStart={handleStart}
           onStartReview={handleReview}
           onReset={() => {
@@ -146,9 +182,9 @@ export function PractiseScreen() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-6 sm:px-6">
+    <main className="page py-4 sm:py-8">
       <h1 className="text-2xl font-bold tracking-tight">Practise</h1>
-      <PlaceholderBanner dataset={dataset} className="mt-4" />
+      <PlaceholderBanner dataset={dataset} className="mt-4 max-w-3xl" />
       {!canSave && (
         <p role="status" className="mt-4 text-sm text-[var(--ink-muted)]">
           Progress will not be saved in this browser.

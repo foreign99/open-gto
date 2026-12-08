@@ -1,12 +1,20 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { classifyOpen } from '../../lib/charts';
-import { describeRaiseFrequency, type DrillCard, type Grade, type OpenAnswer, type SessionStatus } from '../../lib/drill';
+import {
+  describeRaiseFrequency,
+  drillSeats,
+  type DrillCard,
+  type Grade,
+  type OpenAnswer,
+  type SessionStatus,
+} from '../../lib/drill';
 import { explainHand } from '../../lib/explain';
 import { OPEN_STATE_LABEL, openStateStyle } from '../../lib/open-state-style';
 import { PRIMARY_BUTTON } from './buttons';
-import { GradeBadge } from './GradeKey';
+import { SeatDiagram } from '../table/SeatTable';
+import { GradeBadge, GradeKey } from './GradeKey';
 import { ANSWER_LABEL, GRADE_LABEL } from './grade-text';
-import { cardName, HandCards, SUIT_SYMBOL } from './PlayingCard';
+import { cardName, HandCards, SUIT_SYMBOL, SuitText } from './PlayingCard';
 import { questionText, raiseSizeText, SEAT_INFO, toActText } from './seat-info';
 
 /** What was just answered, shown until the player moves on. */
@@ -84,7 +92,7 @@ function AnswerButtons({
   raiseRef: RefObject<HTMLButtonElement | null>;
 }) {
   return (
-    <div className="mt-6 flex gap-3">
+    <div className="mt-4 flex gap-3 sm:mt-6">
       <button
         ref={raiseRef}
         type="button"
@@ -139,13 +147,16 @@ function RevealPanel({ reveal }: { reveal: Reveal }) {
       </div>
       <p className="mt-3 text-base">{describeRaiseFrequency(card.raisePct)}</p>
       <p className="mt-2 text-base text-[var(--ink-muted)]">
-        {explainHand({
-          seat: card.seat,
-          hand: card.hand,
-          raisePct: card.raisePct,
-          openSizeBb: card.openSizeBb,
-          handLabel: card.faces.map((face) => `${face.rank}${SUIT_SYMBOL[face.suit]}`).join(''),
-        })}
+        <SuitText
+          text={explainHand({
+            seat: card.seat,
+            hand: card.hand,
+            raisePct: card.raisePct,
+            openSizeBb: card.openSizeBb,
+            format: card.format,
+            handLabel: card.faces.map((face) => `${face.rank}${SUIT_SYMBOL[face.suit]}`).join(''),
+          })}
+        />
       </p>
     </div>
   );
@@ -153,7 +164,7 @@ function RevealPanel({ reveal }: { reveal: Reveal }) {
 
 /**
  * Next sticks just above the phone's bottom bar, so it stays in thumb reach however long
- * the explanation is. From tablet width the bottom bar is gone and it sticks to the edge.
+ * the explanation is. From tablet width it sits in the page, under the explanation.
  */
 function NextBar({
   nextRef,
@@ -163,7 +174,7 @@ function NextBar({
   onNext: () => void;
 }) {
   return (
-    <div className="sticky bottom-[calc(var(--bottom-bar-height)+env(safe-area-inset-bottom,0px))] z-20 -mx-4 mt-4 bg-[var(--bg-canvas)] px-4 py-3 md:bottom-0">
+    <div className="sticky bottom-[calc(var(--bottom-bar-height)+env(safe-area-inset-bottom,0px))] z-20 -mx-4 mt-4 bg-[var(--bg-canvas)] px-4 py-3 md:static md:mx-0 md:px-0">
       <button ref={nextRef} type="button" onClick={onNext} className={`${PRIMARY_BUTTON} w-full`}>
         Next
         <span className="practise-key font-mono-num ml-3" aria-hidden="true">
@@ -174,7 +185,45 @@ function NextBar({
   );
 }
 
-/** One card: the question, then (after answering) the grade, the chart state and why. */
+/** The table in words, for the picture's accessible name. */
+function tableLabel(card: DrillCard, seats: readonly string[]): string {
+  const folded = seats.indexOf(card.seat);
+  const before =
+    folded === 0
+      ? 'Nobody acts before you.'
+      : `${folded} ${folded === 1 ? 'player has' : 'players have'} folded before you.`;
+  return `Table with ${seats.length} seats. Your seat: ${SEAT_INFO[card.seat].name}. ${before} ${toActText(card.seat, card.format)}.`;
+}
+
+/** Where you sit: the seat in words, then the table with the folded seats marked. */
+function TableView({ card }: { card: DrillCard }) {
+  const info = SEAT_INFO[card.seat];
+  const seats = [...drillSeats(card.format), 'BB'];
+  return (
+    <div className="practise-play-table">
+      <p className="text-lg font-bold">
+        {card.seat}{' '}
+        <span className="font-normal text-[var(--ink-muted)]">
+          ({info.name}, {info.gloss})
+        </span>
+      </p>
+      <p className="text-sm text-[var(--ink-muted)]">{toActText(card.seat, card.format)}</p>
+      <div className="mt-3">
+        <SeatDiagram
+          seats={seats}
+          hero={card.seat}
+          label={tableLabel(card, seats)}
+          centre={<span>Folded to you</span>}
+        />
+      </div>
+      <p className="practise-play-caption mt-2 text-center text-sm text-[var(--ink-muted)]">
+        Your seat is filled in. Crossed-out seats have folded.
+      </p>
+    </div>
+  );
+}
+
+/** One card: the table, the two cards and the question, then the grade, the chart state and why. */
 export function DrillPlay({ card, status, reveal, onAnswer, onNext }: DrillPlayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const raiseRef = useRef<HTMLButtonElement>(null);
@@ -198,37 +247,40 @@ export function DrillPlay({ card, status, reveal, onAnswer, onNext }: DrillPlayP
     : `${info.name}. ${cardName(card.faces[0])} and ${cardName(card.faces[1])}. Raise or fold?`;
 
   return (
-    <div ref={containerRef}>
-      <div className="flex items-center justify-between gap-3 text-sm text-[var(--ink-muted)]">
-        <p className="font-semibold text-[var(--ink-primary)]">{label}</p>
-        <p>{shown.openSizeBb}bb raise</p>
-      </div>
-      <div
-        className="practise-bar mt-2"
-        aria-hidden="true"
-      >
-        <span style={{ width: `${(status.done / Math.max(status.total, 1)) * 100}%` }} />
+    <div ref={containerRef} className="practise-play">
+      <div className="practise-play-head">
+        <div className="flex items-center justify-between gap-3 text-sm text-[var(--ink-muted)]">
+          <p className="font-semibold text-[var(--ink-primary)]">{label}</p>
+          <p>{shown.openSizeBb}bb raise</p>
+        </div>
+        <div className="practise-bar mt-2" aria-hidden="true">
+          <span style={{ width: `${(status.done / Math.max(status.total, 1)) * 100}%` }} />
+        </div>
       </div>
 
-      <p className="mt-5 text-lg font-bold">
-        {shown.seat} <span className="font-normal text-[var(--ink-muted)]">({info.name}, {info.gloss})</span>
-      </p>
-      <p className="text-sm text-[var(--ink-muted)]">{toActText(shown.seat)}</p>
+      <TableView card={shown} />
 
-      <div className="mt-5">
+      <div className="practise-play-hand">
         <HandCards faces={shown.faces} />
+        <p className="mt-4 text-center text-lg font-semibold sm:mt-5">{questionText()}</p>
+        {reveal ? (
+          <>
+            <RevealPanel reveal={reveal} />
+            <NextBar nextRef={nextRef} onNext={onNext} />
+          </>
+        ) : (
+          <AnswerButtons card={card} onAnswer={onAnswer} raiseRef={raiseRef} />
+        )}
       </div>
 
-      <p className="mt-5 text-center text-lg font-semibold">{questionText()}</p>
-
-      {reveal ? (
-        <>
-          <RevealPanel reveal={reveal} />
-          <NextBar nextRef={nextRef} onNext={onNext} />
-        </>
-      ) : (
-        <AnswerButtons card={card} onAnswer={onAnswer} raiseRef={raiseRef} />
-      )}
+      <aside className="practise-play-key" aria-labelledby="practise-play-key-title">
+        <h2 id="practise-play-key-title" className="text-lg font-bold">
+          How answers are graded
+        </h2>
+        <div className="mt-2">
+          <GradeKey />
+        </div>
+      </aside>
 
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
