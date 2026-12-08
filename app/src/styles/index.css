@@ -162,7 +162,9 @@
 }
 
 /* Opening chart cell: red from the left for the share of the time the hand is raised, dark
-   for the rest. --cell-raise is registered so a new seat or size slides the fill across. */
+   for the rest. The share arrives inline as --cell-fill, so the grid's first-draw rule
+   (hand-grid.css) can still start the drawn share, --cell-raise, at 0. --cell-raise is
+   registered so a new seat or size slides the fill across instead of snapping. */
 @property --cell-raise {
   syntax: '<percentage>';
   inherits: false;
@@ -170,6 +172,7 @@
 }
 
 .open-cell {
+  --cell-raise: var(--cell-fill, 0%);
   background: linear-gradient(
     to right,
     var(--open-raise) var(--cell-raise),
@@ -225,6 +228,7 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

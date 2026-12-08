@@ -56,7 +56,7 @@ describe('positionOf', () => {
 });
 
 describe('openStateStyle', () => {
-  const share = (look: { style: object }) => (look.style as Record<string, string>)['--cell-raise'];
+  const share = (look: { style: object }) => (look.style as Record<string, string>)['--cell-fill'];
 
   it('fills a cell with red for the share it is raised, so the states differ by more than hue', () => {
     expect(share(openStateStyle('always'))).toBe('100%');

@@ -81,6 +81,10 @@ export function positionOf(hand: string): Position | null {
 
 const samePlace = (a: Position | null, b: Position) => a !== null && a.row === b.row && a.col === b.col;
 
+/** The cell's own style plus its step in the fill wave: AA is 0, 22 is 24 (styles/hand-grid.css). */
+const waveStyle = (cell: HandGridCell, at: Position) =>
+  ({ ...cell.style, '--cell-wave': at.row + at.col }) as CSSProperties;
+
 /** The hand's name with its "s" or "o" set smaller, so the two ranks read first. */
 function HandName({ hand }: { hand: string }) {
   const suffix = hand.length === 3 ? hand[2] : '';
@@ -140,7 +144,13 @@ export function HandGrid({
     const className = `hand-grid-cell font-mono-num ${cell.className ?? ''}`;
     if (cell.isStatic) {
       return (
-        <span role="img" aria-label={cell.label} data-hand={hand} className={className} style={cell.style}>
+        <span
+          role="img"
+          aria-label={cell.label}
+          data-hand={hand}
+          className={className}
+          style={waveStyle(cell, at)}
+        >
           <HandName hand={hand} />
           {cell.marks}
         </span>
@@ -159,7 +169,7 @@ export function HandGrid({
         aria-pressed={opensDialog ? undefined : isSelected}
         data-hand={hand}
         className={className}
-        style={cell.style}
+        style={waveStyle(cell, at)}
         onClick={(event) => onSelectHand(hand, event.currentTarget)}
         onFocus={(event) => {
           setFocused(at);

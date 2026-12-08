@@ -28,18 +28,19 @@ function clampPct(pct: number): number {
 
 /**
  * A cell filled with the raise colour for `filledPct` of its width and the fold colour for the
- * rest. The share is a CSS property, so a change of seat slides the fill instead of snapping.
+ * rest. The share is a CSS property (--cell-fill sets --cell-raise in styles/index.css), so a
+ * change of seat slides the fill instead of snapping.
  */
 function splitFill(filledPct: number): OpenStateStyle {
   const pct = clampPct(filledPct);
   if (pct === 0) {
     return {
-      style: { '--cell-raise': '0%', color: 'var(--open-fold-ink)' } as CSSProperties,
+      style: { '--cell-fill': '0%', color: 'var(--open-fold-ink)' } as CSSProperties,
       className: `${OPEN_CELL_CLASS} open-cell-fold`,
     };
   }
   return {
-    style: { '--cell-raise': `${pct}%`, color: 'var(--open-raise-ink)' } as CSSProperties,
+    style: { '--cell-fill': `${pct}%`, color: 'var(--open-raise-ink)' } as CSSProperties,
     className: pct === 100 ? `${OPEN_CELL_CLASS} open-cell-full` : OPEN_CELL_CLASS,
   };
 }
