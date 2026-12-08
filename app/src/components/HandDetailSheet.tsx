@@ -181,7 +181,10 @@ export function HandDetailPanel({ hand, frequencies, spot }: Omit<HandDetailShee
         {hand !== null && frequencies !== null ? panelStatus(hand, frequencies) : ''}
       </p>
       {hand !== null && frequencies !== null ? (
-        <HandDetail hand={hand} frequencies={frequencies} spot={spot} titleId="learn-panel-title" />
+        // Keyed by hand, so each newly chosen hand fades in instead of swapping in place.
+        <div key={hand} className="learn-panel-in">
+          <HandDetail hand={hand} frequencies={frequencies} spot={spot} titleId="learn-panel-title" />
+        </div>
       ) : (
         <div className="learn-sheet-body">
           <h2 className="text-base font-semibold">Pick a hand</h2>

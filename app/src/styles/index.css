@@ -49,6 +49,11 @@
      much padding (plus the safe area) so nothing sits under the bar. */
   --bottom-bar-height: calc(3.5rem + 1px);
 
+  /* How wide the 13 by 13 hand grid gets wherever the page has room for it: sized by the
+     height of the window, so the whole grid is on screen at once. Learn, the landing page and
+     Explore all use this one value. */
+  --hand-grid-size: clamp(30rem, calc(100dvh - 19rem), 60rem);
+
   /* Matrix framing tray */
   --matrix-tray: #161513;
   --matrix-tray-border: #2E2B26;
@@ -200,7 +205,7 @@
 /* Touch: every button and summary is at least 40px square. Chart and card cells are exempt
    (they are allowed down to 24px, see their own classes). */
 @media (pointer: coarse) {
-  button:not(.learn-cell):not(.landing-cell):not(.explore-cell):not(.runout-cell),
+  button:not(.hand-grid-cell):not(.runout-cell),
   summary {
     min-height: 40px;
     min-width: 40px;

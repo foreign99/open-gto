@@ -60,7 +60,7 @@ test('the landing table switches to nine players', async ({ page }) => {
   await openRoute(page, 'landing');
   await pick(page, '9 players');
   await pick(page, 'LJ (lojack)');
-  await expect(page.getByRole('group', { name: 'Opening chart for the lojack' }).getByRole('button')).toHaveCount(169);
+  await expect(page.getByRole('grid', { name: 'Opening chart for the lojack' }).getByRole('button')).toHaveCount(169);
   await expect(page.getByText('of hands raised from the lojack')).toBeVisible();
   await expectNoSidewaysScroll(page);
 });

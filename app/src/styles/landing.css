@@ -68,20 +68,17 @@
   min-width: 0;
 }
 
-.landing-tray {
-  max-width: 28rem;
+.landing-tray .hand-grid {
   margin-inline: auto;
-  padding: 0.25rem;
-  border: 1px solid var(--matrix-tray-border);
-  border-radius: 0.5rem;
-  background: var(--matrix-tray);
 }
 
-/* Phones: the chart uses half of the board's padding so cells stay at least 24px at 360px. */
+/* Phones: the chart uses 12px of the board's padding on each side so cells stay at least
+   24px at 360px, the same as on Learn. */
 @media (max-width: 639px) {
-  .landing-tray {
+  .landing-tray .hand-grid {
+    width: calc(100% + 1.5rem);
     max-width: none;
-    margin-inline: -0.5rem;
+    margin-inline: -0.75rem;
   }
 }
 
@@ -97,54 +94,18 @@
 @container (min-width: 46rem) {
   .landing-board-body {
     --seat-table-max: 34rem;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: 2rem;
     align-items: center;
   }
-
-  .landing-tray {
-    max-width: none;
-  }
-}
-
-.landing-grid {
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
-  gap: 1px;
 }
 
 .landing-grid-skeleton {
   aspect-ratio: 1;
-  border-radius: 4px;
+  max-width: var(--hand-grid-size);
+  margin-inline: auto;
+  border-radius: 0.75rem;
   background: var(--bg-raised);
-}
-
-.landing-cell {
-  aspect-ratio: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  font-size: clamp(12px, 2.4cqw, 15px);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.landing-cell[aria-pressed='true'] {
-  outline: 2px solid var(--ink-primary);
-  outline-offset: -2px;
-  position: relative;
-  z-index: 1;
-}
-
-.landing-cell:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-  position: relative;
-  z-index: 2;
 }
 
 /* What is in the product: ruled cells, one per row on phones, two from 768px, four across on
