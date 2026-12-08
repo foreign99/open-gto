@@ -1,13 +1,14 @@
 import type { GameType, StackDepthBb, TableFormat } from '@schema/preflop.types';
+import { STORAGE_PREFIX } from './brand';
 import type { ModeRoute } from '../shell/routes';
 
-const KEYS = {
-  gameType: 'opengto.gameType.v1',
-  format: 'opengto.format.v1',
-  mttStackBb: 'opengto.mttStackBb.v1',
-  simplifiedView: 'opengto.simplifiedView.v1',
-  hasSelectedFormat: 'opengto.hasSelectedFormat.v1',
-  lastMode: 'opengto.lastMode.v1',
+export const KEYS = {
+  gameType: `${STORAGE_PREFIX}.gameType.v1`,
+  format: `${STORAGE_PREFIX}.format.v1`,
+  mttStackBb: `${STORAGE_PREFIX}.mttStackBb.v1`,
+  simplifiedView: `${STORAGE_PREFIX}.simplifiedView.v1`,
+  hasSelectedFormat: `${STORAGE_PREFIX}.hasSelectedFormat.v1`,
+  lastMode: `${STORAGE_PREFIX}.lastMode.v1`,
 } as const;
 
 function safeGet(key: string): string | null {

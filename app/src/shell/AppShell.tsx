@@ -1,6 +1,7 @@
 import { BookOpen, Compass, HelpCircle, Target, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Footer } from '../components/Footer';
+import { PRODUCT_NAME } from '../lib/brand';
 import { BrandMark } from './BrandMark';
 import { routeHref, type ModeRoute, type RoutePath } from './routes';
 
@@ -79,7 +80,7 @@ export function AppShell({ route, onOpenGuide, children }: AppShellProps) {
         <div className="flex min-h-14 w-full items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 xl:px-8">
           <a
             href={routeHref('/')}
-            aria-label="Open GTO, home"
+            aria-label={`${PRODUCT_NAME}, home`}
             className="focus-ring -mx-1 rounded-lg px-1 py-2 text-[var(--ink-primary)] hover:text-[var(--brand-primary)]"
           >
             <BrandMark />

@@ -1,8 +1,9 @@
 import { DEFAULT_OPEN_SIZE_BB, OPEN_SIZES_BB } from '@schema/preflop.types';
+import { STORAGE_PREFIX } from './brand';
 import { OPENING_SEATS, type OpeningSeat } from './preflop';
 
 /** localStorage key for the Learn screen's remembered seat and raise size. */
-export const LEARN_PREFS_KEY = 'opengto.learn.v1';
+export const LEARN_PREFS_KEY = `${STORAGE_PREFIX}.learn.v1`;
 
 export interface LearnPrefs {
   seat: OpeningSeat;

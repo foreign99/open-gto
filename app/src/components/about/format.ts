@@ -2,8 +2,6 @@ import { OPENING_SEATS_6MAX, type PreflopDataset, type RangeProvenance } from '@
 import { isPlaceholderDataset, listOpenSizes } from '../../lib/charts';
 
 export const ENGINE_REPO_URL = 'https://github.com/mortennordbye/cfr-poker-lab';
-export const SOURCE_REPO_URL = 'https://github.com/foreign99/open-gto';
-export const ISSUES_URL = `${SOURCE_REPO_URL}/issues`;
 
 /** Joins items as "a", "a and b" or "a, b and c". */
 export function joinWithAnd(items: readonly string[]): string {

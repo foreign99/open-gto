@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from '../../lib/brand';
+
 /** The oversized, low-contrast wordmark that bleeds off the bottom of the page. */
 export function WordmarkFooter() {
   return (
@@ -7,7 +9,7 @@ export function WordmarkFooter() {
         during live or online play.
       </p>
       <div className="landing-wordmark" aria-hidden="true">
-        OPEN GTO
+        {PRODUCT_NAME.toUpperCase()}
       </div>
     </footer>
   );

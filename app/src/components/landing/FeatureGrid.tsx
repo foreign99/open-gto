@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../lib/brand';
 import { routeHref } from '../../shell/routes';
 import type { RoutePath } from '../../shell/routes';
 
@@ -48,7 +49,7 @@ const FEATURES: Feature[] = [
 /** The ruled four-cell grid: hairline borders, small index labels, cells of unequal width. */
 export function FeatureGrid() {
   return (
-    <ul className="landing-ruled" aria-label="What is in Open GTO">
+    <ul className="landing-ruled" aria-label={`What is in ${PRODUCT_NAME}`}>
       {FEATURES.map((feature) => (
         <li key={feature.index} className={`landing-cell-box ${feature.span}`}>
           <span className="font-mono-num text-xs font-bold tracking-wider text-[var(--brand-primary)]">
