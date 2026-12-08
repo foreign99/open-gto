@@ -578,22 +578,71 @@ const NEVER_HEADS: Head[] = [
   (c, r) => `${capitalize(c.from)}, ${c.n} is better folded: ${r}.`,
 ];
 
-/** How often a hand is raised, in rounded plain words. */
+/** Fractions the plain-word phrase can round to: [percentage, words]. */
+const FRACTIONS: readonly (readonly [number, string])[] = [
+  [5, 'one time in twenty'],
+  [10, 'one time in ten'],
+  [100 / 7, 'one time in seven'],
+  [20, 'one time in five'],
+  [25, 'one time in four'],
+  [100 / 3, 'one time in three'],
+  [40, 'two times in five'],
+  [50, 'half the time'],
+  [60, 'three times in five'],
+  [200 / 3, 'two times in three'],
+  [75, 'three times in four'],
+  [80, 'four times in five'],
+  [600 / 7, 'six times in seven'],
+  [90, 'nine times in ten'],
+  [95, 'nineteen times in twenty'],
+];
+
+/**
+ * How often a hand is raised, in plain words. The one shared wording for the drill and the
+ * hand explanations. "every time" only from 99.5% and "never" only up to 0.5%; just inside
+ * those, 95% to 99.5% is "almost every time" and 0.5% to 5% is "almost never". In between it
+ * is the nearest simple fraction (never more than about 5 points off), such as "about one
+ * time in four".
+ */
 export function describeFrequency(raisePct: number): string {
-  if (raisePct < 15) return 'now and then';
-  if (raisePct < 28) return 'about one time in five';
-  if (raisePct < 41) return 'about one time in three';
-  if (raisePct < 60) return 'about half the time';
-  if (raisePct < 73) return 'about two times in three';
-  if (raisePct < 85) return 'about three times in four';
-  return 'most of the time';
+  if (raisePct >= 99.5) return 'every time';
+  if (raisePct >= 95) return 'almost every time';
+  if (raisePct <= 0.5) return 'never';
+  if (raisePct <= 5) return 'almost never';
+  let best = FRACTIONS[0];
+  for (const entry of FRACTIONS) {
+    if (Math.abs(entry[0] - raisePct) < Math.abs(best[0] - raisePct)) best = entry;
+  }
+  return `about ${best[1]}`;
 }
 
+/** Percentages where the grade, the chart state or the wording changes. */
+const EDGES = [0.5, 5, 25, 50, 75, 95, 99.5] as const;
+
+/**
+ * The percentage to print next to the words. Whole percentages, except within 1 point of a
+ * grade edge, where it is cut (not rounded) to one decimal place, so the number shown never
+ * lands on the other side of the edge from the true value. "5.0" prints as "5".
+ */
+export function describePercent(raisePct: number): string {
+  const value = Math.min(100, Math.max(0, raisePct));
+  const nearEdge = EDGES.some((edge) => Math.abs(value - edge) < 1);
+  if (!nearEdge) return `${Math.round(value)}%`;
+  const cut = Math.floor(value * 10 + 1e-9) / 10;
+  return `${Number.isInteger(cut) ? cut : cut.toFixed(1)}%`;
+}
+
+/** Why a raise of `n` big blinds costs what it costs; says nothing about how often it is used. */
 function sizeSentence(openSizeBb: number): string {
   if (openSizeBb >= 3) {
     return `At ${openSizeBb} big blinds the raise risks more chips to win the same blinds.`;
   }
-  return `At ${openSizeBb} big blinds the raise costs less, so hands like this get raised a little more often.`;
+  return `At ${openSizeBb} big blinds the raise risks fewer chips to win the same blinds.`;
+}
+
+/** Keeps "every time" and "automatic" for 99.5% and above; a hand just under that is not absolute. */
+function softenAlways(line: string): string {
+  return line.replace(/every time/g, 'almost every time').replace(/an automatic raise/g, 'almost an automatic raise');
 }
 
 function pick<T>(items: readonly T[], seed: number): T {
@@ -601,7 +650,10 @@ function pick<T>(items: readonly T[], seed: number): T {
 }
 
 function buildLine(state: OpenState, ctx: Ctx, seed: number, type: HandType, raisePct: number): string {
-  if (state === 'always') return pick(ALWAYS[type], seed)(ctx);
+  if (state === 'always') {
+    const line = pick(ALWAYS[type], seed)(ctx);
+    return raisePct >= 99.5 ? line : softenAlways(line);
+  }
   const reasons = state === 'sometimes' ? SOMETIMES[type] : NEVER[type];
   const heads = state === 'sometimes' ? SOMETIMES_HEADS : NEVER_HEADS;
   const reason = pick(reasons, seed >>> 2)(ctx);
