@@ -4,8 +4,8 @@ import '../../styles/table.css';
 
 const DEALER_SEAT = 'BTN';
 
-function pointStyle(index: number, seatCount: number): CSSProperties {
-  const { x, y } = seatPoint(index, seatCount);
+function pointStyle(index: number, seatCount: number, bottomIndex?: number): CSSProperties {
+  const { x, y } = seatPoint(index, seatCount, bottomIndex);
   return { '--seat-x': `${x.toFixed(2)}%`, '--seat-y': `${y.toFixed(2)}%` } as CSSProperties;
 }
 
@@ -93,35 +93,47 @@ export function SeatPicker<S extends string>({
   );
 }
 
-interface SeatDiagramProps {
+interface TableSceneProps {
   /** Every seat at the table in order of action, blinds last. */
   seats: readonly string[];
   hero: string;
   /** The whole picture in words: it is exposed as one image. */
   label: string;
-  centre?: ReactNode;
+  /** What is printed on the felt, such as the size of the pot. */
+  centre: ReactNode;
+  /** Chips a seat has already put in, such as the blinds, keyed by seat. */
+  bets?: Readonly<Record<string, string>>;
+  /** The player's two cards, laid on the felt in front of their seat. */
+  children: ReactNode;
 }
 
-/** The table as a picture of an opening spot: who has folded, where you sit, who is left. */
-export function SeatDiagram({ seats, hero, label, centre }: SeatDiagramProps) {
+/**
+ * The table as the player sees an opening spot: their own seat at the bottom with their cards
+ * in front of it, the seats that have folded, and the seats still to act.
+ */
+export function TableScene({ seats, hero, label, centre, bets = {}, children }: TableSceneProps) {
   const heroIndex = seats.indexOf(hero);
   return (
-    <div className="seat-table-wrap">
+    <div className="seat-table-wrap table-scene">
       <div className="seat-table" data-seats={seats.length} role="img" aria-label={label}>
         <div className="seat-table-felt" aria-hidden="true">
           {centre}
         </div>
-        {seats.map((seat, index) => (
-          <span
-            key={seat}
-            className="seat-table-seat"
-            data-state={seatStateFor(index, heroIndex)}
-            style={pointStyle(index, seats.length)}
-          >
-            <SeatFace seat={seat} />
-          </span>
-        ))}
+        {seats.map((seat, index) => {
+          const state = seatStateFor(index, heroIndex);
+          return (
+            <span
+              key={seat}
+              className="seat-table-seat"
+              data-state={state}
+              style={pointStyle(index, seats.length, heroIndex)}
+            >
+              <SeatFace seat={seat} detail={bets[seat] ?? (state === 'hero' ? 'You' : undefined)} />
+            </span>
+          );
+        })}
       </div>
+      <div className="table-scene-hand">{children}</div>
     </div>
   );
 }

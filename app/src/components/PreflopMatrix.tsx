@@ -19,6 +19,8 @@ interface PreflopMatrixProps {
   label?: string;
   /** True when moving with the arrow keys should also choose the hand. */
   selectsOnFocus?: boolean;
+  /** True when the chart is only shown: its cells are named pictures, not buttons. */
+  readOnly?: boolean;
 }
 
 function cellName(hand: string, raisePct: number, showExact: boolean): string {
@@ -36,13 +38,14 @@ export function PreflopMatrix({
   onSelectHand,
   label = 'Starting hands, 13 by 13',
   selectsOnFocus = false,
+  readOnly = false,
 }: PreflopMatrixProps) {
   const cellFor = (hand: string): HandGridCell => {
     const raisePct = raiseFrequency(hands[hand] ?? NO_FREQUENCY);
     const look = showExact
       ? { style: exactFillStyle(raisePct), className: '' }
       : openStateStyle(classifyOpen(raisePct));
-    return { label: cellName(hand, raisePct, showExact), ...look };
+    return { label: cellName(hand, raisePct, showExact), ...look, isStatic: readOnly };
   };
 
   return (

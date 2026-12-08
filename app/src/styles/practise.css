@@ -36,64 +36,98 @@
   color: var(--ink-primary);
 }
 
-/* Option pills (radio inputs) on the setup screen. */
-.practise-option {
-  display: inline-flex;
-  min-height: 3rem;
-  min-width: 3rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.75rem;
-  border: 1px solid var(--control-edge);
-  background: var(--bg-surface);
-  padding: 0 1rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--ink-primary);
-  cursor: pointer;
+/* Answer buttons: fold on the left, raise on the right, in the colours the chart uses for the
+   same two actions. After the answer they stay where they are and carry the solver's share. */
+.practise-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
-input:checked + .practise-option {
-  background: var(--brand-primary);
-  border-color: var(--brand-primary);
-  color: var(--brand-ink);
-}
-input:focus-visible + .practise-option {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-input:disabled + .practise-option {
-  color: var(--ink-faint);
-  border-style: dashed;
-  cursor: not-allowed;
-}
-
-/* Answer buttons. */
 .practise-answer {
+  position: relative;
   display: flex;
-  min-height: 5rem;
-  flex: 1;
-  flex-direction: column;
+  min-height: 3.75rem;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  border-radius: 1rem;
+  gap: 0.625rem;
+  border-radius: 0.875rem;
   border: 2px solid var(--control-edge);
-  font-size: 1.25rem;
+  padding: 0 0.75rem;
+  font-size: 1.125rem;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    filter 120ms ease,
+    opacity 200ms ease,
+    scale 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .practise-answer[data-kind='raise'] {
-  background: var(--brand-primary);
-  border-color: var(--brand-primary);
-  color: var(--brand-ink);
+  background: var(--open-raise);
+  border-color: var(--open-raise);
+  color: var(--open-raise-ink);
 }
 .practise-answer[data-kind='fold'] {
   background: var(--bg-raised);
   color: var(--ink-primary);
 }
+.practise-answer-size {
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .practise-answer:enabled:hover {
+    filter: brightness(1.12);
+  }
+}
+.practise-answer:enabled:active {
+  scale: 0.97;
+}
 .practise-answer:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
+}
+.practise-answer:disabled {
+  cursor: default;
+}
+/* Answered: the action the solver takes less often steps back, the chosen one is ringed. */
+.practise-answer[data-best='false'] {
+  opacity: 0.6;
+}
+.practise-answer[data-chosen='true'] {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+.practise-answer-share {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  gap: 0.25rem;
+  translate: -50% -55%;
+  border: 1px solid var(--control-edge);
+  border-radius: 999px;
+  background: var(--bg-canvas);
+  padding: 0 0.5rem;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.practise-answer-share[data-best='true'] {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--brand-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .practise-answer-share {
+    animation: practise-share 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes practise-share {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
 }
 .practise-key {
   border-radius: 0.375rem;
@@ -132,9 +166,66 @@ input:disabled + .practise-option {
   }
 }
 
-/* ---- Layouts: one column on phones, columns side by side from 1024px ---- */
+/* ---- Setup: three numbers, the choices as rows of chips, one big start button ---- */
+.practise-top {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+}
+
+.practise-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.practise-stat {
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+}
+
+.practise-stat dt {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.practise-stat dd {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.125rem, 5.5vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.practise-field {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  padding: 0.75rem;
+}
+
+.practise-field-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.practise-start {
+  min-height: 4rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* ---- Layouts: one column on phones, columns side by side on wide screens ---- */
 .practise-setup,
-.practise-play,
 .practise-summary {
   display: grid;
   gap: 2rem;
@@ -147,84 +238,150 @@ input:disabled + .practise-option {
   min-width: 0;
 }
 
-.practise-play {
-  gap: 1.25rem;
+.practise-setup-controls {
+  max-width: 44rem;
 }
 
-/* Phones: a smaller, flatter table, smaller cards and no caption, so the answer buttons stay on
-   the first screen. The seat and the players still to act are written out above the table. */
-@media (max-width: 639px) {
-  .practise-play {
-    gap: 1rem;
-  }
+/* ---- A hand in play: one centred column, the table first ---- */
+.practise-play {
+  display: grid;
+  grid-template-columns: minmax(0, 44rem);
+  justify-content: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
 
-  .practise-play-table {
-    --seat-table-max: 19rem;
-  }
+.practise-play-main,
+.practise-play-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
 
-  .practise-play-table .seat-table {
-    aspect-ratio: 16 / 9;
-  }
+.practise-play-main {
+  /* The table is as wide as the column, but never so tall that the answers leave the screen. */
+  --seat-table-max: min(100%, calc((100dvh - 28rem) * 1.6));
+}
 
-  /* Nine seats: shorter seats, so neighbours on the ends keep a gap at the same table height. */
-  .practise-play-table .seat-table[data-seats='9'] .seat-table-seat {
-    min-height: 2.125rem;
-  }
+.practise-play-head {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+}
 
-  .practise-play-caption {
+.practise-leave {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.practise-leave:hover {
+  background: var(--bg-raised);
+}
+
+.practise-play-head .practise-bar {
+  max-width: 9rem;
+}
+
+/* The hand so far, as a row of small labels: blinds, folds, then the player's turn. */
+.practise-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Short phones: the table and the line under it already say this, and Next must stay
+   above the bottom bar. */
+@media (max-width: 639px) and (max-height: 779px) {
+  .practise-steps {
     display: none;
   }
-
-  .practise-play-hand .drill-card {
-    width: 4rem;
-    height: 5.5rem;
-  }
-
-  .practise-play-hand .drill-card-rank {
-    font-size: 1.75rem;
-  }
-
-  .practise-play-hand .drill-card-suit {
-    font-size: 2rem;
-  }
-
-  .practise-play .practise-answer {
-    min-height: 4.5rem;
-  }
 }
 
-/* Short phones: a smaller table and smaller cards, for the same reason. */
-@media (max-width: 639px) and (max-height: 779px) {
-  .practise-play-table {
-    --seat-table-max: 15rem;
+.practise-step {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.375rem;
+  background: var(--bg-surface);
+  padding: 0 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.practise-step-seat {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.practise-step[data-kind='you'] {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+  color: var(--ink-primary);
+}
+
+.practise-spot {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.practise-after {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* With no chart to show, Next takes the whole row. */
+.practise-after > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* The chart in its dialog: wide enough for the grid, never wider than the screen. */
+.practise-chart {
+  width: min(40rem, calc(100% - 1rem));
+}
+
+.practise-chart .hand-grid {
+  max-width: none;
+}
+
+/* Phones: tighter gaps and a table that keeps the answers on the first screen. */
+@media (max-width: 639px) {
+  .practise-play-main,
+  .practise-play-side {
+    gap: 0.625rem;
   }
 
-  .practise-play-table .seat-table-seat {
+  .practise-play-main {
+    --seat-table-max: min(100%, calc((100dvh - 22rem) * 1.6));
+  }
+
+  .table-scene .seat-table-seat {
     min-width: 2.5rem;
     min-height: 2rem;
     padding: 0.125rem 0.375rem;
     font-size: 0.8125rem;
   }
 
-  .practise-play-table .seat-table[data-seats='9'] {
-    aspect-ratio: 16 / 10;
-  }
-
-  .practise-play-table .seat-table[data-seats='9'] .seat-table-seat {
-    min-height: 1.75rem;
-  }
-
-  .practise-play-hand .drill-card {
-    width: 3.75rem;
-    height: 5rem;
-  }
-
-  .practise-play-hand .drill-card-rank {
-    font-size: 1.625rem;
-  }
-
-  .practise-play-hand .drill-card-suit {
-    font-size: 1.75rem;
+  .practise-answer {
+    min-height: 3.5rem;
+    font-size: 1rem;
   }
 }
 
@@ -256,33 +413,27 @@ input:disabled + .practise-option {
     grid-area: key;
   }
 
-  .practise-play {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-areas:
-      'head head'
-      'table hand';
-    column-gap: 3rem;
-    row-gap: 1.5rem;
-    align-items: start;
-  }
-
-  .practise-play-head {
-    grid-area: head;
-  }
-
-  .practise-play-table {
-    grid-area: table;
-  }
-
-  .practise-play-hand {
-    grid-area: hand;
-    max-width: 36rem;
-  }
-
   .practise-summary {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     column-gap: 3rem;
     align-items: start;
+  }
+}
+
+/* Wide screens: the reason and the grade key sit beside the table instead of under it. */
+@media (min-width: 1280px) {
+  .practise-play {
+    grid-template-columns: minmax(0, 44rem) minmax(18rem, 26rem);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .practise-play-side {
+    padding-top: 4.5rem;
+  }
+
+  .practise-play-key {
+    display: block;
   }
 }
 
@@ -291,17 +442,5 @@ input:disabled + .practise-option {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: 'controls progress key';
     grid-template-rows: auto;
-  }
-
-  .practise-play {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
-    grid-template-areas:
-      'head head head'
-      'table hand key';
-  }
-
-  .practise-play-key {
-    display: block;
-    grid-area: key;
   }
 }

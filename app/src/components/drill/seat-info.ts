@@ -23,14 +23,13 @@ export function toActText(seat: AnyOpeningSeat, format: TableFormat = '6max'): s
   return `${n} ${n === 1 ? 'player' : 'players'} still to act`;
 }
 
-/** The question in words, the same for every seat. */
-export function questionText(): string {
-  return 'Everyone has folded to you. Raise or fold?';
-}
-
-/** The hand size label on a button, for example "Raise to 2.5bb" gives "to 2.5bb". */
+/**
+ * The size that follows "Raise" on a button: "Raise to 2.5bb" and "Open 2.5bb" both give
+ * "to 2.5bb", whichever way the chart words its label.
+ */
 export function raiseSizeText(raiseLabel: string): string {
-  return raiseLabel.replace(/^Raise\s+/i, '');
+  const size = raiseLabel.replace(/^(raise|open)\s+(to\s+)?/i, '');
+  return /^\d/.test(size) ? `to ${size}` : size;
 }
 
 /** The seat's plain name, or the label itself for a seat with no entry. */

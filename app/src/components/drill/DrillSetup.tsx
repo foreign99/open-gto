@@ -1,7 +1,8 @@
-import { OPEN_SIZES_BB, type Seat, type TableFormat } from '@schema/preflop.types';
+import { OPEN_SIZES_BB, type TableFormat } from '@schema/preflop.types';
+import { Play } from 'lucide-react';
 import { useState } from 'react';
 import { drillSeats, type DrillChart, type SeatChoice } from '../../lib/drill';
-import { BB_REASON, getSeatInfo } from '../../lib/preflop';
+import { getSeatInfo } from '../../lib/preflop';
 import {
   reviewForFormat,
   seatAccuracy,
@@ -9,8 +10,6 @@ import {
   type DrillSetup as Setup,
   type Progress,
 } from '../../lib/progress';
-import { SeatPicker } from '../table/SeatTable';
-import { seatCount } from '../table/TableSizeSwitch';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
 import { ANSWER_LABEL } from './grade-text';
 import { GradeKey } from './GradeKey';
@@ -34,7 +33,7 @@ function sizeAccessibleName(size: number): string {
   return `${size} big blinds`;
 }
 
-/** Radio pills. Native radio inputs, so arrow keys and screen readers work as expected. */
+/** A row of radio chips in a ruled box. Native radio inputs, so arrow keys and screen readers work. */
 function OptionGroup<T extends string | number>({
   legend,
   name,
@@ -55,64 +54,25 @@ function OptionGroup<T extends string | number>({
   onSelect: (option: T) => void;
 }) {
   return (
-    <fieldset className="mt-5">
-      <legend className="mb-2 text-sm font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-labelledby={`${name}-label`} className="practise-field">
+      <p id={`${name}-label`} className="practise-field-label">
+        {legend}
+      </p>
+      <div className="segments">
         {options.map((option) => (
-          <label key={String(option)}>
+          <label key={String(option)} className="segment">
             <input
               type="radio"
               name={name}
-              className="sr-only"
               checked={value === option}
               disabled={isDisabled(option)}
               aria-label={accessibleName(option)}
               onChange={() => onSelect(option)}
             />
-            <span className="practise-option">{label(option)}</span>
+            <span>{label(option)}</span>
           </label>
         ))}
       </div>
-    </fieldset>
-  );
-}
-
-interface SeatChoiceProps {
-  format: TableFormat;
-  value: SeatChoice;
-  hasSeat: (seat: SeatChoice) => boolean;
-  onSelect: (seat: SeatChoice) => void;
-}
-
-/** One seat on the table, or all of them: one radio group, with "All seats" above the table. */
-function SeatChoiceField({ format, value, hasSeat, onSelect }: SeatChoiceProps) {
-  const seats: readonly Seat[] = [...drillSeats(format), 'BB'];
-  return (
-    <div className="mt-5">
-      <SeatPicker
-        legend="Seat"
-        name="practise-seat"
-        seats={seats}
-        value={value === 'all' ? null : value}
-        onSelect={(seat) => {
-          if (seat !== 'BB') onSelect(seat);
-        }}
-        seatLabel={(seat) => getSeatInfo(seat, format).label}
-        isDisabled={(seat) => seat === 'BB' || !hasSeat(seat)}
-        centre={<span>{seatCount(format)} players</span>}
-        beforeTable={
-          <label className="segment mb-3">
-            <input
-              type="radio"
-              name="practise-seat"
-              checked={value === 'all'}
-              onChange={() => onSelect('all')}
-            />
-            <span>All seats</span>
-          </label>
-        }
-      />
-      <p className="mt-2 text-sm text-[var(--ink-muted)]">{BB_REASON}</p>
     </div>
   );
 }
@@ -281,22 +241,28 @@ export function DrillSetup({
           action should be used. Sizes such as 2.5bb are in big blinds (bb), the unit poker bets are measured in.
         </p>
 
-        <SeatChoiceField
-          format={format}
-          value={setup.seat}
-          hasSeat={hasSeat}
-          onSelect={(seat) => onChange({ ...setup, seat })}
-        />
-        <OptionGroup
-          legend="Raise size at the table"
-          name="practise-size"
-          options={OPEN_SIZES_BB}
-          value={setup.openSizeBb}
-          isDisabled={(size) => !hasSize(size)}
-          label={sizeLabel}
-          accessibleName={sizeAccessibleName}
-          onSelect={(openSizeBb) => onChange({ ...setup, openSizeBb })}
-        />
+        <div className="mt-5 flex flex-col gap-3">
+          <OptionGroup<SeatChoice>
+            legend="Seat"
+            name="practise-seat"
+            options={['all', ...drillSeats(format)]}
+            value={setup.seat}
+            isDisabled={(seat) => !hasSeat(seat)}
+            label={(seat) => (seat === 'all' ? 'All seats' : seat)}
+            accessibleName={(seat) => (seat === 'all' ? 'All seats' : getSeatInfo(seat, format).label)}
+            onSelect={(seat) => onChange({ ...setup, seat })}
+          />
+          <OptionGroup
+            legend="Raise size"
+            name="practise-size"
+            options={OPEN_SIZES_BB}
+            value={setup.openSizeBb}
+            isDisabled={(size) => !hasSize(size)}
+            label={sizeLabel}
+            accessibleName={sizeAccessibleName}
+            onSelect={(openSizeBb) => onChange({ ...setup, openSizeBb })}
+          />
+        </div>
 
         {available.length === 0 && <MissingChartNotice charts={charts} setup={setup} onChange={onChange} />}
 
@@ -304,10 +270,14 @@ export function DrillSetup({
           type="button"
           disabled={available.length === 0}
           onClick={onStart}
-          className={`${PRIMARY_BUTTON} mt-6 w-full sm:w-auto sm:min-w-72`}
+          className={`${PRIMARY_BUTTON} practise-start mt-4 w-full`}
         >
+          <Play className="mr-2.5 h-5 w-5" aria-hidden="true" />
           Start a 20 hand session
         </button>
+        <p className="mt-2 text-center text-sm text-[var(--ink-muted)]">
+          No daily limit. Play as many sessions as you like.
+        </p>
       </div>
 
       <div className="practise-setup-progress flex flex-col gap-8">

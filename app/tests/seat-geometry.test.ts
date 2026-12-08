@@ -46,6 +46,27 @@ describe('seatPoint', () => {
   }
 });
 
+describe('seatPoint seen from the seat of the player', () => {
+  const seats = [...openingSeats('9max'), 'BB'];
+  const hero = seats.indexOf('LJ');
+  const at = (seat: string) => seatPoint(seats.indexOf(seat), seats.length, hero);
+
+  it('puts the player at the bottom centre', () => {
+    expect(at('LJ').x).toBeCloseTo(50);
+    expect(at('LJ').y).toBeGreaterThan(85);
+  });
+
+  it('keeps play clockwise: the next seat to act is on the left', () => {
+    expect(at('HJ').x).toBeLessThan(at('LJ').x);
+    expect(at('UTG+2').x).toBeGreaterThan(at('LJ').x);
+  });
+
+  it('still gives every seat its own spot', () => {
+    const spots = new Set(seats.map((seat) => `${at(seat).x.toFixed(1)},${at(seat).y.toFixed(1)}`));
+    expect(spots.size).toBe(seats.length);
+  });
+});
+
 describe('seatStateFor', () => {
   it('marks seats before the hero as folded and seats after as still to act', () => {
     const seats = [...openingSeats('9max'), 'BB'];
