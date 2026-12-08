@@ -6,6 +6,7 @@ import {
   type Seat6Max,
 } from '@schema/preflop.types';
 import { classifyOpen, raiseFrequency } from './charts';
+import { describeFrequency, describePercent } from './explain';
 
 /** What the player chose when folded to in an opening spot. */
 export type OpenAnswer = 'raise' | 'fold';
@@ -24,13 +25,13 @@ export function emptyGradeCounts(): GradeCounts {
 }
 
 /**
- * Grades an answer. `raisePct` is how often the solver raises the hand, 0 to 100. The
- * frequency of the chosen action is `raisePct` for a raise and `100 - raisePct` for a fold.
- * Pure; values outside 0 to 100 are clamped.
+ * Grades an answer. `raisePct` is how often the solver raises the hand, 0 to 100 (all-in
+ * counts as a raise when opening). The frequency of the chosen action is `raisePct` for a
+ * raise and the real fold share for a fold, `foldPct`, which defaults to `100 - raisePct`
+ * when the chart has no other action. Pure; values outside 0 to 100 are clamped.
  */
-export function gradeAnswer(raisePct: number, answer: OpenAnswer): Grade {
-  const raise = Math.min(100, Math.max(0, raisePct));
-  const chosen = answer === 'raise' ? raise : 100 - raise;
+export function gradeAnswer(raisePct: number, answer: OpenAnswer, foldPct?: number): Grade {
+  const chosen = answerFrequency(raisePct, answer, foldPct);
   if (chosen >= 50) return 'best';
   if (chosen >= 25) return 'fine';
   if (chosen >= 5) return 'rarely';
@@ -42,29 +43,34 @@ export function isCorrect(grade: Grade): boolean {
   return grade === 'best' || grade === 'fine';
 }
 
-/** The more frequent action for a hand. At exactly 50% both are best; this returns raise. */
-export function bestAnswer(raisePct: number): OpenAnswer {
-  return raisePct >= 50 ? 'raise' : 'fold';
+/** The more frequent action for a hand. On a tie this returns raise. */
+export function bestAnswer(raisePct: number, foldPct: number = 100 - raisePct): OpenAnswer {
+  return raisePct >= foldPct ? 'raise' : 'fold';
 }
 
 /** How often the solver takes the given action with this hand, 0 to 100. */
-export function answerFrequency(raisePct: number, answer: OpenAnswer): number {
-  return answer === 'raise' ? raisePct : 100 - raisePct;
+export function answerFrequency(
+  raisePct: number,
+  answer: OpenAnswer,
+  foldPct: number = 100 - raisePct,
+): number {
+  const clamp = (value: number) => Math.min(100, Math.max(0, value));
+  return answer === 'raise' ? clamp(raisePct) : clamp(foldPct);
 }
 
 /**
  * One sentence giving the raise frequency in plain words and as a number, for example
- * "The computed strategy raises this hand about 3 times in 10 (30%)."
+ * "The computed strategy raises this hand about one time in four (25%)." The words and the
+ * number come from explain.ts, so the hand line below it says the same thing.
  */
 export function describeRaiseFrequency(raisePct: number): string {
   const lead = 'The computed strategy';
-  const pct = Math.round(Math.min(100, Math.max(0, raisePct)));
-  if (raisePct >= 99.5) return `${lead} always raises this hand (100%).`;
-  if (raisePct < 0.5) return `${lead} never raises this hand (0%).`;
-  if (raisePct < 5) return `${lead} almost never raises this hand (${pct}%).`;
-  if (raisePct > 95) return `${lead} almost always raises this hand (${pct}%).`;
-  const tenths = Math.min(9, Math.max(1, Math.round(raisePct / 10)));
-  return `${lead} raises this hand about ${tenths} ${tenths === 1 ? 'time' : 'times'} in 10 (${pct}%).`;
+  const words = describeFrequency(raisePct);
+  const number = describePercent(raisePct);
+  if (words === 'never' || words === 'almost never') {
+    return `${lead} ${words} raises this hand (${number}).`;
+  }
+  return `${lead} raises this hand ${words} (${number}).`;
 }
 
 /** How many players still have to act behind the hero (the big blind counts). */
@@ -164,8 +170,10 @@ export interface DrillChart {
   openSizeBb: number;
   /** Text for the raise button, for example "Raise to 3bb". */
   raiseLabel: string;
-  /** How often the solver raises each of the 169 hands, 0 to 100. */
+  /** How often the solver raises each of the 169 hands, 0 to 100 (all-in included). */
   raisePct: Record<string, number>;
+  /** The real fold share of each hand. When missing, it is `100 - raisePct`. */
+  foldPct?: Record<string, number>;
 }
 
 function isOpeningSeat(seat: string): seat is OpeningSeat {
@@ -179,12 +187,17 @@ export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
     if (chart.situation !== 'open' || chart.format !== '6max') continue;
     if (!isOpeningSeat(chart.heroSeat)) continue;
     const raisePct: Record<string, number> = {};
-    for (const [hand, freq] of Object.entries(chart.hands)) raisePct[hand] = raiseFrequency(freq);
+    const foldPct: Record<string, number> = {};
+    for (const [hand, freq] of Object.entries(chart.hands)) {
+      raisePct[hand] = raiseFrequency(freq);
+      foldPct[hand] = freq.fold;
+    }
     result.push({
       seat: chart.heroSeat,
       openSizeBb: chart.openSizeBb,
       raiseLabel: chart.raiseLabel,
       raisePct,
+      foldPct,
     });
   }
   return result;
@@ -207,6 +220,9 @@ export function chartsFor(
 
 /** About 20 hands per session, not counting hands asked again after a miss. */
 export const SESSION_SIZE = 20;
+/** The floor draws from hands at or above / at or below these, and only then from 95 and 5. */
+export const TRULY_CLEAR_RAISE = 99.5;
+export const TRULY_CLEAR_FOLD = 0.5;
 /** Share of a session reserved for clear raises, and again for clear folds (20% each). */
 export const CLEAR_FLOOR_SHARE = 0.2;
 /** A hand raised strictly between 5% and 95% is "interesting": weight multiplied by this. */
@@ -226,7 +242,10 @@ export interface DrillCard {
   raiseLabel: string;
   /** Canonical hand class such as "KTs". */
   hand: string;
+  /** Raise share, all-in included. */
   raisePct: number;
+  /** Fold share. */
+  foldPct: number;
   faces: [CardFace, CardFace];
 }
 
@@ -235,6 +254,8 @@ interface Candidate {
   hand: string;
   raisePct: number;
   weight: number;
+  /** Combination count only, with no boosts. Used to draw the clear-case floor. */
+  baseWeight: number;
 }
 
 /** True when the solver mixes: raises strictly between 5% and 95% of the time. */
@@ -274,19 +295,24 @@ function chartCandidates(chart: DrillChart): Candidate[] {
       const otherPct = chart.raisePct[other];
       return otherPct !== undefined && classifyOpen(otherPct) !== state;
     });
-    let weight = getComboCount(hand);
+    const baseWeight = getComboCount(hand);
+    let weight = baseWeight;
     if (state === 'sometimes') weight *= INTERESTING_BOOST;
     if (onEdge) weight *= EDGE_BOOST;
-    out.push({ chart, hand, raisePct, weight });
+    out.push({ chart, hand, raisePct, weight, baseWeight });
   });
   return out;
 }
 
-function pickWeighted(candidates: readonly Candidate[], rng: Rng): Candidate {
-  const total = candidates.reduce((sum, c) => sum + c.weight, 0);
+function pickWeighted(
+  candidates: readonly Candidate[],
+  rng: Rng,
+  weightOf: (candidate: Candidate) => number = (c) => c.weight,
+): Candidate {
+  const total = candidates.reduce((sum, c) => sum + weightOf(c), 0);
   let point = rng.next() * total;
   for (const candidate of candidates) {
-    point -= candidate.weight;
+    point -= weightOf(candidate);
     if (point < 0) return candidate;
   }
   return candidates[candidates.length - 1];
@@ -305,15 +331,18 @@ function cardFrom(
     raiseLabel: chart.raiseLabel,
     hand,
     raisePct,
+    foldPct: chart.foldPct?.[hand] ?? 100 - raisePct,
     faces: assignSuits(hand, rng),
   };
 }
 
 /**
  * Picks `size` hands. Rules, in order:
- * 1. A floor of clear cases: 20% of the session (4 of 20) are clear raises (always, 95%
- *    and up) and 20% are clear folds (never, 5% and under), so a session is never all
- *    coin-flips. If a chart has fewer clear hands, the floor is filled as far as it can be.
+ * 1. A floor of clear cases: 20% of the session (4 of 20) are clear raises (99.5% and up)
+ *    and 20% are clear folds (0.5% and under), so a session is never all coin-flips. They
+ *    are drawn by combination count only, with no range-edge boost. If a chart has too
+ *    few truly clear hands, the floor falls back to always (95% and up) and never (5% and
+ *    under), and then to as many as exist.
  * 2. The rest are drawn by weight (see `chartCandidates`), so mixed and edge hands are
  *    over-represented compared with their share of combinations.
  * 3. No hand class appears twice in the deal, even from different seats.
@@ -331,25 +360,42 @@ function dealPicks(charts: readonly DrillChart[], size: number, rng: Rng): Candi
   const usedHands = new Set<string>();
   const picks: Candidate[] = [];
 
-  const draw = (accept: (candidate: Candidate) => boolean): void => {
+  /** Tries each filter in turn, across all seats, and takes the first that has a hand left. */
+  const draw = (
+    filters: readonly ((candidate: Candidate) => boolean)[],
+    weightOf?: (candidate: Candidate) => number,
+  ): void => {
     const preferred = seatBag[picks.length];
-    for (let step = 0; step < pools.length; step++) {
-      const pool = pools[(preferred + step) % pools.length];
-      const eligible = pool.filter((c) => !usedHands.has(c.hand) && accept(c));
-      if (eligible.length === 0) continue;
-      const chosen = pickWeighted(eligible, rng);
-      usedHands.add(chosen.hand);
-      picks.push(chosen);
-      return;
+    for (const accept of filters) {
+      for (let step = 0; step < pools.length; step++) {
+        const pool = pools[(preferred + step) % pools.length];
+        const eligible = pool.filter((c) => !usedHands.has(c.hand) && accept(c));
+        if (eligible.length === 0) continue;
+        const chosen = pickWeighted(eligible, rng, weightOf);
+        usedHands.add(chosen.hand);
+        picks.push(chosen);
+        return;
+      }
     }
   };
 
+  const comboWeight = (c: Candidate) => c.baseWeight;
   const floor = Math.floor(size * CLEAR_FLOOR_SHARE);
-  for (let i = 0; i < floor; i++) draw((c) => classifyOpen(c.raisePct) === 'always');
-  for (let i = 0; i < floor; i++) draw((c) => classifyOpen(c.raisePct) === 'never');
+  for (let i = 0; i < floor; i++) {
+    draw(
+      [(c) => c.raisePct >= TRULY_CLEAR_RAISE, (c) => classifyOpen(c.raisePct) === 'always'],
+      comboWeight,
+    );
+  }
+  for (let i = 0; i < floor; i++) {
+    draw(
+      [(c) => c.raisePct <= TRULY_CLEAR_FOLD, (c) => classifyOpen(c.raisePct) === 'never'],
+      comboWeight,
+    );
+  }
   while (picks.length < size) {
     const before = picks.length;
-    draw(() => true);
+    draw([() => true]);
     if (picks.length === before) break;
   }
   return shuffled(picks, rng);
@@ -445,6 +491,11 @@ export function buildReviewSession(
   return startSession(shuffled(found, rng), rng);
 }
 
+/** Grades an answer to a dealt card, against its real raise and fold shares. */
+export function gradeCard(card: DrillCard, choice: OpenAnswer): Grade {
+  return gradeAnswer(card.raisePct, choice, card.foldPct);
+}
+
 /** The card to ask now, or null when the session is finished. */
 export function nextCard(session: Session): DrillCard | null {
   const head = session.queue[0];
@@ -466,7 +517,8 @@ export function isFinished(session: Session): boolean {
  *
  * Re-queue rule: a first attempt graded `rarely` or `mistake` puts the same card back,
  * REQUEUE_MIN to REQUEUE_MAX cards after the missed one (seeded; if fewer cards remain,
- * at the end). A card is put back at most once, because only attempt 1 can trigger it, so
+ * at the end). A miss when nothing else is left in the queue is not asked again at all: it
+ * goes to the summary as a miss. A card is put back at most once, because only attempt 1 can trigger it, so
  * a session has at most `cards.length` plus the number of misses asks.
  */
 export function answer(session: Session, cardId: string, choice: OpenAnswer): Session {
@@ -474,14 +526,15 @@ export function answer(session: Session, cardId: string, choice: OpenAnswer): Se
   const card = nextCard(session);
   if (!head || !card || card.id !== cardId) return session;
 
-  const grade = gradeAnswer(card.raisePct, choice);
+  const grade = gradeCard(card, choice);
   const attempts = [
     ...session.attempts,
     { card, attemptNo: head.attemptNo, answer: choice, grade },
   ];
   let queue = session.queue.slice(1);
   let rngState = session.rngState;
-  if (head.attemptNo === 1 && !isCorrect(grade)) {
+  // A miss on the last card has nothing to go behind: it is not asked again in this session.
+  if (head.attemptNo === 1 && !isCorrect(grade) && queue.length > 0) {
     const rng = makeRng(rngState);
     const offset = randomInt(rng, REQUEUE_MIN, REQUEUE_MAX);
     const index = Math.min(offset - 1, queue.length);
@@ -551,7 +604,7 @@ export function summarise(session: Session): SessionSummary {
       card: attempt.card,
       answer: attempt.answer,
       grade: attempt.grade,
-      bestAnswer: bestAnswer(attempt.card.raisePct),
+      bestAnswer: bestAnswer(attempt.card.raisePct, attempt.card.foldPct),
       retryGrade: retry?.grade ?? null,
     });
   }

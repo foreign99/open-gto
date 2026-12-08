@@ -81,11 +81,11 @@ describe('comboCount and openingPercentage', () => {
     expect(openingPercentage(chartOf(hands))).toBeCloseTo((8 / 1326) * 100, 10);
   });
 
-  it('adds a small all-in share to the raise and leaves a larger one out', () => {
+  it('counts the all-in share as part of the raise, small or large', () => {
     const small = { ...FOLD_ALL, AA: { raise: 99.8, allin: 0.2, call: 0, fold: 0 } };
     expect(openingPercentage(chartOf(small))).toBeCloseTo((6 / 1326) * 100, 10);
     const large = { ...FOLD_ALL, AA: { raise: 90, allin: 10, call: 0, fold: 0 } };
-    expect(openingPercentage(chartOf(large))).toBeCloseTo((5.4 / 1326) * 100, 10);
+    expect(openingPercentage(chartOf(large))).toBeCloseTo((6 / 1326) * 100, 10);
   });
 
   it('gives a sensible, narrowing result on the shipped opening charts', () => {

@@ -112,18 +112,21 @@ describe('answer helpers', () => {
   });
 
   it('puts the raise frequency in words and numbers', () => {
-    expect(describeRaiseFrequency(30)).toBe(
-      'The computed strategy raises this hand about 3 times in 10 (30%).',
-    );
-    expect(describeRaiseFrequency(10)).toBe(
-      'The computed strategy raises this hand about 1 time in 10 (10%).',
-    );
-    expect(describeRaiseFrequency(100)).toContain('always raises');
-    expect(describeRaiseFrequency(0)).toContain('never raises');
-    expect(describeRaiseFrequency(3)).toBe(
-      'The computed strategy almost never raises this hand (3%).',
-    );
-    expect(describeRaiseFrequency(97)).toContain('almost always');
+    const say = describeRaiseFrequency;
+    const lead = 'The computed strategy';
+    expect(say(3)).toBe(`${lead} almost never raises this hand (3%).`);
+    expect(say(5)).toBe(`${lead} almost never raises this hand (5%).`);
+    expect(say(12)).toBe(`${lead} raises this hand about one time in ten (12%).`);
+    expect(say(24.9)).toBe(`${lead} raises this hand about one time in four (24.9%).`);
+    expect(say(25)).toBe(`${lead} raises this hand about one time in four (25%).`);
+    expect(say(40)).toBe(`${lead} raises this hand about two times in five (40%).`);
+    expect(say(49.9)).toBe(`${lead} raises this hand about half the time (49.9%).`);
+    expect(say(50)).toBe(`${lead} raises this hand about half the time (50%).`);
+    expect(say(75)).toBe(`${lead} raises this hand about three times in four (75%).`);
+    expect(say(95)).toBe(`${lead} raises this hand almost every time (95%).`);
+    expect(say(97)).toBe(`${lead} raises this hand almost every time (97%).`);
+    expect(say(100)).toBe(`${lead} raises this hand every time (100%).`);
+    expect(say(0)).toBe(`${lead} never raises this hand (0%).`);
   });
 
   it('counts the players still to act', () => {
