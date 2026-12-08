@@ -1,4 +1,4 @@
-// Playwright smoke suite for Open GTO.
+// Playwright smoke suite for GTO Libre.
 //
 // Local (no browser download; uses the Microsoft Edge that is already installed):
 //   PW_CHANNEL=msedge npm run test:e2e        (PowerShell: $env:PW_CHANNEL='msedge'; npm run test:e2e)
