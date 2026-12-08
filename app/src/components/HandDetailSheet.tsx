@@ -86,9 +86,9 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
 
       <div
         aria-hidden="true"
-        className="mt-2 flex h-3 w-full overflow-hidden rounded-full border border-[var(--cell-edge)] bg-[var(--action-fold)]"
+        className="mt-2 flex h-3 w-full overflow-hidden rounded-full border border-[var(--open-fold-edge)] bg-[var(--open-fold)]"
       >
-        <div className="h-full bg-[var(--brand-primary)]" style={{ width: `${Math.min(100, raisePct)}%` }} />
+        <div className="h-full bg-[var(--open-raise)]" style={{ width: `${Math.min(100, raisePct)}%` }} />
       </div>
 
       <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">

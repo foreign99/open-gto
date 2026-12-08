@@ -12,7 +12,7 @@ const LIST_CLASS = 'm-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm';
 
 /** The three cell looks in words, for the line under the chart. */
 export const CHART_STATE_HELP =
-  'Solid cells are raised every time or very nearly, cells with a marked corner are a mix of raising and folding, and plain cells are folded.';
+  'Red cells are raised every time or very nearly, gold cells with a marked corner are a mix of raising and folding, and dark cells are folded.';
 
 /** What the three cell looks mean, or what the bar means in the exact view. */
 export function ChartLegend({ showExact }: { showExact: boolean }) {
