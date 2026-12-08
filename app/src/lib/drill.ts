@@ -6,11 +6,11 @@ import {
   SEATS_9MAX,
   type PreflopDataset,
   type Seat,
-  type Seat6Max,
   type TableFormat,
 } from '@schema/preflop.types';
 import { classifyOpen, raiseFrequency } from './charts';
 import { describeFrequency, describePercent } from './explain';
+import type { AnyOpeningSeat } from './preflop';
 
 /** What the player chose when folded to in an opening spot. */
 export type OpenAnswer = 'raise' | 'fold';
@@ -163,13 +163,7 @@ export function assignSuits(hand: string, rng: Rng): [CardFace, CardFace] {
 // Charts as the drill sees them
 // ---------------------------------------------------------------------------
 
-export type OpeningSeat = Exclude<Seat6Max, 'BB'>;
-
-/** Every seat with an opening chart in either format (all but the big blind). */
-export type AnyOpeningSeat = Exclude<Seat, 'BB'>;
-
-/** The five seats that have an opening chart at a six-seat table, in table order. */
-export const DRILL_SEATS: readonly OpeningSeat[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
+export type { AnyOpeningSeat };
 
 /** The seats the player can practise at a table of this format, in table order. */
 export function drillSeats(format: TableFormat = '6max'): readonly AnyOpeningSeat[] {

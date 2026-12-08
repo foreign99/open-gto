@@ -16,13 +16,13 @@ export interface OpenStateStyle {
 /**
  * The raise colour for opening-chart cells: the champagne accent, with its paired dark ink.
  */
-export const OPEN_RAISE_FILL = 'var(--brand-primary)';
+const OPEN_RAISE_FILL = 'var(--brand-primary)';
 
 const RAISE_INK = 'var(--brand-ink)';
 const LIGHT_INK = 'var(--ink-primary)';
 const FOLD_EDGE = '1px solid var(--cell-edge)';
 /** Adds the champagne corner that marks a "sometimes" cell (see styles/index.css). */
-export const SOMETIMES_CLASS = 'open-sometimes';
+const SOMETIMES_CLASS = 'open-sometimes';
 
 /**
  * The one shared look for an opening-chart cell in its three-state view, so Learn, the

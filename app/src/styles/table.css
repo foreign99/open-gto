@@ -47,8 +47,11 @@
   justify-content: center;
   gap: 0.125rem;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-edge);
   border-radius: 0.5rem;
+  /* A seat straddles the felt and the page. The dark ring keeps its outline next to the
+     canvas colour all the way round, where the outline has 3:1. */
+  box-shadow: 0 0 0 2px var(--bg-canvas);
   background: var(--bg-subtle);
   color: var(--ink-primary);
   font-size: 0.875rem;
@@ -166,7 +169,7 @@ label.seat-table-seat {
   align-items: center;
   justify-content: center;
   padding: 0 0.875rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-edge);
   border-radius: 0.5rem;
   background: var(--bg-subtle);
   color: var(--ink-primary);

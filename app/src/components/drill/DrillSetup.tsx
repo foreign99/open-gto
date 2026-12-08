@@ -10,7 +10,7 @@ import {
   type Progress,
 } from '../../lib/progress';
 import { SeatPicker } from '../table/SeatTable';
-import { seatCount, TableSizeSwitch } from '../table/TableSizeSwitch';
+import { seatCount } from '../table/TableSizeSwitch';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
 import { ANSWER_LABEL } from './grade-text';
 import { GradeKey } from './GradeKey';
@@ -21,7 +21,6 @@ interface DrillSetupProps {
   setup: Setup;
   progress: Progress;
   onChange: (setup: Setup) => void;
-  onFormat: (format: TableFormat) => void;
   onStart: () => void;
   onStartReview: () => void;
   onReset: () => void;
@@ -256,13 +255,12 @@ function ResetControl({ onReset, hasProgress }: { onReset: () => void; hasProgre
   );
 }
 
-/** Choose a table, a seat (or all) and a raise size, then start. Also shows progress and review. */
+/** Choose a seat (or all) and a raise size, then start. Also shows progress and review. */
 export function DrillSetup({
   charts,
   setup,
   progress,
   onChange,
-  onFormat,
   onStart,
   onStartReview,
   onReset,
@@ -283,9 +281,6 @@ export function DrillSetup({
           action should be used. Sizes such as 2.5bb are in big blinds (bb), the unit poker bets are measured in.
         </p>
 
-        <div className="mt-5">
-          <TableSizeSwitch name="practise-table-size" format={format} onChange={onFormat} />
-        </div>
         <SeatChoiceField
           format={format}
           value={setup.seat}

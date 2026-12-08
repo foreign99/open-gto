@@ -21,9 +21,11 @@
   --bg-raised: #23211D;
 
   /* Borders */
-  --border-soft: #24221E;
   --border-hairline: #2E2B26;
   --border-strong: #575044;
+  /* Outline of a control that is told apart from the page by its outline alone (seats,
+     segmented radios, option buttons): 3:1 or better on every page surface. */
+  --control-edge: #7A7262;
 
   /* Text */
   --ink-primary: #F3EFE6;
@@ -95,11 +97,6 @@
   --card-heart: #B3261E;
   --card-diamond: #1D5FA8;
   --card-club: #1E6B3A;
-
-  /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint */
-  --early-seat-bg: #33291A;
-  --early-seat-border: #7A6540;
-  --early-seat-ink: #E3CDA3;
 }
 
 @layer base {

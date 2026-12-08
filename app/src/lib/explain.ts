@@ -52,7 +52,7 @@ const NINE_SEAT_PARAGRAPHS: Partial<Record<Seat, string>> = {
   UTG:
     'Under the gun you act first before the flop, and eight players are still to act behind you. ' +
     'Any of them could be holding a strong hand, so the chance that someone has you beaten is highest at a nine-seat table. ' +
-    'That is why this seat raises the fewest hands of all: the biggest pairs, the strongest aces and a few hands made of two high cards. ' +
+    'That is why this seat raises the fewest hands of all: the medium and big pairs, the strongest aces and a few hands made of two high cards. ' +
     'You will also act early on every street after the flop, which makes weak hands harder to play.',
   'UTG+1':
     'Under the gun plus one is the second seat to act, and seven players are still to act behind you. ' +

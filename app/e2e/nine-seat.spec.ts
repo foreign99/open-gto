@@ -11,8 +11,9 @@ const NEW_SEATS = [
 const sentence = (page: Page) => page.getByText(/you raise about (\d+|under 1)% of hands/);
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 
+/** Checks a radio by the start of its name: a seat's name can end with the share it raises. */
 async function pick(page: Page, name: string): Promise<void> {
-  await page.getByRole('radio', { name, exact: true }).check({ force: true });
+  await page.getByRole('radio', { name }).check({ force: true });
 }
 
 async function expectNoSidewaysScroll(page: Page): Promise<void> {

@@ -24,7 +24,7 @@ import {
   summarise,
   type DrillChart,
   type OpenAnswer,
-  type OpeningSeat,
+  type AnyOpeningSeat,
   type Session,
 } from '../src/lib/drill';
 
@@ -32,7 +32,7 @@ const allCharts = drillChartsFromDataset(cash6Max as unknown as PreflopDataset);
 
 /** A chart with the given raise percentage for each of the 169 hands. */
 function makeChart(
-  seat: OpeningSeat,
+  seat: AnyOpeningSeat,
   pctFor: (hand: string, index: number) => number,
   openSizeBb = 2.5,
 ): DrillChart {
