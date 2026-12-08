@@ -1,4 +1,4 @@
-# Open GTO Batch Solver CLI (`/batch`)
+# GTO Libre Batch Solver CLI (`/batch`)
 
 Offline native Rust CLI built on the pinned `foreign99/postflop-solver` commit
 (`9d1509fe5077d019825f833eed04b16d342dfda1`) for solving Cash 100bb and MTT ChipEV

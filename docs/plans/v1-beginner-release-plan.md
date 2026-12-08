@@ -1,4 +1,4 @@
-# Open GTO v1 beginner release plan (swarm handoff)
+# GTO Libre (formerly Open GTO) v1 beginner release plan (swarm handoff)
 
 Agreed with the owner on 7 December 2026 after a design interview. Baseline: branch `main` at the commit "feat(ui): nordic theme, 14px grid, home, guide".
 
@@ -41,12 +41,21 @@ Done means: every task reports `PASS`, the final gate in section 7 passes, and t
 
 ## 2. Decisions (settled; do not re-litigate)
 
+**Changed by the owner on 8 December 2026.** These replace the matching lines below, which are kept as the record of what was first agreed.
+
+- **Name and logo.** The product is GTO Libre, with the tagline "Find the equilibrium. Take the edge." The logo (five ivory squares and a champagne four-point spark, with the name in mono capitals) is drawn in `app/src/shell/BrandMark.tsx` from the owner's image. The repository name, the package name and the `opengto` storage prefix are unchanged.
+- **Table sizes.** The interface offers six-player and nine-player tables in Learn, Practise and on the landing page. The release does not ship without solved nine-player charts. Nine-player seats: UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB (the BB has no opening chart). Whether the pinned engine can solve nine seats is open and belongs to the solver track.
+- **Theme and type.** Graphite & Champagne (sample B of the three samples judged on 7 and 8 December): warm dark, two tones, champagne accent `#D6BC8B`. IBM Plex Sans for text and IBM Plex Mono for hand labels and numbers. The "sometimes" state is a half-tone cell with a marked corner. Tokens are in `app/src/styles/index.css`.
+- **Layout.** Pages use the full width of the window (up to 120rem). The table is drawn as a table at every width, for six or nine seats, and is the seat picker. Playing cards are ivory with a four-colour deck. On very wide screens the hand detail sits beside the chart instead of opening as a dialog.
+- **Landing page.** The hero is the headline beside a live table: pick a table size and a seat and that seat's chart appears. The oversized wordmark footer is replaced by the logo, name and tagline.
+- **Why text.** Nine-player tables add hand-written paragraphs for UTG, UTG+1, UTG+2, LJ and HJ. The owner has not yet reviewed their wording against real nine-player charts.
+
 **Product**
 
 - Audience: beginners who know the rules of No-Limit Hold'em, play micro-stakes online or home games, and have never opened a solver. Every term such as "OOP", "SRP", "3-bet pot", "RFI" or "exploitability" is explained in place or removed from the main screens.
 - Free forever, AGPL-3.0 (the engine is AGPL; never write "MIT").
 - Three modes: Learn, Practise, Explore. Designed for phones first.
-- Removed from the interface for this release (code and data formats stay): 9-max, tournaments, the "facing open" and "facing 3-bet" charts, the engine benchmark screen (it moves under About).
+- Removed from the interface for this release (code and data formats stay): 9-max (reversed on 8 December, see above), tournaments, the "facing open" and "facing 3-bet" charts, the engine benchmark screen (it moves under About).
 
 **Charts**
 

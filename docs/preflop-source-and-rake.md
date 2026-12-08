@@ -9,7 +9,8 @@
 - Format for the first release, fixed: **6-max, 100 big blind cash, opening the pot when everyone before has folded.** Five seats (UTG, HJ, CO, BTN, SB). The big blind has no opening chart.
 - Raise sizes: 2, 2.5 and 3 big blinds for UTG to BTN (default 2.5). The small blind raises half a big blind more (2.5, 3, 3.5). The small blind raises or folds; limping is switched off.
 - Rake: online profile, 5% of the pot capped at 3 big blinds, taken only when a flop is seen.
-- 9-max and tournament (ChipEV) charts are not part of this release. Their placeholder files remain in the repository but nothing in the interface uses them.
+- Tournament (ChipEV) charts are not part of this release. Their placeholder files remain in the repository but nothing in the interface uses them.
+- Changed on 8 December 2026: nine-player (9-max) 100 big blind cash opening charts are now part of this release, and the release waits for them. The interface already reads `app/src/data/preflop/cash-9max-100bb.json`, which is still a placeholder. Seats: UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB. The export should use the same wording as the six-player file for `raiseLabel` ("Raise to 2.5bb"), because the drill prints it on the Raise button.
 
 ## A chart is publishable when
 
