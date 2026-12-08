@@ -80,6 +80,21 @@
   margin-inline: auto;
 }
 
+/* Auto play: a quiet toggle in the board's corner, edged and lettered in the accent while on. */
+.landing-tour-toggle {
+  gap: 0.5rem;
+}
+
+.landing-tour-toggle[aria-pressed='true'] {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.landing-tour-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* Phones: the chart uses 12px of the board's padding on each side so cells stay at least
    24px at 360px, the same as on Learn. */
 @media (max-width: 639px) {
