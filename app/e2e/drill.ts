@@ -64,7 +64,7 @@ export async function readLearnChart(page: Page): Promise<Map<string, number>> {
 }
 
 /**
- * The frequency in brackets in "The computed strategy raises this hand about one time in
+ * The frequency in brackets in "The solver raises this hand about one time in
  * four (25%)." Near a threshold it has one decimal place, such as "(24.9%)". `tolerance` is
  * how far the true value can be from the shown one (half a unit of the last digit).
  */

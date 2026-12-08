@@ -17609,7 +17609,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against HJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 20bb ChipEV against HJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -18483,7 +18483,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against CO's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 20bb ChipEV against CO's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -19357,7 +19357,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 20bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -20231,7 +20231,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -21109,7 +21109,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -21987,7 +21987,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against CO's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 20bb ChipEV against CO's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -22869,7 +22869,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 20bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -23751,7 +23751,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -24638,7 +24638,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -25525,7 +25525,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 20bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -26414,7 +26414,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -27307,7 +27307,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -28200,7 +28200,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -29105,7 +29105,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -30010,7 +30010,7 @@
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 20bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 20bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,

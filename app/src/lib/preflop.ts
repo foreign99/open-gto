@@ -67,6 +67,11 @@ export const OPENING_SEATS: readonly OpeningSeat[] = ['UTG', 'HJ', 'CO', 'BTN', 
 /** Why the big blind cannot be picked, in one line. */
 export const BB_REASON = 'The big blind never opens: if everyone folds, the hand is over.';
 
+/** "Raise to 2.5bb" becomes "Raise to 2.5 big blinds", for sentences that show a chart label. */
+export function spellOutBigBlinds(label: string): string {
+  return label.replace(/(\d+(?:\.\d+)?)bb\b/g, '$1 big blinds');
+}
+
 export function getSeatInfo(seat: Seat6Max): SeatInfo {
   return SEAT_INFO[seat];
 }

@@ -30,7 +30,7 @@ export function HandGroupsPanel({ groups, actions, player = 'the player' }: Hand
     <section aria-label="Strategy by hand strength" className={PANEL_CLASS}>
       <h2 className="text-base font-bold text-[var(--ink-primary)]">Strategy by hand strength</h2>
       <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-        What {player} does with each kind of hand, and how much of their range it makes up.
+        What {player} does with each kind of hand, and how many of their hands fall in each kind.
       </p>
 
       <ul className="mt-3 divide-y divide-[var(--border-hairline)]">

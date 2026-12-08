@@ -4,6 +4,7 @@ import type { OpenState } from '../lib/charts';
 import { OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
 import { routeHref } from '../shell/routes';
 import { LINK_CLASS } from './about/AboutSection';
+import { GRADE_LABEL, GRADE_MEANING, GRADES } from './drill/grade-text';
 
 interface QuickGuideDrawerProps {
   isOpen: boolean;
@@ -35,17 +36,15 @@ const STATE_MEANING: Record<OpenState, string> = {
   never: 'The solver almost never raises this hand. Fold it.',
 };
 
-const GRADES: readonly { name: string; meaning: string }[] = [
-  { name: 'Best', meaning: 'The action the solver picks more often with this hand.' },
+const WORDS: readonly { word: string; meaning: string }[] = [
+  { word: 'Suited', meaning: 'Both cards are the same suit, such as K♠T♠. This makes flushes possible.' },
+  { word: 'Offsuit', meaning: 'The two cards are different suits, such as K♠T♦.' },
+  { word: 'Top pair', meaning: 'A pair made with the highest card on the flop.' },
+  { word: 'Flush draw', meaning: 'Four cards of one suit, with one more needed to make a flush.' },
   {
-    name: 'Fine',
-    meaning: 'The other action, when the solver uses it at least about a quarter of the time.',
+    word: 'Big blinds (bb)',
+    meaning: 'The unit for bet sizes. A raise to 2.5bb is two and a half times the big blind.',
   },
-  {
-    name: 'Rarely right',
-    meaning: 'The solver uses this action only now and then, between about 5% and 25% of the time.',
-  },
-  { name: 'Mistake', meaning: 'The solver almost never does this, under about 5% of the time.' },
 ];
 
 const FOCUSABLE =
@@ -198,6 +197,10 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
           </GuideSection>
 
           <GuideSection id="guide-states" title="Always, sometimes and never">
+            <p>
+              The solver is a program that works out how often each action should be used. These are
+              its answers for each hand.
+            </p>
             <ul className="space-y-3">
               {(['always', 'sometimes', 'never'] as const).map((state) => (
                 <li key={state} className="flex items-center gap-3">
@@ -219,9 +222,20 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
           <GuideSection id="guide-grades" title="How Practise grades you">
             <dl className="space-y-2">
               {GRADES.map((grade) => (
-                <div key={grade.name}>
-                  <dt className="inline font-bold text-[var(--ink-primary)]">{grade.name}: </dt>
-                  <dd className="inline">{grade.meaning}</dd>
+                <div key={grade}>
+                  <dt className="inline font-bold text-[var(--ink-primary)]">{GRADE_LABEL[grade]}: </dt>
+                  <dd className="inline">{GRADE_MEANING[grade]}</dd>
+                </div>
+              ))}
+            </dl>
+          </GuideSection>
+
+          <GuideSection id="guide-words" title="Words in the explanations">
+            <dl className="space-y-2">
+              {WORDS.map((entry) => (
+                <div key={entry.word}>
+                  <dt className="inline font-bold text-[var(--ink-primary)]">{entry.word}: </dt>
+                  <dd className="inline">{entry.meaning}</dd>
                 </div>
               ))}
             </dl>

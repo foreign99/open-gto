@@ -8,12 +8,15 @@ export const GRADE_LABEL: Record<Grade, string> = {
   mistake: 'Mistake',
 };
 
-/** One-line meanings. "Solver" is glossed where the key is shown (see GradeKey). */
+/**
+ * One-line meanings, used by the grade key and the Quick guide so they never differ.
+ * "Solver" is glossed where each is shown.
+ */
 export const GRADE_MEANING: Record<Grade, string> = {
-  best: 'the more common choice',
-  fine: 'also a regular choice',
-  rarely: 'the solver does this less than a quarter of the time',
-  mistake: 'the solver almost never does this',
+  best: 'The action the solver uses more often with this hand.',
+  fine: 'The other action, when the solver uses it at least about a quarter of the time.',
+  rarely: 'The solver uses this action only now and then, between about 5% and 25% of the time.',
+  mistake: 'The solver almost never does this, under about 5% of the time.',
 };
 
 export const GRADES: readonly Grade[] = ['best', 'fine', 'rarely', 'mistake'];

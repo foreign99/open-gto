@@ -318,7 +318,7 @@ function generateDataset(gameType, format, stackBb) {
 
       const summaryNote =
         gameType === 'mtt'
-          ? `At ${stackBb}bb ChipEV against ${villainSeat}'s 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands ${inPosition ? 'in position' : 'selectively out of position'}.`
+          ? `At ${stackBb}bb ChipEV against ${villainSeat}'s 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands ${inPosition ? 'in position' : 'selectively out of position'}.`
           : inPosition
             ? `You have position after the flop against ${villainSeat}'s 3-bet: defend strong suited hands and medium pairs by calling, and 4-bet premiums plus select suited-ace blockers.`
             : `Out of position versus ${villainSeat}'s 3-bet: tighten calls to high-equity hands that realize well, and 4-bet top value hands aggressively.`;

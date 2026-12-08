@@ -80,7 +80,7 @@ export function AboutScreen() {
             </li>
             <li>
               <strong className="text-[var(--ink-primary)]">Marginal hands can differ from other tools.</strong>{' '}
-              Hands near the edge of a range are where solvers disagree most. Treat them as close
+              Hands near the edge of what a chart raises are where solvers disagree most. Treat them as close
               calls.
             </li>
           </ul>
@@ -101,12 +101,13 @@ export function AboutScreen() {
 
         <AboutSection id="about-explore" title="The postflop explorer">
           <p>
-            Explore shows a small set of postflop spots that were solved ahead of time. You pick a
+            Explore shows a small set of spots from after the flop (postflop) that were solved ahead
+            of time. You pick a
             board and see how often each hand bets, checks or folds.
           </p>
           <p>
-            It is marked as a preview because the starting ranges fed into those solves were rough
-            estimates, and it covers only a few fixed spots. The solves will be redone from the
+            It is marked as a preview because the starting hands assumed for each player in those solves
+            were rough estimates, and it covers only a few fixed spots. The solves will be redone from the
             real opening charts. Use it to get a feel for how a board changes play, not as a
             finished reference. These are the checking figures for each spot:
           </p>

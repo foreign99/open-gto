@@ -26,7 +26,7 @@ const SEAT_PARAGRAPHS: Record<OpeningSeat, string> = {
     'You will also act early on every street after the flop, which makes weak hands harder to play.',
   HJ:
     'The hijack sits two seats before the button, so four players are still to act instead of five. ' +
-    'One fewer opponent means a slightly smaller chance that someone has a strong hand, so the range grows by a few hands. ' +
+    'One fewer opponent means a slightly smaller chance that someone has a strong hand, so the list of hands you raise grows by a few. ' +
     'Small pairs, more suited aces (an ace and another card of the same suit) and stronger suited connected cards join the list. ' +
     'The change from the first seat is small. The big jumps come in the last three seats.',
   CO:
@@ -37,11 +37,11 @@ const SEAT_PARAGRAPHS: Record<OpeningSeat, string> = {
   BTN:
     'The button is the best seat. Only the two blinds are left to act, and after the flop the button acts last on every street. ' +
     'Acting last means you see what your opponent does before you choose, so you can play more hands profitably. ' +
-    'The button opens the widest range of any seat, with many suited hands, cards close in rank and some offsuit aces. ' +
+    'The button raises more hands than any other seat, with many suited hands, cards close in rank and some offsuit aces. ' +
     'The blinds fold often, so a raise often wins the pot on its own.',
   SB:
     'The small blind is a different case. It acts first after the flop, which hurts, but only the big blind is left to act, and half a big blind is already in the pot. ' +
-    'That is why it raises a wide range, and it raises half a big blind more than the other seats to make up for the bad position. ' +
+    'That is why it raises so many hands, and it raises half a big blind more than the other seats to make up for the bad position. ' +
     'In this release the small blind either raises or folds, and calling is left out on purpose to keep the chart simple.',
 };
 
@@ -246,7 +246,7 @@ const ALWAYS: Record<HandType, Line[]> = {
     (c) => `${c.n} is a clear raise ${c.from}: both cards are high and share a suit, so it plays well in any pot.`,
   ],
   suitedAce: [
-    (c) => `${c.n} is a raise ${c.from}: the ace makes the best flush when the suit shows up, and it blocks the strongest aces your opponents want.`,
+    (c) => `${c.n} is a raise ${c.from}: the ace makes the best flush when the suit shows up, and it leaves opponents less likely to hold a strong ace.`,
     (c) => `${c.n} is a raise ${c.from}. It wins with a flush, and the ace also wins small pots by pairing up.`,
     (c) =>
       c.hand[1] !== undefined && (RANK_VALUE[c.hand[1]] ?? 0) <= 5

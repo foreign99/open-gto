@@ -21,9 +21,9 @@ export function PlaceholderBanner({ dataset, className = '' }: PlaceholderBanner
     >
       <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <p>
-        <strong className="font-semibold">Placeholder charts.</strong> These ranges are rough
+        <strong className="font-semibold">Placeholder charts.</strong> These charts are rough
         stand-ins while the real charts are computed. Do not study from them.
-        {!canDrillOn(dataset) && ' Practice is switched off in this build until real charts are in.'}
+        {!canDrillOn(dataset) && ' Drills are switched off in this build until real charts are in.'}
       </p>
     </div>
   );

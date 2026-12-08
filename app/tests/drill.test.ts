@@ -113,7 +113,7 @@ describe('answer helpers', () => {
 
   it('puts the raise frequency in words and numbers', () => {
     const say = describeRaiseFrequency;
-    const lead = 'The computed strategy';
+    const lead = 'The solver';
     expect(say(3)).toBe(`${lead} almost never raises this hand (3%).`);
     expect(say(5)).toBe(`${lead} almost never raises this hand (5%).`);
     expect(say(12)).toBe(`${lead} raises this hand about one time in ten (12%).`);

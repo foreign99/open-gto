@@ -31,7 +31,7 @@ const FEATURES: Feature[] = [
   {
     index: '03',
     title: 'Explore',
-    text: 'A preview of play on the flop, turn and river. It starts from rough ranges and will be redone, so treat it as a first look.',
+    text: 'A preview of play on the flop, turn and river. Its starting hands are rough estimates and it will be redone, so treat it as a first look.',
     link: 'Try the preview',
     to: '/explore',
     span: 'landing-span-narrow',

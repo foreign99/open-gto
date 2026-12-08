@@ -18,7 +18,7 @@ export function GradeKey({ glossSolver = true }: { glossSolver?: boolean }) {
     <div>
       <p className="text-sm text-[var(--ink-muted)]">
         {glossSolver
-          ? 'Answers are graded against the solver (the computed strategy), a program that works out how often each action should be used.'
+          ? 'Answers are graded against the solver, a program that works out how often each action should be used.'
           : 'Each answer is graded by how often the solver uses it.'}
       </p>
       <dl className="mt-3 grid gap-2">

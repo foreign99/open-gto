@@ -91,6 +91,7 @@ export function DecisionPanel({
               <button
                 type="button"
                 onClick={() => onTakeAction(idx)}
+                aria-label={`${describeActionLabel(act)}, ${act.aggFreqPct.toFixed(0)}% of the time`}
                 className="focus-ring flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-2 text-left text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-raised)]"
               >
                 <span className="inline-flex items-center gap-2">
