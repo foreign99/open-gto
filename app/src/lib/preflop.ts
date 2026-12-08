@@ -1,9 +1,13 @@
 import {
   ALL_CANONICAL_HANDS,
   getComboCount,
+  getOpeningSeatsForFormat,
   RANKS,
   type PreflopChart,
+  type Seat,
   type Seat6Max,
+  type Seat9Max,
+  type TableFormat,
 } from '@schema/preflop.types';
 import { raiseFrequency } from './charts';
 
@@ -12,8 +16,11 @@ export { classifyOpen, type OpenState } from './charts';
 /** The seats that have an opening chart. The big blind never opens. */
 export type OpeningSeat = Exclude<Seat6Max, 'BB'>;
 
+/** Every seat with an opening chart in either table format (all but the big blind). */
+export type AnyOpeningSeat = Exclude<Seat, 'BB'>;
+
 export interface SeatInfo {
-  seat: Seat6Max;
+  seat: Seat;
   /** Plain name, for example "cutoff". Lower case so it reads inside a sentence. */
   name: string;
   /** Short label with the name spelled out, for example "CO (cutoff)". */
@@ -61,8 +68,42 @@ const SEAT_INFO: Record<Seat6Max, SeatInfo> = {
   },
 };
 
-/** The five seats with an opening chart, first to act first. */
+/** Nine-seat tables: the early seats are new, and the player counts behind them differ. */
+const SEAT_INFO_9MAX: Record<Seat9Max, SeatInfo> = {
+  ...SEAT_INFO,
+  UTG: {
+    seat: 'UTG',
+    name: 'under the gun',
+    label: 'UTG (under the gun)',
+    gloss: 'First to act before the flop. Eight players are still to act behind you.',
+  },
+  'UTG+1': {
+    seat: 'UTG+1',
+    name: 'under the gun plus one',
+    label: 'UTG+1 (under the gun plus one)',
+    gloss: 'The second seat to act before the flop. Seven players are still to act behind you.',
+  },
+  'UTG+2': {
+    seat: 'UTG+2',
+    name: 'under the gun plus two',
+    label: 'UTG+2 (under the gun plus two)',
+    gloss: 'The third seat to act before the flop. Six players are still to act behind you.',
+  },
+  LJ: {
+    seat: 'LJ',
+    name: 'lojack',
+    label: 'LJ (lojack)',
+    gloss: 'The seat just before the hijack. Five players are still to act behind you.',
+  },
+};
+
+/** The five seats with an opening chart at a six-seat table, first to act first. */
 export const OPENING_SEATS: readonly OpeningSeat[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
+
+/** The seats with an opening chart at a table of this format, first to act first. */
+export function openingSeats(format: TableFormat = '6max'): readonly AnyOpeningSeat[] {
+  return getOpeningSeatsForFormat(format);
+}
 
 /** Why the big blind cannot be picked, in one line. */
 export const BB_REASON = 'The big blind never opens: if everyone folds, the hand is over.';
@@ -72,14 +113,16 @@ export function spellOutBigBlinds(label: string): string {
   return label.replace(/(\d+(?:\.\d+)?)bb\b/g, '$1 big blinds');
 }
 
-export function getSeatInfo(seat: Seat6Max): SeatInfo {
-  return SEAT_INFO[seat];
+/** Name, label and gloss for a seat. The gloss counts players, so it depends on the format. */
+export function getSeatInfo(seat: Seat, format: TableFormat = '6max'): SeatInfo {
+  if (format === '6max' && seat in SEAT_INFO) return SEAT_INFO[seat as Seat6Max];
+  return SEAT_INFO_9MAX[seat];
 }
 
-/** The seat as it reads after "From", for example "the cutoff" or "under the gun". */
-export function seatPhrase(seat: Seat6Max): string {
-  const { name } = SEAT_INFO[seat];
-  return seat === 'UTG' ? name : `the ${name}`;
+/** The seat as it reads after "From", for example "the cutoff" or "under the gun plus one". */
+export function seatPhrase(seat: Seat): string {
+  const { name } = SEAT_INFO_9MAX[seat];
+  return seat.startsWith('UTG') ? name : `the ${name}`;
 }
 
 /** The canonical hand label for a grid position: pairs on the diagonal, suited above it, offsuit below. */
