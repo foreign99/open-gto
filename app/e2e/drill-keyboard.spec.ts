@@ -25,8 +25,8 @@ interface Played {
 }
 
 async function pickCoSetup(page: Page): Promise<void> {
-  await page.getByRole('radio', { name: 'CO', exact: true }).check({ force: true });
-  await page.getByRole('radio', { name: '2.5bb' }).check({ force: true });
+  await page.getByRole('radio', { name: 'CO (cutoff)', exact: true }).check({ force: true });
+  await page.getByRole('radio', { name: '2.5 big blinds', exact: true }).check({ force: true });
 }
 
 /** Plays every card by keyboard. The first rare-enough hand is answered wrongly on purpose. */
@@ -60,7 +60,7 @@ async function playSession(page: Page, chart: Map<string, number>): Promise<Play
     await expect(page.getByText(/^On the chart: /)).toBeVisible();
     const grade = ((await page.locator('[data-grade]').first().textContent()) ?? '').trim() as GradeName;
     expect(GRADES).toContain(grade);
-    const sentence = (await page.getByText(/^The computed strategy /).first().textContent()) ?? '';
+    const sentence = (await page.getByText(/^The solver /).first().textContent()) ?? '';
     const { value: shownRaise, tolerance } = parseRevealPercent(sentence);
     expect(Math.abs(shownRaise - raisePct), `${hand} reveal vs Learn chart`).toBeLessThanOrEqual(1);
 

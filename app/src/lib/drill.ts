@@ -60,11 +60,11 @@ export function answerFrequency(
 
 /**
  * One sentence giving the raise frequency in plain words and as a number, for example
- * "The computed strategy raises this hand about one time in four (25%)." The words and the
+ * "The solver raises this hand about one time in four (25%)." The words and the
  * number come from explain.ts, so the hand line below it says the same thing.
  */
 export function describeRaiseFrequency(raisePct: number): string {
-  const lead = 'The computed strategy';
+  const lead = 'The solver';
   const words = describeFrequency(raisePct);
   const number = describePercent(raisePct);
   if (words === 'never' || words === 'almost never') {

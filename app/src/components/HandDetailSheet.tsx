@@ -4,7 +4,14 @@ import { useEffect, useRef } from 'react';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
 import { explainHand } from '../lib/explain';
 import { OPEN_STATE_LABEL } from '../lib/open-state-style';
-import { comboCount, formatPercent, getSeatInfo, handName, TOTAL_COMBOS } from '../lib/preflop';
+import {
+  comboCount,
+  formatPercent,
+  getSeatInfo,
+  handName,
+  spellOutBigBlinds,
+  TOTAL_COMBOS,
+} from '../lib/preflop';
 import '../styles/learn.css';
 
 interface HandDetailSheetProps {
@@ -76,7 +83,7 @@ export function HandDetailSheet({
                 {' from the '}
                 {getSeatInfo(seat).name}
                 {'. '}
-                {raiseLabel}.
+                {spellOutBigBlinds(raiseLabel)}.
               </p>
             </div>
             <button

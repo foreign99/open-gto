@@ -1,6 +1,7 @@
 import { OPEN_SIZES_BB } from '@schema/preflop.types';
 import { useState } from 'react';
 import { DRILL_SEATS, type DrillChart, type SeatChoice } from '../../lib/drill';
+import { getSeatInfo } from '../../lib/preflop';
 import { seatAccuracy, type DrillSetup as Setup, type Progress } from '../../lib/progress';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
 import { ANSWER_LABEL } from './grade-text';
@@ -23,8 +24,17 @@ function seatLabel(choice: SeatChoice): string {
   return choice === 'all' ? 'All seats' : choice;
 }
 
+/** The name a screen reader announces: the same seat name Learn uses, such as "CO (cutoff)". */
+function seatAccessibleName(choice: SeatChoice): string {
+  return choice === 'all' ? 'All seats' : getSeatInfo(choice).label;
+}
+
 function sizeLabel(size: number): string {
   return `${size}bb`;
+}
+
+function sizeAccessibleName(size: number): string {
+  return `${size} big blinds`;
 }
 
 /** Radio pills. Native radio inputs, so arrow keys and screen readers work as expected. */
@@ -35,6 +45,7 @@ function OptionGroup<T extends string | number>({
   value,
   isDisabled,
   label,
+  accessibleName,
   onSelect,
 }: {
   legend: string;
@@ -43,6 +54,7 @@ function OptionGroup<T extends string | number>({
   value: T;
   isDisabled: (option: T) => boolean;
   label: (option: T) => string;
+  accessibleName: (option: T) => string;
   onSelect: (option: T) => void;
 }) {
   return (
@@ -57,6 +69,7 @@ function OptionGroup<T extends string | number>({
               className="sr-only"
               checked={value === option}
               disabled={isDisabled(option)}
+              aria-label={accessibleName(option)}
               onChange={() => onSelect(option)}
             />
             <span className="practise-option">{label(option)}</span>
@@ -213,7 +226,8 @@ export function DrillSetup({ charts, setup, progress, onChange, onStart, onStart
     <div>
       <p className="mt-2 text-base text-[var(--ink-muted)]">
         You are first to open the pot: everyone before you has folded. Choose raise or fold, then see
-        how often the solver (the computed strategy) does each.
+        how often the solver does each. The solver is a program that works out how often each
+        action should be used. Sizes such as 2.5bb are in big blinds (bb), the unit poker bets are measured in.
       </p>
 
       <OptionGroup
@@ -223,6 +237,7 @@ export function DrillSetup({ charts, setup, progress, onChange, onStart, onStart
         value={setup.seat}
         isDisabled={(seat) => !hasSeat(seat)}
         label={seatLabel}
+        accessibleName={seatAccessibleName}
         onSelect={(seat) => onChange({ ...setup, seat })}
       />
       <OptionGroup
@@ -232,6 +247,7 @@ export function DrillSetup({ charts, setup, progress, onChange, onStart, onStart
         value={setup.openSizeBb}
         isDisabled={(size) => !hasSize(size)}
         label={sizeLabel}
+        accessibleName={sizeAccessibleName}
         onSelect={(openSizeBb) => onChange({ ...setup, openSizeBb })}
       />
 

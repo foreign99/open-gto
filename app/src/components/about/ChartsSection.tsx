@@ -111,7 +111,7 @@ function PlaceholderCharts({ dataset }: { dataset: PreflopDataset }) {
       <p>
         They stand in so the app can be built and tested. The real charts will be computed with
         the open-source solver <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink>,
-        run on the project owner&apos;s own computer, with no bought ranges and no copied charts.
+        run on the project owner&apos;s own computer, with no vendors and no bought or copied charts.
       </p>
       <p>
         The table they will describe: {formatSettingsLine(settings)} {formatRaiseSizes(settings)}{' '}

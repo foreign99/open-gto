@@ -3,8 +3,8 @@ import { expect, test } from './fixtures';
 import { openRoute, visibleText } from './helpers';
 
 const BANNED_TERMS = /\b(IP|OOP|SRP|3BP)\b|exploitability/i;
-/** An action button reads like "Check 54%": the name includes the frequency. */
-const CHECK_BUTTON = /^Check \d+%$/;
+/** An action button is named like "Check, 54% of the time": the name includes the frequency. */
+const CHECK_BUTTON = /^Check, \d+% of the time$/;
 const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
 
 async function expectPlainWords(page: Page): Promise<void> {
@@ -72,7 +72,7 @@ test('stepping through the flop and turn reaches a river solved in the browser',
   // The very start of the flop is the big blind's decision; the page opened one step later.
   await page.getByRole('button', { name: 'Start of the flop' }).click();
   await expect(page.getByRole('heading', { name: 'Big blind to act' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Check \d+%$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: CHECK_BUTTON })).toBeVisible();
 });
 
 test('the second spot loads and the grid view has a legend', async ({ page }) => {

@@ -101,7 +101,7 @@ export function PractiseScreen() {
     if (!canDrillOn(dataset)) {
       return (
         <p className="text-base">
-          Practice is switched off in this build because the charts are placeholders. Drilling on
+          Drills are switched off in this build because the charts are placeholders. Drilling on
           them would teach wrong answers.
         </p>
       );

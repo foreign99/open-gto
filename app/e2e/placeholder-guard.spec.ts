@@ -8,7 +8,7 @@ test.skip(!CHARTS_ARE_PLACEHOLDERS, 'the charts are real, so the drill tests cov
 test('Practise refuses to start on placeholder charts', async ({ page }) => {
   await openRoute(page, 'practise');
   await expect(
-    page.getByText('Practice is switched off in this build because the charts are placeholders.'),
+    page.getByText('Drills are switched off in this build because the charts are placeholders.'),
   ).toBeVisible();
   await expect(page.getByText('Placeholder charts.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Start a 20 hand session/ })).toHaveCount(0);
