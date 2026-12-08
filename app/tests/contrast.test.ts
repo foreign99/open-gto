@@ -75,7 +75,8 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
 const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
   ['--brand-primary', '--brand-ink'],
   ['--open-raise', '--open-raise-ink'],
-  ['--open-mixed', '--open-mixed-ink'],
+  // A mixed cell's white name also crosses its dark part.
+  ['--open-fold', '--open-raise-ink'],
   ['--open-fold', '--open-fold-ink'],
   ['--action-fold', '--action-fold-ink'],
   ['--action-call', '--action-call-ink'],
@@ -88,12 +89,11 @@ const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
 /** Non-text edges that must be visible (3:1, WCAG 1.4.11) against the surfaces they sit on. */
 const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string[] }> = [
   { edge: '--cell-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
-  // Opening chart: the edge of a fold cell, and the raise and sometimes fills themselves.
+  // Opening chart: the edge of a fold cell, and the raise fill itself.
   { edge: '--open-fold-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
   { edge: '--open-raise', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
-  { edge: '--open-mixed', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
-  // The corner that marks a sometimes cell has to show without relying on hue.
-  { edge: '--open-mixed-mark', surfaces: ['--open-mixed'] },
+  // In a mixed cell the red part has to stand apart from the dark part without hue.
+  { edge: '--open-raise', surfaces: ['--open-fold'] },
   // Seats, segmented radios and option buttons: the outline is what marks an unchosen one.
   {
     edge: '--control-edge',

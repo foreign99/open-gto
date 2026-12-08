@@ -1,6 +1,6 @@
 import type { HandFrequencies } from '@schema/preflop.types';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
-import { exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
+import { cellPercent, exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
 import { formatPercent, handName } from '../lib/preflop';
 import { HandGrid, type HandGridCell } from './grid/HandGrid';
 
@@ -8,7 +8,7 @@ const NO_FREQUENCY: HandFrequencies = { raise: 0, call: 0, fold: 100 };
 
 interface PreflopMatrixProps {
   hands: Record<string, HandFrequencies>;
-  /** False: three states (always, sometimes, never). True: the fill follows the exact raise share. */
+  /** False: three states (always, sometimes, never). True: every cell shows its exact raise share. */
   showExact: boolean;
   selectedHand: string | null;
   /** True when choosing a hand opens the detail dialog; false when it changes the page itself. */
@@ -42,10 +42,20 @@ export function PreflopMatrix({
 }: PreflopMatrixProps) {
   const cellFor = (hand: string): HandGridCell => {
     const raisePct = raiseFrequency(hands[hand] ?? NO_FREQUENCY);
-    const look = showExact
-      ? { style: exactFillStyle(raisePct), className: '' }
-      : openStateStyle(classifyOpen(raisePct));
-    return { label: cellName(hand, raisePct, showExact), ...look, isStatic: readOnly };
+    const label = cellName(hand, raisePct, showExact);
+    if (!showExact) return { label, ...openStateStyle(classifyOpen(raisePct), raisePct), isStatic: readOnly };
+    const look = exactFillStyle(raisePct);
+    return {
+      label,
+      style: look.style,
+      className: `${look.className} hand-grid-cell-exact`,
+      marks: (
+        <span className="hand-grid-pct" aria-hidden="true">
+          {cellPercent(raisePct)}
+        </span>
+      ),
+      isStatic: readOnly,
+    };
   };
 
   return (

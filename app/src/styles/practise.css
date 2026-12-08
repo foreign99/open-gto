@@ -354,7 +354,8 @@
 
 /* The chart in its dialog: wide enough for the grid, never wider than the screen. */
 .practise-chart {
-  width: min(40rem, calc(100% - 1rem));
+  width: min(calc(100dvh - 10.5rem), 64rem, calc(100% - 1rem));
+  min-width: min(30rem, calc(100% - 1rem));
 }
 
 .practise-chart .hand-grid {
