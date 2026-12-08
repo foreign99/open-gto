@@ -1,9 +1,13 @@
 import {
   ALL_CANONICAL_HANDS,
   getComboCount,
-  OPENING_SEATS_6MAX,
+  getOpeningSeatsForFormat,
+  getSeatsForFormat,
+  SEATS_9MAX,
   type PreflopDataset,
+  type Seat,
   type Seat6Max,
+  type TableFormat,
 } from '@schema/preflop.types';
 import { classifyOpen, raiseFrequency } from './charts';
 import { describeFrequency, describePercent } from './explain';
@@ -73,9 +77,13 @@ export function describeRaiseFrequency(raisePct: number): string {
   return `${lead} raises this hand ${words} (${number}).`;
 }
 
-/** How many players still have to act behind the hero (the big blind counts). */
-export function playersToAct(seat: Seat6Max): number {
-  const order: readonly Seat6Max[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+/**
+ * How many players still have to act behind the hero (the big blind counts). A seat the
+ * format does not have, such as UTG+1 at six seats, is counted at the nine-seat table.
+ */
+export function playersToAct(seat: Seat, format: TableFormat = '6max'): number {
+  const seats = getSeatsForFormat(format);
+  const order = seats.includes(seat) ? seats : SEATS_9MAX;
   return order.length - 1 - order.indexOf(seat);
 }
 
@@ -157,15 +165,25 @@ export function assignSuits(hand: string, rng: Rng): [CardFace, CardFace] {
 
 export type OpeningSeat = Exclude<Seat6Max, 'BB'>;
 
-/** The five seats that have an opening chart, in table order. */
+/** Every seat with an opening chart in either format (all but the big blind). */
+export type AnyOpeningSeat = Exclude<Seat, 'BB'>;
+
+/** The five seats that have an opening chart at a six-seat table, in table order. */
 export const DRILL_SEATS: readonly OpeningSeat[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
 
-/** Which seats the player practises: one seat, or all five mixed together. */
-export type SeatChoice = OpeningSeat | 'all';
+/** The seats the player can practise at a table of this format, in table order. */
+export function drillSeats(format: TableFormat = '6max'): readonly AnyOpeningSeat[] {
+  return getOpeningSeatsForFormat(format);
+}
+
+/** Which seats the player practises: one seat, or every seat of the format mixed together. */
+export type SeatChoice = AnyOpeningSeat | 'all';
 
 /** One opening chart reduced to what dealing and grading need. */
 export interface DrillChart {
-  seat: OpeningSeat;
+  seat: AnyOpeningSeat;
+  /** Table format. Missing reads as '6max'. */
+  format?: TableFormat;
   /** Table raise size in big blinds (2, 2.5 or 3). */
   openSizeBb: number;
   /** Text for the raise button, for example "Raise to 3bb". */
@@ -176,16 +194,16 @@ export interface DrillChart {
   foldPct?: Record<string, number>;
 }
 
-function isOpeningSeat(seat: string): seat is OpeningSeat {
-  return (OPENING_SEATS_6MAX as readonly string[]).includes(seat);
+function isOpeningSeat(seat: Seat, format: TableFormat): seat is AnyOpeningSeat {
+  return (getOpeningSeatsForFormat(format) as readonly Seat[]).includes(seat);
 }
 
-/** Every 6-max opening chart in the dataset, as drill charts. */
+/** Every opening chart in the dataset, as drill charts of the dataset's own format. */
 export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
   const result: DrillChart[] = [];
   for (const chart of dataset.charts) {
-    if (chart.situation !== 'open' || chart.format !== '6max') continue;
-    if (!isOpeningSeat(chart.heroSeat)) continue;
+    if (chart.situation !== 'open' || chart.format !== dataset.format) continue;
+    if (!isOpeningSeat(chart.heroSeat, chart.format)) continue;
     const raisePct: Record<string, number> = {};
     const foldPct: Record<string, number> = {};
     for (const [hand, freq] of Object.entries(chart.hands)) {
@@ -194,6 +212,7 @@ export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
     }
     result.push({
       seat: chart.heroSeat,
+      format: chart.format,
       openSizeBb: chart.openSizeBb,
       raiseLabel: chart.raiseLabel,
       raisePct,
@@ -203,15 +222,36 @@ export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
   return result;
 }
 
-/** The charts for one seat (or every seat) at one raise size. Possibly empty. */
+/** The format a chart belongs to; a chart without one is a six-seat chart. */
+function formatOf(chart: { format?: TableFormat }): TableFormat {
+  return chart.format ?? '6max';
+}
+
+/**
+ * The charts for one seat (or every seat) at one raise size. Possibly empty. With `format`,
+ * only charts of that table format count; without it, every chart passed in is considered.
+ */
 export function chartsFor(
   charts: readonly DrillChart[],
   seat: SeatChoice,
   openSizeBb: number,
+  format?: TableFormat,
 ): DrillChart[] {
   return charts.filter(
-    (chart) => chart.openSizeBb === openSizeBb && (seat === 'all' || chart.seat === seat),
+    (chart) =>
+      chart.openSizeBb === openSizeBb &&
+      (seat === 'all' || chart.seat === seat) &&
+      (format === undefined || formatOf(chart) === format),
   );
+}
+
+/** Unique within a session: `<seat>@<size>:<hand>`, with a `9max:` prefix at nine-seat tables. */
+function cardIdFor(
+  chart: Pick<DrillChart, 'seat' | 'openSizeBb' | 'format'>,
+  hand: string,
+): string {
+  const prefix = formatOf(chart) === '9max' ? '9max:' : '';
+  return `${prefix}${chart.seat}@${chart.openSizeBb}:${hand}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -235,9 +275,10 @@ export const REQUEUE_MAX = 5;
 
 /** One hand to ask, with everything needed to show and grade it. */
 export interface DrillCard {
-  /** Unique within a session: `<seat>@<size>:<hand>`. */
+  /** Unique within a session: `<seat>@<size>:<hand>`, with a `9max:` prefix at nine seats. */
   id: string;
-  seat: OpeningSeat;
+  seat: AnyOpeningSeat;
+  format: TableFormat;
   openSizeBb: number;
   raiseLabel: string;
   /** Canonical hand class such as "KTs". */
@@ -325,8 +366,9 @@ function cardFrom(
   rng: Rng,
 ): DrillCard {
   return {
-    id: `${chart.seat}@${chart.openSizeBb}:${hand}`,
+    id: cardIdFor(chart, hand),
     seat: chart.seat,
+    format: formatOf(chart),
     openSizeBb: chart.openSizeBb,
     raiseLabel: chart.raiseLabel,
     hand,
@@ -457,7 +499,9 @@ export function buildSession(
 
 /** A hand on the review list, identified the same way the progress store does. */
 export interface ReviewTarget {
-  seat: Seat6Max;
+  seat: Seat;
+  /** Table format. Missing reads as '6max'. */
+  format?: TableFormat;
   openSizeBb: number;
   hand: string;
 }
@@ -479,11 +523,14 @@ export function buildReviewSession(
   for (const target of targets) {
     if (found.length >= size) break;
     const chart = charts.find(
-      (c) => c.seat === target.seat && c.openSizeBb === target.openSizeBb,
+      (c) =>
+        c.seat === target.seat &&
+        c.openSizeBb === target.openSizeBb &&
+        formatOf(c) === formatOf(target),
     );
     const raisePct = chart?.raisePct[target.hand];
     if (!chart || raisePct === undefined) continue;
-    const id = `${chart.seat}@${chart.openSizeBb}:${target.hand}`;
+    const id = cardIdFor(chart, target.hand);
     if (seen.has(id)) continue;
     seen.add(id);
     found.push(cardFrom(chart, target.hand, raisePct, rng));
