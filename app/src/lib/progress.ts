@@ -1,7 +1,13 @@
 import { STORAGE_PREFIX } from './brand';
-import { ALL_CANONICAL_HANDS, OPEN_SIZES_BB, type Seat6Max } from '@schema/preflop.types';
 import {
-  DRILL_SEATS,
+  ALL_CANONICAL_HANDS,
+  getOpeningSeatsForFormat,
+  OPEN_SIZES_BB,
+  type Seat,
+  type TableFormat,
+} from '@schema/preflop.types';
+import {
+  drillSeats,
   emptyGradeCounts,
   isCorrect,
   type Grade,
@@ -31,7 +37,9 @@ export const REVIEW_CLEAR_AFTER = 2;
 
 /** One answered hand, as handed to `recordAnswer`. */
 export interface AnswerRecord {
-  seat: Seat6Max;
+  seat: Seat;
+  /** Table format. Missing reads as '6max', so saved six-seat progress needs no change. */
+  format?: TableFormat;
   /** Table raise size in big blinds (2, 2.5 or 3). */
   openSizeBb: number;
   /** Canonical hand label such as "KTs". */
@@ -66,18 +74,34 @@ export interface Progress {
   review: ReviewEntry[];
 }
 
-/** Key for one seat at one raise size, for example `CO@2.5`. */
-export function bucketKey(seat: Seat6Max, openSizeBb: number): string {
-  return `${seat}@${openSizeBb}`;
+const TABLE_FORMATS: readonly TableFormat[] = ['6max', '9max'];
+
+/** Key for one seat at one raise size: `CO@2.5` at six seats, `9max:CO@2.5` at nine. */
+export function bucketKey(seat: Seat, openSizeBb: number, format: TableFormat = '6max'): string {
+  return `${bucketPrefix(seat, format)}${openSizeBb}`;
+}
+
+/** The start of every bucket key for one seat, up to and including the "@". */
+function bucketPrefix(seat: Seat, format: TableFormat): string {
+  return `${format === '9max' ? '9max:' : ''}${seat}@`;
+}
+
+/** Spreads into a record so that only a nine-seat record stores `format`. */
+function formatField(format: TableFormat): { format?: TableFormat } {
+  return format === '9max' ? { format } : {};
+}
+
+function formatOf(record: { format?: TableFormat }): TableFormat {
+  return record.format ?? '6max';
 }
 
 export function emptyProgress(): Progress {
   return { version: PROGRESS_VERSION, buckets: {}, review: [] };
 }
 
-/** The only bucket keys that can exist: five opening seats by three raise sizes. */
-const KNOWN_BUCKET_KEYS: readonly string[] = DRILL_SEATS.flatMap((seat) =>
-  OPEN_SIZES_BB.map((size) => bucketKey(seat, size)),
+/** The only bucket keys that can exist: every opening seat of each format by each raise size. */
+const KNOWN_BUCKET_KEYS: readonly string[] = TABLE_FORMATS.flatMap((format) =>
+  drillSeats(format).flatMap((seat) => OPEN_SIZES_BB.map((size) => bucketKey(seat, size, format))),
 );
 /** No honest count gets near this; anything above is treated as corrupt. */
 const MAX_COUNT = 1_000_000;
@@ -105,8 +129,10 @@ const MISS_GRADES: readonly unknown[] = ['rarely', 'mistake'];
 function readReviewEntry(value: unknown): ReviewEntry | null {
   if (typeof value !== 'object' || value === null) return null;
   const e = value as Record<string, unknown>;
+  const format = e.format === undefined ? '6max' : e.format;
   const valid =
-    (DRILL_SEATS as readonly unknown[]).includes(e.seat) &&
+    TABLE_FORMATS.includes(format as TableFormat) &&
+    (getOpeningSeatsForFormat(format as TableFormat) as readonly unknown[]).includes(e.seat) &&
     (OPEN_SIZES_BB as readonly unknown[]).includes(e.openSizeBb) &&
     typeof e.hand === 'string' &&
     ALL_CANONICAL_HANDS.includes(e.hand) &&
@@ -124,7 +150,8 @@ function readReviewEntry(value: unknown): ReviewEntry | null {
       ? Math.min(stored, REVIEW_CLEAR_AFTER - 1)
       : 0;
   return {
-    seat: e.seat as Seat6Max,
+    seat: e.seat as Seat,
+    ...formatField(format as TableFormat),
     openSizeBb: e.openSizeBb as number,
     hand: e.hand as string,
     raisePct: e.raisePct as number,
@@ -137,7 +164,7 @@ function readReviewEntry(value: unknown): ReviewEntry | null {
 
 /**
  * Reads stored text. Returns empty progress for null, invalid JSON, another version or a
- * wrong shape. Everything else is checked and rebuilt, never copied: only the 15 known
+ * wrong shape. Everything else is checked and rebuilt, never copied: only the known
  * seat@size keys are read (by own property, so "__proto__" and "constructor" do nothing),
  * counts must be whole numbers up to a sane bound, and review entries must be a miss
  * ('rarely' or 'mistake') of a real hand with a raise share from 0 to 100. Bad parts are
@@ -174,8 +201,8 @@ export function parseProgress(raw: string | null): Progress {
   }
 }
 
-function reviewKey(entry: Pick<AnswerRecord, 'seat' | 'openSizeBb' | 'hand'>): string {
-  return `${bucketKey(entry.seat, entry.openSizeBb)}:${entry.hand}`;
+function reviewKey(entry: Pick<AnswerRecord, 'seat' | 'format' | 'openSizeBb' | 'hand'>): string {
+  return `${bucketKey(entry.seat, entry.openSizeBb, formatOf(entry))}:${entry.hand}`;
 }
 
 /**
@@ -196,7 +223,7 @@ export function applyAnswer(
 ): Progress {
   let buckets = progress.buckets;
   if (record.firstAttempt) {
-    const key = bucketKey(record.seat, record.openSizeBb);
+    const key = bucketKey(record.seat, record.openSizeBb, formatOf(record));
     const counts = { ...(progress.buckets[key] ?? emptyGradeCounts()) };
     counts[record.grade] += 1;
     buckets = { ...buckets, [key]: counts };
@@ -214,6 +241,7 @@ function updateReview(
     const others = review.filter((entry) => reviewKey(entry) !== key);
     const entry: ReviewEntry = {
       seat: record.seat,
+      ...formatField(formatOf(record)),
       openSizeBb: record.openSizeBb,
       hand: record.hand,
       raisePct: record.raisePct,
@@ -239,10 +267,15 @@ export interface SeatAccuracy {
   accuracyPct: number | null;
 }
 
-export function seatAccuracy(progress: Progress, seat: Seat6Max): SeatAccuracy {
+export function seatAccuracy(
+  progress: Progress,
+  seat: Seat,
+  format: TableFormat = '6max',
+): SeatAccuracy {
   const counts = emptyGradeCounts();
+  const prefix = bucketPrefix(seat, format);
   for (const [key, bucket] of Object.entries(progress.buckets)) {
-    if (!key.startsWith(`${seat}@`)) continue;
+    if (!key.startsWith(prefix)) continue;
     for (const grade of Object.keys(counts) as Grade[]) counts[grade] += bucket[grade];
   }
   const answered = counts.best + counts.fine + counts.rarely + counts.mistake;
@@ -252,6 +285,11 @@ export function seatAccuracy(progress: Progress, seat: Seat6Max): SeatAccuracy {
     correct,
     accuracyPct: answered === 0 ? null : Math.round((correct / answered) * 100),
   };
+}
+
+/** The review entries for one table format, most recent first. */
+export function reviewForFormat(progress: Progress, format: TableFormat = '6max'): ReviewEntry[] {
+  return progress.review.filter((entry) => formatOf(entry) === format);
 }
 
 function readStorage(): string | null {
@@ -303,19 +341,28 @@ export function recordAnswer(
   return { progress, saved: saveProgress(progress) };
 }
 
-function isSeatChoice(value: unknown): value is SeatChoice {
-  return value === 'all' || (DRILL_SEATS as readonly unknown[]).includes(value);
+function isSeatChoice(value: unknown, format: TableFormat): value is SeatChoice {
+  return value === 'all' || (drillSeats(format) as readonly unknown[]).includes(value);
 }
 
-/** The seat and raise size last chosen on the setup screen. */
+/** The table format, seat and raise size last chosen on the setup screen. */
 export interface DrillSetup {
   seat: SeatChoice;
   openSizeBb: number;
+  /** Table format. Missing reads as '6max' (use `setupFormat`); only nine-seat setups store it. */
+  format?: TableFormat;
+}
+
+export function setupFormat(setup: Pick<DrillSetup, 'format'>): TableFormat {
+  return setup.format ?? '6max';
 }
 
 export const DEFAULT_SETUP: DrillSetup = { seat: 'all', openSizeBb: 2.5 };
 
-/** Reads stored setup text; anything unusable gives the default (all seats, 2.5bb). */
+/**
+ * Reads stored setup text; anything unusable gives the default (six seats, all seats, 2.5bb).
+ * A seat that does not exist in the stored format counts as unusable.
+ */
 export function parseSetup(raw: string | null): DrillSetup {
   if (!raw) return DEFAULT_SETUP;
   try {
@@ -323,8 +370,12 @@ export function parseSetup(raw: string | null): DrillSetup {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return DEFAULT_SETUP;
     const seat = Object.hasOwn(data, 'seat') ? data.seat : undefined;
     const size = Object.hasOwn(data, 'openSizeBb') ? data.openSizeBb : undefined;
-    if (!isSeatChoice(seat) || !OPEN_SIZES_BB.includes(size as number)) return DEFAULT_SETUP;
-    return { seat, openSizeBb: size as number };
+    const stored = Object.hasOwn(data, 'format') ? data.format : undefined;
+    const format = stored === undefined ? '6max' : stored;
+    if (!TABLE_FORMATS.includes(format as TableFormat)) return DEFAULT_SETUP;
+    if (!isSeatChoice(seat, format as TableFormat)) return DEFAULT_SETUP;
+    if (!OPEN_SIZES_BB.includes(size as number)) return DEFAULT_SETUP;
+    return { seat, openSizeBb: size as number, ...formatField(format as TableFormat) };
   } catch {
     return DEFAULT_SETUP;
   }
