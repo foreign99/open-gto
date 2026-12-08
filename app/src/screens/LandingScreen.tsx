@@ -9,18 +9,18 @@ interface LandingScreenProps {
   onOpenGuide: () => void;
 }
 
-const REASSURANCES = ['Free', 'Runs in your browser', 'No account'];
+const REASSURANCES = ['No daily limit', 'No account', 'Runs in your browser'];
 
 function HeroCopy({ onOpenGuide }: LandingScreenProps) {
   return (
     <div>
       <p className="font-mono-num text-sm font-medium text-[var(--brand-primary)]">{TAGLINE}</p>
       <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-        Play the right hands from every seat.
+        Unlimited GTO practice. 100% free.
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
-        Charts for which hands to raise from each seat at six-player and nine-player cash tables,
-        and a short drill to test yourself.
+        Solver charts for which hands to raise from each seat at six-player and nine-player cash
+        tables, and a drill you can run as often as you like.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <a
