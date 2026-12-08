@@ -1,60 +1,92 @@
 # Open GTO
 
-A free, open-source, browser-only GTO poker trainer for beginner No-Limit Hold'em **Cash (100bb)** and **Tournament / MTT ChipEV (40bb & 20bb, 1bb BBA, 0% rake)** games across both **6-max** and **9-max**.
+A free poker study tool that runs in your browser. It is for people who know the rules of No-Limit Hold'em, play micro-stakes online or home games, and have never used a solver. A solver is a program that works out how often each action should be used in a spot. Open GTO shows the results in plain words.
 
-> **Study Tool Notice:** Open GTO is strictly an off-table study and training tool. Never use solvers or charts during live or online play. Open GTO contains no hand importers, screen readers, or table overlays. Solutions represent heads-up baselines; MTT mode models ChipEV (no ICM bubble adjustment).
+> **Study tool notice:** Open GTO is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
 
-## Architecture
+> **Placeholder charts:** the opening charts in this repository are placeholders. They are rough stand-ins made by a script, not real strategy, and must not be studied from. They will be replaced when the solver work is finished (see "Where the charts come from"). A production build refuses to run the drill on placeholders. The development server runs it so the screens can be built and tested.
 
-- `/app` — Full-width static Vite + React + TypeScript web application deployed on Cloudflare Pages with `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` headers for WASM threads + automatic single-thread fallback.
-  - **Preflop Matrix** — 6-max & 9-max Cash (100bb) and MTT ChipEV (40bb & 20bb with All-In shove frequencies), interactive baize seat selector, dual seat labels (`LJ (UTG in 6-max)`), Simplified View default, and tap hand detail.
-  - **Postflop Explorer** — Line breadcrumb, plain-English summary card, `<3%` pruned action bar, shared 13x13 matrix with single-hue bet ramp, beginner Hand Groups tab, lazy Tier B turn chunks, and Tier C live in-browser WASM river solving.
-  - **WASM Spike** — Built-in river & turn benchmark runner verifying `crossOriginIsolated`, MT/ST speed, memory guard, and exploitability.
-- `/solver-wasm` — Rust WebAssembly wrapper built on `b-inary/postflop-solver` (`solver-st` single-threaded + `solver-mt` multi-threaded builds).
-- `/batch` — Offline native Rust batch solver CLI (`open-gto-batch`) exporting quantized, Brotli-compressible **OGTO v1** binary chunks (`flop.bin` + lazy suit-isomorphic `turn/<line>/<card>.bin`).
-- `/schema` — Preflop JSON schema v2 + build-time validator, `OGTO v1` binary chunk parser, and postflop hand-strength group classifier.
-- `/docs` — Engine pin notes, rake/ante assumptions, Phase 1 WASM benchmarks, and Phase 2 5-flop calibration measurements.
+## What is in this release
 
-## Prerequisites
+Three modes, designed for phones first, plus a page about how the answers are made.
 
-- **Node.js** 22+ LTS (with `npm`)
-- **Rust** via `rustup` (`stable` for `/batch`, plus pinned nightly toolchain in `solver-wasm/rust-toolchain.toml` for `/solver-wasm`)
-- **wasm-pack** (`v0.15+`)
+| Mode | What it does |
+| --- | --- |
+| Learn | Opening charts for a six-player cash game with 100 big blind stacks. Pick a seat and a raise size, read the 13 by 13 grid, and tap a hand for a short explanation. |
+| Practise | A raise-or-fold drill on those charts. Sessions of about 20 hands, three kinds of grade (best, fine, mistake, with "rarely right" between fine and mistake), a list of hands to review, and accuracy per seat. Progress is stored in your browser only. |
+| Explore | The postflop explorer, shown as a preview. It walks through a few solved spots on the flop, turn and river. Its starting hands were rough estimates, so treat it as a demonstration. |
+| About the solver | How the answers are computed, what the model assumes, where it is weak, and the engine benchmark. |
 
-## Local Development
+Included: 6-max, 100 big blind cash opening charts for five seats (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds; the small blind raises half a big blind more). The big blind has no opening chart.
+
+Not included: 9-max and tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters and no "EV loss" figures (the data holds frequencies, not values).
+
+## Where the charts come from
+
+The opening charts are meant to be computed on the owner's own computer with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0), pinned at a commit. No vendors, and no bought or copied charts. That work is not finished, so the charts in the app are still placeholders. A trial run of the engine showed that its simple mode is not yet fit to publish, so a calibration step is needed first. The details and the plan are in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md) and [`docs/plans/v1-beginner-release-plan.md`](./docs/plans/v1-beginner-release-plan.md).
+
+## Run it
+
+You need Node.js 22 or later. All commands run from `app/`.
 
 ```bash
-# 1. Install frontend dependencies
 cd app
 npm install
-
-# 2. Build the WebAssembly solver packages (single-thread + multi-thread)
-npm run build:wasm
-
-# 3. (Optional) Solve & export local sample postflop chunks via native Rust CLI
-cd ../batch
-cargo build --release
-./target/release/open-gto-batch calibrate --out ../app/public/chunks/v1
-
-# 4. Validate preflop ranges and start the dev server (with COOP/COEP headers)
-cd ../app
-npm run dev
+npm run dev          # validates the chart data, then starts the dev server
 ```
 
-Run validation, typecheck, unit tests, and production build:
+Other commands:
 
-```bash
-cd app
-npm run validate:ranges
-npm run typecheck
-npm test
-npm run build
-```
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | ESLint over the app, tests, scripts and the shared schema. |
+| `npm run typecheck` | TypeScript, no output files. |
+| `npm test` | Unit tests (Vitest). |
+| `npm run test:e2e` | Browser tests (Playwright). Locally use the Edge that is already installed: `PW_CHANNEL=msedge npm run test:e2e` (in PowerShell: `$env:PW_CHANNEL='msedge'; npm run test:e2e`). On a build server, run `npx playwright install --with-deps chromium` first. |
+| `npm run validate:ranges` | Checks every chart file against the schema. Runs before `dev` and `build`. |
+| `npm run build` | Typecheck, validate the charts, then a production build. |
 
-## License & Third-Party Notices
+### Two inputs that are not in git
 
-Copyright (C) 2026 Open GTO Contributors
+Without them the build or the solver and Explore screens will fail. Both are ignored by git.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the **GNU Affero General Public License** as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+- `app/src/wasm/pkg`: the solver compiled to WebAssembly. Build it with `npm run build:wasm`. It needs [`rustup`](https://rustup.rs) (the pinned nightly toolchain in `solver-wasm/rust-toolchain.toml` installs itself) and [`wasm-pack`](https://rustwasm.github.io/wasm-pack/).
+- `app/public/chunks`: the postflop data for Explore. It is produced by the batch tool:
 
-See [LICENSE](./LICENSE) for the full license text and [NOTICE](./NOTICE) for upstream attributions (`postflop-solver` and `wasm-postflop` by Wataru Inariba, AGPL-3.0-or-later).
+  ```bash
+  cd batch
+  cargo build --release
+  ./target/release/open-gto-batch calibrate --out ../app/public/chunks/v1
+  ```
+
+## Repository layout
+
+| Path | What is in it |
+| --- | --- |
+| `app/` | The web app (Vite, React, TypeScript, Tailwind). Screens are in `app/src/screens`, shared parts in `app/src/components`, logic in `app/src/lib`, unit tests in `app/tests`, browser tests in `app/e2e`. |
+| `solver-wasm/` | The Rust code that builds the solver for the browser, on `postflop-solver`. |
+| `batch/` | A command line tool that solves postflop spots ahead of time and writes the data files Explore loads. |
+| `schema/` | Shared types and checks for chart data and postflop data files. |
+| `docs/` | Engine notes, benchmarks, the preflop source and rake decision, and the release plan. |
+
+## Renaming the product
+
+The name is set in one place, so a rename is a short list of edits. Change these:
+
+1. `PRODUCT_NAME` (and, if the repository moves, `SOURCE_URL`) in `app/src/lib/brand.ts`. Every screen, the footer, the page header and the large wordmark read from it.
+2. The title and description in `app/index.html`. A page head cannot import code, so the name is written out there. A unit test (`app/tests/brand.test.ts`) fails if the title or description no longer contains `PRODUCT_NAME`.
+3. The package names: `name` in `app/package.json` and `app/package-lock.json`.
+4. This README, `NOTICE`, and the files in `docs/`.
+
+Leave `STORAGE_PREFIX` alone unless you must change it. It starts every browser storage key (for example `opengto.progress.v1`). If it changes after a release, users lose their saved progress and settings, unless you add code that copies the old keys to the new ones first. A unit test pins the full list of keys.
+
+## Licence and credits
+
+Open GTO is free software under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](./LICENSE) for the full text. Any changes to the solver, including over a network, must be published under the same licence.
+
+Built on, and thanks to:
+
+- [`postflop-solver`](https://github.com/b-inary/postflop-solver) and [`wasm-postflop`](https://github.com/b-inary/wasm-postflop) by Wataru Inariba (AGPL-3.0-or-later), pinned at the commits listed in [NOTICE](./NOTICE).
+- [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0), planned for computing the opening charts.
+
+Copyright (C) 2026 Open GTO Contributors.

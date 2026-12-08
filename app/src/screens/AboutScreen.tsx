@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/AboutSection';
 import { ChartsSection } from '../components/about/ChartsSection';
 import { PostflopFigures } from '../components/about/PostflopFigures';
-import { ENGINE_REPO_URL } from '../components/about/format';
+import { ENGINE_REPO_URL, solvedProvenance } from '../components/about/format';
 import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
@@ -36,6 +36,7 @@ function EngineBenchmark() {
 /** About the solver: what it is, how the charts were made, where the model is weak. */
 export function AboutScreen() {
   const dataset = useOpeningDataset();
+  const chartsAreSolved = dataset !== null && solvedProvenance(dataset) !== null;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-6 pt-6 sm:px-6">
@@ -124,11 +125,11 @@ export function AboutScreen() {
 
         <AboutSection id="about-licence" title="Licence and credits">
           <p>
-            {PRODUCT_NAME} is free and licensed under AGPL-3.0. It is built on{' '}
+            {PRODUCT_NAME} is free and licensed under AGPL-3.0. Its postflop solving is built on{' '}
             <strong className="text-[var(--ink-primary)]">postflop-solver</strong> by Wataru
-            Inariba and{' '}
+            Inariba. The opening charts {chartsAreSolved ? 'were' : 'will be'} computed with{' '}
             <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
-            Nordbye, both also AGPL.
+            Nordbye. Both are also AGPL.
           </p>
           <p>
             The code is on <ExternalLink href={SOURCE_URL}>GitHub</ExternalLink>. To report a

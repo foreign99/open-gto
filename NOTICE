@@ -21,6 +21,12 @@ wrapper code from the following upstream projects:
    - Pinned Commit: 97360db7644329b1c23a7adf06e9aa59406e4d4b (2023-10-01)
    - License: AGPL-3.0-or-later
 
+3. cfr-poker-lab (planned: used to compute the preflop opening charts; not yet part of this repository)
+   - Author: Morten Victor Nordbye
+   - Upstream Repository: https://github.com/mortennordbye/cfr-poker-lab
+   - Pinned Commit: 9477fde18f95bda2115c33ac51a279de1a2a2e7f
+   - License: AGPL-3.0
+
 All original copyright notices and license headers from upstream components are
 retained. Source code for this application, including any modifications to the
 solver wrapper or engine, is publicly available at:
