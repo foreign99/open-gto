@@ -3,6 +3,7 @@ import type {
   PreflopChart,
   PreflopDataset,
   Seat,
+  TableFormat,
 } from '@schema/preflop.types';
 
 /** How a hand is shown by default in Learn: raised always, sometimes, or never. */
@@ -71,7 +72,11 @@ export function canDrillOn(
   return !(isProduction && isPlaceholderDataset(dataset));
 }
 
-/** Loads the one dataset the release uses: cash, 6-max, 100bb. */
-export function loadOpeningDataset(): Promise<PreflopDataset> {
-  return import('../data/preflop/cash-6max-100bb.json').then((m) => m.default as PreflopDataset);
+/** Loads the cash 100bb dataset for a table format. The default is the six-seat one. */
+export function loadOpeningDataset(format: TableFormat = '6max'): Promise<PreflopDataset> {
+  const load =
+    format === '9max'
+      ? import('../data/preflop/cash-9max-100bb.json')
+      : import('../data/preflop/cash-6max-100bb.json');
+  return load.then((m) => m.default as PreflopDataset);
 }
