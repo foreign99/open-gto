@@ -60,7 +60,7 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   // Real pairings found in the screens: selected spot (muted on brand-soft), grade badge text,
   // fold label on the shared fold fill, dimmed Explore cells.
   { text: '--ink-muted', surfaces: ['--brand-soft', '--warn-bg'] },
-  { text: '--ink-primary', surfaces: ['--action-fold', '--open-mixed'] },
+  { text: '--ink-primary', surfaces: ['--action-fold', '--open-fold'] },
   // Playing cards: suit inks on the ivory card face.
   { text: '--card-spade', surfaces: ['--card-face'] },
   { text: '--card-heart', surfaces: ['--card-face'] },
@@ -74,6 +74,9 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
 /** Fill and the ink printed on it. */
 const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
   ['--brand-primary', '--brand-ink'],
+  ['--open-raise', '--open-raise-ink'],
+  ['--open-mixed', '--open-mixed-ink'],
+  ['--open-fold', '--open-fold-ink'],
   ['--action-fold', '--action-fold-ink'],
   ['--action-call', '--action-call-ink'],
   ['--action-raise-small', '--action-raise-small-ink'],
@@ -85,6 +88,12 @@ const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
 /** Non-text edges that must be visible (3:1, WCAG 1.4.11) against the surfaces they sit on. */
 const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string[] }> = [
   { edge: '--cell-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
+  // Opening chart: the edge of a fold cell, and the raise and sometimes fills themselves.
+  { edge: '--open-fold-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
+  { edge: '--open-raise', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
+  { edge: '--open-mixed', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
+  // The corner that marks a sometimes cell has to show without relying on hue.
+  { edge: '--open-mixed-mark', surfaces: ['--open-mixed'] },
   // Seats, segmented radios and option buttons: the outline is what marks an unchosen one.
   {
     edge: '--control-edge',

@@ -59,9 +59,19 @@
   --cell-edge: #6F6758;
   --matrix-oor-edge: #38342D;
 
-  /* Opening chart, "sometimes" state: a half-tone cell. Its champagne corner is drawn by
-     .open-sometimes below. */
-  --open-mixed: #5A4F3C;
+  /* Opening chart: one colour per state, kept apart from the champagne of the page so the
+     chart reads at a glance. Raise is red, "sometimes" is gold and fold stays dark, so the
+     hands to play stand out. The three also differ in lightness, and "sometimes" carries the
+     corner drawn by .open-sometimes below, so no state depends on hue alone. Each fill has
+     a paired ink; the pairs are contrast-tested. */
+  --open-raise: #C8433A;
+  --open-raise-ink: #FFFFFF;
+  --open-mixed: #E2AE45;
+  --open-mixed-ink: #1A1305;
+  --open-mixed-mark: #8F2A22;
+  --open-fold: #1F1D1A;
+  --open-fold-ink: #B4AD9F;
+  --open-fold-edge: #6F6758;
 
   /* The poker table. Green is used for the felt and nowhere else in the opening charts. */
   --felt-surface: #1F4D3F;
@@ -149,8 +159,8 @@
   text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
 }
 
-/* Opening chart, "sometimes": a champagne corner on the half-tone cell, so the state reads
-   by shape and not only by colour. */
+/* Opening chart, "sometimes": a corner in the raise colour, so the state reads by shape and
+   not only by colour. */
 .open-sometimes {
   position: relative;
 }
@@ -161,7 +171,7 @@
   right: 0;
   width: 40%;
   height: 40%;
-  background: var(--brand-primary);
+  background: var(--open-mixed-mark);
   clip-path: polygon(0 0, 100% 0, 100% 100%);
   pointer-events: none;
 }
