@@ -184,3 +184,96 @@ label.seat-table-seat {
   color: var(--ink-faint);
   cursor: not-allowed;
 }
+
+/* ---- The table in a drill question: the player's seat at the bottom, their cards on the
+   felt in front of it ---- */
+.table-scene {
+  position: relative;
+  width: 100%;
+  max-width: var(--seat-table-max, 38rem);
+  margin-inline: auto;
+}
+
+.table-scene .seat-table {
+  max-width: none;
+  aspect-ratio: 16 / 9;
+}
+
+/* The pot is printed in the top half of the felt; the cards take the bottom half. */
+.table-scene .seat-table-felt {
+  justify-content: flex-start;
+  padding-top: 7%;
+  color: var(--ink-primary);
+}
+
+.table-scene .seat-table-seat[data-state='hero'] {
+  z-index: 2;
+}
+
+/* The player's cards sit above their seat, so the dealer disc moves to its side. */
+.table-scene .seat-table-seat[data-state='hero'] .seat-table-dealer {
+  top: 50%;
+  left: -1.625rem;
+  translate: 0 -50%;
+}
+
+/* Two face-down cards sit on every seat that still has a hand. */
+.table-scene .seat-table-seat[data-state='to-act']::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  width: 0.75rem;
+  height: 1rem;
+  translate: -85% 0;
+  border: 1px solid var(--bg-canvas);
+  border-radius: 2px;
+  background: var(--control-edge);
+  box-shadow: 0.5rem 0 0 -1px var(--control-edge), 0.5rem 0 0 0 var(--bg-canvas);
+}
+
+.table-scene-hand {
+  --card-w: clamp(3rem, 14cqw, 4.5rem);
+  position: absolute;
+  bottom: 21%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+}
+
+.table-scene-hand > * {
+  gap: calc(var(--card-w) * 0.1);
+}
+
+.table-scene-hand .drill-card {
+  width: var(--card-w);
+  height: calc(var(--card-w) * 1.36);
+  border-radius: calc(var(--card-w) * 0.13);
+  font-size: calc(var(--card-w) * 0.44);
+}
+
+.table-scene-hand .drill-card-rank {
+  font-size: 1em;
+}
+
+.table-scene-hand .drill-card-suit {
+  font-size: 1.05em;
+}
+
+/* A new hand is dealt in: a short slide and fade, off for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .table-scene-hand .drill-card {
+    animation: table-scene-deal 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .table-scene-hand .drill-card:nth-child(2) {
+    animation-delay: 60ms;
+  }
+}
+
+@keyframes table-scene-deal {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}

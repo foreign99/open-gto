@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { DrillPlay, type Reveal } from '../components/drill/DrillPlay';
 import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
+import { PractiseStats } from '../components/drill/PractiseStats';
 import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
 import {
   answer,
@@ -20,7 +21,7 @@ import {
   type OpenAnswer,
   type Session,
 } from '../lib/drill';
-import { canDrillOn } from '../lib/charts';
+import { canDrillOn, findOpenChart } from '../lib/charts';
 import {
   loadProgress,
   loadSetup,
@@ -101,6 +102,11 @@ export function PractiseScreen() {
     saveSetup(next);
   };
 
+  const leaveSession = () => {
+    setReveal(null);
+    setSession(null);
+  };
+
   const handleAnswer = (choice: OpenAnswer) => {
     if (!session || reveal) return;
     const card = nextCard(session);
@@ -158,7 +164,7 @@ export function PractiseScreen() {
           reviewCount={summarise(session).missed.length}
           onReview={() => handleReviewMissed(session)}
           onNewSession={handleStart}
-          onChangeSetup={() => setSession(null)}
+          onChangeSetup={leaveSession}
         />
       );
     }
@@ -167,15 +173,20 @@ export function PractiseScreen() {
         card={card}
         status={sessionStatus(session)}
         reveal={reveal}
+        handsFor={(shown) => (dataset ? (findOpenChart(dataset, shown.seat, shown.openSizeBb)?.hands ?? null) : null)}
         onAnswer={handleAnswer}
         onNext={() => setReveal(null)}
+        onLeave={leaveSession}
       />
     );
   };
 
+  const isPlaying = session !== null && !(isFinished(session) && reveal === null);
+
   return (
     <main className="page py-4 sm:py-8">
-      <h1 className="text-2xl font-bold tracking-tight">Practise</h1>
+      {/* During a session the table is the page: the title stays for screen readers only. */}
+      <h1 className={isPlaying ? 'sr-only' : 'text-2xl font-bold tracking-tight'}>Practise</h1>
       <PlaceholderBanner dataset={dataset} className="mt-4 max-w-3xl" />
       {!canSave && (
         <p role="status" className="mt-4 text-sm text-[var(--ink-muted)]">
@@ -189,7 +200,8 @@ export function PractiseScreen() {
       )}
       {session === null && (
         // Outside body() so the switch, and keyboard focus on it, survives while charts load.
-        <div className="mt-5">
+        <div className="practise-top mt-5">
+          <PractiseStats progress={progress} format={format} />
           <TableSizeSwitch
             name="practise-table-size"
             format={format}

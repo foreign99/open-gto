@@ -10,12 +10,13 @@ const BOTTOM_CENTRE_DEG = 90;
 
 /**
  * Where a seat sits around the table. `index` counts in order of action with the blinds last,
- * so the small blind is always second from the end. The small blind sits at the bottom centre
- * and play runs clockwise, which puts the button at the bottom right for any table size.
+ * so the small blind is always second from the end. Play runs clockwise. The seat at
+ * `bottomIndex` sits at the bottom centre: by default the small blind, which puts the button
+ * at the bottom right for any table size. A drill passes the player's own seat instead, so
+ * the player always looks at the table from their own chair.
  */
-export function seatPoint(index: number, seatCount: number): SeatPoint {
-  const smallBlindIndex = seatCount - 2;
-  const degrees = BOTTOM_CENTRE_DEG + ((index - smallBlindIndex) * 360) / seatCount;
+export function seatPoint(index: number, seatCount: number, bottomIndex: number = seatCount - 2): SeatPoint {
+  const degrees = BOTTOM_CENTRE_DEG + ((index - bottomIndex) * 360) / seatCount;
   const radians = (degrees * Math.PI) / 180;
   return {
     x: 50 + RADIUS_X * Math.cos(radians),

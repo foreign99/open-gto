@@ -33,7 +33,7 @@ import {
   setupFormat,
   type AnswerRecord,
 } from '../src/lib/progress';
-import { questionText, SEAT_INFO, toActText } from '../src/components/drill/seat-info';
+import { raiseSizeText, SEAT_INFO, toActText } from '../src/components/drill/seat-info';
 
 const BEHIND_9MAX = { UTG: 8, 'UTG+1': 7, 'UTG+2': 6, LJ: 5, HJ: 4, CO: 3, BTN: 2, SB: 1, BB: 0 };
 
@@ -86,7 +86,13 @@ describe('seat info', () => {
     expect(toActText('UTG', '9max')).toBe('8 players still to act');
     expect(toActText('UTG')).toBe('5 players still to act');
     expect(toActText('SB', '9max')).toBe('1 player still to act');
-    expect(questionText()).toContain('Raise or fold');
+  });
+
+  it('words the raise size the same way whichever label the chart carries', () => {
+    expect(raiseSizeText('Raise to 2.5bb')).toBe('to 2.5bb');
+    expect(raiseSizeText('Open 2.5bb')).toBe('to 2.5bb');
+    expect(raiseSizeText('Raise 3bb')).toBe('to 3bb');
+    expect(raiseSizeText('All in')).toBe('All in');
   });
 });
 
