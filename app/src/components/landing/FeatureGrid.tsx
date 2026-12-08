@@ -47,14 +47,14 @@ export function FeatureGrid() {
     <ul className="landing-ruled" aria-label={`What is in ${PRODUCT_NAME}`}>
       {FEATURES.map((feature) => (
         <li key={feature.index} className="landing-cell-box">
-          <span className="font-mono-num text-xs font-bold tracking-wider text-[var(--brand-primary)]">
+          <span className="font-mono-num text-sm font-bold tracking-wider text-[var(--brand-primary)]">
             {feature.index}
           </span>
-          <h2 className="text-lg font-semibold">{feature.title}</h2>
-          <p className="text-sm leading-relaxed text-[var(--ink-muted)]">{feature.text}</p>
+          <h2 className="text-xl font-semibold">{feature.title}</h2>
+          <p className="text-base leading-relaxed text-[var(--ink-muted)]">{feature.text}</p>
           <a
             href={routeHref(feature.to)}
-            className="focus-ring mt-auto inline-flex min-h-11 items-center text-sm font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-hover)]"
+            className="focus-ring mt-auto inline-flex min-h-11 items-center text-base font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-hover)]"
           >
             {feature.link}
             <span aria-hidden="true" className="ml-1.5">
