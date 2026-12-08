@@ -9,7 +9,7 @@ import {
   type Answer,
   type GradeName,
 } from './drill';
-import { freshLoad, openRoute } from './helpers';
+import { freshLoad, openRoute, pickRadio } from './helpers';
 
 const finished = (page: Page) => page.getByRole('heading', { name: 'Session finished' });
 const raiseButton = (page: Page) => page.getByRole('button', { name: /^Raise/ });
@@ -25,8 +25,8 @@ interface Played {
 }
 
 async function pickCoSetup(page: Page): Promise<void> {
-  await page.getByRole('radio', { name: 'CO (cutoff)', exact: true }).check({ force: true });
-  await page.getByRole('radio', { name: '2.5 big blinds', exact: true }).check({ force: true });
+  await pickRadio(page, 'CO (cutoff)', { exact: true });
+  await pickRadio(page, '2.5 big blinds', { exact: true });
 }
 
 /** Plays every card by keyboard. The first rare-enough hand is answered wrongly on purpose. */
@@ -79,8 +79,8 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
 
   // Read the chart first so every reveal can be predicted.
   await openRoute(page, 'learn');
-  await page.getByRole('radio', { name: 'CO (cutoff)' }).check({ force: true });
-  await page.getByRole('radio', { name: '2.5 big blinds', exact: true }).check({ force: true });
+  await pickRadio(page, 'CO (cutoff)');
+  await pickRadio(page, '2.5 big blinds', { exact: true });
   const chart = await readLearnChart(page);
   expect(chart.size).toBe(169);
 
