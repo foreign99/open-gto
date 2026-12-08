@@ -102,7 +102,7 @@ export const OPEN_SIZES_BB: readonly number[] = [2, 2.5, 3];
 export const DEFAULT_OPEN_SIZE_BB = 2.5;
 
 /** Seats that have an opening chart in the 6-max release dataset (the BB has none). */
-export const OPENING_SEATS_6MAX: readonly Seat6Max[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
+export const OPENING_SEATS_6MAX: readonly Exclude<Seat6Max, 'BB'>[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
 
 export const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'] as const;
 
@@ -120,12 +120,28 @@ export const SEATS_9MAX: readonly Seat9Max[] = [
   'BB',
 ];
 
+/** Seats that have an opening chart at a nine-seat table, in order of action (the BB has none). */
+export const OPENING_SEATS_9MAX: readonly Exclude<Seat9Max, 'BB'>[] = [
+  'UTG',
+  'UTG+1',
+  'UTG+2',
+  'LJ',
+  'HJ',
+  'CO',
+  'BTN',
+  'SB',
+];
+
 export const EARLY_SEATS_9MAX: readonly Seat9Max[] = ['UTG', 'UTG+1', 'UTG+2'];
 
 export const MTT_STACK_DEPTHS: readonly StackDepthBb[] = [40, 20];
 
 export function getSeatsForFormat(format: TableFormat): readonly Seat[] {
   return format === '6max' ? SEATS_6MAX : SEATS_9MAX;
+}
+
+export function getOpeningSeatsForFormat(format: TableFormat): readonly Exclude<Seat, 'BB'>[] {
+  return format === '6max' ? OPENING_SEATS_6MAX : OPENING_SEATS_9MAX;
 }
 
 export function buildAllCanonicalHands(): string[] {
