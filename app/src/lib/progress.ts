@@ -1,10 +1,6 @@
+import { ALL_CANONICAL_HANDS, OPEN_SIZES_BB, type Seat6Max } from '@schema/preflop.types';
 import {
-  ALL_CANONICAL_HANDS,
-  OPEN_SIZES_BB,
-  OPENING_SEATS_6MAX,
-  type Seat6Max,
-} from '@schema/preflop.types';
-import {
+  DRILL_SEATS,
   emptyGradeCounts,
   isCorrect,
   type Grade,
@@ -78,33 +74,54 @@ export function emptyProgress(): Progress {
   return { version: PROGRESS_VERSION, buckets: {}, review: [] };
 }
 
-function isCounts(value: unknown): value is GradeCounts {
-  if (typeof value !== 'object' || value === null) return false;
-  const v = value as Record<string, unknown>;
-  return (['best', 'fine', 'rarely', 'mistake'] as const).every(
-    (grade) => typeof v[grade] === 'number' && Number.isFinite(v[grade]) && v[grade] >= 0,
-  );
+/** The only bucket keys that can exist: five opening seats by three raise sizes. */
+const KNOWN_BUCKET_KEYS: readonly string[] = DRILL_SEATS.flatMap((seat) =>
+  OPEN_SIZES_BB.map((size) => bucketKey(seat, size)),
+);
+/** No honest count gets near this; anything above is treated as corrupt. */
+const MAX_COUNT = 1_000_000;
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_COUNT;
 }
 
-const GRADES: readonly unknown[] = ['best', 'fine', 'rarely', 'mistake'];
+function readCounts(value: unknown): GradeCounts | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const counts = emptyGradeCounts();
+  for (const grade of Object.keys(counts) as Grade[]) {
+    const stored = Object.hasOwn(v, grade) ? v[grade] : undefined;
+    if (!isCount(stored)) return null;
+    counts[grade] = stored;
+  }
+  return counts;
+}
+
 const ANSWERS: readonly unknown[] = ['raise', 'fold'];
+const MISS_GRADES: readonly unknown[] = ['rarely', 'mistake'];
 
 /** A stored review entry in good shape, or null. Missing `correctSince` reads as 0. */
 function readReviewEntry(value: unknown): ReviewEntry | null {
   if (typeof value !== 'object' || value === null) return null;
   const e = value as Record<string, unknown>;
   const valid =
-    OPENING_SEATS_6MAX.includes(e.seat as Seat6Max) &&
-    typeof e.openSizeBb === 'number' &&
+    (DRILL_SEATS as readonly unknown[]).includes(e.seat) &&
+    (OPEN_SIZES_BB as readonly unknown[]).includes(e.openSizeBb) &&
     typeof e.hand === 'string' &&
     ALL_CANONICAL_HANDS.includes(e.hand) &&
     typeof e.raisePct === 'number' &&
+    e.raisePct >= 0 &&
+    e.raisePct <= 100 &&
     ANSWERS.includes(e.answer) &&
-    GRADES.includes(e.grade) &&
-    typeof e.answeredAt === 'string';
+    MISS_GRADES.includes(e.grade) &&
+    typeof e.answeredAt === 'string' &&
+    e.answeredAt.length <= 64;
   if (!valid) return null;
+  const stored = e.correctSince;
   const correctSince =
-    typeof e.correctSince === 'number' && e.correctSince >= 0 ? Math.floor(e.correctSince) : 0;
+    typeof stored === 'number' && Number.isInteger(stored) && stored >= 0
+      ? Math.min(stored, REVIEW_CLEAR_AFTER - 1)
+      : 0;
   return {
     seat: e.seat as Seat6Max,
     openSizeBb: e.openSizeBb as number,
@@ -119,25 +136,31 @@ function readReviewEntry(value: unknown): ReviewEntry | null {
 
 /**
  * Reads stored text. Returns empty progress for null, invalid JSON, another version or a
- * wrong shape. Bad entries are dropped, good ones kept. Never throws.
+ * wrong shape. Everything else is checked and rebuilt, never copied: only the 15 known
+ * seat@size keys are read (by own property, so "__proto__" and "constructor" do nothing),
+ * counts must be whole numbers up to a sane bound, and review entries must be a miss
+ * ('rarely' or 'mistake') of a real hand with a raise share from 0 to 100. Bad parts are
+ * dropped, good ones kept. Never throws.
  */
 export function parseProgress(raw: string | null): Progress {
   if (!raw) return emptyProgress();
   try {
     const data: unknown = JSON.parse(raw);
-    if (typeof data !== 'object' || data === null) return emptyProgress();
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) return emptyProgress();
     const candidate = data as Partial<Progress>;
     if (candidate.version !== PROGRESS_VERSION) return emptyProgress();
     const buckets: Record<string, GradeCounts> = {};
-    const storedBuckets =
-      typeof candidate.buckets === 'object' && candidate.buckets !== null ? candidate.buckets : {};
-    for (const [key, counts] of Object.entries(storedBuckets)) {
-      if (isCounts(counts)) buckets[key] = counts;
+    const stored = candidate.buckets;
+    if (typeof stored === 'object' && stored !== null && !Array.isArray(stored)) {
+      for (const key of KNOWN_BUCKET_KEYS) {
+        const counts = Object.hasOwn(stored, key) ? readCounts(stored[key]) : null;
+        if (counts) buckets[key] = counts;
+      }
     }
     const review: ReviewEntry[] = [];
     const keys = new Set<string>();
-    for (const stored of Array.isArray(candidate.review) ? candidate.review : []) {
-      const entry = readReviewEntry(stored);
+    for (const item of Array.isArray(candidate.review) ? candidate.review : []) {
+      const entry = readReviewEntry(item);
       if (!entry) continue;
       const key = reviewKey(entry);
       if (keys.has(key)) continue;
@@ -238,11 +261,25 @@ function readStorage(): string | null {
   }
 }
 
-function writeStorage(progress: Progress): void {
+/** Writes progress to this browser. Never throws; returns false when it could not save. */
+export function saveProgress(progress: Progress): boolean {
   try {
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    return true;
   } catch {
-    // Storage full or blocked: progress for this session only.
+    return false;
+  }
+}
+
+/** Whether this browser lets the page store anything (it can be blocked or full). */
+export function storageAvailable(): boolean {
+  try {
+    const probe = `${PROGRESS_STORAGE_KEY}.probe`;
+    window.localStorage.setItem(probe, '1');
+    window.localStorage.removeItem(probe);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -251,15 +288,22 @@ export function loadProgress(): Progress {
   return parseProgress(readStorage());
 }
 
-/** Adds one answer to the stored progress and returns the new progress. */
-export function recordAnswer(record: AnswerRecord): Progress {
-  const next = applyAnswer(loadProgress(), record);
-  writeStorage(next);
-  return next;
+/**
+ * Adds one answer to the progress the caller holds in memory and tries to save the result.
+ * The in-memory value is the truth for the page: a blocked or full storage only means
+ * `saved` is false, and the next answer still builds on this one. Never throws.
+ */
+export function recordAnswer(
+  previous: Progress,
+  record: AnswerRecord,
+  answeredAt?: string,
+): { progress: Progress; saved: boolean } {
+  const progress = applyAnswer(previous, record, answeredAt);
+  return { progress, saved: saveProgress(progress) };
 }
 
 function isSeatChoice(value: unknown): value is SeatChoice {
-  return value === 'all' || (OPENING_SEATS_6MAX as readonly unknown[]).includes(value);
+  return value === 'all' || (DRILL_SEATS as readonly unknown[]).includes(value);
 }
 
 /** The seat and raise size last chosen on the setup screen. */
@@ -275,11 +319,11 @@ export function parseSetup(raw: string | null): DrillSetup {
   if (!raw) return DEFAULT_SETUP;
   try {
     const data = JSON.parse(raw) as Partial<DrillSetup> | null;
-    if (!data || typeof data !== 'object') return DEFAULT_SETUP;
-    if (!isSeatChoice(data.seat) || !OPEN_SIZES_BB.includes(data.openSizeBb as number)) {
-      return DEFAULT_SETUP;
-    }
-    return { seat: data.seat, openSizeBb: data.openSizeBb as number };
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return DEFAULT_SETUP;
+    const seat = Object.hasOwn(data, 'seat') ? data.seat : undefined;
+    const size = Object.hasOwn(data, 'openSizeBb') ? data.openSizeBb : undefined;
+    if (!isSeatChoice(seat) || !OPEN_SIZES_BB.includes(size as number)) return DEFAULT_SETUP;
+    return { seat, openSizeBb: size as number };
   } catch {
     return DEFAULT_SETUP;
   }

@@ -256,10 +256,14 @@ describe('consistency with the data', () => {
   });
 
   it('describes how often a hand is raised in plain words', () => {
-    expect(describeFrequency(10)).toBe('now and then');
+    expect(describeFrequency(10)).toBe('about one time in ten');
     expect(describeFrequency(33)).toBe('about one time in three');
     expect(describeFrequency(50)).toBe('about half the time');
-    expect(describeFrequency(90)).toBe('most of the time');
+    expect(describeFrequency(90)).toBe('about nine times in ten');
+    expect(describeFrequency(100)).toBe('every time');
+    expect(describeFrequency(97)).toBe('almost every time');
+    expect(describeFrequency(0)).toBe('never');
+    expect(describeFrequency(3)).toBe('almost never');
   });
 
   it('mentions the raise size only for sometimes hands', () => {

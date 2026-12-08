@@ -6,7 +6,7 @@ import { OPEN_STATE_LABEL, openStateStyle } from '../../lib/open-state-style';
 import { PRIMARY_BUTTON } from './buttons';
 import { GradeBadge } from './GradeKey';
 import { ANSWER_LABEL, GRADE_LABEL } from './grade-text';
-import { HandCards, SUIT_SYMBOL } from './PlayingCard';
+import { cardName, HandCards, SUIT_SYMBOL } from './PlayingCard';
 import { questionText, raiseSizeText, SEAT_INFO, toActText } from './seat-info';
 
 /** What was just answered, shown until the player moves on. */
@@ -50,6 +50,9 @@ function useDrillKeys(
         event.preventDefault();
         return;
       }
+      if (event.isComposing) return;
+      // The Quick Guide (and any modal) hides the card: its keys must not answer it.
+      if (document.querySelector('[aria-modal="true"], dialog[open]')) return;
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.repeat) return;
       const target = event.target;
       if (isTextField(target)) return;
@@ -192,7 +195,7 @@ export function DrillPlay({ card, status, reveal, onAnswer, onNext }: DrillPlayP
     : `${Math.min(Math.max(position, 1), status.total)} of ${status.total}`;
   const announcement = reveal
     ? `${GRADE_LABEL[reveal.grade]}. ${describeRaiseFrequency(reveal.card.raisePct)}`
-    : '';
+    : `${info.name}. ${cardName(card.faces[0])} and ${cardName(card.faces[1])}. Raise or fold?`;
 
   return (
     <div ref={containerRef}>

@@ -111,7 +111,7 @@ export function HandDetailSheet({
             <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
               <dt className="text-xs text-[var(--ink-muted)]">Fold</dt>
               <dd className="font-mono-num mt-1 text-lg font-bold">
-                {formatPercent(Math.max(0, 100 - raisePct - allinPct))}
+                {formatPercent(Math.max(0, frequencies?.fold ?? 0))}
               </dd>
             </div>
             <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
@@ -122,7 +122,7 @@ export function HandDetailSheet({
           <p className="mt-2 text-xs text-[var(--ink-muted)]">
             Combinations are the ways to be dealt this hand, out of {TOTAL_COMBOS.toLocaleString('en-US')}{' '}
             possible two-card hands.
-            {allinPct > 0 && ` Also goes all in ${formatPercent(allinPct)} of the time.`}
+            {allinPct > 0 && ` The raise includes going all in ${formatPercent(allinPct)} of the time.`}
           </p>
 
           <p className="mt-4 text-sm leading-relaxed text-[var(--ink-primary)]">
