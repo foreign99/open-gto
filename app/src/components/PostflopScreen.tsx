@@ -41,6 +41,7 @@ import { ViewControls, type ViewTab } from './explore/ViewControls';
 import { HandGroupsPanel } from './HandGroupsPanel';
 import { PostflopMatrix } from './PostflopMatrix';
 import { RunoutPicker } from './RunoutPicker';
+import '../styles/explore.css';
 
 interface PostflopScreenProps {
   gameType: GameType;
@@ -376,17 +377,15 @@ export function PostflopScreen({
 
   return (
     <main className="w-full px-3 py-3 sm:px-5 lg:px-6 xl:px-8">
-      <PreviewNotice />
-
-      {manifestError && (
-        <div role="alert" className={`mb-3 ${ALERT_CLASS}`}>
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{manifestError}</span>
-        </div>
-      )}
-
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start xl:grid-cols-[320px_minmax(0,1fr)_340px]">
-        <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 xl:row-span-1">
+      <div className="explore-layout">
+        <div className="explore-rail">
+          <PreviewNotice />
+          {manifestError && (
+            <div role="alert" className={ALERT_CLASS}>
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{manifestError}</span>
+            </div>
+          )}
           <SpotPicker
             spots={visibleSpots}
             formations={formationsById}
@@ -405,10 +404,7 @@ export function PostflopScreen({
           )}
         </div>
 
-        <section
-          aria-label="Strategy explorer"
-          className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1"
-        >
+        <section aria-label="Strategy explorer" className="explore-main">
           <div className={`${PANEL} flex flex-col gap-3`}>
             <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />
             {decisionNode && (
@@ -472,8 +468,8 @@ export function PostflopScreen({
 
           {showDecision && viewTab === 'grid' && (
             <>
-              {/* Phones: the grid uses 8px of the page gutter on each side, as on Learn. */}
-              <div className="max-sm:-mx-2">
+              {/* Phones: the grid runs to the edges of the screen, as on Learn. */}
+              <div className="explore-grid">
                 <PostflopMatrix
                   cells={matrixCells}
                   actions={decisionNode.actions}
@@ -531,11 +527,8 @@ export function PostflopScreen({
         </section>
 
         {showDecision && viewTab === 'grid' && (
-          <div
-            className={`min-w-0 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-start-1 ${
-              selectedHand ? '' : 'hidden xl:block'
-            }`}
-          >
+          // Under the rail once a hand is picked; from 1536px a column of its own, always shown.
+          <div className={`explore-detail ${selectedHand ? '' : 'hidden 2xl:block'}`}>
             <ComboInspector
               cell={selectedCell}
               actions={decisionNode.actions}
