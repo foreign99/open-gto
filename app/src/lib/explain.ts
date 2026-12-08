@@ -1,8 +1,8 @@
-import type { Seat6Max } from '@schema/preflop.types';
+import type { Seat, Seat6Max, TableFormat } from '@schema/preflop.types';
 import { classifyOpen, type OpenState } from './charts';
 
 export interface ExplainHandInput {
-  seat: Seat6Max;
+  seat: Seat;
   /** Canonical hand label such as "KTs", "AA" or "72o". */
   hand: string;
   /** How often the solver raises this hand from this seat, 0 to 100. */
@@ -14,6 +14,8 @@ export interface ExplainHandInput {
    * ("K♠9♣"). When left out, suits are picked from the hand class.
    */
   handLabel?: string;
+  /** Table format. Defaults to '6max'; it sets how many players are behind the seat. */
+  format?: TableFormat;
 }
 
 type OpeningSeat = Exclude<Seat6Max, 'BB'>;
@@ -45,6 +47,35 @@ const SEAT_PARAGRAPHS: Record<OpeningSeat, string> = {
     'In this release the small blind either raises or folds, and calling is left out on purpose to keep the chart simple.',
 };
 
+/** Nine-seat tables: seats whose six-seat paragraph would give the wrong player count. */
+const NINE_SEAT_PARAGRAPHS: Partial<Record<Seat, string>> = {
+  UTG:
+    'Under the gun you act first before the flop, and eight players are still to act behind you. ' +
+    'Any of them could be holding a strong hand, so the chance that someone has you beaten is highest at a nine-seat table. ' +
+    'That is why this seat raises the fewest hands of all: the biggest pairs, the strongest aces and a few hands made of two high cards. ' +
+    'You will also act early on every street after the flop, which makes weak hands harder to play.',
+  'UTG+1':
+    'Under the gun plus one is the second seat to act, and seven players are still to act behind you. ' +
+    'Only one player has folded ahead of you, which barely changes the odds that someone behind you has a strong hand. ' +
+    'So the list of hands you raise is almost as short as from the first seat, with a few more strong hands added. ' +
+    'Weak hands stay folded, because so many opponents are still waiting to act after you.',
+  'UTG+2':
+    'Under the gun plus two is the third seat to act, and six players are still to act behind you. ' +
+    'Each fold ahead of you removes one player who could hold a strong hand, so the list of hands you raise grows a little. ' +
+    'Some smaller pairs and suited aces (an ace and another card of the same suit) join it. ' +
+    'The list is still short, because six opponents can still pick up a good hand.',
+  LJ:
+    'The lojack sits just before the hijack, so five players are still to act: the hijack, the cutoff, the button and the two blinds (the forced bets posted before the cards are dealt). ' +
+    'With three fewer opponents than the first seat, the chance that someone has you beaten is lower, so the list of hands you raise is clearly longer. ' +
+    'More suited aces, small pairs and suited connected cards join it. ' +
+    'The big jumps still come later, at the cutoff and the button.',
+  HJ:
+    'The hijack sits two seats before the button, so four players are still to act instead of the five behind the lojack. ' +
+    'One fewer opponent means a slightly smaller chance that someone has a strong hand, so the list of hands you raise grows by a few. ' +
+    'More small pairs, suited aces and strong suited connected cards join the list. ' +
+    'Each step is small from here. The big jumps come at the cutoff and the button.',
+};
+
 const BB_TEXT =
   'The big blind has no opening chart: if everyone folds to you the hand is over and you collect the pot, so there is nothing to decide.';
 
@@ -52,8 +83,10 @@ const BB_TEXT =
  * One short paragraph saying why this seat opens as wide or as narrow as it does. Plain
  * text, no markup, no dashes used as punctuation. Never throws; deterministic.
  */
-export function explainSeat(seat: Seat6Max): string {
-  return seat === 'BB' ? BB_TEXT : SEAT_PARAGRAPHS[seat];
+export function explainSeat(seat: Seat, format: TableFormat = '6max'): string {
+  if (seat === 'BB') return BB_TEXT;
+  const nineSeat = format === '9max' || !(seat in SEAT_PARAGRAPHS);
+  return (nineSeat ? NINE_SEAT_PARAGRAPHS[seat] : undefined) ?? SEAT_PARAGRAPHS[seat as OpeningSeat];
 }
 
 export type HandType =
@@ -184,6 +217,40 @@ const SEAT_WORDS: Record<OpeningSeat, SeatWords> = {
     still: 'only the big blind is still to act',
   },
 };
+
+/** Nine-seat tables: the early seats have more players behind them. HJ and later read as at six seats. */
+const NINE_SEAT_WORDS: Record<Exclude<Seat, 'BB'>, SeatWords> = {
+  ...SEAT_WORDS,
+  UTG: {
+    tier: 'early',
+    from: 'from under the gun',
+    left: 'eight players still to act',
+    still: 'eight players are still to act',
+  },
+  'UTG+1': {
+    tier: 'early',
+    from: 'from under the gun plus one',
+    left: 'seven players still to act',
+    still: 'seven players are still to act',
+  },
+  'UTG+2': {
+    tier: 'early',
+    from: 'from under the gun plus two',
+    left: 'six players still to act',
+    still: 'six players are still to act',
+  },
+  LJ: {
+    tier: 'early',
+    from: 'from the lojack',
+    left: 'five players still to act',
+    still: 'five players are still to act',
+  },
+};
+
+function seatWords(seat: Exclude<Seat, 'BB'>, format: TableFormat): SeatWords {
+  if (format === '6max' && seat in SEAT_WORDS) return SEAT_WORDS[seat as OpeningSeat];
+  return NINE_SEAT_WORDS[seat];
+}
 
 interface Ctx extends SeatWords {
   n: string;
@@ -663,16 +730,16 @@ function buildLine(state: OpenState, ctx: Ctx, seed: number, type: HandType, rai
 
 /**
  * One sentence about a single hand from a single seat, built from the arguments only (no
- * randomness, no network). Works for all 169 hands and the five opening seats. The BB has no
+ * randomness, no network). Works for all 169 hands and every opening seat of either table format. The BB has no
  * opening chart, so it gets the seat sentence.
  */
 export function explainHand(input: ExplainHandInput): string {
-  const { seat, hand, raisePct, openSizeBb } = input;
+  const { seat, hand, raisePct, openSizeBb, format = '6max' } = input;
   if (seat === 'BB') return BB_TEXT;
   const state = classifyOpen(raisePct);
   const seed = hashText(`${seat}|${hand}|${state}`);
   const ctx: Ctx = {
-    ...SEAT_WORDS[seat],
+    ...seatWords(seat, format),
     n: input.handLabel ?? nameHand(hand),
     hand,
     freq: describeFrequency(raisePct),
