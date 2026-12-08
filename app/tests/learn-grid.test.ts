@@ -26,13 +26,15 @@ describe('nextPosition', () => {
 
 describe('openStateStyle', () => {
   it('gives the three states different fills and a different shape cue', () => {
-    const always = openStateStyle('always').style;
-    const sometimes = openStateStyle('sometimes').style;
-    const never = openStateStyle('never').style;
-    expect(new Set([always.background, sometimes.background, never.background]).size).toBe(3);
-    expect(sometimes.boxShadow).toBeTruthy();
-    expect(always.boxShadow).toBeUndefined();
-    expect(never.boxShadow).toBeUndefined();
+    const always = openStateStyle('always');
+    const sometimes = openStateStyle('sometimes');
+    const never = openStateStyle('never');
+    const fills = [always.style.background, sometimes.style.background, never.style.background];
+    expect(new Set(fills).size).toBe(3);
+    // The corner mark is the cue that does not depend on colour.
+    expect(sometimes.className).toBe('open-sometimes');
+    expect(always.className).toBe('');
+    expect(never.className).toBe('');
   });
 
   it('labels all three states', () => {

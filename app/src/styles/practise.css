@@ -1,6 +1,7 @@
 /* Practise screen. Tokens only; class names are prefixed so they cannot clash. */
 
-/* Four-colour deck: the suit is also a symbol and is named, so colour is never the only cue. */
+/* Ivory cards, four-colour deck: the suit is also a symbol and is named, so colour is never
+   the only cue. */
 .drill-card {
   display: inline-flex;
   flex-direction: column;
@@ -10,10 +11,11 @@
   width: 4.5rem;
   height: 6.25rem;
   border-radius: 0.625rem;
-  border: 2px solid var(--border-strong);
-  background: var(--bg-raised);
-  color: var(--ink-primary);
+  border: 1px solid var(--card-face);
+  background: var(--card-face);
+  color: var(--card-spade);
   line-height: 1;
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.45);
 }
 /* Small cards for the missed-hands list: real sizes, no scaling. */
 .drill-hand-compact .drill-card {
@@ -36,44 +38,52 @@
   font-size: 2.25rem;
 }
 .drill-card[data-suit='s'] {
-  color: var(--suit-spade);
+  color: var(--card-spade);
 }
 .drill-card[data-suit='h'] {
-  color: var(--suit-heart);
+  color: var(--card-heart);
 }
 .drill-card[data-suit='d'] {
-  color: var(--suit-diamond);
+  color: var(--card-diamond);
 }
 .drill-card[data-suit='c'] {
-  color: var(--suit-club);
+  color: var(--card-club);
 }
 
-/* Grade badges: a word, never colour alone. */
+/* Grade badges stay inside the two tones: a word and an icon, never colour alone. Best is the
+   only filled badge; the others differ by border style. */
 .practise-grade {
-  display: inline-block;
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.625rem;
-  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  border-radius: 999px;
+  padding: 0 0.75rem 0 0.5rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   border: 1px solid transparent;
 }
+.practise-grade svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
 .practise-grade[data-grade='best'] {
-  background: var(--action-call);
-  color: var(--action-call-ink);
+  background: var(--brand-primary);
+  color: var(--brand-ink);
 }
 .practise-grade[data-grade='fine'] {
-  background: var(--brand-soft);
-  color: var(--brand-primary);
   border-color: var(--brand-primary);
+  color: var(--brand-primary);
 }
 .practise-grade[data-grade='rarely'] {
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-  border-color: var(--warn-border);
+  border-color: var(--ink-muted);
+  border-style: dashed;
+  color: var(--ink-primary);
 }
 .practise-grade[data-grade='mistake'] {
-  background: var(--action-raise-over);
-  color: var(--action-raise-over-ink);
+  border-color: color-mix(in srgb, var(--ink-primary) 60%, transparent);
+  color: var(--ink-primary);
 }
 
 /* Option pills (radio inputs) on the setup screen. */
@@ -123,9 +133,9 @@ input:disabled + .practise-option {
   cursor: pointer;
 }
 .practise-answer[data-kind='raise'] {
-  background: var(--action-raise-mid);
-  border-color: var(--action-raise-mid);
-  color: var(--action-raise-mid-ink);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-ink);
 }
 .practise-answer[data-kind='fold'] {
   background: var(--bg-raised);

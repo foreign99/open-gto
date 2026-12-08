@@ -4,7 +4,7 @@ import '../../styles/learn.css';
 
 const STATES: readonly { state: OpenState; note: string; sample: string }[] = [
   { state: 'always', note: 'solid: raise every time, or very nearly', sample: 'AA' },
-  { state: 'sometimes', note: 'framed: a mix of raising and folding', sample: 'K9o' },
+  { state: 'sometimes', note: 'marked corner: a mix of raising and folding', sample: 'K9o' },
   { state: 'never', note: 'plain: fold every time, or very nearly', sample: '72o' },
 ];
 
@@ -22,7 +22,7 @@ export function ChartLegend({ showExact }: { showExact: boolean }) {
             40
           </span>
           <span className="text-[var(--ink-muted)]">
-            The fill shows how often you raise: full is always, empty is never.
+            The bar shows how often you raise: full width is always, no bar is never.
           </span>
         </li>
       </ul>
