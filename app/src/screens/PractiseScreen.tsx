@@ -4,7 +4,7 @@ import { DrillPlay, type Reveal } from '../components/drill/DrillPlay';
 import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
 import { PractiseStats } from '../components/drill/PractiseStats';
-import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
+import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import {
   answer,
   buildReviewSession,
@@ -35,6 +35,7 @@ import {
 } from '../lib/progress';
 import '../styles/practise.css';
 import { PlaceholderBanner } from '../shell/PlaceholderBanner';
+import { useReportShownFormat } from '../shell/shown-format';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 
 /** A different seed for each session. Randomness lives here, never in lib/drill.ts. */
@@ -66,6 +67,7 @@ export function PractiseScreen() {
   const [storedSetup, setSetup] = useState<Setup>(loadSetup);
   const format = setupFormat(storedSetup);
   const dataset = useOpeningDataset(format);
+  useReportShownFormat(format);
   const [progress, setProgress] = useState(loadProgress);
   // The in-memory progress is the truth while the page is open; storage is a best-effort copy.
   const progressRef = useRef(progress);
@@ -135,8 +137,8 @@ export function PractiseScreen() {
     if (!canDrillOn(dataset)) {
       return (
         <p className="max-w-2xl text-base">
-          Drills are switched off in this build because the charts are placeholders. Drilling on
-          them would teach wrong answers.
+          Drills on {tableSizeWord(format)} tables are switched off in this build because those
+          charts are placeholders. Drilling on them would teach wrong answers.
         </p>
       );
     }
