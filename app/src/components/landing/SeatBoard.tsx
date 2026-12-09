@@ -12,6 +12,7 @@ import {
   type AnyOpeningSeat,
 } from '../../lib/preflop';
 import { PlaceholderBanner } from '../../shell/PlaceholderBanner';
+import { useReportShownFormat } from '../../shell/shown-format';
 import { useOpeningDataset } from '../../shell/useOpeningDataset';
 import { SuitText } from '../drill/PlayingCard';
 import { SEAT_INFO } from '../drill/seat-info';
@@ -74,6 +75,7 @@ export function SeatBoard() {
   const board = useRef<HTMLElement>(null);
   const tour = useSeatTour(board, openingSeats(format), seat, setSeat);
   const dataset = useOpeningDataset(format);
+  useReportShownFormat(format);
   const shares = useMemo(
     () => (dataset ? seatOpeningShares(dataset, DEFAULT_OPEN_SIZE_BB) : new Map<Seat, string>()),
     [dataset],

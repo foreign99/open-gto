@@ -1,14 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { tableSizeWord } from '../components/table/TableSizeSwitch';
 import { isPlaceholderDataset } from '../lib/charts';
+import { useShownFormat } from './shown-format';
 import { useOpeningDataset } from './useOpeningDataset';
 
 /**
- * The amber "Placeholder charts" chip in the top bar, shown on every page while the charts
- * are stand-ins. It opens a short note. Each chart also carries its own one-line notice
- * (PlaceholderBanner), so the warning never depends on opening this.
+ * The amber "Placeholder charts" chip in the top bar, shown only while placeholder charts are on
+ * screen (the table size a page is showing is reported through shown-format). It opens a short
+ * note. Each chart also carries its own one-line notice (PlaceholderBanner), so the warning
+ * never depends on opening this.
  */
 export function StatusChip() {
-  const dataset = useOpeningDataset();
+  const shownFormat = useShownFormat();
+  const dataset = useOpeningDataset(shownFormat ?? '6max');
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const noteId = useId();
@@ -29,7 +33,7 @@ export function StatusChip() {
     };
   }, [isOpen]);
 
-  if (!dataset || !isPlaceholderDataset(dataset)) return null;
+  if (shownFormat === null || !dataset || !isPlaceholderDataset(dataset)) return null;
 
   return (
     <div ref={rootRef} className="relative">
@@ -47,8 +51,9 @@ export function StatusChip() {
         <div id={noteId} className="shell-popover">
           <p className="mb-1.5 font-semibold text-[var(--warn-ink)]">Placeholder charts</p>
           <p>
-            These charts are rough stand-ins while the real charts are computed. Do not study
-            from them. The charts and the drill switch to solver output when it is ready.
+            The {tableSizeWord(dataset.format)} charts are still being solved, so these are rough
+            stand-ins and not real strategy. Do not study from them. They switch to solver output
+            when it is ready.
           </p>
         </div>
       )}
