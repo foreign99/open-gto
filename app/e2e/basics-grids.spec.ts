@@ -132,6 +132,7 @@ test('the seat switch changes the chart', async ({ page }) => {
 
 /** The ringed hand of a raise-or-fold question: its cell's name says what the chart does. */
 async function ringedCell(page: Page): Promise<{ name: string; hasDiamond: boolean }> {
+  await expect(page.locator('.hand-grid-ring')).toBeVisible();
   return page.evaluate(() => {
     const ring = document.querySelector<HTMLElement>('.hand-grid-ring')!;
     const row = ring.style.getPropertyValue('--ring-row');
