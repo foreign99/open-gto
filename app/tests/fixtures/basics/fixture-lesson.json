@@ -16,7 +16,7 @@
       "heading": "The button",
       "text": "One seat has the dealer button.",
       "ask": "Tap the button.",
-      "table": { "format": "player", "show": ["dealer"] },
+      "table": { "format": "player", "show": ["dealer"], "named": [], "namedOnRight": ["BTN"] },
       "answer": { "seat": "BTN" },
       "onRight": "That is the button."
     },
@@ -25,7 +25,7 @@
       "heading": "Order of play",
       "text": "Before the flop the seat after the big blind acts first.",
       "ask": "Press Play to watch the order.",
-      "table": { "format": "player", "show": ["names"] },
+      "table": { "format": "player", "show": ["dealer", "legend"] },
       "order": "preflop"
     },
     {
@@ -93,8 +93,16 @@
         "kind": "table-tap",
         "ask": "Tap the lojack.",
         "formats": ["9max"],
+        "table": { "format": "9max", "show": ["dealer"], "named": [] },
         "answer": { "seat": "LJ" },
         "why": "The lojack is one seat before the hijack."
+      },
+      {
+        "kind": "grid-find",
+        "ask": "Find a hand the chart raises only some of the time.",
+        "grid": { "seat": "UTG" },
+        "answer": { "pick": "mixed" },
+        "why": "Part red cells are raised some of the time."
       }
     ]
   }

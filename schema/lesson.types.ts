@@ -49,15 +49,45 @@ export const STREETS: readonly Street[] = ['preflop', 'postflop'];
 export type LessonFormat = TableFormat | 'player';
 export const LESSON_FORMATS: readonly LessonFormat[] = ['player', '6max', '9max'];
 
-/** What a lesson table draws besides the seats. */
-export const TABLE_SHOWS = ['dealer', 'blinds', 'names', 'shares', 'board'] as const;
+/**
+ * What a lesson table draws besides the seats.
+ * - `dealer`: the D marker on the button seat.
+ * - `blinds`: the blinds on the small and big blind seats, and the pot on the felt.
+ * - `shares`: the share of hands each seat raises, read from the six or nine seat chart.
+ * - `legend`: a list under the table with the full name of every seat that is named.
+ */
+export const TABLE_SHOWS = ['dealer', 'blinds', 'shares', 'legend'] as const;
 export type TableShow = (typeof TABLE_SHOWS)[number];
+
+/** A card written as in the spot format: rank then suit, such as "Qs" or "7d". */
+export const CARD_PATTERN = /^[AKQJT98765432][shdc]$/;
+export const MIN_BOARD_CARDS = 3;
+export const MAX_BOARD_CARDS = 5;
+
+/** Some seats, or every seat of the table. */
+export type SeatSelection = Seat[] | 'all';
 
 export interface LessonTable {
   format: LessonFormat;
   show?: TableShow[];
   /** Seats still in the hand; every other seat is drawn folded. Default: all seats. */
   inHand?: Seat[];
+  /**
+   * The seat the player is in. It is marked "You", and the seats before it are drawn folded
+   * unless `inHand` says otherwise.
+   */
+  hero?: Seat;
+  /**
+   * Seats whose short name (UTG, BTN) is printed before the player answers. Seats left out show
+   * "?" and are described by their place compared with the D marker, so `show` must include
+   * "dealer". Default "all". On a tap step or question whose answer is a named seat, that seat
+   * must not be listed, or the table gives the answer away.
+   */
+  named?: SeatSelection;
+  /** Seats named once the step is answered right. Only on `table-tap` steps. */
+  namedOnRight?: SeatSelection;
+  /** Community cards drawn on the felt, 3 to 5. On a `table-order` step they appear when Play is pressed. */
+  board?: string[];
 }
 
 /** Seat rules, computed from the table model so the answer can never disagree with it. */
@@ -77,11 +107,27 @@ export type SeatAnswer =
  */
 export type ChoiceAnswer = { key: number } | { rule: 'playersToAct'; seat: Seat };
 
-export const HAND_KINDS = ['pair', 'suited', 'offsuit'] as const;
+/**
+ * Kinds of hand a `grid-find` can ask for. `pair`, `suited` and `offsuit` come from the hand's
+ * name. `mixed` (raised more than 5% and less than 95% of the time, so the cell is drawn part red)
+ * and `close` (carrying the close mark) come from the chart of the step's `grid.seat`, so the
+ * step must have one. Any hand of the kind is right.
+ */
+export const HAND_KINDS = ['pair', 'suited', 'offsuit', 'mixed', 'close'] as const;
 export type HandKind = (typeof HAND_KINDS)[number];
+export const CHART_HAND_KINDS: readonly HandKind[] = ['mixed', 'close'];
 
-/** Either named hands, found one after the other, or one hand of a kind chosen at run time. */
+/** Either named hands, found one after the other, or any hand of a kind. */
 export type GridFindAnswer = { hands: string[] } | { pick: HandKind };
+
+/**
+ * The chart drawn on the grid. `player` is the seat the player last used on Learn. A step with
+ * no `grid` draws the grid plain, with no colours. `seatSwitch` adds the seat selector.
+ */
+export interface LessonGrid {
+  seat: Seat | 'player';
+  seatSwitch?: boolean;
+}
 
 /** The hand is drawn at run time from hands the loaded chart is sure about. */
 export interface GridReadAnswer {
@@ -96,7 +142,9 @@ interface StepBase {
 
 export interface TextStep extends StepBase {
   kind: 'text';
+  /** At most one of `table` and `grid`. */
   table?: LessonTable;
+  grid?: LessonGrid;
 }
 
 export interface TableTapStep extends StepBase {
@@ -117,6 +165,7 @@ export interface TableOrderStep extends StepBase {
 export interface GridFindStep extends StepBase {
   kind: 'grid-find';
   ask: string;
+  grid?: LessonGrid;
   answer: GridFindAnswer;
   onRight: string;
 }
@@ -131,6 +180,8 @@ export interface GridReadStep extends StepBase {
 export interface ChoiceStep extends StepBase {
   kind: 'choice';
   ask: string;
+  /** A table to look at while choosing. It has no answer of its own. */
+  table?: LessonTable;
   options: string[];
   answer: ChoiceAnswer;
   onRight: string;
@@ -160,6 +211,7 @@ export interface TableTapQuestion extends QuestionBase {
 
 export interface GridFindQuestion extends QuestionBase {
   kind: 'grid-find';
+  grid?: LessonGrid;
   answer: GridFindAnswer;
 }
 
@@ -170,6 +222,8 @@ export interface GridReadQuestion extends QuestionBase {
 
 export interface ChoiceQuestion extends QuestionBase {
   kind: 'choice';
+  /** A table to look at while choosing. It has no answer of its own. */
+  table?: LessonTable;
   options: string[];
   answer: ChoiceAnswer;
 }
