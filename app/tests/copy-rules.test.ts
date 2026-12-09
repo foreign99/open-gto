@@ -156,6 +156,28 @@ function findProblems(label: string, pieces: readonly Piece[]): string[] {
   return problems;
 }
 
+/** Lesson and other content files: JSON whose strings are shown to the player. */
+const CONTENT = join(SRC, 'content');
+const CONTENT_PRAISE = ['great job', 'well done', 'awesome', 'amazing', 'nice work', 'good job', 'excellent', 'perfect'];
+/** The app writes British English ("Practise", "colour"). */
+const AMERICAN_SPELLING = ['color', 'colors', 'colored', 'favorite', 'center', 'centered', 'gray', 'analyze', 'realize', 'practicing'];
+
+function listContentFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) return listContentFiles(path);
+    return entry.endsWith('.json') ? [path] : [];
+  });
+}
+
+/** Every string value in a parsed JSON file. Keys are names, not copy, so they are left out. */
+function jsonStrings(value: unknown): Piece[] {
+  if (typeof value === 'string') return [{ text: value, line: 0 }];
+  if (Array.isArray(value)) return value.flatMap(jsonStrings);
+  if (value && typeof value === 'object') return Object.values(value).flatMap(jsonStrings);
+  return [];
+}
+
 function pieces(code: string): Piece[] {
   return collectText('sample.tsx', code);
 }
@@ -172,6 +194,32 @@ describe('copy rules for text in the source', () => {
       findProblems(relative(SRC, file).split(sep).join('/'), collectText(file, readFileSync(file, 'utf8'))),
     );
     expect(problems).toEqual([]);
+  });
+
+  it('holds for every string in the lesson content files', () => {
+    const files = listContentFiles(CONTENT);
+    expect(files.length).toBeGreaterThan(0);
+    const problems = files.flatMap((file) => {
+      const label = relative(SRC, file).split(sep).join('/');
+      const strings = jsonStrings(JSON.parse(readFileSync(file, 'utf8')));
+      const found = findProblems(label, strings);
+      for (const { text } of strings) {
+        if (text.includes('!')) found.push(`${label}: exclamation mark in ${JSON.stringify(text)}`);
+        const praise = CONTENT_PRAISE.find((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
+        if (praise) found.push(`${label}: praise word "${praise}" in ${JSON.stringify(text)}`);
+        const american = AMERICAN_SPELLING.find((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
+        if (american) found.push(`${label}: American spelling "${american}" in ${JSON.stringify(text)}`);
+      }
+      return found;
+    });
+    expect(problems).toEqual([]);
+  });
+
+  it('catches an exclamation mark, praise and American spelling in content', () => {
+    const strings = jsonStrings({ a: 'Great job!', b: ['Practice the color'] });
+    expect(strings.map((piece) => piece.text)).toEqual(['Great job!', 'Practice the color']);
+    expect(CONTENT_PRAISE.some((word) => new RegExp(`\\b${word}\\b`, 'i').test(strings[0].text))).toBe(true);
+    expect(AMERICAN_SPELLING.filter((word) => new RegExp(`\\b${word}\\b`, 'i').test(strings[1].text))).toEqual(['color']);
   });
 
   it('catches an em dash, an en dash, a spaced hyphen and a banned phrase', () => {
