@@ -234,11 +234,11 @@ describe('seat answers', () => {
 
 describe('choice answers', () => {
   it('needs two to six distinct options', () => {
-    expect(only((l) => (l.steps[3].options = ['2']))).toMatch(/> options: needs 2 to 6 options \(has 1\)/);
+    expect(only((l) => (l.steps[3].options = ['3']))).toMatch(/> options: needs 2 to 6 options \(has 1\)/);
     expect(only((l) => (l.steps[3].options = ['2', '3', '4', '5', '6', '7', '8']))).toMatch(/needs 2 to 6 options \(has 7\)/);
     expect(only((l) => (l.steps[3].options = ['3', '3', '4']))).toMatch(/two options with the same text/);
-    expect(only((l) => (l.steps[3].options = ['2', '', '4']))).toMatch(/options\[2\]: must be text of 1 to 80/);
-    expect(only((l) => (l.steps[3].options = ['2', 3, '4']))).toMatch(/options\[2\]: must be text/);
+    expect(only((l) => (l.steps[3].options = ['3', '', '4']))).toMatch(/options\[2\]: must be text of 1 to 80/);
+    expect(only((l) => (l.steps[3].options = ['3', 3, '4']))).toMatch(/options\[2\]: must be text/);
     expect(only((l) => delete l.steps[3].options)).toMatch(/options: must be a list/);
   });
 
@@ -256,10 +256,100 @@ describe('choice answers', () => {
     expect(only((l) => (l.steps[3].answer = { rule: 'firstToAct', street: 'preflop' }))).toMatch(/> answer: must be/);
   });
 
-  it('refuses formula answers until poker-maths.ts exists, and says why', () => {
+  it('does not accept a formula answer until poker-maths.ts adds it to the format', () => {
     expect(only((l) => (l.steps[3].answer = { formula: 'potOdds', inputs: { pot: 12, call: 4 } }))).toMatch(
-      /answer.formula: is not a known formula .* none yet; they arrive with poker-maths.ts in release 2/,
+      /answer: must be \{"key"/,
     );
+  });
+
+  it('needs a right option for a playersToAct rule at every table size', () => {
+    const utg = (options: string[], formats?: string[]) => {
+      const lesson = fixture();
+      Object.assign(lesson.steps[3], { options, answer: { rule: 'playersToAct', seat: 'UTG' } });
+      if (formats) {
+        lesson.steps.splice(3, 1);
+        lesson.questions.pool[2] = { kind: 'choice', ask: 'q', why: 'w', formats, options, answer: { rule: 'playersToAct', seat: 'UTG' } };
+      }
+      return problems(lesson).map((i) => i.message);
+    };
+    expect(utg(['2', '3', '4']).join(' ')).toMatch(/has no option "5", the number of players still to act after UTG at six seats/);
+    expect(utg(['5', '8', '3'])).toEqual([]);
+    const sixOnly = utg(['5', '6', '7']);
+    expect(sixOnly).toHaveLength(1);
+    expect(sixOnly[0]).toMatch(/no option "8".*at nine seats/);
+    expect(utg(['5', '6', '7'], ['6max'])).toEqual([]);
+  });
+
+  it('accepts CO with 2, 3 and 4 at both sizes', () => {
+    expect(problems(fixture())).toEqual([]);
+  });
+});
+
+describe('seats still in the hand', () => {
+  const tap = (table: Json, answer: Json) => {
+    const lesson = fixture();
+    Object.assign(lesson.steps[1], { table, answer });
+    return problems(lesson).map((i) => `${i.path}: ${i.message}`);
+  };
+
+  it('refuses an answer seat that has folded', () => {
+    expect(tap({ format: 'player', inHand: ['BTN', 'BB'] }, { seat: 'UTG' })).toEqual([
+      'step 2 "The button" > answer.seat: "UTG" has folded at this table (it is not in table.inHand)',
+    ]);
+    expect(tap({ format: 'player', inHand: ['BTN', 'BB'] }, { seat: 'BB' })).toEqual([]);
+  });
+
+  it('needs two seats for a who-acts rule', () => {
+    expect(tap({ format: 'player', inHand: ['BTN'] }, { rule: 'firstToAct', street: 'postflop' })).toEqual([
+      'step 2 "The button" > table.inHand: needs at least two seats in table.inHand for a "who acts" question',
+    ]);
+    expect(tap({ format: 'player', inHand: ['BTN', 'SB'] }, { rule: 'firstToAct', street: 'postflop' })).toEqual([]);
+  });
+});
+
+describe('table sizes', () => {
+  it('refuses formats that disagree with the question table', () => {
+    const lesson = fixture();
+    lesson.questions.pool[0].table = { format: '6max' };
+    lesson.questions.pool[0].formats = ['9max'];
+    const found = problems(lesson).map((i) => i.message);
+    expect(found).toContain('lists 9max but table.format is "6max"; remove one');
+  });
+
+  it('tells a step author to set table.format, not formats', () => {
+    const lesson = fixture();
+    lesson.steps[1].answer = { seat: 'LJ' };
+    const found = problems(lesson).map((i) => i.message).join(' ');
+    expect(found).toContain('Set table.format to "9max", or use a seat every table has');
+    expect(found).not.toContain('Set "formats"');
+  });
+
+  it('counts the pool per table size', () => {
+    const lesson = fixture();
+    const base = lesson.questions.pool[2];
+    lesson.questions.pool = [base, { ...base, ask: 'b' }, { ...base, ask: 'c', formats: ['9max'] }, { ...base, ask: 'd', formats: ['9max'] }, { ...base, ask: 'e', formats: ['9max'] }];
+    lesson.questions.ask = 4;
+    const found = problems(lesson).map((i) => i.message);
+    expect(found).toEqual(['has only 2 questions that can be asked at six seats, but "ask" is 4']);
+  });
+});
+
+describe('hidden characters', () => {
+  it('refuses control and invisible characters in text', () => {
+    for (const mark of [String.fromCharCode(0), String.fromCharCode(0x202e), String.fromCharCode(0x2028), String.fromCharCode(0xad)]) {
+      const lesson = fixture();
+      lesson.steps[0].text = `Read${mark}this`;
+      const found = problems(lesson).map((i) => i.message);
+      expect(found, String(mark.charCodeAt(0))).toContain('contains a hidden or control character at position 4');
+    }
+  });
+});
+
+describe('screens in the index', () => {
+  it('only names screens the app knows', () => {
+    expect(validateBasicsIndex({ lessons: [], screens: { learn: [] } }).errors).toEqual([]);
+    const found = validateBasicsIndex({ lessons: [], screens: { lern: [] } }).errors.map((i) => i.message);
+    expect(found.join(' ')).toMatch(/is not a screen the app knows: "learn"/);
   });
 });
 
@@ -297,7 +387,12 @@ describe('grid answers', () => {
 
 describe('the question pool', () => {
   it('must hold at least as many questions as it asks', () => {
-    expect(only((l) => (l.questions.ask = 7))).toMatch(/questions.pool: has 6 questions but "ask" is 7/);
+    const found = (() => {
+      const lesson = fixture();
+      lesson.questions.ask = 7;
+      return problems(lesson).map((i) => i.message);
+    })();
+    expect(found).toContain('has 6 questions but "ask" is 7; the pool must hold at least as many as are asked');
     expect(only((l) => (l.questions.ask = 0))).toMatch(/questions.ask: must be a whole number from 1 to 10/);
     expect(only((l) => (l.questions.ask = '4'))).toMatch(/questions.ask/);
     expect(only((l) => (l.questions.pool = {}))).toMatch(/questions.pool: must be a list/);
