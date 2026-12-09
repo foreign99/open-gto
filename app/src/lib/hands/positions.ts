@@ -1,14 +1,20 @@
 import type { Seat } from '@schema/preflop.types';
 
-/** Position names, in the order of play before the flop, for each number of seats dealt in. */
+/**
+ * Position names, in the order of play before the flop, for each number of seats dealt in.
+ * Each seat gets the name the app's charts give the seat with the same number of players
+ * behind it (six-player names up to six players, nine-player names above), so a saved hand
+ * links to the right chart. With fewer players the early names drop off: five players are
+ * HJ, CO, BTN, SB, BB. This differs from PLAN.md 3.4, which kept UTG for the first seat.
+ */
 const NAMES_BY_PLAYERS: Readonly<Record<number, readonly Seat[]>> = {
   2: ['SB', 'BB'],
   3: ['BTN', 'SB', 'BB'],
-  4: ['UTG', 'BTN', 'SB', 'BB'],
-  5: ['UTG', 'CO', 'BTN', 'SB', 'BB'],
+  4: ['CO', 'BTN', 'SB', 'BB'],
+  5: ['HJ', 'CO', 'BTN', 'SB', 'BB'],
   6: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
-  7: ['UTG', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
-  8: ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+  7: ['UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+  8: ['UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
   9: ['UTG', 'UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
 };
 
@@ -28,9 +34,7 @@ export function clockwiseFrom(seats: readonly number[], from: number): number[] 
  * two or more than nine, repeated, or the button is not one of them).
  *
  * With two players the button is the small blind and is named "SB"; the other seat is "BB".
- * With three, the button is "BTN". The first seat to act before the flop is "UTG". Seven and
- * eight players drop the middle early names (UTG+2, then UTG+1), keeping the names nearest
- * the button.
+ * With three, the button is "BTN".
  */
 export function positionsFor(seats: readonly number[], button: number): Record<number, Seat> | null {
   const unique = new Set(seats);

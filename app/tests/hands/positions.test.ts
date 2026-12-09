@@ -2,15 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { SEATS_6MAX, SEATS_9MAX } from '@schema/preflop.types';
 import { clockwiseFrom, positionsFor } from '../../src/lib/hands/positions';
 
-/** Names from the first seat to act to the big blind, for each number of players dealt in. */
+/**
+ * Names from the first seat to act to the big blind, for each number of players dealt in.
+ * A seat keeps the chart name of the seat with the same number of players behind it, so a
+ * saved hand links to the right range: five players are HJ to BB of the six-player chart,
+ * seven are UTG+2 to BB of the nine-player chart. Early names drop off first.
+ */
 const EXPECTED: Record<number, string[]> = {
   2: ['SB', 'BB'],
   3: ['BTN', 'SB', 'BB'],
-  4: ['UTG', 'BTN', 'SB', 'BB'],
-  5: ['UTG', 'CO', 'BTN', 'SB', 'BB'],
+  4: ['CO', 'BTN', 'SB', 'BB'],
+  5: ['HJ', 'CO', 'BTN', 'SB', 'BB'],
   6: ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
-  7: ['UTG', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
-  8: ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+  7: ['UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
+  8: ['UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
   9: ['UTG', 'UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'],
 };
 
@@ -49,6 +54,13 @@ describe('positions from the button', () => {
   it('uses only names the app already has', () => {
     const known = new Set<string>([...SEATS_6MAX, ...SEATS_9MAX]);
     for (const names of Object.values(EXPECTED)) names.forEach((name) => expect(known.has(name)).toBe(true));
+  });
+
+  it('names every seat as the chart seat with the same number of players behind it', () => {
+    for (let players = 2; players <= 9; players++) {
+      const chart = players <= 6 ? SEATS_6MAX : SEATS_9MAX;
+      expect(EXPECTED[players]).toEqual(chart.slice(chart.length - players));
+    }
   });
 
   it('gives the app six and nine player names at six and nine players', () => {
