@@ -162,7 +162,7 @@ test.describe('other entries in the drill', () => {
     const link = result.getByRole('link', { name: 'Not sure why? Start from the basics' });
 
     for (let hands = 0; hands < 10; hands += 1) {
-      const missed = await answerHand(page, info, hands % 2 === 0);
+      const missed = await answerHand(page, info, hands % 2 === 1);
       expect(await link.count(), missed ? 'link after a miss' : 'no link after a right answer').toBe(missed ? 1 : 0);
       if (missed) break;
       await nextButton(page).click();
