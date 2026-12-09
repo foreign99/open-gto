@@ -6,7 +6,7 @@ A free poker study tool that runs in your browser. It is for people who know the
 
 > **Study tool notice:** GTO Libre is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
 
-> **Placeholder charts:** the opening charts in this repository are placeholders. They are rough stand-ins made by a script, not real strategy, and must not be studied from. They will be replaced when the solver work is finished (see "Where the charts come from"). A production build refuses to run the drill on placeholders. The development server runs it so the screens can be built and tested.
+> **Placeholder charts:** the six-player opening charts are solved (see "Where the charts come from"). The nine-player opening charts in this repository are still placeholders: rough stand-ins made by a script, not real strategy, and they must not be studied from. They will be replaced when the nine-player solve is finished. The app says so wherever they are shown. A production build refuses to run the drill on the nine-player placeholders. The development server runs it so the screens can be built and tested.
 
 ## What is in this release
 
@@ -21,13 +21,28 @@ Three modes, designed for phones first, plus a page about how the answers are ma
 
 Included: 100 big blind cash opening charts for six-player tables (UTG, HJ, CO, BTN, SB) and nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB), at three raise sizes (2, 2.5 and 3 big blinds; the small blind raises half a big blind more). The big blind has no opening chart. The app shows whichever raise sizes the data holds for a seat.
 
-The release waits for solved charts at both table sizes. The nine-player placeholder file holds one raise size only.
+The release waits for solved charts at both table sizes. The six-player charts are solved and carry a "close" mark on hands where raising and folding are worth almost the same. The nine-player placeholder file holds one raise size only.
 
 Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters and no "EV loss" figures (the data holds frequencies, not values).
 
 ## Where the charts come from
 
-The opening charts are meant to be computed on the owner's own computer with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0), pinned at a commit. No vendors, and no bought or copied charts. That work is not finished, so the charts in the app are still placeholders. A trial run of the engine showed that its simple mode is not yet fit to publish, so a calibration step is needed first. The details and the plan are in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md) and [`docs/plans/v1-beginner-release-plan.md`](./docs/plans/v1-beginner-release-plan.md).
+The opening charts are computed on the owner's own computer with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
+
+- **Six-player charts: solved.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
+- **Nine-player charts: placeholders** until their solve is done.
+
+The details are in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md) and [`docs/plans/v1-beginner-release-plan.md`](./docs/plans/v1-beginner-release-plan.md).
+
+### Updating the charts from a solver export
+
+```bash
+cd app
+npm run convert:solver -- --in <export.json> --out src/data/preflop/cash-6max-100bb.json --sha256 <hash of the export>
+npm run validate:ranges
+```
+
+The step checks the export file's hash, keeps every frequency as the solver wrote it, keeps the provenance, refuses local file paths and cut-off text, and runs the same validator as `validate:ranges`.
 
 ## Run it
 
@@ -48,6 +63,7 @@ Other commands:
 | `npm test` | Unit tests (Vitest). |
 | `npm run test:e2e` | Browser tests (Playwright). Locally use the Edge that is already installed: `PW_CHANNEL=msedge npm run test:e2e` (in PowerShell: `$env:PW_CHANNEL='msedge'; npm run test:e2e`). On a build server, run `npx playwright install --with-deps chromium` first. |
 | `npm run validate:ranges` | Checks every chart file against the schema. Runs before `dev` and `build`. |
+| `npm run convert:solver` | Converts a solver export file into the app's chart data and validates it (see "Where the charts come from"). |
 | `npm run build` | Typecheck, validate the charts, then a production build. |
 
 ### Two inputs that are not in git
@@ -91,6 +107,6 @@ GTO Libre is free software under the **GNU Affero General Public License v3.0 or
 Built on, and thanks to:
 
 - [`postflop-solver`](https://github.com/b-inary/postflop-solver) and [`wasm-postflop`](https://github.com/b-inary/wasm-postflop) by Wataru Inariba (AGPL-3.0-or-later), pinned at the commits listed in [NOTICE](./NOTICE).
-- [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0), planned for computing the opening charts.
+- [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0), used to compute the opening charts, through our public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f).
 
 Copyright (C) 2026 Open GTO Contributors.

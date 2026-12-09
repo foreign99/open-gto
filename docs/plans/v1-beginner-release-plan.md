@@ -498,6 +498,8 @@ Use system Edge locally through an environment variable (`PW_CHANNEL=msedge`); n
 
 **This task's output is not merged until the owner has looked at the charts.**
 
+**Status (9 Dec 2026), branch `v1/A6-charts`:** the six-player charts are in the app as solved data with a "close" mark per hand, a limits note per chart and the solver's provenance (`docs/preflop-source-and-rake.md`). The solver code is not vendored: the data records the public fork commit instead, and `npm run convert:solver` repeats the step for the nine-player export. The nine-player charts are still placeholders and are labelled as such.
+
 ---
 
 ## 7. Final gate (orchestrator)

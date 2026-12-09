@@ -1,6 +1,6 @@
 # Preflop chart source and rake
 
-> **Status: placeholders.** Every chart file in `app/src/data/preflop/` is marked `"isDevPlaceholder": true`. They are rough stand-ins made by `app/scripts/generate-dev-preflop.mjs`, and exist to build and test the screens. A production build refuses to run the drill on them. Real charts replace them when the solver work is finished.
+> **Status: six-player charts solved, the rest placeholders.** `app/src/data/preflop/cash-6max-100bb.json` holds the solved six-player opening charts (see "Six-player charts, solved" below). The other chart files in `app/src/data/preflop/` are marked `"isDevPlaceholder": true`. They are rough stand-ins made by `app/scripts/generate-dev-preflop.mjs`, and exist to build and test the screens. A production build refuses to run the drill on them, and the app labels them wherever they are shown. The nine-player charts replace theirs when the nine-player solve is finished.
 
 ## Decision
 
@@ -36,6 +36,29 @@ A first trial ran the engine unmodified (six players, 100 big blinds, small blin
 ### Why calibration is required before publishing
 
 The simple mode gives charts that look plausible by seat total but are wrong for specific hands, and its borderline hands depend on the iteration count. So the charts from that mode cannot be published. The engine's "calibrated" mode measures the postflop factor per hand from real postflop solves; that calibration (task A4 in the plan) takes hours of desktop time and has to happen first. Rake support is added in task A2, with a likely effect of slightly tighter late-seat opens. It is also to be decided whether three raise sizes are worth showing if calibrated charts still barely differ between them. These results are from the trial only; no calibrated result exists yet.
+
+## Six-player charts, solved
+
+The 15 six-player opening charts (UTG, HJ, CO, BTN and SB at table raise sizes 2, 2.5 and 3 big blinds) are in `app/src/data/preflop/cash-6max-100bb.json`.
+
+- **Engine:** the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f), `engines/sixmax-preflop`, with the calibrated postflop estimate. The solver code is not vendored here; the chart file records its commit.
+- **Table:** 100 big blinds, no ante, rake 5% capped at 3 big blinds taken only when a flop is seen, small blind raises or folds.
+- **Source of the file:** the solver run's `cash-6max-100bb.json` (sha256 `ada94d92b4e10bfa4ca87bad9469f21fe3a5322c10cbf64064b3edb82c614e01`), rebuilt from the raw solver files without a new solve. Every raise, call and fold value is the solver's, unchanged.
+- **Provenance kept in the data:** per dataset, the engine and commit, the parameters, iterations, distance from perfect play, the checks, the raw file hashes and the close-mark rule; per chart, the estimator, the table versions it used and its flop sample. About these charts (the About page) shows the summary.
+- **Close mark:** each hand has `evGapBb` (value of raising minus value of folding, in big blinds, from the solve) and `close`, true when that gap is under 0.05 big blinds in size. The threshold is set to the model's hand-level error. Each chart has a `limitsNote` (the same text on all 15) and six charts have a `namedNote` for hands the reviewer wanted a word on. The app shows the mark on the grid, the gap in the hand detail, and both notes under the chart.
+- **Not compared:** these charts have not been compared with commercial solver charts or training sites, because no verified free source was available. The About page says so.
+
+### Bringing in a new solver export
+
+```bash
+cd app
+npm run convert:solver -- --in <export.json> --out src/data/preflop/cash-6max-100bb.json --sha256 <hash>
+npm run validate:ranges && npm test
+```
+
+`app/scripts/convert-solver-export.mjs` checks the export's hash, keeps solver values and provenance as they are, drops keys the app does not use, checks that each `close` flag follows its gap, refuses local file paths and cut-off text, and runs `schema/validate-preflop.ts`. It works for any export in this shape, so the nine-player charts go through the same step. Chart ids are kept as the export wrote them: the nine-player ids on this branch have no size suffix (`cash-100bb-9max-utg-open`), unlike the six-player ids.
+
+The schema version stays 3. The new fields are optional, so older data files load unchanged.
 
 ## What remains
 
