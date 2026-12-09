@@ -1,7 +1,8 @@
+import { ArrowRight, BookOpen, Infinity as InfinityIcon, Monitor, UserRoundX, type LucideIcon } from 'lucide-react';
 import { FeatureGrid } from '../components/landing/FeatureGrid';
 import { SeatBoard } from '../components/landing/SeatBoard';
 import { TAGLINE } from '../lib/brand';
-import { BrandMark } from '../shell/BrandMark';
+import { LogoMark } from '../shell/BrandMark';
 import { routeHref } from '../shell/routes';
 import '../styles/landing.css';
 
@@ -9,79 +10,127 @@ interface LandingScreenProps {
   onOpenGuide: () => void;
 }
 
-const REASSURANCES = ['No daily limit', 'No account', 'Runs in your browser'];
+const PROMISES: readonly { icon: LucideIcon; text: string }[] = [
+  { icon: InfinityIcon, text: 'No daily limit' },
+  { icon: UserRoundX, text: 'No account' },
+  { icon: Monitor, text: 'Runs in your browser' },
+];
+
+const STEPS: readonly { title: string; text: string }[] = [
+  {
+    title: 'Take your seat',
+    text: 'You are dealt two cards at a random seat, with everyone before you folded.',
+  },
+  {
+    title: 'Raise or fold',
+    text: 'Press R or F, or tap. There is no clock and no limit on how many hands you play.',
+  },
+  {
+    title: "See the solver's answer",
+    text: 'How often the solver raises that hand, your grade, and a one-line reason. Missed hands are listed at the end so you can play them again.',
+  },
+];
+
+function PracticeLink({ label }: { label: string }) {
+  return (
+    <a href={routeHref('/practise')} className="focus-ring btn-metal landing-btn">
+      {label}
+      <ArrowRight aria-hidden="true" />
+    </a>
+  );
+}
 
 function HeroCopy({ onOpenGuide }: LandingScreenProps) {
   return (
     <div className="landing-hero-copy">
-      <p className="font-num text-base font-medium text-[var(--brand-primary)]">{TAGLINE}</p>
-      <h1 className="mt-3 text-[2.5rem] font-bold leading-[1.08] tracking-tight sm:text-[3.5rem]">
-        <span className="block text-balance">Unlimited GTO practice.</span>{' '}
-        <span className="block text-[var(--brand-primary)]">100% free.</span>
+      <p className="landing-tagline">{TAGLINE}</p>
+      <h1 className="landing-title">
+        <span>Unlimited GTO practice.</span> <span className="landing-metal-text">100% free.</span>
       </h1>
-      <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-muted)] sm:text-xl">
+      <p className="landing-lede">
         Solver charts for which hands to raise from each seat at six-player and nine-player cash
         tables, and a drill you can run as often as you like.
       </p>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <a
-          href={routeHref('/practise')}
-          className="focus-ring inline-flex min-h-12 items-center rounded-lg bg-[var(--brand-primary)] px-6 text-lg font-semibold text-[var(--brand-ink)] hover:bg-[var(--brand-hover)]"
-        >
-          Start practising
-        </a>
-        <a
-          href={routeHref('/learn')}
-          className="focus-ring inline-flex min-h-12 items-center rounded-lg border border-[var(--border-strong)] px-6 text-lg font-semibold hover:bg-[var(--bg-raised)]"
-        >
+      <div className="landing-ctas">
+        <PracticeLink label="Start practising" />
+        <a href={routeHref('/learn')} className="focus-ring btn-quiet landing-btn">
           See the charts
         </a>
-        <button
-          type="button"
-          onClick={onOpenGuide}
-          className="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 text-base font-semibold text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--ink-primary)]"
-        >
-          How to read a chart
-        </button>
       </div>
-      <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-base text-[var(--ink-muted)]">
-        {REASSURANCES.map((item) => (
-          <li key={item} className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-primary)]" />
-            {item}
+      <ul className="landing-promises" aria-label="What you get">
+        {PROMISES.map(({ icon: Icon, text }) => (
+          <li key={text}>
+            <Icon aria-hidden="true" />
+            {text}
           </li>
         ))}
       </ul>
+      <button type="button" onClick={onOpenGuide} className="focus-ring landing-guide-link">
+        <BookOpen aria-hidden="true" />
+        How to read a chart
+      </button>
     </div>
   );
 }
 
-/** The logo, the name and the tagline, with the licence line, at the foot of the landing page. */
-function BrandBlock() {
+function BandHead({ id, eyebrow, title }: { id: string; eyebrow: string; title: string }) {
   return (
-    <div className="page flex flex-col gap-5 pb-4 pt-2 md:flex-row md:items-end md:justify-between">
-      <BrandMark withTagline />
-      <p className="max-w-md text-base text-[var(--ink-muted)]">
-        Free and open source, under the AGPL-3.0 licence. For study only: please do not use it
-        during live or online play.
-      </p>
+    <div className="landing-band-head">
+      <span className="eyebrow">{eyebrow}</span>
+      <h2 id={id}>{title}</h2>
+    </div>
+  );
+}
+
+function DrillSteps() {
+  return (
+    <section className="page landing-band" aria-labelledby="landing-how-title">
+      <BandHead id="landing-how-title" eyebrow="How a drill works" title="Twenty hands, one seat at a time." />
+      <ol className="landing-steps">
+        {STEPS.map((step, index) => (
+          <li key={step.title}>
+            <span className="landing-step-n font-mono" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Closer() {
+  return (
+    <div className="page">
+      <section className="landing-closer" aria-labelledby="landing-closer-title">
+        <LogoMark className="landing-closer-mark" />
+        <h2 id="landing-closer-title">Deal the first hand.</h2>
+        <p>No account, no limit, no cost.</p>
+        <PracticeLink label="Start a drill" />
+      </section>
     </div>
   );
 }
 
 export function LandingScreen({ onOpenGuide }: LandingScreenProps) {
   return (
-    <main>
-      <div className="landing-hero">
-        <div className="page landing-hero-in">
-          <HeroCopy onOpenGuide={onOpenGuide} />
-          <SeatBoard />
-        </div>
+    <main className="landing">
+      <div className="page landing-hero">
+        <HeroCopy onOpenGuide={onOpenGuide} />
+        <SeatBoard />
       </div>
-      <div className="page py-10 md:py-14">
+      <section className="page landing-band" aria-labelledby="landing-modes-title">
+        <BandHead
+          id="landing-modes-title"
+          eyebrow="Three ways to study"
+          title="Learn the chart. Drill it. Then look past the flop."
+        />
         <FeatureGrid />
-      </div>
-      <BrandBlock />
+      </section>
+      <DrillSteps />
+      <Closer />
     </main>
   );
 }

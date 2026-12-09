@@ -1,165 +1,816 @@
-/* Landing page only. Custom properties are prefixed --landing-. */
-.landing-hero {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border-hairline);
+/* Landing page only. Every class is prefixed landing- so it cannot clash. Colours, depth and
+   motion come from the theme tokens in index.css. */
+
+.landing {
+  padding-bottom: 2rem;
 }
 
-/* Static dot texture, faded toward the edges. Never carries information. */
-.landing-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(var(--border-hairline) 1px, transparent 1px);
-  background-size: 10px 10px;
-  mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 20%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 20%, transparent 85%);
+/* ---- Hero: the promise on the left, the live chart in a tilted device on the right ---- */
+
+.landing-hero {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding-top: clamp(2rem, 7vh, 5.5rem);
+  padding-bottom: 3.5rem;
 }
 
 .landing-hero > * {
-  position: relative;
-}
-
-/* Copy first, then the board. Side by side from 1024px; the board takes the larger share. */
-.landing-hero-in {
-  display: grid;
-  gap: 2rem;
-  padding-block: 2rem;
-}
-
-.landing-hero-in > * {
   min-width: 0;
 }
 
-@media (min-width: 1024px) {
-  .landing-hero-in {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 3rem;
-    align-items: start;
-    padding-block: 3.5rem;
-  }
-
-  /* The board is taller than the window, so the headline and buttons start at the top and
-     stay in view while the board scrolls past. */
-  .landing-hero-copy {
-    position: sticky;
-    top: 6rem;
-    padding-top: 2rem;
-  }
+/* A soft champagne light behind the device. It never carries information. */
+.landing-hero::before {
+  content: '';
+  position: absolute;
+  inset: -4rem 0 auto 30%;
+  height: 56rem;
+  background: radial-gradient(ellipse 50% 45% at 60% 40%, rgb(214 188 139 / 0.09), transparent 70%);
+  pointer-events: none;
+  z-index: -1;
 }
 
-@media (min-width: 1536px) {
-  .landing-hero-in {
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    gap: 4rem;
-  }
-}
-
-/* The board: a table and its chart. Stacked while the board is narrow, side by side once it
-   is wide enough for both. */
-.landing-board {
-  container-type: inline-size;
-  margin-inline: -1rem;
-  padding: 1rem;
-  border-block: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-}
-
-.landing-board-body {
-  --seat-table-max: 26rem;
-  display: grid;
-  gap: 1.25rem;
-}
-
-.landing-board-body > * {
-  min-width: 0;
-}
-
-.landing-tray .hand-grid {
-  margin-inline: auto;
-}
-
-/* Auto play: a quiet toggle in the board's corner, edged and lettered in the accent while on. */
-.landing-tour-toggle {
-  gap: 0.5rem;
-}
-
-.landing-tour-toggle[aria-pressed='true'] {
-  border-color: var(--brand-primary);
+.landing-tagline {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
   color: var(--brand-primary);
 }
 
-.landing-tour-toggle:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.landing-title {
+  margin-top: 1.125rem;
+  font-size: clamp(2.875rem, 5.4vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
-/* Phones: the chart uses 12px of the board's padding on each side so cells stay at least
-   24px at 360px, the same as on Learn. */
-@media (max-width: 639px) {
-  .landing-tray .hand-grid {
-    width: calc(100% + 1.5rem);
-    max-width: none;
-    margin-inline: -0.75rem;
-  }
+.landing-title > span {
+  display: block;
 }
 
-@media (min-width: 640px) {
-  .landing-board {
-    margin-inline: 0;
-    padding: 1.25rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 1rem;
-  }
+/* Brushed champagne lettering for "100% free.": upright, never italic. */
+.landing-metal-text {
+  padding-bottom: 0.08em;
+  background: linear-gradient(180deg, #F4E6C6 0%, var(--brand-primary) 50%, var(--brand-lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-@container (min-width: 46rem) {
-  .landing-board-body {
-    --seat-table-max: 34rem;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: 2rem;
-    align-items: center;
-  }
+.landing-lede {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.landing-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.625rem;
+  border-radius: 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-btn svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2;
+}
+
+.landing-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.125rem;
+  padding: 0 0.875rem 0 0.6875rem;
+  border-radius: 999px;
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.landing-promises svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.5;
+  color: var(--brand-primary);
+}
+
+.landing-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.landing-guide-link:hover {
+  color: var(--ink-primary);
+  text-decoration-color: currentColor;
+}
+
+.landing-guide-link svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.5;
+  color: var(--brand-primary);
+}
+
+/* ---- The device ---- */
+
+.landing-device-wrap {
+  display: grid;
+  gap: 1rem;
+  perspective: 2200px;
+}
+
+.landing-device {
+  container-type: inline-size;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border-radius: 1.5rem;
+  box-shadow:
+    var(--edge-highlight),
+    0 0 0 1px var(--border-strong),
+    0 50px 100px -30px rgb(0 0 0 / 0.9),
+    0 0 120px -40px rgb(214 188 139 / 0.25);
+  transform-origin: 40% 50%;
+  transition: transform 700ms var(--ease-move);
+}
+
+.landing-device-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0 0.25rem 0.875rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.landing-readout-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.landing-readout-big {
+  min-width: 2.6ch;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--ink-primary);
+}
+
+.landing-readout-words {
+  display: grid;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.landing-device-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The two group names are read out but not shown: the device has no room for them, and the
+   seat and table-size controls speak for themselves. */
+.landing-size legend,
+.landing-seats legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.landing-size .segment {
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.landing-tour-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.landing-tour-toggle:hover {
+  color: var(--ink-primary);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.landing-tour-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.5;
+}
+
+.landing-device-body {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+  padding-top: 1rem;
+}
+
+.landing-device-body > * {
+  min-width: 0;
+}
+
+.landing-seats {
+  --seat-table-max: 26rem;
+}
+
+.landing-felt-mark {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink-primary);
+}
+
+.landing-chart .hand-grid {
+  margin-inline: auto;
+}
+
+.landing-hand-readout {
+  min-height: 1.5rem;
+  margin-top: 0.625rem;
+  padding-inline: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-primary);
 }
 
 .landing-grid-skeleton {
   aspect-ratio: 1;
-  max-width: var(--hand-grid-size);
-  margin-inline: auto;
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--bg-raised);
 }
 
-/* What is in the product: ruled cells, one per row on phones, two from 768px, four across on
-   wide screens. */
-.landing-ruled {
-  display: grid;
-  grid-template-columns: 1fr;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border-hairline);
-  border-left: 1px solid var(--border-hairline);
-}
-
-.landing-cell-box {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 24px;
-  border-right: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-@media (min-width: 768px) {
-  .landing-ruled {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Table on the left, chart on the right once the device is wide enough for both. */
+@container (min-width: 40rem) {
+  .landing-device-body {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: 1.125rem;
   }
 }
 
-@media (min-width: 1280px) {
-  .landing-ruled {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+.landing-device-note {
+  max-width: 46rem;
+  justify-self: center;
+}
+
+/* Wide screens: the device leans back a little and straightens up under the pointer or
+   focus. Never for people who ask for less motion. */
+@media (min-width: 1100px) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+  }
+}
+
+@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+  .landing-device {
+    transform: rotateY(-7deg) rotateX(3deg);
+  }
+
+  .landing-device:hover,
+  .landing-device:focus-within {
+    transform: none;
+  }
+}
+
+/* ---- Bands below the fold ---- */
+
+.landing-band {
+  padding-top: 4.5rem;
+}
+
+.landing-band-head {
+  display: grid;
+  gap: 0.625rem;
+  margin-bottom: 1.75rem;
+}
+
+.landing-band-head h2 {
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+/* ---- Bento of study modes ---- */
+
+.landing-bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.landing-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.125rem;
+  min-width: 0;
+  min-height: 18.75rem;
+  padding: 1.375rem;
+  overflow: hidden;
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: transform 300ms var(--ease-move), box-shadow 300ms ease;
+}
+
+a.landing-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong), var(--shadow-3);
+}
+
+.landing-tile-art {
+  min-width: 0;
+}
+
+.landing-tile-copy {
+  display: grid;
+  gap: 0.375rem;
+  align-content: end;
+}
+
+.landing-tile-copy h3 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.landing-tile-copy p {
+  max-width: 40ch;
+  font-size: 0.90625rem;
+  color: var(--ink-muted);
+}
+
+.landing-soon {
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  color: var(--warn-ink);
+  background: rgb(242 198 109 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(242 198 109 / 0.25);
+}
+
+.landing-tile-practise {
+  grid-column: span 4;
+  grid-row: span 2;
+  min-height: 35rem;
+}
+
+.landing-tile-learn {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.landing-tile-explore,
+.landing-tile-seats,
+.landing-tile-local {
+  grid-column: span 2;
+}
+
+.landing-tile-local {
+  grid-template-rows: auto 1fr;
+}
+
+/* Practise: two cards on the felt, the two answer buttons and a grade. */
+.landing-practise-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 21.25rem;
+  border-radius: 1rem;
+  background:
+    var(--noise),
+    radial-gradient(ellipse 70% 80% at 50% 40%, var(--felt-hi) 0%, var(--felt-surface) 50%, var(--felt-lo) 100%);
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 10px 50px rgb(0 0 0 / 0.45);
+}
+
+.landing-art-cards {
+  --card-w: 7.25rem;
+  margin-top: -2.5rem;
+}
+
+.landing-art-cards .drill-card:nth-child(1) {
+  rotate: -6deg;
+}
+
+.landing-art-cards .drill-card:nth-child(2) {
+  rotate: 5deg;
+  translate: 0 6px;
+}
+
+.landing-art-buttons {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+  width: min(78%, 27.5rem);
+}
+
+.landing-art-buttons span {
+  display: grid;
+  place-items: center;
+  height: 2.875rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.landing-art-fold {
+  color: var(--ink-muted);
+  background: linear-gradient(180deg, #24221F, #1B1A17);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--border-strong);
+}
+
+.landing-art-raise {
+  color: var(--open-raise-ink);
+  background: linear-gradient(180deg, var(--open-raise-hi), var(--open-raise-lo));
+  box-shadow: 0 0 0 2px var(--felt-lo), 0 0 0 4px var(--brand-hi);
+}
+
+.landing-art-grade {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.375rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.75rem 0 0.5625rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-ink);
+  background: var(--brand-metal);
+  box-shadow: var(--brand-metal-shadow);
+}
+
+.landing-art-grade svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 2.25;
+}
+
+/* Learn: a small copy of a chart, the hand names only. */
+.landing-learn-art {
+  display: grid;
+  place-items: center;
+}
+
+.landing-learn-art .hand-grid {
+  --hand-grid-head: 0.75rem;
+  --hand-grid-gap: 2px;
+  --hand-grid-radius: 3px;
+  max-width: none;
+}
+
+.landing-learn-art .hand-grid-head {
+  font-size: 0.5rem;
+}
+
+.landing-learn-art .hand-grid-cell {
+  font-size: clamp(0.40625rem, 2.2cqw, 0.6875rem);
+}
+
+.landing-learn-art .hand-grid-suffix {
+  display: none;
+}
+
+/* Explore: how often each hand group checks, bets small or bets big. */
+.landing-explore-art {
+  display: grid;
+  gap: 0.75rem;
+  align-content: center;
+}
+
+.landing-xbar {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.78125rem;
+  color: var(--ink-muted);
+}
+
+.landing-xbar i {
+  height: 0.75rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--action-call) var(--check),
+    var(--action-raise-small) var(--check) calc(var(--check) + var(--small)),
+    var(--action-raise-big) calc(var(--check) + var(--small))
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+}
+
+.landing-xlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+.landing-xlegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.landing-xlegend i {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 3px;
+}
+
+.landing-key-check {
+  background: var(--action-call);
+}
+
+.landing-key-small {
+  background: var(--action-raise-small);
+}
+
+.landing-key-big {
+  background: var(--action-raise-big);
+}
+
+/* Tables: a small nine-seat table. */
+.landing-seats-art {
+  --seat-table-max: 20rem;
+  display: grid;
+  align-items: center;
+}
+
+/* Private: three figures in a ruled strip. */
+.landing-local-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  align-self: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--border-hairline);
+  box-shadow: 0 0 0 1px var(--border-hairline);
+}
+
+.landing-local-stats li {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.875rem;
+  background: var(--bg-surface);
+}
+
+.landing-local-stats b {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink-primary);
+}
+
+.landing-local-stats span {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---- How a drill works ---- */
+
+.landing-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-steps li {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.landing-steps li::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 3.5rem;
+  height: 1px;
+  background: var(--brand-primary);
+}
+
+.landing-step-n {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--brand-primary);
+}
+
+.landing-steps h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.landing-steps p {
+  max-width: 36ch;
+  font-size: 0.90625rem;
+  color: var(--ink-muted);
+}
+
+/* ---- Closing panel ---- */
+
+.landing-closer {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  margin: 5.5rem 0 2.5rem;
+  padding: 4.5rem 1.5rem;
+  text-align: center;
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(ellipse 60% 90% at 50% 0%, rgb(214 188 139 / 0.12), transparent 70%),
+    var(--bg-surface);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline);
+}
+
+.landing-closer-mark {
+  width: 2.5rem;
+  height: auto;
+  margin-bottom: 0.375rem;
+}
+
+.landing-closer h2 {
+  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.landing-closer p {
+  margin-bottom: 0.625rem;
+  font-size: 1rem;
+  color: var(--ink-muted);
+}
+
+/* ---- Narrower screens ---- */
+
+@media (max-width: 1099px) {
+  .landing-tile-practise {
+    grid-column: 1 / -1;
+  }
+
+  .landing-tile-learn,
+  .landing-tile-explore,
+  .landing-tile-seats,
+  .landing-tile-local {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 859px) {
+  .landing-hero {
+    padding-top: 2rem;
+  }
+
+  .landing-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-tile,
+  .landing-tile-practise,
+  .landing-tile-learn,
+  .landing-tile-explore,
+  .landing-tile-seats,
+  .landing-tile-local {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 0;
+  }
+
+  .landing-art-cards {
+    --card-w: 5.75rem;
+  }
+
+  .landing-practise-art {
+    min-height: 18.75rem;
+  }
+
+  .landing-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .landing-closer {
+    margin-top: 3.5rem;
+    padding: 3rem 1.25rem;
+  }
+}
+
+/* Phones: the device reaches a little into the page gutter and the chart into the device's
+   padding, so chart cells stay at least 24px wide at 360px, the same as on Learn. */
+@media (max-width: 639px) {
+  .landing-device {
+    margin-inline: -0.75rem;
+    padding: 0.875rem 0.625rem 0.75rem;
+    border-radius: 1.25rem;
+  }
+
+  .landing-readout-big {
+    font-size: 2.5rem;
+  }
+
+  .landing-chart .hand-grid {
+    width: calc(100% + 1rem);
+    max-width: none;
+    margin-inline: -0.5rem;
+  }
+
+  .landing-lede {
+    font-size: 1.0625rem;
+  }
+
+  .landing-tile {
+    padding: 1rem;
   }
 }
