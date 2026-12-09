@@ -11,18 +11,26 @@ export type ModeRoute = '/learn' | '/practise' | '/explore';
  * `#/basics` and one lesson at `#/basics/<lessonId>`. It is not a mode, so a returning
  * visitor never lands in a lesson.
  */
-export type RoutePath = '/' | ModeRoute | '/about' | '/basics';
+export type RoutePath = '/' | ModeRoute | '/about' | '/basics' | '/hands';
 
-/** A page plus its parameter: the lesson id on a lesson page, nothing elsewhere. */
+/**
+ * A page plus its parameter: the lesson id on a lesson page, and on the hands page either
+ * 'new' (the entry screen) or the id of a saved hand (its replay).
+ */
 export interface Route {
   path: RoutePath;
   param?: string;
 }
 
 export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practise', '/explore'];
-export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics'];
+export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics', '/hands'];
 
 const LESSON_PREFIX = '/basics/';
+const HANDS_PREFIX = '/hands/';
+/** The parameter of `#/hands/new`. */
+export const NEW_HAND_PARAM = 'new';
+/** What a saved hand's id may look like (the record's own rule). */
+const HAND_ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** No real address is this long; refusing early keeps the slash-trimming below cheap. */
 const MAX_HASH_LENGTH = 512;
 
@@ -72,6 +80,7 @@ export function resolveHash(
     return trimmed === cleaned ? { path: known } : { path: known, redirectTo: known };
   }
   if (trimmed.startsWith(LESSON_PREFIX)) return resolveLesson(cleaned, trimmed, isLesson);
+  if (trimmed.startsWith(HANDS_PREFIX)) return resolveHands(cleaned, trimmed);
 
   return fallbackRoute(lastMode);
 }
@@ -86,6 +95,14 @@ function resolveLesson(cleaned: string, trimmed: string, isLesson: (id: string) 
   if (!isLessonIdSyntax(id) || !isLesson(id)) return { path: '/basics', redirectTo: '/basics' };
   if (trimmed === cleaned) return { path: '/basics', param: id };
   return { path: '/basics', param: id, redirectTo: '/basics', redirectParam: id };
+}
+
+/** `#/hands/new` and `#/hands/<id>` are pages; any other address under `#/hands/` goes to the list. */
+function resolveHands(cleaned: string, trimmed: string): ResolvedRoute {
+  const param = trimmed.slice(HANDS_PREFIX.length);
+  if (!HAND_ID.test(param)) return { path: '/hands', redirectTo: '/hands' };
+  if (trimmed === cleaned) return { path: '/hands', param };
+  return { path: '/hands', param, redirectTo: '/hands', redirectParam: param };
 }
 
 /** Moves to a route. Pass `{ replace: true }` to leave no history entry. */
