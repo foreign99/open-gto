@@ -10,9 +10,13 @@
   width: 100%;
   max-width: var(--hand-grid-size);
   padding: var(--hand-grid-pad);
-  border: 1px solid var(--matrix-tray-border);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--matrix-tray);
+  /* A recessed tray: a faint light on its top edge, a hairline and a soft drop shadow. */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.03),
+    0 0 0 1px var(--matrix-tray-border),
+    var(--shadow-2);
 }
 
 .hand-grid-body {
@@ -36,19 +40,18 @@
   align-items: center;
   justify-content: center;
   border-radius: 3px;
-  color: var(--ink-muted);
-  font-size: clamp(0.75rem, 1.6cqw, 0.9375rem);
-  font-weight: 700;
+  color: var(--ink-faint);
+  font-size: clamp(0.6875rem, 1.4cqw, 0.8125rem);
+  font-weight: 500;
   line-height: 1;
-  transition:
-    color 200ms ease,
-    background-color 200ms ease;
+  transition: color 160ms ease;
 }
 
-/* The row and column of the chosen hand light up, so its two ranks are easy to follow. */
-.hand-grid-head[data-active] {
-  background: var(--bg-raised);
-  color: var(--ink-primary);
+/* The row and column of the chosen hand, and of the hand under the pointer, light up in
+   champagne, so its two ranks are easy to follow. */
+.hand-grid-head[data-active],
+.hand-grid-head[data-line] {
+  color: var(--brand-primary);
 }
 
 .hand-grid-slot {
@@ -70,9 +73,9 @@
   padding: 0;
   border: 0;
   border-radius: var(--hand-grid-radius);
-  font-size: clamp(0.75rem, 2.45cqw, 1.3125rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: clamp(0.75rem, 2.3cqw, 1.1875rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1;
   user-select: none;
   /* A seat or size change recolours the cells: colours cross over and the raise share of an
@@ -83,7 +86,9 @@
     box-shadow 200ms ease,
     color 200ms ease,
     filter 120ms ease,
-    scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 160ms ease,
+    scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Opening chart cells fill in a wave from AA down to 22: each cell starts a step after the
@@ -91,7 +96,7 @@
    it changes. Hover and press stay instant. The list follows the transition above. */
 .hand-grid-cell.open-cell {
   --wave-delay: calc(var(--cell-wave, 0) * 16ms);
-  transition-delay: var(--wave-delay), 0s, var(--wave-delay), var(--wave-delay), 0s, 0s;
+  transition-delay: var(--wave-delay), 0s, var(--wave-delay), var(--wave-delay), 0s, 0s, 0s, 0s;
 }
 
 @starting-style {
@@ -101,7 +106,7 @@
 }
 
 /* White names stay sharp where they cross from red into the dark part of a mixed cell. */
-.hand-grid-cell.open-cell:not(.open-cell-fold) {
+.hand-grid-cell.open-cell:not(.open-cell-fold):not(.open-cell-full) {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
 }
 
@@ -112,9 +117,10 @@
 
 /* The "s" or "o" is smaller, so the two ranks read first. */
 .hand-grid-suffix {
-  font-size: 0.78em;
-  font-weight: 600;
-  opacity: 0.85;
+  margin-left: 0.04em;
+  font-size: 0.7em;
+  font-weight: 500;
+  opacity: 0.7;
 }
 
 /* The exact view prints the raise share under the name. */
@@ -127,10 +133,19 @@ button.hand-grid-cell {
   cursor: pointer;
 }
 
-/* Under the pointer a cell brightens; under a press it dips and then springs back. */
+/* Under the pointer a cell lifts and the rest of the grid steps back, except the hand's own
+   row and column (marked data-line by HandGrid), which work as a crosshair. Under a press the
+   cell dips and then springs back. */
 @media (hover: hover) {
   button.hand-grid-cell:hover {
-    filter: brightness(1.16);
+    z-index: 2;
+    translate: 0 -1px;
+    scale: 1.06;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 8px 18px -4px rgb(0 0 0 / 0.8);
+  }
+
+  .hand-grid-body[data-hovering] .hand-grid-cell:not([data-line]):not(:hover) {
+    opacity: 0.6;
   }
 }
 
@@ -164,12 +179,14 @@ button.hand-grid-cell:active {
   aspect-ratio: 1;
   translate: calc(var(--ring-col) * (100% + var(--hand-grid-gap)))
     calc(var(--ring-row) * (100% + var(--hand-grid-gap)));
-  border: 2px solid var(--ink-primary);
+  border: 2px solid var(--brand-hi);
   border-radius: var(--hand-grid-radius);
-  /* A dark line on each side keeps the light ring visible on any cell colour. */
+  /* A dark line on each side keeps the light ring visible on any cell colour, and a soft
+     champagne glow lifts the chosen hand off the grid. */
   box-shadow:
     0 0 0 1px var(--bg-canvas),
-    inset 0 0 0 1px var(--bg-canvas);
+    inset 0 0 0 1px var(--bg-canvas),
+    0 0 22px 2px rgb(214 188 139 / 0.35);
   transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
   animation: hand-grid-ring-in 180ms ease-out;
 }
@@ -203,11 +220,11 @@ button.hand-grid-cell:active {
   .hand-grid {
     --hand-grid-pad: 0.375rem;
     --hand-grid-head: 1.5rem;
-    --hand-grid-gap: 2px;
-    --hand-grid-radius: 5px;
+    --hand-grid-gap: 3px;
+    --hand-grid-radius: 6px;
   }
 
   .hand-grid-cell {
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
   }
 }
