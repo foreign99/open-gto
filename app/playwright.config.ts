@@ -10,12 +10,11 @@
 // refusal. Which charts are placeholders is set in e2e/chart-status.ts.
 import { defineConfig, devices } from '@playwright/test';
 import { ANY_CHARTS_ARE_PLACEHOLDERS } from './e2e/chart-status';
+import { DEV_PORT, DEV_URL } from './e2e/dev-url';
 
 // Another checkout may be running its own servers on these ports: PW_DEV_PORT and
 // PW_PREVIEW_PORT choose different ones.
-const DEV_PORT = process.env.PW_DEV_PORT || '4341';
 const PREVIEW_PORT = process.env.PW_PREVIEW_PORT || '4342';
-const DEV_URL = `http://localhost:${DEV_PORT}`;
 const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}`;
 // With real charts a production build runs drills, so the app projects can use the preview.
 const APP_URL = ANY_CHARTS_ARE_PLACEHOLDERS ? DEV_URL : PREVIEW_URL;
@@ -42,9 +41,9 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   projects: [
-    { name: 'desktop', testIgnore: /placeholder-guard/, use: { ...desktop, baseURL: APP_URL } },
-    { name: 'phone', testIgnore: /placeholder-guard/, use: { ...phone, baseURL: APP_URL } },
-    { name: 'preview', testMatch: /placeholder-guard/, use: { ...desktop, baseURL: PREVIEW_URL } },
+    { name: 'desktop', testIgnore: /placeholder-guard|bundle-guard/, use: { ...desktop, baseURL: APP_URL } },
+    { name: 'phone', testIgnore: /placeholder-guard|bundle-guard/, use: { ...phone, baseURL: APP_URL } },
+    { name: 'preview', testMatch: /placeholder-guard|bundle-guard/, use: { ...desktop, baseURL: PREVIEW_URL } },
   ],
   webServer: [
     {

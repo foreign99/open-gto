@@ -1,0 +1,428 @@
+/* A lesson: the top strip, the title and the body. The body is a grid with named areas so a
+   step widget can drop its controls and its stage in without knowing the layout. */
+
+.lesson {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.lesson > * {
+  min-width: 0;
+}
+
+/* ---- Top strip: way back, step bar, skip ---- */
+.lesson-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'back bar skip';
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.375rem 1rem;
+  border-radius: 999px;
+}
+
+.lesson-back {
+  grid-area: back;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--ink-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lesson-back svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.lesson-back:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lesson-skip {
+  grid-area: skip;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* One segment per step, a gap, then one narrower segment per planned question. */
+.lesson-bar {
+  grid-area: bar;
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lesson-bar i {
+  flex: 1 1 0;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.09);
+  transition: background 300ms ease;
+}
+
+.lesson-bar i[data-kind='question'] {
+  flex-grow: 0.6;
+}
+
+.lesson-bar i[data-gap] {
+  margin-left: 0.625rem;
+}
+
+.lesson-bar i[data-tone='done'] {
+  background: var(--brand-metal);
+}
+
+.lesson-bar i[data-tone='now'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+
+.lesson-bar i[data-tone='bad'] {
+  background: var(--open-raise);
+}
+
+@media (max-width: 40rem) {
+  .lesson-strip {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'back skip'
+      'bar bar';
+    padding: 0.25rem 0.875rem 0.875rem;
+    border-radius: 1.25rem;
+  }
+}
+
+/* ---- Title ---- */
+.lesson-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.lesson-title h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.2vw, 2.5rem);
+  color: var(--ink-primary);
+}
+
+/* ---- Body ---- */
+.lesson-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-areas:
+    'txt stage'
+    'ctl stage'
+    'fb stage'
+    'cont stage'
+    'rest stage';
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  row-gap: 1rem;
+  align-items: start;
+  padding-bottom: 1rem;
+}
+
+.lesson-body > * {
+  min-width: 0;
+}
+
+/* Without a stage, one column of reading width. */
+.lesson-body:not(:has(.lesson-stage)) {
+  grid-template-columns: minmax(0, 40rem);
+  grid-template-rows: none;
+  grid-template-areas:
+    'txt'
+    'ctl'
+    'fb'
+    'cont';
+}
+
+@media (max-width: 53.75rem) {
+  .lesson-body:has(.lesson-stage) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'txt'
+      'ctl'
+      'stage'
+      'fb'
+      'cont';
+  }
+}
+
+.lesson-txt {
+  grid-area: txt;
+}
+
+.lesson-controls {
+  grid-area: ctl;
+}
+
+.lesson-stage {
+  grid-area: stage;
+}
+
+.lesson-fb {
+  grid-area: fb;
+}
+
+.lesson-cont {
+  grid-area: cont;
+}
+
+.lesson-save-note {
+  grid-column: 1 / -1;
+}
+
+.lesson-heading {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  scroll-margin-top: 5rem;
+  color: var(--ink-primary);
+  font-size: clamp(1.5rem, 2.6vw, 1.875rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.lesson-heading:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 6px;
+  border-radius: 0.25rem;
+}
+
+.lesson-no {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--ink-faint);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.lesson-eyebrow {
+  display: block;
+  margin-bottom: 0.625rem;
+}
+
+.lesson-question {
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  line-height: 1.25;
+}
+
+.lesson-text {
+  max-width: 46ch;
+  margin: 0.875rem 0 0;
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.lesson-ask {
+  margin: 1rem 0 0;
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+/* ---- Answer choices ---- */
+.lesson-choices {
+  display: grid;
+  gap: 0.625rem;
+  max-width: 30rem;
+}
+
+.lesson-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--bg-raised);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--control-edge);
+  color: var(--ink-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+/* The touch rule in index.css gives every button min-height 40px with more weight than one class. */
+.lesson-choices button.lesson-choice.focus-ring {
+  min-height: 3.25rem;
+}
+
+.lesson-choice svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+}
+
+.lesson-choice-text {
+  min-width: 0;
+}
+
+.lesson-choice[aria-disabled='true'] {
+  cursor: default;
+}
+
+.lesson-choice[data-mark='right'] {
+  box-shadow: 0 0 0 2px var(--suit-club);
+}
+
+.lesson-choice[data-mark='right'] svg {
+  color: var(--suit-club);
+}
+
+.lesson-choice[data-mark='wrong'] {
+  box-shadow: 0 0 0 2px var(--suit-heart);
+}
+
+.lesson-choice[data-mark='wrong'] svg {
+  color: var(--suit-heart);
+}
+
+@media (hover: hover) {
+  .lesson-choice:not([aria-disabled='true']):hover {
+    background: var(--bg-overlay);
+  }
+}
+
+/* The key hints are for a keyboard; a touch screen has no use for them. */
+@media (pointer: coarse) {
+  .lesson-choice .keycap {
+    display: none;
+  }
+}
+
+/* ---- Feedback ---- */
+.lesson-fb-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--ink-primary);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.lesson-fb-line svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.1875rem;
+}
+
+.lesson-fb-line[data-tone='ok'] svg {
+  color: var(--suit-club);
+}
+
+.lesson-fb-line[data-tone='bad'] svg {
+  color: var(--suit-heart);
+}
+
+.lesson-fb-note {
+  margin: 0.375rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+/* ---- Buttons ---- */
+.lesson-btn {
+  display: inline-flex;
+  height: 3rem;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lesson-btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.lesson-btn.btn-metal:disabled {
+  background: var(--bg-raised);
+  color: var(--ink-faint);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  filter: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.lesson-cont-done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.lesson-done-mark {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 1rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.lesson-done-mark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ---- A step the app cannot show yet ---- */
+.lesson-unavailable {
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
+  padding: 1rem 1.125rem;
+  border-radius: 0.875rem;
+  background: var(--warn-bg);
+  box-shadow: inset 0 0 0 1px var(--warn-border);
+}
+
+.lesson-unavailable p {
+  margin: 0;
+}
+
+.lesson-unavailable-title {
+  color: var(--warn-ink);
+  font-weight: 600;
+}
+
+.lesson-unavailable-detail {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}

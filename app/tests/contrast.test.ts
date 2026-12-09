@@ -105,6 +105,10 @@ const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string
     edge: '--close-mark',
     surfaces: ['--open-raise', '--open-raise-hi', '--open-raise-lo', '--open-fold', '--close-mark-edge'],
   },
+  // Lessons: the right and wrong rings and icons on an answer button, and the red segment of the step bar.
+  { edge: '--suit-club', surfaces: ['--bg-raised', '--bg-surface', '--bg-canvas'] },
+  { edge: '--suit-heart', surfaces: ['--bg-raised', '--bg-surface', '--bg-canvas'] },
+  { edge: '--open-raise', surfaces: ['--bg-surface'] },
   // Seats, segmented radios and option buttons: the outline is what marks an unchosen one.
   {
     edge: '--control-edge',
