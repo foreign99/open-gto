@@ -38,7 +38,7 @@ export function HandGroupsPanel({ groups, actions, player = 'the player' }: Hand
           <li key={group.id} className="py-3 first:pt-1 last:pb-1">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">{group.label}</h3>
-              <span className="font-mono-num text-xs text-[var(--ink-muted)]">
+              <span className="font-num text-xs text-[var(--ink-muted)]">
                 {group.rangeSharePct.toFixed(0)}% of their hands
               </span>
             </div>
@@ -75,7 +75,7 @@ export function HandGroupsPanel({ groups, actions, player = 'the player' }: Hand
                       style={{ backgroundColor: tokens[idx].bg }}
                     />
                     <span>{describeActionLabel(act)}</span>
-                    <span className="font-mono-num font-semibold">{Math.round(pct)}%</span>
+                    <span className="font-num font-semibold">{Math.round(pct)}%</span>
                   </li>
                 );
               })}

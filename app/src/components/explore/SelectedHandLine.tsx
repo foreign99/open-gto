@@ -15,7 +15,7 @@ export function SelectedHandLine({ cell, actions }: SelectedHandLineProps) {
     >
       {cell ? (
         <>
-          <span className="font-mono-num mr-2 rounded bg-[var(--brand-primary)] px-2 py-0.5 text-xs font-bold text-[var(--brand-ink)]">
+          <span className="font-num mr-2 rounded bg-[var(--brand-primary)] px-2 py-0.5 text-xs font-bold text-[var(--brand-ink)]">
             {cell.hand}
           </span>
           {describeCellStrategy(cell.hand, cell.freqs, actions)}.

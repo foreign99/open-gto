@@ -45,7 +45,7 @@ export function DecisionPanel({
     <section aria-label="Current decision" className={PANEL}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[var(--brand-primary)]">{preflopLine}</span>
-        <span className="font-mono-num rounded bg-[var(--bg-raised)] px-2 py-0.5 text-sm font-bold text-[var(--ink-primary)]">
+        <span className="font-num rounded bg-[var(--bg-raised)] px-2 py-0.5 text-sm font-bold text-[var(--ink-primary)]">
           {formatBoard(board)}
         </span>
       </div>
@@ -102,7 +102,7 @@ export function DecisionPanel({
                   />
                   <span>{describeActionLabel(act)}</span>
                 </span>
-                <span className="font-mono-num text-[var(--ink-muted)]">
+                <span className="font-num text-[var(--ink-muted)]">
                   {act.aggFreqPct.toFixed(0)}%
                 </span>
               </button>

@@ -43,12 +43,12 @@ export function BrandMark({ className = '', withTagline = false }: BrandMarkProp
       <LogoMark className={withTagline ? 'h-10 w-auto' : 'h-6 w-auto'} />
       <span className="flex flex-col">
         <span
-          className={`font-mono-num font-semibold uppercase tracking-[0.14em] ${withTagline ? 'text-xl' : 'text-base'}`}
+          className={`font-wordmark font-semibold uppercase tracking-[0.14em] ${withTagline ? 'text-xl' : 'text-base'}`}
         >
           {PRODUCT_NAME}
         </span>
         {withTagline && (
-          <span className="font-mono-num text-sm text-[var(--brand-primary)]">{TAGLINE}</span>
+          <span className="text-sm font-medium text-[var(--brand-primary)]">{TAGLINE}</span>
         )}
       </span>
     </span>

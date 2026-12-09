@@ -22,7 +22,7 @@ export function ChartLegend({ showExact }: { showExact: boolean }) {
       <ul aria-label="Legend" className={LIST_CLASS}>
         <li className="flex items-center gap-2.5">
           <span
-            className={`learn-swatch font-mono-num ${exactFill.className}`}
+            className={`learn-swatch font-num ${exactFill.className}`}
             style={exactFill.style}
             aria-hidden="true"
           >
@@ -42,7 +42,7 @@ export function ChartLegend({ showExact }: { showExact: boolean }) {
         return (
           <li key={state} className="flex items-center gap-2">
             <span
-              className={`learn-swatch font-mono-num ${className}`}
+              className={`learn-swatch font-num ${className}`}
               style={style}
               aria-hidden="true"
             >

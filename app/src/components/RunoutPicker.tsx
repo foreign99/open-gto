@@ -67,7 +67,7 @@ export function RunoutPicker({
                   aria-label={`${rank.name} of ${suit.label.toLowerCase()}${isDead ? ', already on the board' : ''}`}
                   aria-pressed={isSelected}
                   onClick={() => onSelectCard(card)}
-                  className={`runout-cell focus-ring flex h-10 min-w-0 items-center justify-center rounded-md border font-mono-num text-xs font-semibold transition-colors ${
+                  className={`runout-cell focus-ring flex h-10 min-w-0 items-center justify-center rounded-md border font-num text-xs font-semibold transition-colors ${
                     isSelected
                       ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-ink)]'
                       : isDead

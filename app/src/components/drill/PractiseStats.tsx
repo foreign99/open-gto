@@ -31,7 +31,7 @@ export function PractiseStats({ progress, format }: { progress: Progress; format
       {stats.map((stat) => (
         <div key={stat.label} className="practise-stat">
           <dt>{stat.label}</dt>
-          <dd className="font-mono-num">{stat.value}</dd>
+          <dd className="font-num">{stat.value}</dd>
         </div>
       ))}
     </dl>

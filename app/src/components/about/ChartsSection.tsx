@@ -67,7 +67,7 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
       <dl className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4">
         <FactRow label="Engine">
           <ExternalLink href={ENGINE_REPO_URL}>{provenance.engine}</ExternalLink>, commit{' '}
-          <span className="font-mono-num text-sm">{shortCommit(provenance.engineCommit)}</span>
+          <span className="font-num text-sm">{shortCommit(provenance.engineCommit)}</span>
         </FactRow>
         <FactRow label="Table">{formatSettingsLine(settings)}</FactRow>
         <FactRow label="Raise sizes">{formatRaiseSizes(settings)}</FactRow>
@@ -75,11 +75,11 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
         <FactRow label="Rake">{settings.rake}</FactRow>
         <FactRow label="After the flop">{describeRealization(provenance.realization)}</FactRow>
         <FactRow label="Iterations">
-          <span className="font-mono-num">{formatIterations(provenance.iterations)}</span> rounds of
+          <span className="font-num">{formatIterations(provenance.iterations)}</span> rounds of
           self-play.
         </FactRow>
         <FactRow label="Distance from perfect">
-          <span className="font-mono-num">{formatPctOfPot(provenance.exploitabilityPctPot)}</span>.
+          <span className="font-num">{formatPctOfPot(provenance.exploitabilityPctPot)}</span>.
           This is the most a player could still gain by changing their play, measured inside the
           model. Lower is better.
         </FactRow>

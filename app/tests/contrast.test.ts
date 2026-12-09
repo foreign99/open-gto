@@ -39,7 +39,7 @@ export function contrastRatio(a: string, b: string): number {
  * Extend these lists when you add a token. A text token must be listed against
  * every surface it is meant to sit on.
  */
-const SURFACES = ['--bg-canvas', '--bg-surface', '--bg-subtle', '--bg-raised'] as const;
+const SURFACES = ['--bg-canvas', '--bg-surface', '--bg-subtle', '--bg-raised', '--bg-overlay'] as const;
 
 const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[] }> = [
   { text: '--ink-primary', surfaces: SURFACES },
@@ -67,14 +67,20 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   { text: '--card-diamond', surfaces: ['--card-face'] },
   { text: '--card-club', surfaces: ['--card-face'] },
   { text: '--ink-faint', surfaces: ['--matrix-tray'] },
-  // The words printed on the felt of the table.
-  { text: '--ink-primary', surfaces: ['--felt-surface'] },
+  // The words printed on the felt of the table, which is lit from the middle to the rail.
+  { text: '--ink-primary', surfaces: ['--felt-surface', '--felt-hi', '--felt-lo'] },
 ];
 
 /** Fill and the ink printed on it. */
 const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
   ['--brand-primary', '--brand-ink'],
+  // Every stop of the brushed champagne fill.
+  ['--brand-hi', '--brand-ink'],
+  ['--brand-lo', '--brand-ink'],
   ['--open-raise', '--open-raise-ink'],
+  // A full raise cell is lit from --open-raise-hi at the top to --open-raise-lo at the foot.
+  ['--open-raise-hi', '--open-raise-ink'],
+  ['--open-raise-lo', '--open-raise-ink'],
   // A mixed cell's white name also crosses its dark part.
   ['--open-fold', '--open-raise-ink'],
   ['--open-fold', '--open-fold-ink'],
@@ -97,7 +103,7 @@ const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string
   // Seats, segmented radios and option buttons: the outline is what marks an unchosen one.
   {
     edge: '--control-edge',
-    surfaces: ['--bg-canvas', '--bg-surface', '--bg-subtle', '--bg-raised'],
+    surfaces: ['--bg-canvas', '--bg-surface', '--bg-subtle', '--bg-raised', '--bg-overlay'],
   },
 ];
 
@@ -115,15 +121,15 @@ describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
   });
 
   it('declares the Graphite & Champagne base colours', () => {
-    expect(colour('--bg-canvas')).toBe('#111110');
-    expect(colour('--bg-surface')).toBe('#191816');
-    expect(colour('--bg-raised')).toBe('#23211D');
+    expect(colour('--bg-canvas')).toBe('#0E0E0D');
+    expect(colour('--bg-surface')).toBe('#161513');
+    expect(colour('--bg-raised')).toBe('#1D1C19');
     expect(colour('--ink-primary')).toBe('#F3EFE6');
     expect(colour('--ink-muted')).toBe('#B4AD9F');
     expect(colour('--brand-primary')).toBe('#D6BC8B');
     expect(colour('--brand-ink')).toBe('#1A1711');
-    expect(colour('--border-hairline')).toBe('#2E2B26');
-    expect(colour('--border-strong')).toBe('#575044');
+    expect(colour('--border-hairline')).toBe('#24221E');
+    expect(colour('--border-strong')).toBe('#3B3832');
   });
 
   for (const { text, surfaces } of TEXT_ON_SURFACES) {

@@ -1,31 +1,34 @@
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/ibm-plex-sans/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
-@import "@fontsource/ibm-plex-mono/700.css";
+@import "@fontsource/geist-sans/latin-400.css";
+@import "@fontsource/geist-sans/latin-500.css";
+@import "@fontsource/geist-sans/latin-600.css";
+@import "@fontsource/geist-sans/latin-700.css";
+@import "@fontsource/geist-mono/latin-500.css";
+/* Plex Mono is kept only for the GTO LIBRE wordmark, as drawn in the logo. */
+@import "@fontsource/ibm-plex-mono/latin-600.css";
 @import "tailwindcss";
 
 :root {
-  /* Graphite & Champagne: the only theme. Warm dark, two tones. Change colours here and
-     nowhere else. Every text token is contrast-tested against the surfaces it sits on in
+  /* Graphite & Champagne, "Private Room" finish: warm dark, champagne used as metal, depth
+     from tone steps, a top highlight and soft shadow rather than outlines. Change colours here
+     and nowhere else. Every text token is contrast-tested against the surfaces it sits on in
      tests/contrast.test.ts; add new tokens to the pair list there. */
   color-scheme: dark;
 
   /* Surfaces, darkest to lightest */
-  --bg-canvas: #111110;
-  --bg-surface: #191816;
-  --bg-subtle: #1D1B18;
-  --bg-raised: #23211D;
+  --bg-canvas: #0E0E0D;
+  --bg-surface: #161513;
+  --bg-subtle: #1A1917;
+  --bg-raised: #1D1C19;
+  /* Popovers, the search palette, sheets */
+  --bg-overlay: #24221F;
 
-  /* Borders */
-  --border-hairline: #2E2B26;
-  --border-strong: #575044;
+  /* Borders: quiet lines between groups. Boxes get their edge from --edge-highlight and
+     --shadow-* instead. */
+  --border-hairline: #24221E;
+  --border-strong: #3B3832;
   /* Outline of a control that is told apart from the page by its outline alone (seats,
-     segmented radios, option buttons): 3:1 or better on every page surface. */
-  --control-edge: #7A7262;
+     segmented tracks, option buttons): 3:1 or better on every page surface. */
+  --control-edge: #746C5D;
 
   /* Text */
   --ink-primary: #F3EFE6;
@@ -33,21 +36,40 @@
   /* Faintest text that is still allowed on any surface (4.5:1 or better). */
   --ink-faint: #9C9587;
 
-  /* Accent (champagne). --brand-ink is the text colour to put on a --brand-primary fill. */
+  /* Accent (champagne). --brand-ink is the text colour to put on a --brand-primary fill, and
+     on every stop of --brand-metal. */
   --brand-primary: #D6BC8B;
   --brand-hover: #E3CDA3;
-  --brand-soft: #33291A;
+  --brand-hi: #EAD9B5;
+  --brand-lo: #BFA06C;
+  --brand-soft: #2B2418;
   --brand-ink: #1A1711;
   --focus-ring: #F0DFBD;
+  --brand-metal: linear-gradient(180deg, var(--brand-hi) 0%, var(--brand-primary) 55%, var(--brand-lo) 100%);
+  --brand-metal-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.5), 0 10px 28px -10px rgb(214 188 139 / 0.4);
 
-  /* Notices (placeholder banner, warnings) */
-  --warn-bg: #33270F;
-  --warn-border: #7A5A16;
+  /* Depth */
+  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.045);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.65);
+  --shadow-3: 0 2px 4px rgb(0 0 0 / 0.4), 0 30px 70px -20px rgb(0 0 0 / 0.8);
+
+  /* Motion */
+  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  /* Fine grain laid over the canvas, the felt and the card faces. */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Notices (placeholder line and chip, warnings) */
+  --warn-bg: #1F1A10;
+  --warn-border: #5C4718;
   --warn-ink: #F2C66D;
 
-  /* Bottom mode bar on phones: 3.5rem of links plus its 1px top border. Content keeps this
-     much padding (plus the safe area) so nothing sits under the bar. */
-  --bottom-bar-height: calc(3.5rem + 1px);
+  /* Bottom mode dock on phones: a floating pill 3.75rem tall sitting 0.75rem above the edge.
+     Content keeps this much padding (plus the safe area) so nothing sits under it. */
+  --bottom-bar-height: 5.25rem;
 
   /* How wide the 13 by 13 hand grid gets wherever the page has room for it. It takes the
      height of the window less the top bar and the line above the grid, so the whole grid
@@ -55,9 +77,9 @@
   --hand-grid-size: clamp(30rem, calc(100dvh - 10.5rem), 64rem);
 
   /* Matrix framing tray */
-  --matrix-tray: #161513;
-  --matrix-tray-border: #2E2B26;
-  --matrix-oor-bg: #1F1D1A;
+  --matrix-tray: #121110;
+  --matrix-tray-border: #24221E;
+  --matrix-oor-bg: #1B1A17;
   --matrix-oor-ink: #A59E90;
   /* Hairline edge of a chart cell (3:1 on the canvas, the surface and the tray), so a fold
      cell still reads as a cell. Out-of-range cells use the quiet one. */
@@ -67,23 +89,29 @@
   /* Opening chart: two colours, kept apart from the champagne of the page so the chart reads
      at a glance. Raise is red and fold stays dark; a mixed hand is red for the share it is
      raised and dark for the rest (.open-cell below), so how full a cell is carries the
-     meaning, not hue alone. Each fill has a paired ink; the pairs are contrast-tested. The
-     raise ink also sits on the fold colour, over the dark part of a mixed cell. */
+     meaning, not hue alone. A full raise cell is lit top to bottom (--open-raise-hi to
+     --open-raise-lo). Each fill has a paired ink; the pairs are contrast-tested. The raise
+     ink also sits on the fold colour, over the dark part of a mixed cell. */
   --open-raise: #C8433A;
+  --open-raise-hi: #CE493E;
+  --open-raise-lo: #B9392F;
   --open-raise-ink: #FFFFFF;
-  --open-fold: #1F1D1A;
+  --open-fold: #1B1A17;
   --open-fold-ink: #B4AD9F;
   --open-fold-edge: #6F6758;
 
-  /* The poker table. Green is used for the felt and nowhere else in the opening charts. */
+  /* The poker table. Green is used for the felt and nowhere else in the opening charts. The
+     felt is lit from above: --felt-hi in the middle to --felt-lo at the rail. */
   --felt-surface: #1F4D3F;
-  --felt-rail: #3A3327;
+  --felt-hi: #2B6654;
+  --felt-lo: #133429;
+  --felt-rail: #2A2620;
 
   /* Action palette for Explore: passive teal through apricot to red for aggressive.
      Each fill has a paired ink; the pair is contrast-tested. */
   /* Fold cell: a dark cell with a --cell-edge ring and a muted label. Learn, the landing
      grid, the drill and Explore all use it. */
-  --action-fold: #1F1D1A;
+  --action-fold: #1B1A17;
   --action-fold-ink: #B4AD9F;
   --action-call: #0E7C66;
   --action-call-ink: #FFFFFF;
@@ -104,7 +132,7 @@
   --suit-club: #7CC798;
 
   /* Playing cards: an ivory face with darker suit inks, each 4.5:1 or better on the face. */
-  --card-face: #F3EFE6;
+  --card-face: #F7F3EA;
   --card-spade: #1A1711;
   --card-heart: #B3261E;
   --card-diamond: #1D5FA8;
@@ -113,10 +141,15 @@
 
 @layer base {
   html {
-    font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Geist Sans", "Geist", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "ss01";
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
-    /* Keep a focused control clear of the sticky header and, on phones, the bottom bar. */
+    -webkit-font-smoothing: antialiased;
+    /* The glow layers of the hero and the drill stage may reach past the side of the window;
+       they must never make the page scroll sideways. */
+    overflow-x: clip;
+    /* Keep a focused control clear of the sticky header and, on phones, the bottom dock. */
     scroll-padding-top: 4.5rem;
     scroll-padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px) + 1rem);
   }
@@ -129,13 +162,41 @@
 
   body {
     margin: 0;
-    background-color: var(--bg-canvas);
+    overflow-x: clip;
+    /* A soft champagne light from the top of the window onto the warm dark canvas. */
+    background:
+      radial-gradient(1100px 520px at 50% -8%, rgb(214 188 139 / 0.075), transparent 62%) no-repeat,
+      var(--bg-canvas);
     color: var(--ink-primary);
   }
 
-  .font-mono-num {
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Fine grain over everything, so the dark reads as a material and not a flat fill. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background-image: var(--noise);
+    opacity: 0.035;
+  }
+
+  ::selection {
+    background: rgb(214 188 139 / 0.3);
+  }
+
+  /* Numbers: tabular figures in the interface face, so columns of numbers line up. */
+  .font-num {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Key hints and other fixed-width marks. */
+  .font-mono {
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .font-wordmark {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
   }
 }
 
@@ -146,6 +207,96 @@
   max-width: 120rem;
   margin-inline: auto;
   padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+/* ---- Shared parts of the Private Room finish ---- */
+
+/* A raised panel: one tone up from the page, a light top edge and a soft shadow. Use it for
+   a group of controls or a block of content; never put a panel inside a panel. */
+.panel {
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(255 255 255 / 0) 40%),
+    var(--bg-surface);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline), var(--shadow-2);
+}
+
+/* Small capitals over a group, such as "Table size". */
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Big display text: titles and headline numbers. Geist set tight. */
+.display {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+/* The one main action of a view, in brushed champagne. */
+.btn-metal {
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  box-shadow: var(--brand-metal-shadow);
+  transition: filter 200ms ease, transform 160ms var(--ease-pop);
+}
+
+.btn-metal:hover {
+  filter: brightness(1.05);
+}
+
+/* A secondary action: a raised graphite face, no outline. */
+.btn-quiet {
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong), var(--shadow-1);
+  transition: background-color 200ms ease, transform 160ms var(--ease-pop);
+}
+
+.btn-quiet:hover {
+  background: var(--bg-overlay);
+}
+
+.btn-metal:active,
+.btn-quiet:active {
+  transform: scale(0.98);
+}
+
+/* A key hint such as F, R or Space, drawn as a small key. */
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 0.375rem;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-muted);
+  background: linear-gradient(180deg, #2A2824, #201E1B);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 0 #0A0A09, 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+
+.btn-metal .keycap {
+  color: var(--brand-ink);
+  background: rgb(26 23 17 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(26 23 17 / 0.25);
+}
+
+/* The slim placeholder notice: an amber dot and one line of text. */
+.notice-dot {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 9999px;
+  background: var(--warn-ink);
+  box-shadow: 0 0 0 3px rgb(242 198 109 / 0.16);
 }
 
 .focus-ring:focus-visible {
@@ -173,11 +324,14 @@
 
 .open-cell {
   --cell-raise: var(--cell-fill, 0%);
-  background: linear-gradient(
-    to right,
-    var(--open-raise) var(--cell-raise),
-    var(--open-fold) var(--cell-raise)
-  );
+  /* A soft light from the top over the red share and the dark rest. */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 55%),
+    linear-gradient(
+      to right,
+      var(--open-raise) var(--cell-raise),
+      var(--open-fold) var(--cell-raise)
+    );
   box-shadow: inset 0 0 0 1px var(--open-fold-edge);
   transition:
     --cell-raise 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -185,9 +339,11 @@
     color 200ms ease;
 }
 
-/* An all-red cell needs no edge: the fill itself stands out from the tray. */
+/* An all-red cell needs no edge: the fill itself stands out from the tray. A light top edge
+   makes it read as a lacquered tile. Its fill stays the gradient above so a seat change still
+   slides the red across. */
 .open-cell-full {
-  box-shadow: inset 0 0 0 1px var(--open-raise);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px var(--open-raise);
 }
 
 .diag-mark::after {

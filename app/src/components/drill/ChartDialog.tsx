@@ -51,7 +51,7 @@ export function ChartDialog({ card, hands, isOpen, onClose }: ChartDialogProps) 
               </h2>
               <p className="text-sm text-[var(--ink-muted)]">
                 Raise {raiseSizeText(card.raiseLabel)}. Your hand,{' '}
-                <span className="font-mono-num font-semibold">{card.hand}</span>, is ringed.
+                <span className="font-num font-semibold">{card.hand}</span>, is ringed.
               </p>
             </div>
             <button

@@ -62,7 +62,7 @@ export function SolverSpikeScreen() {
           WASM Engine Benchmark
         </h3>
         <p className="mt-1 max-w-[68ch] text-sm text-[var(--ink-muted)]">
-          Runs the pinned <code className="font-mono-num text-xs">postflop-solver</code> WebAssembly
+          Runs the pinned <code className="font-num text-xs">postflop-solver</code> WebAssembly
           engine inside a Web Worker to measure river and turn solve times, exploitability, and
           memory usage on this device.
         </p>
@@ -75,7 +75,7 @@ export function SolverSpikeScreen() {
       >
         <div>
           <p className="text-xs text-[var(--ink-muted)]">Cross-origin isolation</p>
-          <p className="mt-1 flex items-center gap-1.5 font-mono-num text-sm font-semibold text-[var(--ink-primary)]">
+          <p className="mt-1 flex items-center gap-1.5 font-num text-sm font-semibold text-[var(--ink-primary)]">
             {spike.env.crossOriginIsolated ? (
               <>
                 <ShieldCheck className="h-4 w-4 text-[var(--action-call)]" aria-hidden="true" />
@@ -92,21 +92,21 @@ export function SolverSpikeScreen() {
 
         <div>
           <p className="text-xs text-[var(--ink-muted)]">SharedArrayBuffer</p>
-          <p className="mt-1 font-mono-num text-sm font-semibold text-[var(--ink-primary)]">
+          <p className="mt-1 font-num text-sm font-semibold text-[var(--ink-primary)]">
             {spike.env.sharedArrayBuffer ? 'Available' : 'Unavailable'}
           </p>
         </div>
 
         <div>
           <p className="text-xs text-[var(--ink-muted)]">CPU threads detected</p>
-          <p className="mt-1 font-mono-num text-sm font-semibold text-[var(--ink-primary)]">
+          <p className="mt-1 font-num text-sm font-semibold text-[var(--ink-primary)]">
             {spike.env.hardwareConcurrency} logical cores
           </p>
         </div>
 
         <div>
           <p className="text-xs text-[var(--ink-muted)]">Memory guard cap</p>
-          <p className="mt-1 font-mono-num text-sm font-semibold text-[var(--ink-primary)]">
+          <p className="mt-1 font-num text-sm font-semibold text-[var(--ink-primary)]">
             {spike.env.recommendedBudgetMb} MB ({spike.env.isLikelyMobile ? 'mobile' : 'desktop'})
           </p>
         </div>
@@ -163,7 +163,7 @@ export function SolverSpikeScreen() {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-base font-bold text-[var(--ink-primary)]">{spot.label}</h4>
-                <span className="rounded-md bg-[var(--brand-soft)] px-2 py-0.5 font-mono-num text-xs font-semibold text-[var(--brand-primary)]">
+                <span className="rounded-md bg-[var(--brand-soft)] px-2 py-0.5 font-num text-xs font-semibold text-[var(--brand-primary)]">
                   {spot.board}
                 </span>
               </div>
@@ -171,17 +171,17 @@ export function SolverSpikeScreen() {
               <dl className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-[var(--bg-subtle)] p-2.5 text-xs">
                 <div>
                   <dt className="text-[var(--ink-muted)]">Sizes</dt>
-                  <dd className="font-mono-num font-semibold text-[var(--ink-primary)]">{spot.betSizes}</dd>
+                  <dd className="font-num font-semibold text-[var(--ink-primary)]">{spot.betSizes}</dd>
                 </div>
                 <div>
                   <dt className="text-[var(--ink-muted)]">Target</dt>
-                  <dd className="font-mono-num font-semibold text-[var(--ink-primary)]">
+                  <dd className="font-num font-semibold text-[var(--ink-primary)]">
                     ≤ {spot.targetExploitabilityPct}% pot
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[var(--ink-muted)]">Pot / Stack</dt>
-                  <dd className="font-mono-num font-semibold text-[var(--ink-primary)]">
+                  <dd className="font-num font-semibold text-[var(--ink-primary)]">
                     {(spot.startingPot / 10).toFixed(0)} / {(spot.effectiveStack / 10).toFixed(0)}bb
                   </dd>
                 </div>
@@ -213,7 +213,7 @@ export function SolverSpikeScreen() {
               {spike.progress.threads > 1 ? 's' : ''}), iteration {spike.progress.iteration} /{' '}
               {spike.progress.maxIterations}
             </span>
-            <span className="font-mono-num text-[var(--brand-primary)]">
+            <span className="font-num text-[var(--brand-primary)]">
               Exploitability: {spike.progress.exploitabilityPct.toFixed(3)}% pot ·{' '}
               {(spike.progress.elapsedMs / 1000).toFixed(2)}s · {spike.progress.estimatedMemoryMb}{' '}
               MB
@@ -255,7 +255,7 @@ export function SolverSpikeScreen() {
               <CheckCircle2 className="h-5 w-5 text-[var(--action-call)]" aria-hidden="true" />
               <h4 className="text-base font-bold text-[var(--ink-primary)]">{spike.lastResult.spotLabel}</h4>
             </div>
-            <span className="font-mono-num text-xs font-semibold text-[var(--brand-primary)]">
+            <span className="font-num text-xs font-semibold text-[var(--brand-primary)]">
               {(spike.lastResult.elapsedMs / 1000).toFixed(2)}s ·{' '}
               {spike.lastResult.exploitabilityPct.toFixed(3)}% pot ·{' '}
               {spike.lastResult.estimatedMemoryMb} MB · {spike.lastResult.mode.toUpperCase()} (
@@ -296,7 +296,7 @@ export function SolverSpikeScreen() {
                   style={{ backgroundColor: getActionBarColor(act) }}
                 />
                 <span>{act.label}</span>
-                <span className="font-mono-num font-semibold text-[var(--ink-muted)]">
+                <span className="font-num font-semibold text-[var(--ink-muted)]">
                   {act.frequencyPct.toFixed(1)}%
                 </span>
               </span>
@@ -336,7 +336,7 @@ export function SolverSpikeScreen() {
                   <th className="py-2 font-semibold">Iters</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-hairline)] font-mono-num">
+              <tbody className="divide-y divide-[var(--border-hairline)] font-num">
                 {spike.history.map((run) => (
                   <tr key={run.runId}>
                     <td className="py-2 pr-3 font-sans font-medium text-[var(--ink-primary)]">
