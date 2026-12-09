@@ -53,7 +53,7 @@
       "kind": "text",
       "heading": "Why it matters",
       "text": "The later you act, the more hands you can play. In our six-player charts, when everyone before has folded, under the gun raises the fewest hands, because every other player is still to act after it. The button raises about twice as many, because only the two blinds are left. The numbers on the table are each seat's raise share.",
-      "table": { "format": "player", "show": ["dealer", "blinds", "shares", "legend"] }
+      "table": { "format": "6max", "show": ["dealer", "blinds", "shares", "legend"] }
     }
   ],
   "questions": {
