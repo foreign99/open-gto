@@ -119,3 +119,46 @@ describe('titles and summaries', () => {
     expect(summarise(built.hand)).toMatchObject({ title: 'My three-bet', hasOwnTitle: true, resultText: 'Won 9 BB', seatLine: 'Button against cutoff' });
   });
 });
+
+describe('an all-in before the flop', () => {
+  const shove = play(setupAt(6, ['Ah', 'Ad']), [
+    { skip: 6 },
+    { seat: 6, act: 'raise', to: 100, allIn: true },
+    { seat: 1, act: 'fold' },
+    { seat: 2, act: 'call', allIn: true },
+  ]);
+
+  it('asks for the board with nobody left to bet, and may leave it empty', () => {
+    const state = playOf(shove)!.state;
+    expect(state.runout).toBe(true);
+    expect(phaseOf(shove, state)).toBe('runout');
+    expect(phaseOf({ ...shove, boardLeft: true }, state)).toBe('showdown');
+  });
+
+  it('saves with an unfinished board once the winner is named, and counts the dead small blind', () => {
+    const left = setWinners({ ...shove, boardLeft: true }, 0, [6]);
+    const built = buildHand(left, meta);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.hand.status).toBe('complete');
+    expect(built.hand.streets.some((street) => street.cards)).toBe(false);
+    expect(heroNet(built.hand)).toBe(10050);
+  });
+
+  it('works out the winner when the board is dealt and the opponent shows', () => {
+    const dealt = play(setupAt(6, ['Ah', 'Ad']), [
+      { skip: 6 },
+      { seat: 6, act: 'raise', to: 100, allIn: true },
+      { seat: 1, act: 'fold' },
+      { seat: 2, act: 'call', allIn: true },
+      { deal: ['2c', '7d', '9h'] },
+      { deal: ['Jc'] },
+      { deal: ['3s'] },
+    ]);
+    const shown = setShown(dealt, 2, { cards: ['Kc', 'Kd'] });
+    const settlement = settlementOf(shown, playOf(shown)!.state);
+    expect(settlement?.resolved).toBe(true);
+    expect(settlement?.pots[0].derived).toEqual([6]);
+    expect(buildHand(shown, meta).ok).toBe(true);
+  });
+});
