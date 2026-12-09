@@ -99,14 +99,6 @@ describe('posts', () => {
     expect(state.currentBet).toBe(h(1));
   });
 
-  it('takes the ante first when a short stack cannot cover ante and blind', () => {
-    const state = start({ ante: { type: 'bb', amount: 1 }, stacks: { 6: 1.5 } });
-    expect(state.invested[6]).toBe(h(1.5));
-    expect(state.bets[6]).toBe(h(0.5));
-    expect(state.allIn).toContain(6);
-    expect(state.currentBet).toBe(h(0.5));
-  });
-
   it('puts a short blind all-in', () => {
     const state = start({ stacks: { 6: 0.6 } });
     expect(state.bets[6]).toBe(h(0.6));
@@ -479,6 +471,31 @@ describe('calls, all-ins and uncalled bets', () => {
     expect(state.stacks[6]).toBe(h(70));
     expect(state.phase).toBe('board');
   });
+});
+
+describe('a short big blind', () => {
+  it('posts the blind first and the big blind ante from what is left', () => {
+    const state = start({ ante: { type: 'bb', amount: 1 }, stacks: { 6: 1.5 } });
+    expect(state.bets[6]).toBe(h(1));
+    expect(state.invested[6]).toBe(h(1.5));
+    expect(state.allIn).toContain(6);
+    expect(state.currentBet).toBe(h(1));
+  });
+
+  it('puts the big blind ante in the main pot as dead money', () => {
+    const state = play({ ante: { type: 'bb', amount: 1 }, stacks: { 6: 2 }, script: '1:r5 2:c 3:f 4:f 5:f' });
+    expect(state.invested).toMatchObject({ 1: h(5), 2: h(5), 5: h(0.5), 6: h(2) });
+    expect(buildPots(state)).toEqual([
+      { amount: h(1 + 1 + 1 + 0.5 + 1), eligible: [1, 2, 6] },
+      { amount: h(4 + 4), eligible: [1, 2] },
+    ]);
+  });
+
+  it('gives the big blind no side pot of its own ante', () => {
+    const state = play({ ante: { type: 'bb', amount: 1 }, stacks: { 6: 2 }, script: '1:c 2:f 3:f 4:f 5:f' });
+    expect(buildPots(state)).toEqual([{ amount: h(1 + 1 + 0.5 + 1), eligible: [1, 6] }]);
+  });
+
 });
 
 describe('side pots', () => {

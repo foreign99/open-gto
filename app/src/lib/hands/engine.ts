@@ -35,6 +35,11 @@ export interface HandState {
   readonly bets: Readonly<Record<number, Hundredths>>;
   /** Chips each seat has put in over the whole hand, antes and current bets included. */
   readonly invested: Readonly<Record<number, Hundredths>>;
+  /**
+   * The part of `invested` that is dead money: the big blind ante. It goes into the main pot
+   * and does not count towards the seat's level in the side pots (see `buildPots`).
+   */
+  readonly dead: Readonly<Record<number, Hundredths>>;
   readonly folded: readonly number[];
   readonly allIn: readonly number[];
   /** Seats still to act on this street, in order. */
@@ -82,7 +87,7 @@ export interface LegalActions {
   aggressive: { kind: 'bet' | 'raise'; minTo: Hundredths; maxTo: Hundredths } | null;
 }
 
-type CollectionKey = 'seats' | 'board' | 'folded' | 'allIn' | 'pending' | 'canRaise' | 'matched' | 'stacks' | 'bets' | 'invested' | 'holeCards';
+type CollectionKey = 'seats' | 'board' | 'folded' | 'allIn' | 'pending' | 'canRaise' | 'matched' | 'stacks' | 'bets' | 'invested' | 'dead' | 'holeCards';
 
 /** A HandState being built inside one transition. Never leaves this file. */
 type Draft = { -readonly [K in Exclude<keyof HandState, CollectionKey>]: HandState[K] } & {
@@ -96,6 +101,7 @@ type Draft = { -readonly [K in Exclude<keyof HandState, CollectionKey>]: HandSta
   stacks: Record<number, Hundredths>;
   bets: Record<number, Hundredths>;
   invested: Record<number, Hundredths>;
+  dead: Record<number, Hundredths>;
   holeCards: Record<number, HoleCards>;
 };
 
@@ -117,6 +123,7 @@ function draftOf(state: HandState): Draft {
     stacks: { ...state.stacks },
     bets: { ...state.bets },
     invested: { ...state.invested },
+    dead: { ...state.dead },
     folded: [...state.folded],
     allIn: [...state.allIn],
     pending: [...state.pending],
@@ -167,12 +174,25 @@ function checkSetup(setup: HandSetup): string | null {
   return null;
 }
 
-function post(draft: Draft, seat: number, amount: Hundredths, inFront: boolean): void {
+function post(draft: Draft, seat: number, amount: Hundredths, inFront: boolean): Hundredths {
   const paid = Math.min(amount, draft.stacks[seat]);
   draft.stacks[seat] -= paid;
   draft.invested[seat] += paid;
   if (inFront) draft.bets[seat] += paid;
   if (draft.stacks[seat] === 0 && !draft.allIn.includes(seat)) draft.allIn.push(seat);
+  return paid;
+}
+
+/**
+ * The big blind ante is posted after the blind, so a big blind who cannot cover both pays the
+ * blind in full first and the ante with what is left. It is dead money in the main pot. Both
+ * follow the recommendation of the H1 and H2 review, which the owner accepted. They are a
+ * convention choice: the review reports that the TDA moved to blind first in 2024 (RP-11) but
+ * could not read that text, and found no written rule for the pot, so neither is a verified
+ * citation.
+ */
+function postBigBlindAnte(draft: Draft, seat: number, amount: Hundredths): void {
+  draft.dead[seat] += post(draft, seat, amount, false);
 }
 
 function postBlindsAndAntes(draft: Draft, setup: HandSetup): number {
@@ -182,9 +202,9 @@ function postBlindsAndAntes(draft: Draft, setup: HandSetup): number {
   const smallSeat = headsUp ? setup.button : order[0];
   const bigSeat = headsUp ? order[0] : order[1];
   if (ante.type === 'every') draft.seats.forEach((seat) => post(draft, seat, toHundredths(ante.amount), false));
-  if (ante.type === 'bb') post(draft, bigSeat, toHundredths(ante.amount), false);
   post(draft, smallSeat, toHundredths(smallBlind), true);
   post(draft, bigSeat, toHundredths(bigBlind), true);
+  if (ante.type === 'bb') postBigBlindAnte(draft, bigSeat, toHundredths(ante.amount));
   if (!straddle) return bigSeat;
   const straddleSeat = clockwiseFrom(draft.seats, bigSeat)[0];
   post(draft, straddleSeat, toHundredths(straddle.amount), true);
@@ -218,6 +238,7 @@ export function createHand(setup: HandSetup): Applied {
     stacks: Object.fromEntries(setup.seats.map((s) => [s.seat, toHundredths(s.stack)])),
     bets: { ...zero },
     invested: { ...zero },
+    dead: { ...zero },
     folded: [],
     allIn: [],
     pending: [],

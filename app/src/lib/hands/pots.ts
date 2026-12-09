@@ -35,25 +35,29 @@ export interface Settlement {
 }
 
 /**
- * The main pot and side pots, built from what each seat put in over the whole hand. A level
- * is each distinct amount a seat still in the hand put in; the chips up to that level from
- * every seat (folded seats too, that is the dead money) form one pot that only seats which
- * reached the level can win. Chips above the highest level of a seat in the hand go to the
- * last pot. Uncalled bets were already returned by the engine.
+ * The main pot and side pots, built from what each seat put in over the whole hand, less its
+ * dead money (the big blind ante). A level is each distinct amount a seat still in the hand
+ * put in; the chips up to that level from every seat (folded seats too, that is the dead
+ * money of folded players) form one pot that only seats which reached the level can win.
+ * The big blind ante goes into the main pot whole, so a short big blind cannot win its own
+ * ante back in a side pot. Chips above the highest level of a seat in the hand go to the last
+ * pot. Uncalled bets were already returned by the engine.
  */
 export function buildPots(state: HandState): Pot[] {
   const live = liveSeats(state);
-  const levels = [...new Set(live.map((seat) => state.invested[seat]).filter((amount) => amount > 0))].sort((a, b) => a - b);
+  const counted = (seat: number): Hundredths => state.invested[seat] - state.dead[seat];
+  const levels = [...new Set(live.map(counted).filter((amount) => amount > 0))].sort((a, b) => a - b);
   const pots: Pot[] = [];
   let previous = 0;
   for (const level of levels) {
-    const amount = state.seats.reduce((sum, seat) => sum + Math.min(state.invested[seat], level) - Math.min(state.invested[seat], previous), 0);
-    pots.push({ amount, eligible: live.filter((seat) => state.invested[seat] >= level) });
+    const amount = state.seats.reduce((sum, seat) => sum + Math.min(counted(seat), level) - Math.min(counted(seat), previous), 0);
+    pots.push({ amount, eligible: live.filter((seat) => counted(seat) >= level) });
     previous = level;
   }
   const total = state.seats.reduce((sum, seat) => sum + state.invested[seat], 0);
-  const assigned = pots.reduce((sum, pot) => sum + pot.amount, 0);
   if (pots.length === 0) return total > 0 ? [{ amount: total, eligible: live }] : [];
+  pots[0].amount += state.seats.reduce((sum, seat) => sum + state.dead[seat], 0);
+  const assigned = pots.reduce((sum, pot) => sum + pot.amount, 0);
   pots[pots.length - 1].amount += total - assigned;
   return pots;
 }
