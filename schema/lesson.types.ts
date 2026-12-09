@@ -27,6 +27,16 @@ export const QUESTION_KINDS = ['table-tap', 'grid-find', 'grid-read', 'choice'] 
 export type QuestionKind = (typeof QUESTION_KINDS)[number];
 
 /**
+ * The step and question kinds the lesson screen can show today: the kinds with a widget in
+ * `app/src/components/lesson/widgets.ts`. A production build refuses lessons that use any other
+ * kind (`validate-content.mjs --ready-only`, run by `prebuild`), so nobody meets a step that
+ * cannot be played. Add a kind here in the same change that registers its widget; a unit test
+ * keeps the two lists equal.
+ */
+export const READY_STEP_KINDS: readonly StepKind[] = ['text', 'choice'];
+export const READY_QUESTION_KINDS: readonly QuestionKind[] = ['choice'];
+
+/**
  * Named functions in `poker-maths.ts` that a `formula` answer may call. Empty until that
  * file exists (release 2, task B1); each new name is added here and in `lesson.schema.json`.
  */

@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import {
   HAND_KINDS,
   QUESTION_KINDS,
+  READY_QUESTION_KINDS,
+  READY_STEP_KINDS,
   SEAT_RULES,
   STEP_KINDS,
   TABLE_SHOWS,
@@ -511,6 +513,61 @@ describe('the validate:content script', () => {
     const result = spawnSync(process.execPath, [SCRIPT, join(tmpdir(), 'no-such-basics-folder')], { encoding: 'utf8' });
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/Lesson folder not found/);
+  });
+});
+
+describe('the release gate (ready kinds only)', () => {
+  const index = JSON.stringify({ lessons: ['fixture-lesson'], screens: {} });
+  const strict = (files: Record<string, string>) =>
+    checkBasicsFiles(files, { readyOnly: true }).map((i) => `${i.file} ${i.path}: ${i.message}`);
+
+  it('refuses a lesson that uses a kind the app cannot show yet', () => {
+    const found = strict({ 'index.json': index, 'fixture-lesson.json': FIXTURE_TEXT });
+    expect(found.some((m) => m.includes('step 2 > kind') && m.includes('"table-tap"'))).toBe(true);
+    expect(found.some((m) => m.includes('step 5 > kind') && m.includes('"grid-find"'))).toBe(true);
+    expect(found.some((m) => m.includes('of the pool > kind'))).toBe(true);
+  });
+
+  it('accepts a lesson made only of ready kinds', () => {
+    const lesson = fixture();
+    lesson.steps = lesson.steps.filter((s: Json) => READY_STEP_KINDS.includes(s.kind));
+    lesson.steps.push(...lesson.steps.slice(0, 1).map((s: Json) => ({ ...s, heading: 'Again' })));
+    lesson.steps.push({ ...lesson.steps[0], heading: 'And again' }, { ...lesson.steps[0], heading: 'Last' });
+    lesson.questions.pool = lesson.questions.pool.filter((q: Json) => READY_QUESTION_KINDS.includes(q.kind));
+    lesson.questions.ask = 1;
+    expect(strict({ 'index.json': index, 'fixture-lesson.json': JSON.stringify(lesson) })).toEqual([]);
+  });
+
+  it('is off by default so authors can write ahead of the widgets', () => {
+    expect(checkBasicsFiles({ 'index.json': index, 'fixture-lesson.json': FIXTURE_TEXT })).toEqual([]);
+  });
+
+  it('only ever lists kinds that exist', () => {
+    for (const kind of READY_STEP_KINDS) expect(STEP_KINDS).toContain(kind);
+    for (const kind of READY_QUESTION_KINDS) expect(QUESTION_KINDS).toContain(kind);
+  });
+
+  it('fails the script with --ready-only and passes without it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basics-ready-'));
+    try {
+      writeFileSync(join(dir, 'index.json'), index);
+      writeFileSync(join(dir, 'fixture-lesson.json'), FIXTURE_TEXT);
+      const lenient = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
+      const gate = spawnSync(process.execPath, [SCRIPT, dir, '--ready-only'], { encoding: 'utf8' });
+      expect(lenient.status, lenient.stderr).toBe(0);
+      expect(gate.status).toBe(1);
+      expect(gate.stderr).toMatch(/cannot show yet/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps every shipped lesson buildable', () => {
+    const files: Record<string, string> = {};
+    for (const name of readdirSync(BASICS_DIR)) {
+      if (name.endsWith('.json')) files[name] = readFileSync(join(BASICS_DIR, name), 'utf8');
+    }
+    expect(strict(files)).toEqual([]);
   });
 });
 
