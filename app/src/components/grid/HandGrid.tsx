@@ -1,5 +1,12 @@
 import { RANKS } from '@schema/preflop.types';
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { handAt } from '../../lib/preflop';
 import '../../styles/hand-grid.css';
 
@@ -125,6 +132,7 @@ export function HandGrid({
   selectsOnFocus = false,
 }: HandGridProps) {
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+  const crosshair = useCrosshair();
   const [focused, setFocused] = useState<Position | null>(null);
   const cells = RANKS.map((_, row) => RANKS.map((__, col) => cellFor(handAt(row, col), { row, col })));
   const canFocus = ({ row, col }: Position) => !cells[row][col].isStatic;
@@ -141,13 +149,15 @@ export function HandGrid({
   const renderCell = (at: Position) => {
     const hand = handAt(at.row, at.col);
     const cell = cells[at.row][at.col];
-    const className = `hand-grid-cell font-mono-num ${cell.className ?? ''}`;
+    const className = `hand-grid-cell font-num ${cell.className ?? ''}`;
     if (cell.isStatic) {
       return (
         <span
           role="img"
           aria-label={cell.label}
           data-hand={hand}
+          data-row={at.row}
+          data-col={at.col}
           className={className}
           style={waveStyle(cell, at)}
         >
@@ -168,6 +178,8 @@ export function HandGrid({
         aria-haspopup={opensDialog ? 'dialog' : undefined}
         aria-pressed={opensDialog ? undefined : isSelected}
         data-hand={hand}
+        data-row={at.row}
+        data-col={at.col}
         className={className}
         style={waveStyle(cell, at)}
         onClick={(event) => onSelectHand(hand, event.currentTarget)}
@@ -185,15 +197,25 @@ export function HandGrid({
 
   return (
     <div className="hand-grid">
-      <div role="grid" aria-label={label} aria-rowcount={14} aria-colcount={14} className="hand-grid-body">
+      <div
+        ref={crosshair.bodyRef}
+        role="grid"
+        aria-label={label}
+        aria-rowcount={14}
+        aria-colcount={14}
+        className="hand-grid-body"
+        onPointerOver={crosshair.onPointerOver}
+        onPointerLeave={crosshair.onPointerLeave}
+      >
         <div role="row" className="hand-grid-row hand-grid-heads">
           <span role="presentation" />
           {RANKS.map((rank, col) => (
             <span
               key={rank}
               role="columnheader"
+              data-col={col}
               data-active={selectedAt?.col === col || undefined}
-              className="hand-grid-head font-mono-num"
+              className="hand-grid-head font-num"
             >
               {rank}
             </span>
@@ -203,8 +225,9 @@ export function HandGrid({
           <div key={rowRank} role="row" className="hand-grid-row">
             <span
               role="rowheader"
+              data-row={row}
               data-active={selectedAt?.row === row || undefined}
-              className="hand-grid-head font-mono-num"
+              className="hand-grid-head font-num"
             >
               {rowRank}
             </span>
@@ -219,6 +242,35 @@ export function HandGrid({
       </div>
     </div>
   );
+}
+
+/**
+ * Marks the row and column of the hand under a mouse pointer (data-line), and the grid as
+ * hovered (data-hovering), so the CSS can draw a crosshair. Set on the DOM directly: these
+ * attributes are not rendered by React, so a re-render never fights them, and moving the
+ * pointer does not re-render 169 cells.
+ */
+function useCrosshair() {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const clear = () => {
+    const body = bodyRef.current;
+    if (!body) return;
+    body.removeAttribute('data-hovering');
+    body.querySelectorAll('[data-line]').forEach((el) => el.removeAttribute('data-line'));
+  };
+  const onPointerOver = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    const cell = (event.target as HTMLElement).closest<HTMLElement>('[data-row][data-col]');
+    const body = bodyRef.current;
+    if (!cell || !body) return;
+    clear();
+    const { row, col } = cell.dataset;
+    body.setAttribute('data-hovering', '');
+    body
+      .querySelectorAll(`[data-row="${row}"], [data-col="${col}"]`)
+      .forEach((el) => el.setAttribute('data-line', ''));
+  };
+  return { bodyRef, onPointerOver, onPointerLeave: clear };
 }
 
 function firstFocusable(canFocus: (at: Position) => boolean): Position {
