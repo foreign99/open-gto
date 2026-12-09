@@ -91,8 +91,8 @@ describe('comboCount and openingPercentage', () => {
   it('gives a sensible, narrowing result on the shipped opening charts', () => {
     const open = (id: string) =>
       openingPercentage(cash6Max.charts.find((c) => c.id === id) as PreflopChart);
-    expect(open('cash-100bb-6max-btn-open-2.5')).toBeGreaterThan(open('cash-100bb-6max-utg-open-2.5'));
-    expect(open('cash-100bb-6max-co-open-2')).toBeGreaterThan(open('cash-100bb-6max-co-open-3'));
+    expect(open('cash-100bb-6max-BTN-open-2.5')).toBeGreaterThan(open('cash-100bb-6max-UTG-open-2.5'));
+    expect(open('cash-100bb-6max-CO-open-2')).toBeGreaterThan(open('cash-100bb-6max-CO-open-3'));
   });
 });
 
@@ -109,7 +109,7 @@ describe('classifyOpen thresholds', () => {
 
 describe('computeRangeSummary', () => {
   it('returns combo-weighted action shares that sum to 100', () => {
-    const btnOpen = cash6Max.charts.find((c) => c.id === 'cash-100bb-6max-btn-open-2.5') as PreflopChart;
+    const btnOpen = cash6Max.charts.find((c) => c.id === 'cash-100bb-6max-BTN-open-2.5') as PreflopChart;
     const summary = computeRangeSummary(btnOpen);
     expect(summary.allinPct + summary.raisePct + summary.callPct + summary.foldPct).toBeCloseTo(100, 4);
     expect(summary.playedPct).toBeGreaterThan(30);
