@@ -23,6 +23,8 @@ export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practise', '/explo
 export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics'];
 
 const LESSON_PREFIX = '/basics/';
+/** No real address is this long; refusing early keeps the slash-trimming below cheap. */
+const MAX_HASH_LENGTH = 512;
 
 export function isModeRoute(path: RoutePath): path is ModeRoute {
   return (MODE_ROUTES as readonly string[]).includes(path);
@@ -61,6 +63,7 @@ export function resolveHash(
   isLesson: (id: string) => boolean = isLessonId,
 ): ResolvedRoute {
   const cleaned = hash.replace(/^#/, '');
+  if (cleaned.length > MAX_HASH_LENGTH) return fallbackRoute(lastMode);
   if (cleaned === '/') return { path: '/' };
 
   const trimmed = cleaned.length > 1 ? cleaned.replace(/\/+$/, '') : cleaned;
@@ -70,8 +73,12 @@ export function resolveHash(
   }
   if (trimmed.startsWith(LESSON_PREFIX)) return resolveLesson(cleaned, trimmed, isLesson);
 
-  if (lastMode) return { path: lastMode, redirectTo: lastMode };
-  return { path: '/', redirectTo: '/' };
+  return fallbackRoute(lastMode);
+}
+
+/** The last mode if there is one, else the landing page, with the address replaced. */
+function fallbackRoute(lastMode: ModeRoute | null): ResolvedRoute {
+  return lastMode ? { path: lastMode, redirectTo: lastMode } : { path: '/', redirectTo: '/' };
 }
 
 function resolveLesson(cleaned: string, trimmed: string, isLesson: (id: string) => boolean): ResolvedRoute {
