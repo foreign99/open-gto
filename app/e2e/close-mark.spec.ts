@@ -4,7 +4,7 @@ import { openRoute, pickRadio } from './helpers';
 
 const LIMITS_START = 'These ranges come from our own computer solve with simplified rules';
 const BTN_3_NOTE = '65s shows as a fold while 54s and 76s are raised.';
-const CLOSE_TEXT = 'Close decision: raising and folding are within 0.05 big blinds';
+const CLOSE_TEXT = 'Close decision: raising and folding are within 0.05 big blinds of each other';
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 
@@ -18,7 +18,7 @@ async function openButtonAtThreeBlinds(page: Page): Promise<void> {
 test('close hands carry a mark, a name and a legend, and the chart says what it is', async ({ page }) => {
   await openButtonAtThreeBlinds(page);
 
-  const closeCells = grid(page).getByRole('button', { name: /close decision: raising and folding are within 0\.05 big blinds$/ });
+  const closeCells = grid(page).getByRole('button', { name: /close decision: raising and folding are within 0.05 big blinds of each other$/ });
   await expect(closeCells).toHaveCount(27);
   await expect(grid(page).locator('.hand-grid-close')).toHaveCount(27);
   await expect(grid(page).getByRole('button', { name: /^Six Five suited, fold, close decision/ })).toBeVisible();
@@ -55,6 +55,17 @@ test('a close hand opens with its EV gap and the close line', async ({ page, isM
   const detail = page.viewportSize()!.width > 1280 ? page.getByRole('region', { name: 'Selected hand' }) : page.getByRole('dialog');
   await expect(detail).toContainText(`${CLOSE_TEXT}. Either choice is fine.`);
   await expect(detail).toContainText('Folding is worth 0.047 big blinds more than raising');
+  await expect(detail).toContainText('The chart folds this hand, but only just.');
+});
+
+test('the About these charts link opens the page at that section, not at the top', async ({ page }) => {
+  await openButtonAtThreeBlinds(page);
+  await page.getByRole('region', { name: 'Notes on this chart' }).getByRole('link', { name: 'About these charts' }).click();
+  await expect(page).toHaveURL(/#\/about$/);
+  const heading = page.locator('#about-charts');
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 });
 
 test('the small blind chart marks its close hands too', async ({ page }) => {

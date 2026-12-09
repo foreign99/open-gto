@@ -196,6 +196,8 @@ export interface DrillChart {
   foldPct?: Record<string, number>;
   /** Hands the chart marks as close decisions (a near-tie between raising and folding). */
   closeHands?: readonly string[];
+  /** Raise minus fold in big blinds for each hand, when the chart has values. */
+  evGapBb?: Record<string, number | null>;
 }
 
 function isOpeningSeat(seat: Seat, format: TableFormat): seat is AnyOpeningSeat {
@@ -211,10 +213,12 @@ export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
     const raisePct: Record<string, number> = {};
     const foldPct: Record<string, number> = {};
     const closeHands: string[] = [];
+    const evGapBb: Record<string, number | null> = {};
     for (const [hand, freq] of Object.entries(chart.hands)) {
       raisePct[hand] = raiseFrequency(freq);
       foldPct[hand] = freq.fold;
       if (freq.close === true) closeHands.push(hand);
+      if (freq.evGapBb !== undefined) evGapBb[hand] = freq.evGapBb;
     }
     result.push({
       seat: chart.heroSeat,
@@ -224,6 +228,7 @@ export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
       raisePct,
       foldPct,
       closeHands,
+      evGapBb,
     });
   }
   return result;
@@ -296,6 +301,8 @@ export interface DrillCard {
   foldPct: number;
   /** True when the chart marks this hand as a close decision. */
   isClose: boolean;
+  /** Raise minus fold in big blinds, or null when the chart has no value for the hand. */
+  evGapBb: number | null;
   faces: [CardFace, CardFace];
 }
 
@@ -384,6 +391,7 @@ function cardFrom(
     raisePct,
     foldPct: chart.foldPct?.[hand] ?? 100 - raisePct,
     isClose: chart.closeHands?.includes(hand) ?? false,
+    evGapBb: chart.evGapBb?.[hand] ?? null,
     faces: assignSuits(hand, rng),
   };
 }

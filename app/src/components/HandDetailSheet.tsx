@@ -164,7 +164,7 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
       </div>
 
       <p className="learn-hand-why">
-        <SuitText text={explainHand({ seat, hand, raisePct, openSizeBb, format, handLabel })} />
+        <SuitText text={explainHand({ seat, hand, raisePct, openSizeBb, format, handLabel, close: isCloseHand(frequencies) })} />
       </p>
 
       <div>

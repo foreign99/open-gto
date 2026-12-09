@@ -16,6 +16,8 @@ export interface ExplainHandInput {
   handLabel?: string;
   /** Table format. Defaults to '6max'; it sets how many players are behind the seat. */
   format?: TableFormat;
+  /** True for a close decision: raising and folding are worth almost the same. */
+  close?: boolean;
 }
 
 type OpeningSeat = Exclude<Seat6Max, 'BB'>;
@@ -729,6 +731,15 @@ function buildLine(state: OpenState, ctx: Ctx, seed: number, type: HandType, rai
 }
 
 /**
+ * What to say about a close decision. No hand-type reason: the choice was a coin flip for the
+ * model, so there is no poker lesson in which way it went.
+ */
+export function explainCloseHand(raisePct: number): string {
+  const side = raisePct >= 50 ? 'raises' : 'folds';
+  return `The chart ${side} this hand, but only just. Raising and folding are worth almost the same here, so there is no poker lesson in which way it went.`;
+}
+
+/**
  * One sentence about a single hand from a single seat, built from the arguments only (no
  * randomness, no network). Works for all 169 hands and every opening seat of either table format. The BB has no
  * opening chart, so it gets the seat sentence.
@@ -736,6 +747,7 @@ function buildLine(state: OpenState, ctx: Ctx, seed: number, type: HandType, rai
 export function explainHand(input: ExplainHandInput): string {
   const { seat, hand, raisePct, openSizeBb, format = '6max' } = input;
   if (seat === 'BB') return BB_TEXT;
+  if (input.close) return explainCloseHand(raisePct);
   const state = classifyOpen(raisePct);
   const seed = hashText(`${seat}|${hand}|${state}`);
   const ctx: Ctx = {
