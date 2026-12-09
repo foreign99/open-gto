@@ -237,6 +237,25 @@
   line-height: 1.65;
 }
 
+/* A link under a text step, drawn like the chart notes link on Learn. */
+.lesson-step-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  border-radius: 0.25rem;
+  font-weight: 500;
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-decoration-color: rgb(214 188 139 / 0.4);
+  text-underline-offset: 3px;
+}
+
+.lesson-step-link:hover {
+  color: var(--brand-hover);
+  text-decoration-color: currentColor;
+}
+
 .lesson-ask {
   margin: 1rem 0 0;
   color: var(--brand-primary);

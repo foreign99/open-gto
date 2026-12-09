@@ -67,6 +67,12 @@ Reads only. It may carry a `table` or a `grid`, not both. With a `grid` the play
 { "kind": "text", "heading": "Red and dark", "text": "Red is raise and dark is fold.", "grid": { "seat": "player" } }
 ```
 
+A text step may also carry a `link`, shown under its words. It names a place in the app, and the app sets the link's words and address, so a lesson never holds a URL. The only place so far is `about-charts`, which opens the About page at "About these charts". Name the place in the text as well, so the sentence still reads right without the link.
+
+```json
+{ "kind": "text", "heading": "What a chart does not cover", "text": "... About these charts, on the About page, explains how they were made.", "link": "about-charts" }
+```
+
 ### table-tap
 
 Tap a seat. A wrong tap says "Not that one. Try again." and the player tries again.
