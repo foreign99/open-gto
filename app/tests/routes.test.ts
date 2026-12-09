@@ -86,10 +86,12 @@ describe('the basics routes', () => {
   });
 
   it('checks lessons against the real ladder by default', () => {
-    expect(isLessonId('seats')).toBe(false);
+    expect(isLessonId('seats')).toBe(true);
+    expect(isLessonId('made-hands')).toBe(false);
     expect(isLessonId('__proto__')).toBe(false);
     expect(isLessonId('constructor')).toBe(false);
-    expect(resolveHash('#/basics/seats', null)).toEqual({ path: '/basics', redirectTo: '/basics' });
+    expect(resolveHash('#/basics/seats', null)).toEqual({ path: '/basics', param: 'seats' });
+    expect(resolveHash('#/basics/made-hands', null)).toEqual({ path: '/basics', redirectTo: '/basics' });
   });
 
   it('is one of the known routes and is not a mode', () => {

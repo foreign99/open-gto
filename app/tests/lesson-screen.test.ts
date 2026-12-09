@@ -52,7 +52,7 @@ describe('the fixture lessons', () => {
   });
 
   it('are not in the shipped library', () => {
-    expect(ladderIds()).toEqual([]);
+    expect(ladderIds()).toEqual(['seats', 'chart']);
     expect(isLessonId('text-choice-lesson')).toBe(false);
     expect(resolveHash('#/basics/text-choice-lesson', null)).toEqual({ path: '/basics', redirectTo: '/basics' });
   });

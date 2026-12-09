@@ -1,0 +1,94 @@
+{
+  "id": "chart",
+  "title": "How to read a chart",
+  "idea": "Find your hand on the grid and read what to do.",
+  "minutes": 4,
+  "truth": "rules",
+  "needs": ["seats"],
+  "steps": [
+    {
+      "kind": "grid-find",
+      "heading": "Where hands live",
+      "text": "The grid holds all 169 starting hands. Pairs sit on the diagonal from the top left to the bottom right. Suited hands, two cards of one suit, sit above it, and offsuit hands sit below it. AKs is ace king suited, T9o is ten nine offsuit, and T stands for ten.",
+      "ask": "Find AKs, then 77, then T9o.",
+      "answer": { "hands": ["AKs", "77", "T9o"] },
+      "onRight": "That is all three. The higher card always comes first in the name."
+    },
+    {
+      "kind": "text",
+      "heading": "Red and dark",
+      "text": "Now the grid shows the chart for one seat. The colour says what the chart does with a hand when everyone before you has folded. Red cells are raised every time or very nearly and dark cells are folded. A pair of aces is red on every seat's chart, and seven two offsuit is dark on every one. A raise here is to 2.5 big blinds, or to 3 from the small blind. Tap any hand to read it.",
+      "grid": { "seat": "player" }
+    },
+    {
+      "kind": "grid-find",
+      "heading": "Part red",
+      "text": "A cell that is part red is a mix: the red part shows how often you raise it. This is the cutoff's chart. Look closely, because mixed cells are rare.",
+      "ask": "Tap a part red cell to see its percentage.",
+      "grid": { "seat": "CO" },
+      "answer": { "pick": "mixed" },
+      "onRight": "That hand is a mix. The chart raises it some of the time and folds it the rest."
+    },
+    {
+      "kind": "grid-find",
+      "heading": "The white dot",
+      "text": "A small white dot in the corner of a cell marks a close decision: raising and folding are worth almost the same, so either choice is fine. A cell can carry the dot even when it is all red or all dark.",
+      "ask": "Tap a cell with the white dot.",
+      "grid": { "seat": "CO" },
+      "answer": { "pick": "close" },
+      "onRight": "Either choice with that hand costs very little."
+    },
+    {
+      "kind": "text",
+      "heading": "One chart per seat",
+      "text": "Every seat has its own chart. Change the seat and watch the red grow as you get closer to the button. Later seats raise more hands because fewer players are left to act behind them. The share beside each seat is how much of all starting hands its chart raises.",
+      "grid": { "seat": "player", "seatSwitch": true }
+    },
+    {
+      "kind": "text",
+      "heading": "What a chart does not cover",
+      "text": "These charts are only for when everyone before you has folded, in a cash game with 100 big blind stacks. They say nothing about what to do when someone before you has raised or called, or about play after the flop. About these charts, on the About page, explains how they were made and where they can be wrong."
+    }
+  ],
+  "questions": {
+    "ask": 4,
+    "pool": [
+      { "kind": "grid-find", "ask": "Find a pair on the grid.", "answer": { "pick": "pair" }, "why": "Pairs sit on the diagonal." },
+      { "kind": "grid-find", "ask": "Find a suited hand on the grid.", "answer": { "pick": "suited" }, "why": "Suited hands sit above the diagonal." },
+      { "kind": "grid-find", "ask": "Find an offsuit hand on the grid.", "answer": { "pick": "offsuit" }, "why": "Offsuit hands sit below the diagonal." },
+      {
+        "kind": "grid-read",
+        "ask": "From the button, does the chart raise or fold this hand?",
+        "answer": { "chart": "raiseOrFold", "seat": "BTN" },
+        "why": "Read the colour of the ringed cell: red is raise and dark is fold."
+      },
+      {
+        "kind": "grid-read",
+        "ask": "From under the gun, does the chart raise or fold this hand?",
+        "answer": { "chart": "raiseOrFold", "seat": "UTG" },
+        "why": "Read the colour of the ringed cell: red is raise and dark is fold."
+      },
+      {
+        "kind": "choice",
+        "ask": "A cell is half red. What does that mean?",
+        "options": ["The chart raises it about half the time", "The chart always raises it", "The chart always folds it"],
+        "answer": { "key": 0 },
+        "why": "The red part shows how often the chart raises that hand."
+      },
+      {
+        "kind": "choice",
+        "ask": "What does the white dot mean?",
+        "options": ["Either choice is fine", "Always raise", "Never play it"],
+        "answer": { "key": 0 },
+        "why": "It marks a close decision: raising and folding are worth almost the same."
+      },
+      {
+        "kind": "choice",
+        "ask": "Someone raised before you. Can you use this chart?",
+        "options": ["Yes", "No"],
+        "answer": { "key": 1 },
+        "why": "These charts are only for when everyone before you has folded."
+      }
+    ]
+  }
+}
