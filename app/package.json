@@ -4,6 +4,9 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "description": "Free, open-source, browser-only beginner GTO poker trainer (6-max & 9-max, 100bb cash).",
   "scripts": {
     "validate:ranges": "node scripts/validate-ranges.mjs",

@@ -69,7 +69,12 @@ export type SeatAnswer =
   | { rule: 'firstToAct' | 'lastToAct'; street: Street }
   | { rule: 'nextButton' };
 
-/** `key` is the index of the right option. It is a hand-typed answer, listed for content review. */
+/**
+ * `key` is the index of the right option. It is a hand-typed answer, listed for content review.
+ * For `playersToAct` the right option is the one whose text is the computed number in digits,
+ * at every table size the question is asked at (the validator checks it). The rule assumes
+ * everyone before the seat folded.
+ */
 export type ChoiceAnswer = { key: number } | { rule: 'playersToAct'; seat: Seat };
 
 export const HAND_KINDS = ['pair', 'suited', 'offsuit'] as const;

@@ -103,6 +103,7 @@
         },
         {
           "type": "object",
+          "description": "The right option is the one whose text is the computed number in digits. The rule assumes everyone before the seat folded.",
           "additionalProperties": false,
           "required": ["rule", "seat"],
           "properties": { "rule": { "const": "playersToAct" }, "seat": { "$ref": "#/$defs/seat" } }

@@ -8,7 +8,6 @@ import {
 import {
   HAND_KINDS,
   isLessonIdSyntax,
-  KNOWN_FORMULAS,
   LESSON_FORMATS,
   MAX_LESSON_ID_LENGTH,
   MAX_STEPS,
@@ -57,6 +56,8 @@ const MAX_FIND_HANDS = 5;
 const SIX_SEATS: readonly string[] = SEATS_6MAX;
 const NINE_SEATS: readonly string[] = SEATS_9MAX;
 const CHART_SEATS: readonly string[] = OPENING_SEATS_9MAX;
+/** Screens that can lead to a lesson (plan, section 2.1). The entry points task may rename them but must keep this list. */
+const SCREEN_KEYS: readonly string[] = ['learn', 'hand-detail', 'practise-setup', 'practise-hand', 'practise-result', 'practise-summary'];
 const HAND_SET = new Set<string>(ALL_CANONICAL_HANDS);
 
 /** The same dash rules as the copy test for the app source. */
@@ -123,7 +124,13 @@ function readArray(ctx: Ctx, parent: Obj, field: string, label = field): unknown
   return undefined;
 }
 
+/** Control characters and invisible marks that can reorder or hide the text beside them. */
+// eslint-disable-next-line no-control-regex -- the point is to match control characters
+const HIDDEN_CHARACTER = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
+
 function checkCopy(ctx: Ctx, field: string, text: string): void {
+  const hidden = HIDDEN_CHARACTER.exec(text);
+  if (hidden) fail(ctx, field, `contains a hidden or control character at position ${hidden.index}`);
   for (const [name, pattern] of DASH_PROBLEMS) {
     if (pattern.test(text)) fail(ctx, field, `contains ${name}; write the sentence without one`);
   }
@@ -176,7 +183,10 @@ function checkSeat(ctx: Ctx, field: string, value: unknown, formats: readonly Ta
     return;
   }
   if (formats.includes('6max') && !SIX_SEATS.includes(value)) {
-    fail(ctx, field, `"${value}" exists only at nine seats. Set "formats" to ["9max"] so it is never asked at a six-seat table`);
+    const advice = ctx.loc.startsWith('step ')
+      ? 'Set table.format to "9max", or use a seat every table has'
+      : 'Set "formats" to ["9max"] so it is never asked at a six-seat table';
+    fail(ctx, field, `"${value}" exists only at nine seats. ${advice}`);
   }
 }
 
@@ -228,9 +238,14 @@ function checkInHand(ctx: Ctx, table: Obj, field: string, formats: readonly Tabl
 function checkSeatAnswer(ctx: Ctx, parent: Obj, formats: readonly TableFormat[], table: Obj | undefined): void {
   const answer = readObject(ctx, parent, 'answer');
   if (!answer) return;
+  const inHand = table ? get(table, 'inHand') : undefined;
   if (Object.hasOwn(answer, 'seat')) {
     rejectUnknownKeys(ctx, answer, ['seat'], 'answer.');
-    checkSeat(ctx, 'answer.seat', get(answer, 'seat'), formats);
+    const seat = get(answer, 'seat');
+    checkSeat(ctx, 'answer.seat', seat, formats);
+    if (Array.isArray(inHand) && typeof seat === 'string' && !inHand.includes(seat)) {
+      fail(ctx, 'answer.seat', `"${seat}" has folded at this table (it is not in table.inHand)`);
+    }
     return;
   }
   if (!Object.hasOwn(answer, 'rule')) return fail(ctx, 'answer', 'needs either "seat" or "rule"');
@@ -246,11 +261,14 @@ function checkSeatAnswer(ctx: Ctx, parent: Obj, formats: readonly TableFormat[],
   }
   rejectUnknownKeys(ctx, answer, ['rule', 'street'], 'answer.');
   readChoice(ctx, answer, 'street', STREETS, 'answer.street');
+  if (Array.isArray(inHand) && inHand.length < 2) {
+    fail(ctx, 'table.inHand', 'needs at least two seats in table.inHand for a "who acts" question');
+  }
 }
 
-function checkChoiceOptions(ctx: Ctx, parent: Obj): number {
+function checkChoiceOptions(ctx: Ctx, parent: Obj): string[] {
   const options = readArray(ctx, parent, 'options');
-  if (!options) return 0;
+  if (!options) return [];
   const [min, max] = OPTION_RANGE;
   if (options.length < min || options.length > max) {
     fail(ctx, 'options', `needs ${min} to ${max} options (has ${options.length})`);
@@ -263,32 +281,44 @@ function checkChoiceOptions(ctx: Ctx, parent: Obj): number {
     }
   });
   if (new Set(options).size !== options.length) fail(ctx, 'options', 'has two options with the same text');
-  return options.length;
+  return options.filter((option): option is string => typeof option === 'string');
 }
 
-function checkChoiceAnswer(ctx: Ctx, parent: Obj, optionCount: number, formats: readonly TableFormat[]): void {
+/** Players still to act after `seat`, as `playersToAct` in app/src/lib/drill.ts counts them. */
+function playersBehind(seat: string, format: TableFormat): number {
+  const seats: readonly string[] = format === '9max' ? NINE_SEATS : SIX_SEATS;
+  return seats.length - 1 - seats.indexOf(seat);
+}
+
+/** The right option of a `playersToAct` rule is the one whose text is the count, at every table size. */
+function checkPlayersToActOptions(ctx: Ctx, seat: unknown, options: readonly string[], formats: readonly TableFormat[]): void {
+  if (typeof seat !== 'string') return;
+  for (const format of formats) {
+    const seats: readonly string[] = format === '9max' ? NINE_SEATS : SIX_SEATS;
+    if (!seats.includes(seat)) continue;
+    const count = playersBehind(seat, format);
+    if (!options.includes(String(count))) {
+      const size = format === '6max' ? 'six' : 'nine';
+      fail(ctx, 'options', `has no option "${count}", the number of players still to act after ${seat} at ${size} seats. Add it, or limit the question with "formats"`);
+    }
+  }
+}
+
+function checkChoiceAnswer(ctx: Ctx, parent: Obj, options: readonly string[], formats: readonly TableFormat[]): void {
   const answer = readObject(ctx, parent, 'answer');
   if (!answer) return;
   if (Object.hasOwn(answer, 'key')) {
     rejectUnknownKeys(ctx, answer, ['key'], 'answer.');
-    readInteger(ctx, answer, 'key', 0, Math.max(optionCount - 1, 0), 'answer.key');
+    readInteger(ctx, answer, 'key', 0, Math.max(options.length - 1, 0), 'answer.key');
     return;
   }
   if (get(answer, 'rule') === 'playersToAct') {
     rejectUnknownKeys(ctx, answer, ['rule', 'seat'], 'answer.');
     checkSeat(ctx, 'answer.seat', get(answer, 'seat'), formats);
+    if (options.length > 0) checkPlayersToActOptions(ctx, get(answer, 'seat'), options, formats);
     return;
   }
-  if (Object.hasOwn(answer, 'formula')) return checkFormulaAnswer(ctx, answer);
   fail(ctx, 'answer', 'must be {"key": <number of the right option, counting from 0>} or {"rule": "playersToAct", "seat": ...}');
-}
-
-function checkFormulaAnswer(ctx: Ctx, answer: Obj): void {
-  const name = get(answer, 'formula');
-  if (typeof name !== 'string' || !KNOWN_FORMULAS.includes(name)) {
-    const known = KNOWN_FORMULAS.length > 0 ? oneOf(KNOWN_FORMULAS) : 'none yet; they arrive with poker-maths.ts in release 2';
-    fail(ctx, 'answer.formula', `is not a known formula (got ${quote(name)}). Known formulas: ${known}`);
-  }
 }
 
 function checkGridFindAnswer(ctx: Ctx, parent: Obj): void {
@@ -405,22 +435,30 @@ function questionLocation(index: number, question: Obj): string {
   return `question ${index + 1} of the pool${label}`;
 }
 
-function validateQuestion(errors: ValidationIssue[], question: unknown, index: number): void {
+/** Checks one pool question. Returns the table sizes it can be asked at, or undefined when it is too broken to tell. */
+function validateQuestion(errors: ValidationIssue[], question: unknown, index: number): TableFormat[] | undefined {
   if (!isRecord(question)) {
     errors.push({ path: `question ${index + 1} of the pool`, message: `must be an object (got ${quote(question)})` });
-    return;
+    return undefined;
   }
   const ctx: Ctx = { loc: questionLocation(index, question), errors };
   const kind = get(question, 'kind');
   if (typeof kind !== 'string' || !isOneOf(QUESTION_KINDS, kind)) {
-    return fail(ctx, 'kind', `must be one of ${oneOf(QUESTION_KINDS)} (got ${quote(kind)})`);
+    fail(ctx, 'kind', `must be one of ${oneOf(QUESTION_KINDS)} (got ${quote(kind)})`);
+    return undefined;
   }
   rejectUnknownKeys(ctx, question, QUESTION_FIELDS[kind] ?? []);
   readText(ctx, question, 'ask', MAX_LINE);
   readText(ctx, question, 'why', MAX_LINE);
-  const formats = formatsFor(checkQuestionFormats(ctx, question), tableFormatOf(question));
+  const listed = checkQuestionFormats(ctx, question);
+  const tableFormat = tableFormatOf(question);
+  if (listed && (tableFormat === '6max' || tableFormat === '9max') && !(listed.length === 1 && listed[0] === tableFormat)) {
+    fail(ctx, 'formats', `lists ${listed.join(' and ')} but table.format is "${tableFormat}"; remove one`);
+  }
+  const formats = formatsFor(listed, tableFormat);
   const table = kind === 'table-tap' && Object.hasOwn(question, 'table') ? checkTable(ctx, question, 'table', formats) : undefined;
   checkAnswerPart(ctx, question, kind, formats, table);
+  return formats;
 }
 
 function checkNeeds(ctx: Ctx, lesson: Obj, id: string | undefined): void {
@@ -442,6 +480,17 @@ function checkSteps(ctx: Ctx, lesson: Obj): void {
   steps.forEach((step, i) => validateStep(ctx.errors, step, i));
 }
 
+/** A player at either table size must be able to get `ask` questions. */
+function checkPoolPerSize(ctx: Ctx, askable: readonly (TableFormat[] | undefined)[], ask: number): void {
+  for (const format of ['6max', '9max'] as const) {
+    const count = askable.filter((formats) => formats?.includes(format)).length;
+    if (count < ask) {
+      const size = format === '6max' ? 'six' : 'nine';
+      fail(ctx, 'questions.pool', `has only ${count} questions that can be asked at ${size} seats, but "ask" is ${ask}`);
+    }
+  }
+}
+
 function checkQuestions(ctx: Ctx, lesson: Obj): void {
   const questions = readObject(ctx, lesson, 'questions');
   if (!questions) return;
@@ -452,7 +501,8 @@ function checkQuestions(ctx: Ctx, lesson: Obj): void {
   if (ask !== undefined && pool.length < ask) {
     fail(ctx, 'questions.pool', `has ${pool.length} questions but "ask" is ${ask}; the pool must hold at least as many as are asked`);
   }
-  pool.forEach((question, i) => validateQuestion(ctx.errors, question, i));
+  const askable = pool.map((question, i) => validateQuestion(ctx.errors, question, i));
+  if (ask !== undefined) checkPoolPerSize(ctx, askable, ask);
 }
 
 /** Checks one parsed lesson file. */
@@ -498,6 +548,7 @@ export function validateBasicsIndex(data: unknown): ValidationResult {
   const screens = readObject(ctx, data, 'screens');
   for (const key of screens ? Object.keys(screens) : []) {
     readId(ctx, key, `screens "${key}" (the screen name)`);
+    if (!SCREEN_KEYS.includes(key)) fail(ctx, `screens "${key}"`, `is not a screen the app knows: ${oneOf(SCREEN_KEYS)}`);
     checkIdList(ctx, get(screens ?? {}, key), `screens.${key}`);
   }
   return { valid: errors.length === 0, errors };
