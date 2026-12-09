@@ -7,14 +7,15 @@ import { ENGINE_REPO_URL, forkCommitUrl, solvedProvenance } from '../components/
 import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
+import { takeRequestedSection } from '../shell/pending-section';
 import { routeHref } from '../shell/routes';
 
 const TRUST_CHECKS = [
   'No seat can gain more than a small amount by changing its play. This is measured inside the model.',
   'Repeated runs, and runs with different numbers of rounds, give the same answer.',
-  'When the game is cut down to two players, the result matches a known two-player answer.',
+  'When the game is cut down to two players, the result is compared with a known two-player answer. Our two-player engine matches it in 18 of 19 tests; the one miss is a rule difference.',
   'Postflop values are spot-checked against real postflop solves.',
-  'Each seat’s opening percentage is compared with commonly published ballpark figures. This is a warning light only: if a number looks far off, we investigate. We never adjust charts to hit a target.',
+  'Each seat’s opening percentage is to be compared with commonly published figures. This has not been done for the six-player charts, because we found no verified free source. It is a warning light only: we never adjust charts to hit a target.',
 ] as const;
 
 const SECTIONS = [
@@ -82,6 +83,16 @@ function goToSection(id: SectionId) {
   heading.focus({ preventScroll: true });
 }
 
+/** Opens at the section a link asked for (see pending-section), after the page has laid out. */
+function useOpenAtRequestedSection() {
+  useEffect(() => {
+    const id = takeRequestedSection();
+    if (!id || !SECTIONS.some((section) => section.id === id)) return;
+    // No cancel on cleanup: strict mode runs this twice and the request is already taken.
+    requestAnimationFrame(() => goToSection(id as SectionId));
+  }, []);
+}
+
 function ContentsRail() {
   const current = useSectionInView();
   return (
@@ -137,6 +148,7 @@ export function AboutScreen() {
   const datasets = [useOpeningDataset('6max'), useOpeningDataset('9max')];
   const hasPlaceholders = datasets.some((dataset) => dataset !== null && solvedProvenance(dataset) === null);
   const forkCommit = datasets.map((dataset) => dataset && solvedProvenance(dataset)?.forkCommit).find(Boolean);
+  useOpenAtRequestedSection();
 
   return (
     <main className="page pb-12 pt-8 sm:pt-14">
@@ -187,7 +199,10 @@ export function AboutScreen() {
           </Section>
 
           <Section id="about-trust">
-            <p>A chart is published only when it passes these checks:</p>
+            <p>
+              Each chart goes through these checks before it is published. Where a check was not
+              done or did not pass, About these charts says so.
+            </p>
             <ol className="space-y-3">
               {TRUST_CHECKS.map((check, idx) => (
                 <li key={check} className="grid grid-cols-[2.25rem_1fr] gap-2">
@@ -233,19 +248,21 @@ export function AboutScreen() {
             <p>
               {PRODUCT_NAME} is free and licensed under AGPL-3.0. Its postflop solving is built on{' '}
               <strong className="font-semibold text-[var(--ink-primary)]">postflop-solver</strong> by
-              Wataru Inariba. The opening charts are computed with{' '}
-              <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
-              Nordbye. Both are also AGPL.
+              Wataru Inariba.
             </p>
-            {forkCommit && (
-              <p>
-                The six-player charts were solved with{' '}
-                <ExternalLink href={forkCommitUrl(forkCommit)}>
-                  our public fork of cfr-poker-lab at commit {forkCommit}
-                </ExternalLink>
-                .{hasPlaceholders && ' The nine-player charts will be solved the same way.'}
-              </p>
-            )}
+            <p>
+              The {forkCommit ? 'six-player ' : ''}opening charts {forkCommit ? 'were' : 'are'} computed
+              with <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
+              Nordbye
+              {forkCommit && (
+                <>
+                  , using{' '}
+                  <ExternalLink href={forkCommitUrl(forkCommit)}>our public fork at commit {forkCommit}</ExternalLink>
+                </>
+              )}
+              .{forkCommit && hasPlaceholders && ' The nine-player charts will be computed the same way.'} Both
+              projects are also AGPL.
+            </p>
             <p>
               The code is on <ExternalLink href={SOURCE_URL}>GitHub</ExternalLink>. To report a
               mistake or suggest a change, use the{' '}

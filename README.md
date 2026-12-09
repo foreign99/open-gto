@@ -23,11 +23,11 @@ Included: 100 big blind cash opening charts for six-player tables (UTG, HJ, CO, 
 
 The release waits for solved charts at both table sizes. The six-player charts are solved and carry a "close" mark on hands where raising and folding are worth almost the same. The nine-player placeholder file holds one raise size only.
 
-Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters and no "EV loss" figures (the data holds frequencies, not values).
+Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters.
 
 ## Where the charts come from
 
-The opening charts are computed on the owner's own computer with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
+The opening charts are computed on the owner's computer, with calibration rounds also on GitHub-hosted machines, with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
 
 - **Six-player charts: solved.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
 - **Nine-player charts: placeholders** until their solve is done.

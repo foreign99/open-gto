@@ -4,7 +4,7 @@
 
 ## Decision
 
-- The opening ranges are computed with an open-source engine on the owner's own computer. No vendors, and no bought or copied charts.
+- The opening ranges are computed with an open-source engine on the owner's computer, and in calibration rounds on GitHub-hosted machines. No vendors, and no bought or copied charts.
 - Engine: [`mortennordbye/cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) (AGPL-3.0), commit `9477fde18f95bda2115c33ac51a279de1a2a2e7f`, its `engines/sixmax-preflop`. It is run as it is first, and ported to Rust only if that turns out to be needed.
 - Format for the first release, fixed: **6-max, 100 big blind cash, opening the pot when everyone before has folded.** Five seats (UTG, HJ, CO, BTN, SB). The big blind has no opening chart.
 - Raise sizes: 2, 2.5 and 3 big blinds for UTG to BTN (default 2.5). The small blind raises half a big blind more (2.5, 3, 3.5). The small blind raises or folds; limping is switched off.
@@ -62,7 +62,7 @@ The schema version stays 3. The new fields are optional, so older data files loa
 
 ## What remains
 
-The steps, the checks and the order are in [`docs/plans/v1-beginner-release-plan.md`](./plans/v1-beginner-release-plan.md): finish rake support, run the calibration, run the publishing checks, bring the solver and the charts into this repository, and have the owner review every chart before it is marked as real.
+The steps, the checks and the order are in [`docs/plans/v1-beginner-release-plan.md`](./plans/v1-beginner-release-plan.md): finish rake support, run the calibration, run the publishing checks, solve the nine-player charts the same way as the six-player ones, and have the owner review every chart before it is marked as real.
 
 ## Rake profile used for the charts
 

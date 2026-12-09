@@ -51,7 +51,7 @@ export function StatusChip() {
         <div id={noteId} className="shell-popover">
           <p className="mb-1.5 font-semibold text-[var(--warn-ink)]">Placeholder charts</p>
           <p>
-            The {tableSizeWord(dataset.format)} charts are still being solved, so these are rough
+            The {tableSizeWord(dataset.format)} charts are not solved yet, so these are rough
             stand-ins and not real strategy. Do not study from them. They switch to solver output
             when it is ready.
           </p>
