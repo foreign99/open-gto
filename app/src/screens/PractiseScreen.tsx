@@ -18,7 +18,6 @@ import {
   sessionStatus,
   summarise,
   type DrillChart,
-  type Grade,
   type OpenAnswer,
   type ReviewTarget,
   type Session,
@@ -27,7 +26,7 @@ import { canDrillOn, findOpenChart } from '../lib/charts';
 import { DRILL_DEPENDS, rememberReturn, type EntryTarget } from '../lib/basics-entry';
 import { ladderIds } from '../lib/basics';
 import { loadBasicsProgress, updateBasicsProgress, withOfferDismissed } from '../lib/basics-progress';
-import { canShowStruggleOffer, missesInWindow } from '../lib/basics-offer';
+import { canShowStruggleOffer, firstAttemptGrades, missesInWindow } from '../lib/basics-offer';
 import {
   clearDrillPause,
   loadDrillPause,
@@ -76,10 +75,6 @@ function withUsableSize(setup: Setup, charts: readonly DrillChart[]): Setup {
 
 function toTargets(hands: readonly ReviewTarget[], format: TableFormat): ReviewTarget[] {
   return hands.map((hand) => ({ seat: hand.seat, format: hand.format ?? format, openSizeBb: hand.openSizeBb, hand: hand.hand }));
-}
-
-function firstAttemptGrades(session: Session): Grade[] {
-  return session.attempts.filter((attempt) => attempt.attemptNo === 1).map((attempt) => attempt.grade);
 }
 
 /** What the lesson's back link says: "your drill, hand 7 of 20" is the hand the player returns to. */
@@ -198,7 +193,7 @@ export function PractiseScreen() {
 
   // At most once per drill session: showing it uses it up, whether or not it is taken.
   const considerOffer = (next: Session) => {
-    const firstAttempts = firstAttemptGrades(next);
+    const firstAttempts = firstAttemptGrades(next.attempts);
     const ready = canShowStruggleOffer({
       progress: loadBasicsProgress(),
       ladder: ladderIds(),
