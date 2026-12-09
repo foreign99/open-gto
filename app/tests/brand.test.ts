@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL, STORAGE_PREFIX } from '../src/lib/brand';
 import { BASICS_STORAGE_KEY, RETURN_STORAGE_KEY } from '../src/lib/basics-progress';
+import { DRILL_PAUSE_KEY } from '../src/lib/drill-pause';
 import { LEARN_PREFS_KEY } from '../src/lib/learn-prefs';
 import { PROGRESS_STORAGE_KEY, SETUP_STORAGE_KEY } from '../src/lib/progress';
 import { KEYS } from '../src/lib/storage';
@@ -31,9 +32,11 @@ describe('browser storage keys', () => {
       SETUP_STORAGE_KEY,
       BASICS_STORAGE_KEY,
       RETURN_STORAGE_KEY,
+      DRILL_PAUSE_KEY,
     ];
     expect(all.sort()).toEqual([
       'opengto.basics.v1',
+      'opengto.drillPause.v1',
       'opengto.drillSetup.v1',
       'opengto.format.v1',
       'opengto.gameType.v1',
