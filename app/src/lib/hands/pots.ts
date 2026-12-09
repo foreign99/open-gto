@@ -70,10 +70,13 @@ function bestSeats(seats: readonly number[], known: Readonly<Record<number, Hole
   return scored.filter((s) => s.score === top).map((s) => s.seat);
 }
 
-function derivedWinners(pot: Pot, state: HandState, known: Readonly<Record<number, HoleCards>>): number[] | null {
+/** A mucked hand is dead: it cannot win a pot it is eligible for, unless nobody else is. */
+function derivedWinners(pot: Pot, state: HandState, known: Readonly<Record<number, HoleCards>>, mucked: readonly number[]): number[] | null {
   if (pot.eligible.length === 1) return [...pot.eligible];
-  if (state.board.length < 5) return null;
-  return bestSeats(pot.eligible, known, state.board);
+  const contenders = pot.eligible.filter((seat) => !mucked.includes(seat));
+  if (contenders.length === 1) return contenders;
+  if (contenders.length === 0 || state.board.length < 5) return null;
+  return bestSeats(contenders, known, state.board);
 }
 
 /** Splits `amount` among `winners`; odd hundredths go one each to the winners nearest after the button. */
@@ -87,15 +90,21 @@ function split(amount: Hundredths, winners: readonly number[], state: HandState)
 
 /**
  * Awards the pots and works out each player's result. `known` holds every seat's known hole
- * cards, including shown cards. `stored` holds the record's stored winners. Returns null while
+ * cards, including shown cards. `stored` holds the record's stored winners. `mucked` lists the
+ * seats that mucked at the showdown, which cannot win a contested pot. Returns null while
  * the hand has not reached the end of betting: an uncontested win, a showdown, or an
  * all-in run-out (where the board may be left incomplete).
  */
-export function settle(state: HandState, known: Readonly<Record<number, HoleCards>>, stored: readonly PotWinners[]): Settlement | null {
+export function settle(
+  state: HandState,
+  known: Readonly<Record<number, HoleCards>>,
+  stored: readonly PotWinners[],
+  mucked: readonly number[] = [],
+): Settlement | null {
   const finished = state.phase === 'ended' || state.phase === 'showdown' || (state.phase === 'board' && state.runout);
   if (!finished) return null;
   const pots: PotOutcome[] = buildPots(state).map((pot, index) => {
-    const derived = derivedWinners(pot, state, known);
+    const derived = derivedWinners(pot, state, known, mucked);
     const entry = stored.find((winners) => winners.pot === index);
     const storedSeats = entry && entry.seats.every((seat) => pot.eligible.includes(seat)) ? [...entry.seats] : null;
     return { ...pot, derived, stored: storedSeats, winners: derived ?? storedSeats };

@@ -205,6 +205,41 @@ describe('showdown and results', () => {
     expect(results?.players.reduce((sum, p) => sum + p.net, 0)).toBe(0);
   });
 
+  it('gives the odd hundredth by seat order from the button, not by seat number', () => {
+    // Button on seat 3, so seat 1 is first after it and gets the odd hundredth over seat 2.
+    const hand = makeHand({
+      seats: [1, 2, 3],
+      button: 3,
+      smallBlind: 0.01,
+      bigBlind: 0.02,
+      ante: { type: 'every', amount: 0.01 },
+      script: '3:f 1:c 2:x Qs 7d 2c 1:x 2:x 5h 1:x 2:x 3d 1:x 2:x',
+      seatCards: { 1: 'AhKd', 2: 'AcKs' },
+    });
+    expect(validateHand(hand).ok).toBe(true);
+    const results = computeResults(hand);
+    expect(results?.pots[0].amount).toBe(7);
+    expect(results?.players.find((p) => p.seat === 1)?.won).toBe(4);
+    expect(results?.players.find((p) => p.seat === 2)?.won).toBe(3);
+  });
+
+  // A mucked hand is dead: it cannot win, even when the record knows it was the best.
+  it('does not award a pot to a seat that mucked', () => {
+    const hand = makeHand({
+      script: '1:f 2:f 3:f 4:r2.5 5:f 6:c Qs 7d 2c 6:x 4:b1.8 6:c 5h 6:x 4:x 2d 6:b6.8 4:c',
+      heroSeat: 4,
+      heroCards: 'AhKd',
+      shown: [
+        { seat: 6, cards: '9c8c' },
+        { seat: 4, cards: null, mucked: true },
+      ],
+    });
+    expect(validateHand(hand).ok).toBe(true);
+    const results = computeResults(hand);
+    expect(results?.pots[0].winners).toEqual([6]);
+    expect(results?.players.find((p) => p.seat === 4)?.net).toBe(-h(11.1));
+  });
+
   it('needs the winners of a showdown with unknown cards, and reports it as not resolved', () => {
     const open = { ...handA(), showdown: { shown: [], winners: [] } };
     expect(computeResults(open)?.resolved).toBe(false);

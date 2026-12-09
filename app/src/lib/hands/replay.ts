@@ -194,6 +194,11 @@ export function knownHoleCards(hand: Pick<Hand, 'seats' | 'showdown'>): Record<n
   return known;
 }
 
+/** Seats that mucked at the showdown. */
+export function muckedSeats(hand: Pick<Hand, 'showdown'>): number[] {
+  return hand.showdown.shown.filter((shown) => shown.mucked).map((shown) => shown.seat);
+}
+
 /** A sentence naming the first card that appears twice in the record, or null. */
 export function findRepeatedCard(hand: Hand): string | null {
   const seen = new Set<string>();
@@ -264,7 +269,7 @@ export function validateHand(hand: Hand): ValidationResult {
   const replay = replayHand(hand);
   if (replay.error) return { ok: false, reason: replay.error.reason, index: replay.error.index };
   const state = replay.states[replay.states.length - 1];
-  const settlement = settle(state, knownHoleCards(hand), hand.showdown.winners);
+  const settlement = settle(state, knownHoleCards(hand), hand.showdown.winners, muckedSeats(hand));
   const problem = checkEnd(hand, state) ?? checkShowdown(hand, state, settlement);
   if (problem) return { ok: false, reason: problem, index: replay.steps.length };
   return { ok: true, state, replay, settlement };
@@ -279,5 +284,5 @@ export function computeResults(hand: Hand): Settlement | null {
   const replay = replayHand(hand);
   if (replay.error) return null;
   const state = replay.states[replay.states.length - 1];
-  return settle(state, knownHoleCards(hand), hand.showdown.winners);
+  return settle(state, knownHoleCards(hand), hand.showdown.winners, muckedSeats(hand));
 }

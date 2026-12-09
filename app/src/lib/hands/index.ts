@@ -29,6 +29,7 @@ export {
   computeResults,
   editStep,
   knownHoleCards,
+  muckedSeats,
   removeLastSteps,
   replayHand,
   stateAfter,
