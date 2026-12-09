@@ -82,3 +82,39 @@ test('the chart lesson never teaches from a nine-player placeholder chart', asyn
   await expect(page.getByRole('heading', { level: 2, name: /Part red/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Skip this step' })).toBeVisible();
 });
+
+// With Math.random fixed at 0 the chart lesson draws, in order: find a suited hand, find an
+// offsuit hand, then the two raise-or-fold questions, which need the nine-player chart.
+test('a lesson run with questions skipped for a chart that is not ready is read, not passed', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('opengto.format.v1', '9max');
+    Math.random = () => 0;
+  });
+  await page.goto('/#/basics/chart');
+  await page.getByRole('button', { name: 'I know this: take the questions' }).click();
+  const finds: Array<[RegExp, string]> = [
+    [/pair on the grid/, '77'],
+    [/suited hand on the grid/, 'AKs'],
+    [/offsuit hand on the grid/, 'T9o'],
+  ];
+  let skipped = 0;
+  for (let guard = 0; guard < 8 && (await page.locator('h2.lesson-question').count()) > 0; guard += 1) {
+    const ask = (await page.locator('h2.lesson-question').textContent()) ?? '';
+    const find = finds.find(([pattern]) => pattern.test(ask));
+    if (!find) {
+      await page.getByRole('button', { name: 'Skip this question' }).click();
+      skipped += 1;
+      continue;
+    }
+    await page.locator(`.hand-grid [data-hand="${find[1]}"]`).click();
+    await page.getByRole('button', { name: /^(Next question|Finish)$/ }).click();
+  }
+  expect(skipped).toBeGreaterThan(0);
+  await expect(page.getByRole('heading', { level: 2, name: 'Lesson done' })).toBeVisible();
+  await expect(page.getByText('You answered every question right.')).toHaveCount(0);
+  await expect(
+    page.getByText('You skipped questions whose charts are not ready yet, so this lesson is read but not passed.'),
+  ).toBeVisible();
+  const passed = await page.evaluate(() => JSON.parse(localStorage.getItem('opengto.basics.v1') ?? '{}').passed ?? {});
+  expect(passed).toEqual({});
+});
