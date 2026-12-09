@@ -1,5 +1,6 @@
 import {
   ALL_CANONICAL_HANDS,
+  getComboCount,
   getSeatsForFormat,
   OPEN_SIZES_BB,
   OPENING_SEATS_6MAX,
@@ -76,6 +77,26 @@ function validateHand(
       path,
       message: `Hand "${handKey}" frequencies sum to ${total.toFixed(2)}% (must equal 100%)`,
     });
+  }
+  validateHandValue(handKey, entry, path, errors);
+}
+
+/** `evGapBb` is a finite number or null, `close` is a boolean, and a close hand has a gap. */
+function validateHandValue(
+  handKey: string,
+  entry: Record<string, unknown>,
+  path: string,
+  errors: ValidationIssue[],
+): void {
+  const { evGapBb, close } = entry;
+  if (evGapBb !== undefined && evGapBb !== null && !Number.isFinite(evGapBb)) {
+    errors.push({ path: `${path}.evGapBb`, message: `Hand "${handKey}" evGapBb must be a finite number or null` });
+  }
+  if (close !== undefined && typeof close !== 'boolean') {
+    errors.push({ path: `${path}.close`, message: `Hand "${handKey}" close must be true or false` });
+  }
+  if (close === true && (evGapBb === undefined || evGapBb === null)) {
+    errors.push({ path, message: `Hand "${handKey}" is marked close but has no evGapBb` });
   }
 }
 
@@ -214,6 +235,8 @@ function validateChart(
     }
   }
 
+  validateChartNotes(chart, chartPath, errors);
+
   for (const canonical of ALL_CANONICAL_HANDS) {
     if (!(canonical in chart.hands)) {
       errors.push({
@@ -229,6 +252,52 @@ function validateChart(
       errors,
       chart.situation,
     );
+  }
+  validateCloseMark(chart, chartPath, errors);
+}
+
+function validateChartNotes(chart: PreflopChart, chartPath: string, errors: ValidationIssue[]): void {
+  for (const key of ['limitsNote', 'namedNote'] as const) {
+    const note = chart[key];
+    if (note !== undefined && (typeof note !== 'string' || note.trim().length === 0)) {
+      errors.push({ path: `${chartPath}.${key}`, message: `${key} must be a non-empty string when present` });
+    }
+  }
+}
+
+/** True when the hand's own `close` flag matches its gap and the threshold. */
+function matchesThreshold(hand: HandFrequencies, thresholdBb: number): boolean {
+  if (hand.evGapBb === null || hand.evGapBb === undefined) return hand.close === false;
+  return hand.close === Math.abs(hand.evGapBb) < thresholdBb;
+}
+
+/**
+ * A chart that records a close mark must agree with its hands: every hand has `close`, each
+ * flag follows the threshold, and the counts match. A chart without the record is left alone.
+ */
+function validateCloseMark(chart: PreflopChart, chartPath: string, errors: ValidationIssue[]): void {
+  const mark = chart.provenance?.closeMark;
+  if (mark === undefined) return;
+  const path = `${chartPath}.provenance.closeMark`;
+  if (!isRecord(mark) || typeof mark.thresholdBb !== 'number' || !(mark.thresholdBb > 0)) {
+    errors.push({ path, message: 'closeMark needs a thresholdBb above 0' });
+    return;
+  }
+  const hands = Object.entries(chart.hands).filter(([key]) => CANONICAL_HAND_SET.has(key));
+  const off = hands.filter(([, hand]) => !matchesThreshold(hand, mark.thresholdBb));
+  if (off.length > 0) {
+    errors.push({
+      path,
+      message: `close flag does not follow the ${mark.thresholdBb} bb threshold for ${off.map(([key]) => key).join(', ')}`,
+    });
+  }
+  const closeHands = hands.filter(([, hand]) => hand.close === true).map(([key]) => key);
+  const combos = closeHands.reduce((sum, key) => sum + getComboCount(key), 0);
+  if (mark.closeHandClasses !== closeHands.length || mark.closeCombos !== combos) {
+    errors.push({
+      path,
+      message: `closeMark counts (${mark.closeHandClasses} classes, ${mark.closeCombos} combos) differ from the hands (${closeHands.length}, ${combos})`,
+    });
   }
 }
 
