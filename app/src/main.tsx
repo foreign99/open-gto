@@ -7,9 +7,19 @@ const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Missing #root mount element');
 }
+const root = rootElement;
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function start(): Promise<void> {
+  // Development only: the browser tests can swap in fixture lessons. Removed from production builds.
+  if (import.meta.env.DEV) {
+    const { installDevFixtures } = await import('./dev/fixtures');
+    installDevFixtures();
+  }
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void start();

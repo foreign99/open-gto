@@ -1,0 +1,78 @@
+{
+  "id": "text-choice-lesson",
+  "title": "Text and choice lesson",
+  "idea": "A lesson made only of text and choice steps, for the tests.",
+  "minutes": 3,
+  "truth": "rules",
+  "needs": [],
+  "steps": [
+    {
+      "kind": "text",
+      "heading": "The first idea",
+      "text": "This step only has text. Read it, then press Continue."
+    },
+    {
+      "kind": "choice",
+      "heading": "Pick the cutoff",
+      "text": "The cutoff sits one seat before the button.",
+      "ask": "Which seat is one before the button?",
+      "options": ["Hijack", "Cutoff", "Small blind"],
+      "answer": { "key": 1 },
+      "onRight": "Right. The cutoff is one seat before the button."
+    },
+    {
+      "kind": "text",
+      "heading": "The second idea",
+      "text": "Another step with only text."
+    },
+    {
+      "kind": "choice",
+      "heading": "Count the seats",
+      "text": "Count the seats that still act after you.",
+      "ask": "You are in the cutoff. How many players are still to act?",
+      "options": ["2", "3", "4"],
+      "answer": { "rule": "playersToAct", "seat": "CO" },
+      "onRight": "Three: the button and both blinds."
+    }
+  ],
+  "questions": {
+    "ask": 4,
+    "pool": [
+      {
+        "kind": "choice",
+        "ask": "Which seat acts first before the flop?",
+        "options": ["Under the gun", "Button", "Big blind"],
+        "answer": { "key": 0 },
+        "why": "Under the gun acts first before the flop."
+      },
+      {
+        "kind": "choice",
+        "ask": "Which seat acts last before the flop?",
+        "options": ["Button", "Big blind", "Cutoff"],
+        "answer": { "key": 1 },
+        "why": "The big blind acts last before the flop."
+      },
+      {
+        "kind": "choice",
+        "ask": "Which seat acts last after the flop?",
+        "options": ["Button", "Small blind", "Cutoff"],
+        "answer": { "key": 0 },
+        "why": "The button acts last after the flop."
+      },
+      {
+        "kind": "choice",
+        "ask": "Which seat acts first after the flop?",
+        "options": ["Under the gun", "Small blind", "Button"],
+        "answer": { "key": 1 },
+        "why": "The small blind acts first after the flop."
+      },
+      {
+        "kind": "choice",
+        "ask": "The cutoff is one seat before which seat?",
+        "options": ["Hijack", "Button", "Big blind"],
+        "answer": { "key": 1 },
+        "why": "The cutoff is one seat before the button."
+      }
+    ]
+  }
+}
