@@ -441,6 +441,12 @@ describe('illegal hands are rejected with a reason', () => {
     expect(parseHand(setAt(cut, ['status'], 'ends-early')).ok).toBe(true);
   });
 
+  it('rejects a complete hand whose betting closed but whose board is not dealt', () => {
+    const preflopOnly = setAt(setAt(handA(), ['showdown'], { shown: [], winners: [] }), ['streets'], [streetsOf(handA())[0]]);
+    failedWith(parseHand(preflopOnly), 'illegal', 'The hand is marked complete but the board is not dealt');
+    expect(parseHand(setAt(preflopOnly, ['status'], 'ends-early')).ok).toBe(true);
+  });
+
   it('rejects a complete showdown with no winner, and winners that do not match the cards', () => {
     failedWith(parseHand(setAt(handA(), ['showdown', 'winners'], [])), 'illegal', 'The hand is marked complete but a pot has no winner');
     failedWith(parseHand(setAt(handA(), ['showdown', 'winners'], [{ pot: 0, seats: [1] }])), 'illegal', 'A winner of pot 0 is not in that pot');
