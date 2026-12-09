@@ -1,0 +1,51 @@
+{
+  "format": "gto-libre-hand",
+  "schemaVersion": 1,
+  "minReaderVersion": 1,
+  "id": "0b8f2a64-4c1e-4f7a-9d55-2f0c3e1a7b90",
+  "rev": 4,
+  "createdAt": "2026-12-09T21:14:03.120Z",
+  "updatedAt": "2026-12-09T21:15:10.480Z",
+  "status": "complete",
+  "kind": "played",
+  "playedOn": "2026-12-09",
+  "title": "",
+  "game": {
+    "variant": "nlhe",
+    "tableSize": 6,
+    "unit": "bb",
+    "smallBlind": 0.5,
+    "bigBlind": 1,
+    "ante": { "type": "none", "amount": 0 },
+    "straddle": null,
+    "stakesLabel": "1/2 live"
+  },
+  "button": 4,
+  "seats": [
+    { "seat": 1, "stack": 100 },
+    { "seat": 2, "stack": 100 },
+    { "seat": 3, "stack": 100 },
+    { "seat": 4, "stack": 100, "hero": true, "cards": ["Ah", "Kd"] },
+    { "seat": 5, "stack": 100 },
+    { "seat": 6, "stack": 100, "name": "", "cards": null }
+  ],
+  "streets": [
+    { "street": "preflop", "actions": [
+      { "seat": 1, "act": "fold" }, { "seat": 2, "act": "fold" }, { "seat": 3, "act": "fold" },
+      { "seat": 4, "act": "raise", "to": 2.5 }, { "seat": 5, "act": "fold" }, { "seat": 6, "act": "call" } ] },
+    { "street": "flop", "cards": ["Qs", "7d", "2c"], "actions": [
+      { "seat": 6, "act": "check" }, { "seat": 4, "act": "bet", "to": 1.8 }, { "seat": 6, "act": "call" } ] },
+    { "street": "turn", "cards": ["5h"], "actions": [
+      { "seat": 6, "act": "check" }, { "seat": 4, "act": "check" } ] },
+    { "street": "river", "cards": ["2d"], "actions": [
+      { "seat": 6, "act": "bet", "to": 6.8 }, { "seat": 4, "act": "call" } ] }
+  ],
+  "showdown": {
+    "shown": [ { "seat": 6, "cards": null, "mucked": false } ],
+    "winners": [ { "pot": 0, "seats": [6] } ]
+  },
+  "notes": "Big blind led the river for three quarters of the pot.",
+  "actionNotes": [ { "street": "river", "index": 0, "text": "Should I have folded?" } ],
+  "tags": ["bluff catch"],
+  "links": { "lessons": [], "spots": [] }
+}
