@@ -1,7 +1,9 @@
 import type { HandFrequencies } from '@schema/preflop.types';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
+import { closeDecisionText, isCloseHand } from '../lib/close-mark';
 import { cellPercent, exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
 import { formatPercent, handName } from '../lib/preflop';
+import { CloseMark } from './grid/CloseMark';
 import { HandGrid, type HandGridCell } from './grid/HandGrid';
 
 const NO_FREQUENCY: HandFrequencies = { raise: 0, call: 0, fold: 100 };
@@ -21,12 +23,18 @@ interface PreflopMatrixProps {
   selectsOnFocus?: boolean;
   /** True when the chart is only shown: its cells are named pictures, not buttons. */
   readOnly?: boolean;
+  /**
+   * When set, hands marked close get the mark and say so in their name. The number is the
+   * threshold in big blinds that the chart was marked with. The page must also show the legend.
+   */
+  closeThresholdBb?: number;
 }
 
-function cellName(hand: string, raisePct: number, showExact: boolean): string {
+function cellName(hand: string, raisePct: number, showExact: boolean, closeText: string | null): string {
   const state = OPEN_STATE_LABEL[classifyOpen(raisePct)].toLowerCase();
   const base = `${handName(hand)}, ${state}`;
-  return showExact ? `${base}, raise ${formatPercent(raisePct)}` : base;
+  const named = showExact ? `${base}, raise ${formatPercent(raisePct)}` : base;
+  return closeText ? `${named}, ${closeText.toLowerCase()}` : named;
 }
 
 /** The opening chart for one seat and raise size, on the shared 13 by 13 grid. */
@@ -39,20 +47,29 @@ export function PreflopMatrix({
   label = 'Starting hands, 13 by 13',
   selectsOnFocus = false,
   readOnly = false,
+  closeThresholdBb,
 }: PreflopMatrixProps) {
   const cellFor = (hand: string): HandGridCell => {
-    const raisePct = raiseFrequency(hands[hand] ?? NO_FREQUENCY);
-    const label = cellName(hand, raisePct, showExact);
-    if (!showExact) return { label, ...openStateStyle(classifyOpen(raisePct), raisePct), isStatic: readOnly };
+    const frequencies = hands[hand] ?? NO_FREQUENCY;
+    const raisePct = raiseFrequency(frequencies);
+    const isClose = closeThresholdBb !== undefined && isCloseHand(frequencies);
+    const closeMark = isClose ? <CloseMark /> : null;
+    const label = cellName(hand, raisePct, showExact, isClose ? closeDecisionText(closeThresholdBb) : null);
+    if (!showExact) {
+      return { label, ...openStateStyle(classifyOpen(raisePct), raisePct), marks: closeMark, isStatic: readOnly };
+    }
     const look = exactFillStyle(raisePct);
     return {
       label,
       style: look.style,
       className: `${look.className} hand-grid-cell-exact`,
       marks: (
-        <span className="hand-grid-pct" aria-hidden="true">
-          {cellPercent(raisePct)}
-        </span>
+        <>
+          <span className="hand-grid-pct" aria-hidden="true">
+            {cellPercent(raisePct)}
+          </span>
+          {closeMark}
+        </>
       ),
       isStatic: readOnly,
     };

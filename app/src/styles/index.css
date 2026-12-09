@@ -100,6 +100,12 @@
   --open-fold-ink: #B4AD9F;
   --open-fold-edge: #6F6758;
 
+  /* The close-decision mark on an opening chart cell: a white diamond with a dark ring. White
+     reaches 3:1 against the red part and the dark part of a cell, and the ring keeps it
+     apart from either. Contrast-tested in tests/contrast.test.ts. */
+  --close-mark: #FFFFFF;
+  --close-mark-edge: #0E0E0D;
+
   /* The poker table. Green is used for the felt and nowhere else in the opening charts. The
      felt is lit from above: --felt-hi in the middle to --felt-lo at the rail. */
   --felt-surface: #1F4D3F;
@@ -299,6 +305,12 @@
     border-radius: 9999px;
     background: var(--warn-ink);
     box-shadow: 0 0 0 3px rgb(242 198 109 / 0.16);
+  }
+
+  /* The quiet dot of a note about a chart, in place of the amber warning. */
+  .notice-dot-info {
+    background: var(--ink-faint);
+    box-shadow: 0 0 0 3px rgb(156 149 135 / 0.16);
   }
 }
 

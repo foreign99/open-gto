@@ -1,9 +1,10 @@
-import type { HandFrequencies } from '@schema/preflop.types';
+import { CLOSE_MARK_THRESHOLD_BB, type HandFrequencies } from '@schema/preflop.types';
 import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { DrillCard } from '../../lib/drill';
+import { hasCloseHands } from '../../lib/close-mark';
 import { seatPhrase } from '../../lib/preflop';
-import { ChartLegend } from '../learn/ChartLegend';
+import { ChartLegend, CloseLegend } from '../learn/ChartLegend';
 import { PreflopMatrix } from '../PreflopMatrix';
 import { raiseSizeText } from './seat-info';
 import '../../styles/learn.css';
@@ -21,6 +22,7 @@ interface ChartDialogProps {
  */
 export function ChartDialog({ card, hands, isOpen, onClose }: ChartDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const withMarks = hasCloseHands(hands);
 
   useEffect(() => {
     const element = dialog.current;
@@ -59,6 +61,7 @@ export function ChartDialog({ card, hands, isOpen, onClose }: ChartDialogProps) 
             </button>
           </div>
           <ChartLegend showExact={false} />
+          {withMarks && <CloseLegend thresholdBb={CLOSE_MARK_THRESHOLD_BB} />}
           <PreflopMatrix
             hands={hands}
             showExact={false}
@@ -66,6 +69,7 @@ export function ChartDialog({ card, hands, isOpen, onClose }: ChartDialogProps) 
             opensDialog={false}
             onSelectHand={() => {}}
             readOnly
+            closeThresholdBb={withMarks ? CLOSE_MARK_THRESHOLD_BB : undefined}
             label={`Opening chart for ${seatPhrase(card.seat)}`}
           />
         </div>
