@@ -1,30 +1,29 @@
 import { ISSUES_URL, SOURCE_URL } from '../lib/brand';
-import { LINK_CLASS } from './about/AboutSection';
 import { routeHref } from '../shell/routes';
 
-const FOOTER_LINK = `${LINK_CLASS} inline-flex min-h-10 items-center`;
-
-/** Page footer: licence, source, feedback, where the answers come from, and the study-only line. */
+/**
+ * Page footer: one quiet line. The study-only note on the left; About, feedback and the source
+ * link on the right. The source link stays on every page because the app is AGPL-3.0.
+ */
 export function Footer() {
   return (
-    <footer className="mt-8 w-full border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-      <div className="page flex flex-col gap-3 py-5 text-sm text-[var(--ink-muted)]">
+    <footer className="shell-foot mt-10 w-full border-t border-[var(--border-hairline)]">
+      <div className="page flex flex-col gap-2 py-5 text-[0.8125rem] text-[var(--ink-faint)] sm:flex-row sm:items-center sm:justify-between">
         <p>Study tool only. Do not use it during live or online play.</p>
-        <ul className="flex flex-wrap items-center gap-x-5 gap-y-0">
-          <li className="flex min-h-10 items-center">Licensed under AGPL-3.0</li>
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <li>
-            <a href={SOURCE_URL} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
-              Source on GitHub
-            </a>
-          </li>
-          <li>
-            <a href={ISSUES_URL} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
-              Feedback and issues
-            </a>
-          </li>
-          <li>
-            <a href={routeHref('/about')} className={FOOTER_LINK}>
+            <a href={routeHref('/about')} className="focus-ring inline-flex min-h-10 items-center rounded">
               How the answers are computed
+            </a>
+          </li>
+          <li>
+            <a href={ISSUES_URL} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-10 items-center rounded">
+              Feedback
+            </a>
+          </li>
+          <li>
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-10 items-center rounded">
+              Source (AGPL-3.0)
             </a>
           </li>
         </ul>

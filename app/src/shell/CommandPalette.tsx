@@ -1,0 +1,237 @@
+import type { TableFormat } from '@schema/preflop.types';
+import {
+  BookOpen,
+  Compass,
+  Grid3x3,
+  HelpCircle,
+  Home,
+  Info,
+  Search,
+  Target,
+  type LucideIcon,
+} from 'lucide-react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { seatName } from '../components/drill/seat-info';
+import { openingSeats, type AnyOpeningSeat } from '../lib/preflop';
+import { routeHref, type RoutePath } from './routes';
+
+export interface PaletteAction {
+  group: 'Go to' | 'Opening charts' | 'Help';
+  label: string;
+  hint: string;
+  Icon: LucideIcon;
+  run: () => void;
+}
+
+interface CommandPaletteProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onOpenGuide: () => void;
+  /** Opens Learn on one seat's chart. */
+  onOpenChart: (seat: AnyOpeningSeat, format: TableFormat) => void;
+}
+
+const PAGES: ReadonlyArray<readonly [RoutePath, string, string, LucideIcon]> = [
+  ['/', 'Home', 'Page', Home],
+  ['/learn', 'Opening charts', 'Learn', BookOpen],
+  ['/practise', 'Practise: start a drill', 'Practise', Target],
+  ['/explore', 'Explore the flop, turn and river', 'Explore', Compass],
+  ['/about', 'About the solver', 'About', Info],
+];
+
+const FORMAT_WORDS: Record<TableFormat, string> = { '6max': '6 players', '9max': '9 players' };
+
+function buildActions(props: CommandPaletteProps): PaletteAction[] {
+  const go = (path: RoutePath) => () => {
+    window.location.hash = routeHref(path);
+  };
+  const pages = PAGES.map(([path, label, hint, Icon]): PaletteAction => ({
+    group: 'Go to',
+    label,
+    hint,
+    Icon,
+    run: go(path),
+  }));
+  const charts = (['6max', '9max'] as const).flatMap((format) =>
+    openingSeats(format).map(
+      (seat): PaletteAction => ({
+        group: 'Opening charts',
+        label: `${seatName(seat)}, ${FORMAT_WORDS[format]}`,
+        hint: seat,
+        Icon: Grid3x3,
+        run: () => props.onOpenChart(seat, format),
+      }),
+    ),
+  );
+  const help: PaletteAction = {
+    group: 'Help',
+    label: 'Quick guide: how to read a chart and how answers are graded',
+    hint: 'Guide',
+    Icon: HelpCircle,
+    run: props.onOpenGuide,
+  };
+  return [...pages, ...charts, help];
+}
+
+/** Every word of the query appears in the label, the hint or the group. */
+export function matchesQuery(action: Pick<PaletteAction, 'group' | 'label' | 'hint'>, query: string): boolean {
+  const text = `${action.label} ${action.hint} ${action.group}`.toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => text.includes(word));
+}
+
+/**
+ * The search palette (Ctrl K or Cmd K): jump to a page, a seat's chart or the guide. A modal
+ * dialog holding one combobox; arrow keys move through the list, Enter opens, Escape closes
+ * and focus goes back to where it was.
+ */
+export function CommandPalette(props: CommandPaletteProps) {
+  const { isOpen, onClose } = props;
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const shown = buildActions(props).filter((action) => matchesQuery(action, query));
+  const activeIndex = Math.min(active, Math.max(0, shown.length - 1));
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    setQuery('');
+    setActive(0);
+    inputRef.current?.focus();
+    return () => opener?.focus();
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const choose = (action: PaletteAction | undefined) => {
+    if (!action) return;
+    onClose();
+    action.run();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const steps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+    if (event.key in steps && shown.length > 0) {
+      event.preventDefault();
+      setActive((activeIndex + steps[event.key] + shown.length) % shown.length);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      choose(shown[activeIndex]);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      onClose();
+    } else if (event.key === 'Tab') {
+      // The input is the only stop in the dialog.
+      event.preventDefault();
+    }
+  };
+
+  const optionId = (index: number) => `${listId}-${index}`;
+
+  return (
+    <div
+      className="palette-scrim"
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div role="dialog" aria-modal="true" aria-label="Search" className="palette">
+        <div className="palette-input-row">
+          <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <input
+            ref={inputRef}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listId}
+            aria-activedescendant={shown.length > 0 ? optionId(activeIndex) : undefined}
+            aria-label="Search pages, charts and the guide"
+            placeholder="Jump to a chart, a drill or the guide"
+            className="palette-input"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActive(0);
+            }}
+            onKeyDown={handleKeyDown}
+          />
+          <kbd className="keycap">Esc</kbd>
+        </div>
+        <ul id={listId} role="listbox" aria-label="Results" className="palette-list">
+          {shown.length === 0 && <li className="palette-group">Nothing matches.</li>}
+          {shown.map((action, index) => (
+            <PaletteRow
+              key={`${action.group}-${action.label}`}
+              action={action}
+              id={optionId(index)}
+              showGroup={index === 0 || shown[index - 1].group !== action.group}
+              isActive={index === activeIndex}
+              onHover={() => setActive(index)}
+              onChoose={() => choose(action)}
+            />
+          ))}
+        </ul>
+        <div className="palette-foot" aria-hidden="true">
+          <span>
+            <kbd className="keycap">↑</kbd>
+            <kbd className="keycap">↓</kbd> move
+          </span>
+          <span>
+            <kbd className="keycap">Enter</kbd> open
+          </span>
+          <span>
+            <kbd className="keycap">Esc</kbd> close
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PaletteRow({
+  action,
+  id,
+  showGroup,
+  isActive,
+  onHover,
+  onChoose,
+}: {
+  action: PaletteAction;
+  id: string;
+  showGroup: boolean;
+  isActive: boolean;
+  onHover: () => void;
+  onChoose: () => void;
+}) {
+  const { Icon } = action;
+  return (
+    <>
+      {showGroup && (
+        <li role="presentation" className="palette-group eyebrow">
+          {action.group}
+        </li>
+      )}
+      <li
+        id={id}
+        role="option"
+        aria-selected={isActive}
+        className="palette-item"
+        onPointerMove={onHover}
+        // Pointer down, not click: the input keeps focus, as in any combobox. Keys are
+        // handled on the input (aria-activedescendant).
+        onPointerDown={(event) => {
+          event.preventDefault();
+          onChoose();
+        }}
+      >
+        <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+        <span>{action.label}</span>
+        <span className="palette-hint">{action.hint}</span>
+      </li>
+    </>
+  );
+}
