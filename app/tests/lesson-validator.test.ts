@@ -179,6 +179,15 @@ describe('steps', () => {
     expect(only((l) => (l.steps[1].extra = 1))).toMatch(/> extra: unknown field/);
   });
 
+  it('lets a text step link to a known section of the app, and nothing else', () => {
+    const lesson = fixture();
+    lesson.steps[0].link = 'about-charts';
+    expect(problems(lesson)).toEqual([]);
+    expect(only((l) => (l.steps[0].link = 'https://example.com'))).toMatch(/step 1 "The idea" > link: must be one of "about-charts"/);
+    const other = fixture().steps.findIndex((step: Json) => step.kind !== 'text');
+    expect(only((l) => (l.steps[other].link = 'about-charts'))).toMatch(/> link: unknown field/);
+  });
+
   it('needs the text an interactive step shows', () => {
     expect(only((l) => delete l.steps[1].ask)).toMatch(/step 2 "The button" > ask: must be a non-empty/);
     expect(only((l) => delete l.steps[1].onRight)).toMatch(/> onRight: must be a non-empty/);

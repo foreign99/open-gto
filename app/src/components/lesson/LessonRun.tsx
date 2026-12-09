@@ -1,7 +1,10 @@
 import type { Lesson } from '@schema/lesson.types';
 import type { TableFormat } from '@schema/preflop.types';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
+import type { LessonLink } from '@schema/lesson.types';
 import { currentQuestion, isLastAnswer, runOutcome, type RunOutcome, type RunState } from '../../lib/lesson-run';
+import { stepLinkTarget } from '../../lib/lesson-links';
+import { requestSection } from '../../shell/pending-section';
 import { SlimNote } from '../../shell/SlimNote';
 import { TruthChip } from '../truth/TruthChip';
 import { StepBar } from './StepBar';
@@ -72,6 +75,16 @@ function FeedbackLine({ api }: { api: LessonRunApi }) {
   );
 }
 
+/** The link under a text step's words. The page it goes to opens at the named section. */
+function StepLink({ link }: { link: LessonLink }) {
+  const target = stepLinkTarget(link);
+  return (
+    <a href={target.href} onClick={() => requestSection(target.section)} className="focus-ring lesson-step-link">
+      {target.label}
+    </a>
+  );
+}
+
 function StepPart({ lesson, format, api }: { lesson: Lesson; format: TableFormat; api: LessonRunApi }) {
   const { run } = api;
   const step = lesson.steps[run.step];
@@ -89,6 +102,7 @@ function StepPart({ lesson, format, api }: { lesson: Lesson; format: TableFormat
           {step.heading}
         </h2>
         <p className="lesson-text">{step.text}</p>
+        {step.kind === 'text' && step.link && <StepLink link={step.link} />}
         {step.kind !== 'text' && <p className="lesson-ask">{step.ask}</p>}
       </div>
       {Widget ? (
