@@ -96,7 +96,7 @@ Press Play and the seats are numbered in the order they act. With reduced motion
 
 ### grid-find
 
-Find named hands one after the other, or any hand of a kind. A kind is `pair`, `suited`, `offsuit`, `mixed` (drawn part red, raised more than 5% and less than 95%) or `close` (carries the diamond). `mixed` and `close` read the chart, so they need a `grid` with a `seat`.
+Find named hands one after the other, or any hand of a kind. A kind is `pair`, `suited`, `offsuit`, `mixed` (drawn part red, raised more than 5% and less than 95%) or `close` (carries the white close dot). `mixed` and `close` read the chart, so they need a `grid` with a `seat`.
 
 ```json
 {
