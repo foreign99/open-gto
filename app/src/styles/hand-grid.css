@@ -123,22 +123,28 @@
   opacity: 0.7;
 }
 
-/* The close-decision mark: a white diamond with a dark ring in the top right corner. It is a
+/* The close-decision mark: a white dot with a dark ring in the top right corner. It is a
    shape, so it does not depend on colour, and it is large enough to see in a 25px phone cell
    without crowding the name (see CloseMark). The cell's own name and the legend say what it
    means. */
 .hand-grid-close {
-  --mark-size: clamp(5px, 1.4cqw, 10px);
+  /* The size of the box, ring included. */
+  --mark-size: clamp(6.5px, 1.1cqw + 2px, 9.5px);
   position: absolute;
-  /* Turned 45 degrees, the corners reach 0.21 of the size past the box, so this puts the point
-     about half a pixel from the cell edge and keeps the diamond clear of the letters. */
-  top: calc(var(--mark-size) * 0.21 + 0.5px);
-  right: calc(var(--mark-size) * 0.21 + 0.5px);
+  top: calc(var(--mark-size) * 0.3 + 0.5px);
+  right: calc(var(--mark-size) * 0.3 + 0.5px);
   width: var(--mark-size);
   aspect-ratio: 1;
-  background: var(--close-mark);
-  box-shadow: 0 0 0 1px var(--close-mark-edge);
-  rotate: 45deg;
+  /* Drawn as a gradient, not as a rounded box. Cells sit on fractions of a pixel, and a
+     rounded box there is snapped to whole pixels unevenly, which turns the dot into an oval
+     on a standard screen. A gradient circle stays round inside whatever box it gets. */
+  background: radial-gradient(
+    circle closest-side,
+    var(--close-mark) calc(100% - 1.6px),
+    var(--close-mark-edge) calc(100% - 1.1px),
+    var(--close-mark-edge) calc(100% - 0.4px),
+    transparent 100%
+  );
   pointer-events: none;
 }
 
