@@ -1,9 +1,11 @@
 import {
   ALL_CANONICAL_HANDS,
+  CLOSE_MARK_THRESHOLD_BB,
   getComboCount,
   getSeatsForFormat,
   OPEN_SIZES_BB,
   OPENING_SEATS_6MAX,
+  type ChartCloseMark,
   type HandFrequencies,
   type PreflopChart,
   type PreflopDataset,
@@ -169,6 +171,7 @@ function validateChart(
   index: number,
   seenIds: Set<string>,
   errors: ValidationIssue[],
+  sourceThresholdBb?: unknown,
 ): void {
   const chartPath = `charts[${index}]`;
   if (!isRecord(rawChart)) {
@@ -253,7 +256,7 @@ function validateChart(
       chart.situation,
     );
   }
-  validateCloseMark(chart, chartPath, errors);
+  validateCloseMark(chart, chartPath, errors, sourceThresholdBb);
 }
 
 function validateChartNotes(chart: PreflopChart, chartPath: string, errors: ValidationIssue[]): void {
@@ -265,32 +268,76 @@ function validateChartNotes(chart: PreflopChart, chartPath: string, errors: Vali
   }
 }
 
-/** True when the hand's own `close` flag matches its gap and the threshold. */
-function matchesThreshold(hand: HandFrequencies, thresholdBb: number): boolean {
+/** True when the hand's own `close` flag matches its gap and the standard threshold. */
+function matchesThreshold(hand: HandFrequencies): boolean {
   if (hand.evGapBb === null || hand.evGapBb === undefined) return hand.close === false;
-  return hand.close === Math.abs(hand.evGapBb) < thresholdBb;
+  return hand.close === Math.abs(hand.evGapBb) < CLOSE_MARK_THRESHOLD_BB;
+}
+
+/** The threshold the dataset's own provenance says it used, or undefined when it has none. */
+function sourceThresholdOf(dataset: PreflopDataset): unknown {
+  const provenance = dataset.source?.provenance;
+  return isRecord(provenance) && isRecord(provenance.closeMark) ? provenance.closeMark.thresholdBb : undefined;
+}
+
+function hasCloseData(hands: [string, HandFrequencies][]): boolean {
+  return hands.some(([, hand]) => hand.close !== undefined || hand.evGapBb !== undefined);
+}
+
+/** The chart's closeMark record must exist and use the one standard threshold, like the dataset. */
+function checkThresholds(
+  mark: unknown,
+  sourceThresholdBb: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): mark is ChartCloseMark {
+  if (!isRecord(mark) || typeof mark.thresholdBb !== 'number') {
+    errors.push({
+      path,
+      message: 'a chart with close flags or EV gaps needs provenance.closeMark with a thresholdBb',
+    });
+    return false;
+  }
+  if (sourceThresholdBb !== CLOSE_MARK_THRESHOLD_BB) {
+    errors.push({
+      path: 'source.provenance.closeMark.thresholdBb',
+      message: `the dataset must record a close threshold of ${CLOSE_MARK_THRESHOLD_BB} bb`,
+    });
+  }
+  if (mark.thresholdBb !== sourceThresholdBb || mark.thresholdBb !== CLOSE_MARK_THRESHOLD_BB) {
+    errors.push({
+      path: `${path}.thresholdBb`,
+      message: `closeMark threshold ${mark.thresholdBb} bb must equal the dataset's and ${CLOSE_MARK_THRESHOLD_BB} bb`,
+    });
+  }
+  return true;
 }
 
 /**
- * A chart that records a close mark must agree with its hands: every hand has `close`, each
- * flag follows the threshold, and the counts match. A chart without the record is left alone.
+ * A chart that has any close flag or EV gap must carry its closeMark record, with the standard
+ * threshold, and agree with it: every flag follows the threshold and the counts match. A chart
+ * with no close data, in a dataset that does not claim a close mark (older files, placeholders),
+ * is left alone. A dataset whose source records a close mark cannot have it stripped from a chart.
  */
-function validateCloseMark(chart: PreflopChart, chartPath: string, errors: ValidationIssue[]): void {
-  const mark = chart.provenance?.closeMark;
-  if (mark === undefined) return;
-  const path = `${chartPath}.provenance.closeMark`;
-  if (!isRecord(mark) || typeof mark.thresholdBb !== 'number' || !(mark.thresholdBb > 0)) {
-    errors.push({ path, message: 'closeMark needs a thresholdBb above 0' });
-    return;
-  }
+function validateCloseMark(
+  chart: PreflopChart,
+  chartPath: string,
+  errors: ValidationIssue[],
+  sourceThresholdBb: unknown,
+): void {
   const hands = Object.entries(chart.hands).filter(([key]) => CANONICAL_HAND_SET.has(key));
-  const off = hands.filter(([, hand]) => !matchesThreshold(hand, mark.thresholdBb));
+  const mark = chart.provenance?.closeMark;
+  const path = `${chartPath}.provenance.closeMark`;
+  if (mark === undefined && sourceThresholdBb === undefined && !hasCloseData(hands)) return;
+  const hasRecord = checkThresholds(mark, sourceThresholdBb, path, errors);
+  const off = hands.filter(([, hand]) => !matchesThreshold(hand));
   if (off.length > 0) {
     errors.push({
       path,
-      message: `close flag does not follow the ${mark.thresholdBb} bb threshold for ${off.map(([key]) => key).join(', ')}`,
+      message: `close flag does not follow the ${CLOSE_MARK_THRESHOLD_BB} bb threshold for ${off.map(([key]) => key).join(', ')}`,
     });
   }
+  if (!hasRecord) return;
   const closeHands = hands.filter(([, hand]) => hand.close === true).map(([key]) => key);
   const combos = closeHands.reduce((sum, key) => sum + getComboCount(key), 0);
   if (mark.closeHandClasses !== closeHands.length || mark.closeCombos !== combos) {
@@ -454,7 +501,7 @@ export function validatePreflopDataset(input: unknown): ValidationResult {
 
   const seenIds = new Set<string>();
   for (let i = 0; i < dataset.charts.length; i++) {
-    validateChart(dataset.charts[i], dataset.format, i, seenIds, errors);
+    validateChart(dataset.charts[i], dataset.format, i, seenIds, errors, sourceThresholdOf(dataset));
   }
 
   if (dataset.gameType === 'cash' && dataset.format === '6max' && dataset.stackBb === 100) {

@@ -16,6 +16,7 @@ describe('close mark and notes in the chart schema', () => {
   it('still loads data that has none of the new fields', () => {
     expect(validatePreflopDataset(cash9Max).valid).toBe(true);
     const plain = solved();
+    delete plain.source.provenance!.closeMark;
     for (const chart of plain.charts) {
       delete chart.limitsNote;
       delete chart.namedNote;
@@ -59,6 +60,54 @@ describe('close mark and notes in the chart schema', () => {
     const broken = solved();
     firstChart(broken).provenance!.closeMark!.closeHandClasses += 1;
     expect(messages(broken).some((m) => /closeMark counts/.test(m))).toBe(true);
+  });
+
+  it('rejects a wrong close flag when the chart closeMark record is deleted', () => {
+    const broken = solved();
+    broken.charts[0].hands.AA.close = true;
+    delete broken.charts[0].provenance!.closeMark;
+    const found = messages(broken);
+    expect(found.some((m) => /needs provenance.closeMark/.test(m))).toBe(true);
+    expect(found.some((m) => /threshold for AA/.test(m))).toBe(true);
+  });
+
+  it('rejects a wrong close flag when the whole chart provenance is deleted', () => {
+    const broken = solved();
+    broken.charts[0].hands.AA.close = true;
+    delete broken.charts[0].provenance;
+    const found = messages(broken);
+    expect(found.some((m) => /needs provenance.closeMark/.test(m))).toBe(true);
+    expect(found.some((m) => /threshold for AA/.test(m))).toBe(true);
+  });
+
+  it('rejects a 10 bb threshold even when the flags and counts are updated to match it', () => {
+    const broken = solved();
+    const chart = firstChart(broken);
+    const mark = chart.provenance!.closeMark!;
+    mark.thresholdBb = 10;
+    const flagged = Object.entries(chart.hands).filter(([, hand]) => typeof hand.evGapBb === 'number');
+    for (const [, hand] of flagged) hand.close = Math.abs(hand.evGapBb as number) < 10;
+    const closeKeys = Object.keys(chart.hands).filter((key) => chart.hands[key].close);
+    mark.closeHandClasses = closeKeys.length;
+    expect(messages(broken).some((m) => /must equal the dataset's and 0.05 bb/.test(m))).toBe(true);
+  });
+
+  it('rejects a solved file stripped of EV gaps, close flags and chart closeMark records', () => {
+    const stripped = solved();
+    for (const chart of stripped.charts) {
+      delete chart.provenance;
+      for (const hand of Object.values(chart.hands)) {
+        delete hand.evGapBb;
+        delete hand.close;
+      }
+    }
+    expect(messages(stripped).some((m) => /needs provenance.closeMark/.test(m))).toBe(true);
+  });
+
+  it('rejects a dataset whose source threshold is not the standard one', () => {
+    const broken = solved();
+    broken.source.provenance!.closeMark!.thresholdBb = 0.2;
+    expect(messages(broken).some((m) => /dataset must record a close threshold of 0.05 bb/.test(m))).toBe(true);
   });
 
   it('rejects empty notes', () => {
