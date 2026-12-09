@@ -64,6 +64,14 @@ test('the About these charts link opens the page at that section, not at the top
   await expect(page).toHaveURL(/#\/about$/);
   const heading = page.locator('#about-charts');
   await expect(heading).toBeFocused();
+  // The page scrolls smoothly: wait for it to stop before reading where it ended up.
+  await expect
+    .poll(async () => {
+      const before = await page.evaluate(() => window.scrollY);
+      await page.waitForTimeout(150);
+      return before === (await page.evaluate(() => window.scrollY));
+    })
+    .toBe(true);
   await expect(heading).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 });
