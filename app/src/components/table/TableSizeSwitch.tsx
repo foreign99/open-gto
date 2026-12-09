@@ -26,20 +26,22 @@ interface TableSizeSwitchProps {
 /** Six or nine players, as two radio buttons. */
 export function TableSizeSwitch({ name, format, onChange }: TableSizeSwitchProps) {
   return (
-    <fieldset className="segments">
-      <legend className="mb-2 p-0 text-sm font-semibold text-[var(--ink-primary)]">Table size</legend>
-      {SIZES.map((size) => (
-        <label key={size.format} className="segment">
-          <input
-            type="radio"
-            name={name}
-            value={size.format}
-            checked={size.format === format}
-            onChange={() => onChange(size.format)}
-          />
-          <span>{size.label}</span>
-        </label>
-      ))}
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="eyebrow mb-2 p-0">Table size</legend>
+      <div className="segments">
+        {SIZES.map((size) => (
+          <label key={size.format} className="segment">
+            <input
+              type="radio"
+              name={name}
+              value={size.format}
+              checked={size.format === format}
+              onChange={() => onChange(size.format)}
+            />
+            <span>{size.label}</span>
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }

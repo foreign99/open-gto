@@ -16,7 +16,7 @@ function SeatFace({ seat, detail }: { seat: string; detail?: string }) {
         {seat}
       </span>
       {detail !== undefined && (
-        <span className="seat-table-detail font-mono-num" aria-hidden="true">
+        <span className="seat-table-detail font-num" aria-hidden="true">
           {detail}
         </span>
       )}
@@ -66,7 +66,7 @@ export function SeatPicker<S extends string>({
 }: SeatPickerProps<S>) {
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="mb-2 p-0 text-sm font-semibold text-[var(--ink-primary)]">{legend}</legend>
+      <legend className="eyebrow mb-2 p-0">{legend}</legend>
       {beforeTable}
       <div className="seat-table-wrap">
         <div className="seat-table" data-seats={seats.length}>
