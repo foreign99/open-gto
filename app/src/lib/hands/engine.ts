@@ -1,6 +1,6 @@
-import type { ActionKind, HandAction, HandSetup, HoleCards, Street } from '@schema/hand.types';
+import { HAND_LIMITS, type ActionKind, type HandAction, type HandSetup, type HoleCards, type Street } from '@schema/hand.types';
 import { isCardText } from '../cards';
-import { toHundredths, type Hundredths } from './money';
+import { isRecordAmount, toHundredths, type Hundredths } from './money';
 import { MAX_PLAYERS, MIN_PLAYERS, clockwiseFrom } from './positions';
 
 /**
@@ -151,6 +151,8 @@ export function cardsDue(state: HandState): { street: Street; count: number } | 
 
 function checkSetup(setup: HandSetup): string | null {
   const { game, seats, button } = setup;
+  const amounts = [...seats.map((s) => s.stack), game.smallBlind, game.bigBlind, game.ante.amount, game.straddle?.amount ?? 0];
+  if (!amounts.every((value) => isRecordAmount(value, HAND_LIMITS.maxAmount))) return 'An amount is not zero or more with at most two decimals';
   const numbers = seats.map((s) => s.seat);
   if (numbers.length < MIN_PLAYERS || numbers.length > MAX_PLAYERS) return 'A hand needs two to nine players';
   if (new Set(numbers).size !== numbers.length) return 'Two players share a seat';
@@ -357,6 +359,7 @@ function applyAggressive(draft: Draft, legal: LegalActions, action: HandAction):
   if (!range) return fail(sentence(seat, `cannot ${action.act} here`, draft.street));
   if (range.kind !== action.act) return fail(sentence(seat, `${wanted} but must ${range.kind}`, draft.street));
   if (typeof action.to !== 'number' || !Number.isFinite(action.to)) return fail(sentence(seat, `${wanted} without an amount`, draft.street));
+  if (!isRecordAmount(action.to, HAND_LIMITS.maxAmount)) return fail(sentence(seat, `${wanted} an amount with more than two decimals or out of range`, draft.street));
   const to = toHundredths(action.to);
   if (to > range.maxTo) return fail(sentence(seat, `${wanted} more than their stack`, draft.street));
   if (action.allIn && to !== range.maxTo) return fail(sentence(seat, 'is marked all-in but has chips left', draft.street));

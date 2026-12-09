@@ -296,6 +296,17 @@ describe('legal actions', () => {
     expect(reasonOf(attempt(start(), { seat: 1, act: 'call', allIn: true }))).toContain('marked all-in but has chips left');
   });
 
+  // The record allows two decimals. An amount the parser would refuse must not get past the
+  // engine, or a saved hand could never be opened again.
+  it('rejects amounts the record cannot store', () => {
+    expect(reasonOf(attempt(start(), { seat: 1, act: 'raise', to: 2.555 }))).toContain('two decimals');
+    expect(reasonOf(attempt(start(), { seat: 1, act: 'raise', to: 1e12 }))).not.toBe('');
+    expect(createHand(makeHand({ stacks: 100.005 })).ok).toBe(false);
+    expect(createHand(makeHand({ ante: { type: 'every', amount: 0.125 } })).ok).toBe(false);
+    expect(createHand(makeHand({ ante: { type: 'every', amount: -1 } })).ok).toBe(false);
+    expect(createHand(makeHand({ straddle: 2.001 })).ok).toBe(false);
+  });
+
   it('rejects actions before the board is dealt and after the hand is over', () => {
     const board = play({ script: '1:f 2:f 3:f 4:r2.5 5:f 6:c' });
     expect(reasonOf(attempt(board, { seat: 6, act: 'check' }))).toContain('before the flop is dealt');
