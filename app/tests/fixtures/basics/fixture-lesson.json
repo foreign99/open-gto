@@ -16,8 +16,19 @@
       "heading": "The button",
       "text": "One seat has the dealer button.",
       "ask": "Tap the button.",
-      "table": { "format": "player", "show": ["dealer"], "named": [], "namedOnRight": ["BTN"] },
-      "answer": { "seat": "BTN" },
+      "table": {
+        "format": "player",
+        "show": [
+          "dealer"
+        ],
+        "named": [],
+        "namedOnRight": [
+          "BTN"
+        ]
+      },
+      "answer": {
+        "seat": "BTN"
+      },
       "onRight": "That is the button."
     },
     {
@@ -25,7 +36,13 @@
       "heading": "Order of play",
       "text": "Before the flop the seat after the big blind acts first.",
       "ask": "Press Play to watch the order.",
-      "table": { "format": "player", "show": ["dealer", "legend"] },
+      "table": {
+        "format": "player",
+        "show": [
+          "dealer",
+          "legend"
+        ]
+      },
       "order": "preflop"
     },
     {
@@ -33,8 +50,15 @@
       "heading": "Count the seats",
       "text": "Count the seats that still act after you.",
       "ask": "You are in the cutoff. How many players are still to act?",
-      "options": ["2", "3", "4"],
-      "answer": { "rule": "playersToAct", "seat": "CO" },
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": {
+        "rule": "playersToAct",
+        "seat": "CO"
+      },
       "onRight": "Three: the button and both blinds."
     },
     {
@@ -42,7 +66,11 @@
       "heading": "Find a hand",
       "text": "Pairs sit on the diagonal of the grid.",
       "ask": "Find 77 on the grid.",
-      "answer": { "hands": ["77"] },
+      "answer": {
+        "hands": [
+          "77"
+        ]
+      },
       "onRight": "Pocket sevens sit on the diagonal."
     },
     {
@@ -50,7 +78,10 @@
       "heading": "Read the chart",
       "text": "Red cells are raised and dark cells are folded.",
       "ask": "Does the button raise or fold this hand?",
-      "answer": { "chart": "raiseOrFold", "seat": "BTN" },
+      "answer": {
+        "chart": "raiseOrFold",
+        "seat": "BTN"
+      },
       "onRight": "That is what the chart says."
     }
   ],
@@ -60,49 +91,123 @@
       {
         "kind": "table-tap",
         "ask": "Tap the seat that acts first before the flop.",
-        "answer": { "rule": "firstToAct", "street": "preflop" },
+        "answer": {
+          "rule": "firstToAct",
+          "street": "preflop"
+        },
         "why": "Under the gun acts first before the flop."
       },
       {
         "kind": "table-tap",
         "ask": "The hand ends. Where does the button go?",
-        "table": { "format": "player", "show": ["dealer"] },
-        "answer": { "rule": "nextButton" },
+        "table": {
+          "format": "player",
+          "show": [
+            "dealer"
+          ]
+        },
+        "answer": {
+          "rule": "nextButton"
+        },
         "why": "One seat to the left."
       },
       {
         "kind": "choice",
         "ask": "Which seat is one before the button?",
-        "options": ["Hijack", "Cutoff", "Small blind"],
-        "answer": { "key": 1 },
+        "options": [
+          "Hijack",
+          "Cutoff",
+          "Small blind"
+        ],
+        "answer": {
+          "key": 1
+        },
         "why": "The cutoff is one seat before the button."
       },
       {
         "kind": "grid-find",
         "ask": "Find a suited hand on the grid.",
-        "answer": { "pick": "suited" },
+        "answer": {
+          "pick": "suited"
+        },
         "why": "Suited hands sit above the diagonal."
       },
       {
         "kind": "grid-read",
         "ask": "From the cutoff, does the chart raise or fold this hand?",
-        "answer": { "chart": "raiseOrFold", "seat": "CO" },
+        "answer": {
+          "chart": "raiseOrFold",
+          "seat": "CO"
+        },
         "why": "The chart is the answer key."
       },
       {
         "kind": "table-tap",
         "ask": "Tap the lojack.",
-        "formats": ["9max"],
-        "table": { "format": "9max", "show": ["dealer"], "named": [] },
-        "answer": { "seat": "LJ" },
+        "formats": [
+          "9max"
+        ],
+        "table": {
+          "format": "9max",
+          "show": [
+            "dealer"
+          ],
+          "named": []
+        },
+        "answer": {
+          "seat": "LJ"
+        },
         "why": "The lojack is one seat before the hijack."
       },
       {
         "kind": "grid-find",
         "ask": "Find a hand the chart raises only some of the time.",
-        "grid": { "seat": "UTG" },
-        "answer": { "pick": "mixed" },
+        "grid": {
+          "seat": "UTG"
+        },
+        "answer": {
+          "pick": "mixed"
+        },
         "why": "Part red cells are raised some of the time."
+      },
+      {
+        "kind": "grid-find",
+        "ask": "Find a hand with the white diamond.",
+        "grid": {
+          "seat": "CO"
+        },
+        "answer": {
+          "pick": "close"
+        },
+        "why": "The diamond marks a close decision."
+      },
+      {
+        "kind": "choice",
+        "ask": "You are in the cutoff and everyone before you folded. How many seats are still to act?",
+        "table": {
+          "format": "6max",
+          "show": [
+            "dealer",
+            "blinds"
+          ],
+          "hero": "CO",
+          "inHand": [
+            "CO",
+            "BTN",
+            "SB",
+            "BB"
+          ]
+        },
+        "options": [
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": {
+          "rule": "playersToAct",
+          "seat": "CO"
+        },
+        "why": "The button and both blinds act after you."
       }
     ]
   }

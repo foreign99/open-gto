@@ -1,5 +1,5 @@
 import { DEFAULT_OPEN_SIZE_BB, type Seat, type TableFormat } from '@schema/preflop.types';
-import type { LessonTable, TextStep, TableOrderStep, TableTapQuestion, TableTapStep } from '@schema/lesson.types';
+import type { LessonTable, TableOrderStep, TableTapQuestion, TableTapStep } from '@schema/lesson.types';
 import { Play } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -76,11 +76,6 @@ function TableStage({ table, playerFormat, label, answered, showFigures, showBoa
 /** A table that only shows something: a `choice` step or question can have one beside it. */
 export function LookTable({ table, format }: { table: LessonTable; format: TableFormat }) {
   return <TableStage table={table} playerFormat={format} label={SEATS_LABEL} answered={false} showFigures />;
-}
-
-/** A `text` step: the screen draws its words, and a table it carries is shown here. */
-export function TextStepWidget({ step, format }: StepWidgetProps<TextStep>) {
-  return step.table ? <LookTable table={step.table} format={format} /> : null;
 }
 
 /**
