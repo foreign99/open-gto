@@ -2,6 +2,7 @@ import type { HandFrequencies, TableFormat } from '@schema/preflop.types';
 import { ArrowRight, X } from 'lucide-react';
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
+import { closeDecisionText, describeEvGap, isCloseHand } from '../lib/close-mark';
 import { explainHand } from '../lib/explain';
 import { OPEN_STATE_LABEL } from '../lib/open-state-style';
 import {
@@ -16,7 +17,7 @@ import {
 import { saveSetup } from '../lib/progress';
 import { routeHref } from '../shell/routes';
 import { exampleFaces, PlayingCard, SUIT_SYMBOL, SuitText } from './drill/PlayingCard';
-import { StateSwatch } from './learn/ChartLegend';
+import { CloseSwatch, StateSwatch } from './learn/ChartLegend';
 import '../styles/learn.css';
 
 /** The spot a hand is looked up in. */
@@ -26,6 +27,8 @@ export interface HandSpot {
   openSizeBb: number;
   /** The chart's own wording for the raise, such as "Raise to 3bb". */
   raiseLabel: string;
+  /** How close a gap in value counts as a close decision, in big blinds. Defaults to the chart standard. */
+  closeThresholdBb?: number;
 }
 
 interface HandDetailProps {
@@ -78,6 +81,29 @@ function RaiseRing({ raisePct }: { raisePct: number }) {
 /** "7.2": how many of the hand's combinations are raised on average. */
 function raisedCombos(hand: string, raisePct: number): string {
   return ((comboCount(hand) * raisePct) / 100).toFixed(1).replace(/\.0$/, '');
+}
+
+/**
+ * What raising is worth against folding for this hand, and the close-decision line when the
+ * solver marked it a near-tie. Nothing for a chart that has no values.
+ */
+function HandValue({ frequencies, thresholdBb }: { frequencies: HandFrequencies; thresholdBb?: number }) {
+  const gap = describeEvGap(frequencies.evGapBb);
+  const isClose = isCloseHand(frequencies);
+  if (!gap && !isClose) return null;
+  return (
+    <div className="learn-hand-value">
+      {isClose && (
+        <p className="learn-hand-close">
+          <CloseSwatch />
+          <span>
+            <strong>{closeDecisionText(thresholdBb)}.</strong> Either choice is fine.
+          </span>
+        </p>
+      )}
+      {gap && <p className="learn-hand-gap">{gap}</p>}
+    </div>
+  );
 }
 
 /** Opens Practise on this seat and raise size, by storing them as the drill setup first. */
@@ -134,6 +160,7 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
         {raiseLabel && state !== 'never' && (
           <p className="learn-hand-size">{spellOutBigBlinds(raiseLabel)}.</p>
         )}
+        <HandValue frequencies={frequencies} thresholdBb={spot.closeThresholdBb} />
       </div>
 
       <p className="learn-hand-why">
@@ -226,7 +253,8 @@ export function HandDetailSheet({ hand, frequencies, spot, onClose }: HandDetail
 /** What a screen reader hears when a hand is chosen: the panel itself is read on demand. */
 function panelStatus(hand: string, frequencies: HandFrequencies): string {
   const raisePct = raiseFrequency(frequencies);
-  return `${handName(hand)}: ${OPEN_STATE_LABEL[classifyOpen(raisePct)]}, ${formatPercent(raisePct)}. Details are in the Selected hand panel.`;
+  const close = isCloseHand(frequencies) ? ', close decision' : '';
+  return `${handName(hand)}: ${OPEN_STATE_LABEL[classifyOpen(raisePct)]}, ${formatPercent(raisePct)}${close}. Details are in the Selected hand panel.`;
 }
 
 /** The hand detail as a panel beside the chart, for screens wide enough to hold both. */

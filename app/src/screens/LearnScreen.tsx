@@ -5,7 +5,8 @@ import {
   type TableFormat,
 } from '@schema/preflop.types';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CHART_STATE_HELP, ChartLegend } from '../components/learn/ChartLegend';
+import { ChartNotes } from '../components/learn/ChartNotes';
+import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
@@ -13,6 +14,7 @@ import { PreflopMatrix } from '../components/PreflopMatrix';
 import { SeatSelector } from '../components/SeatSelector';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import { findOpenChart, listOpenSizes } from '../lib/charts';
+import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
 import { explainSeat } from '../lib/explain';
 import {
   DEFAULT_LEARN_PREFS,
@@ -32,6 +34,7 @@ import {
 } from '../lib/preflop';
 import { PlaceholderBanner } from '../shell/PlaceholderBanner';
 import { routeHref } from '../shell/routes';
+import { useReportShownFormat } from '../shell/shown-format';
 import { useMediaQuery } from '../shell/useMediaQuery';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 import '../styles/learn.css';
@@ -72,6 +75,7 @@ export function LearnScreen() {
   const [selection, setSelection] = useState<HandSelection | null>(null);
   const returnFocusTo = useRef<HTMLButtonElement | null>(null);
   const hasPanel = useMediaQuery(PANEL_QUERY);
+  useReportShownFormat(format);
 
   useEffect(() => saveLearnPrefs(prefs), [prefs]);
 
@@ -88,7 +92,13 @@ export function LearnScreen() {
     [dataset, openSizeBb],
   );
   const chart = dataset ? findOpenChart(dataset, seat, openSizeBb) : undefined;
-  const spot: HandSpot = { format, seat, openSizeBb, raiseLabel: chart?.raiseLabel ?? '' };
+  const spot: HandSpot = {
+    format,
+    seat,
+    openSizeBb,
+    raiseLabel: chart?.raiseLabel ?? '',
+    closeThresholdBb: closeThresholdOf(chart),
+  };
   // A hand picked in the panel must not pop the dialog open when the window gets narrower.
   const isShown = selection !== null && (hasPanel || selection.shownIn === 'dialog');
   const selectedHand = isShown ? selection.hand : null;
@@ -147,7 +157,7 @@ export function LearnScreen() {
             }}
             notice={<PlaceholderBanner dataset={dataset} className="learn-notice" />}
           />
-          <SeatNotes seat={seat} format={format} />
+          <SeatNotes seat={seat} format={format} hasCloseMark={chart ? hasCloseHands(chart.hands) : false} />
         </section>
 
         {hasPanel && (
@@ -252,6 +262,7 @@ function ChartSection({
         selectedHand={selectedHand}
         opensDialog={opensDialog}
         onSelectHand={onSelectHand}
+        closeThresholdBb={hasCloseHands(chart.hands) ? closeThresholdOf(chart) : undefined}
       />
       <div className="learn-chart-foot">
         <label className="learn-switch">
@@ -264,13 +275,22 @@ function ChartSection({
           />
           Show exact percentages
         </label>
+        {hasCloseHands(chart.hands) && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
         {notice}
       </div>
+      <ChartNotes chart={chart} />
     </>
   );
 }
 
-function SeatNotes({ seat, format }: { seat: AnyOpeningSeat; format: TableFormat }) {
+interface SeatNotesProps {
+  seat: AnyOpeningSeat;
+  format: TableFormat;
+  /** True when the chart on screen has close-decision marks to explain. */
+  hasCloseMark: boolean;
+}
+
+function SeatNotes({ seat, format, hasCloseMark }: SeatNotesProps) {
   return (
     <div className="learn-notes">
       <section aria-label={`About ${getSeatInfo(seat, format).name}`}>
@@ -285,6 +305,7 @@ function SeatNotes({ seat, format }: { seat: AnyOpeningSeat; format: TableFormat
         <p className="learn-notes-text">
           Pairs run down the diagonal, suited hands sit above it and offsuit hands below. Find a
           hand by its two ranks: the row gives one card and the column the other. {CHART_STATE_HELP}
+          {hasCloseMark && ` ${CLOSE_MARK_HELP}`}
         </p>
       </section>
     </div>

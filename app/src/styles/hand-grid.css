@@ -123,6 +123,23 @@
   opacity: 0.7;
 }
 
+/* The close-decision mark: a white diamond with a dark ring in the top right corner. It is a
+   shape, so it does not depend on colour, and it is large enough to see in a 25px phone cell
+   without crowding the name (see CloseMark). The cell's own name and the legend say what it
+   means. */
+.hand-grid-close {
+  --mark-size: clamp(5px, 1.4cqw, 10px);
+  position: absolute;
+  top: calc(var(--mark-size) * 0.35 + 1px);
+  right: calc(var(--mark-size) * 0.35 + 1px);
+  width: var(--mark-size);
+  aspect-ratio: 1;
+  background: var(--close-mark);
+  box-shadow: 0 0 0 1px var(--close-mark-edge);
+  rotate: 45deg;
+  pointer-events: none;
+}
+
 /* The exact view prints the raise share under the name. */
 .hand-grid-pct {
   font-size: 0.72em;
