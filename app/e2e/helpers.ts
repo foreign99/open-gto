@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from './fixtures';
 
-export type RouteName = 'landing' | 'learn' | 'practise' | 'explore' | 'about';
+export type RouteName = 'landing' | 'learn' | 'practise' | 'explore' | 'about' | 'basics';
 
 export const ROUTE_HASH: Record<RouteName, string> = {
   landing: '#/',
@@ -9,6 +9,7 @@ export const ROUTE_HASH: Record<RouteName, string> = {
   practise: '#/practise',
   explore: '#/explore',
   about: '#/about',
+  basics: '#/basics',
 };
 
 /** The h1 (or the screen's own title) that proves a route has rendered. */
@@ -18,6 +19,7 @@ export const ROUTE_HEADING: Record<RouteName, string> = {
   practise: 'Practise',
   explore: 'Explore the flop, turn and river',
   about: 'About the solver',
+  basics: 'Start from the basics',
 };
 
 export const ROUTES = Object.keys(ROUTE_HASH) as RouteName[];

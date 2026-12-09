@@ -1,29 +1,52 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { isLessonId } from '../lib/basics';
 import { loadLastMode, saveLastMode } from '../lib/storage';
 
 /** The three study modes. The last one visited is remembered. */
 export type ModeRoute = '/learn' | '/practise' | '/explore';
 
-/** Every route the app has. '/' is the landing page. */
-export type RoutePath = '/' | ModeRoute | '/about';
+/**
+ * Every page the app has. '/' is the landing page. '/basics' is the lessons: the list at
+ * `#/basics` and one lesson at `#/basics/<lessonId>`. It is not a mode, so a returning
+ * visitor never lands in a lesson.
+ */
+export type RoutePath = '/' | ModeRoute | '/about' | '/basics';
+
+/** A page plus its parameter: the lesson id on a lesson page, nothing elsewhere. */
+export interface Route {
+  path: RoutePath;
+  param?: string;
+}
 
 export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practise', '/explore'];
-export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about'];
+export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics'];
+
+const LESSON_PREFIX = '/basics/';
+const LESSON_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Matches the longest id the content validator allows. */
+const MAX_LESSON_ID_LENGTH = 40;
 
 export function isModeRoute(path: RoutePath): path is ModeRoute {
   return (MODE_ROUTES as readonly string[]).includes(path);
 }
 
-/** The href to put on a link to a route, for example `routeHref('/learn')` is `#/learn`. */
-export function routeHref(path: RoutePath): string {
-  return `#${path}`;
+/**
+ * The href to put on a link to a route, for example `routeHref('/learn')` is `#/learn` and
+ * `routeHref('/basics', 'seats')` is `#/basics/seats`.
+ */
+export function routeHref(path: RoutePath, param?: string): string {
+  return param === undefined ? `#${path}` : `#${path}/${param}`;
 }
 
 export interface ResolvedRoute {
-  /** The route to render now. */
+  /** The page to render now. */
   path: RoutePath;
+  /** The lesson id, on a lesson page. */
+  param?: string;
   /** When set, the address bar should be replaced with this route (no history entry). */
   redirectTo?: RoutePath;
+  /** The parameter that goes with `redirectTo`. */
+  redirectParam?: string;
 }
 
 /**
@@ -31,8 +54,14 @@ export interface ResolvedRoute {
  * - `#/` (explicit) is the landing page and is never redirected.
  * - An empty hash, `#`, or an unknown hash goes to `lastMode` if there is one, else the landing page.
  * - Trailing slashes are ignored (`#/learn/` is `#/learn`).
+ * - `#/basics/<id>` is a lesson when `isLesson(id)`. Any other address under `#/basics/` goes
+ *   to the lesson list, so a bad or old lesson link still lands somewhere useful.
  */
-export function resolveHash(hash: string, lastMode: ModeRoute | null): ResolvedRoute {
+export function resolveHash(
+  hash: string,
+  lastMode: ModeRoute | null,
+  isLesson: (id: string) => boolean = isLessonId,
+): ResolvedRoute {
   const cleaned = hash.replace(/^#/, '');
   if (cleaned === '/') return { path: '/' };
 
@@ -41,17 +70,26 @@ export function resolveHash(hash: string, lastMode: ModeRoute | null): ResolvedR
   if (known) {
     return trimmed === cleaned ? { path: known } : { path: known, redirectTo: known };
   }
+  if (trimmed.startsWith(LESSON_PREFIX)) return resolveLesson(cleaned, trimmed, isLesson);
 
   if (lastMode) return { path: lastMode, redirectTo: lastMode };
   return { path: '/', redirectTo: '/' };
 }
 
+function resolveLesson(cleaned: string, trimmed: string, isLesson: (id: string) => boolean): ResolvedRoute {
+  const id = trimmed.slice(LESSON_PREFIX.length);
+  const isPlainId = id.length <= MAX_LESSON_ID_LENGTH && LESSON_ID.test(id);
+  if (!isPlainId || !isLesson(id)) return { path: '/basics', redirectTo: '/basics' };
+  if (trimmed === cleaned) return { path: '/basics', param: id };
+  return { path: '/basics', param: id, redirectTo: '/basics', redirectParam: id };
+}
+
 /** Moves to a route. Pass `{ replace: true }` to leave no history entry. */
-export function navigate(path: RoutePath, options: { replace?: boolean } = {}): void {
+export function navigate(path: RoutePath, options: { replace?: boolean; param?: string } = {}): void {
   if (options.replace) {
-    window.location.replace(routeHref(path));
+    window.location.replace(routeHref(path, options.param));
   } else {
-    window.location.hash = path;
+    window.location.hash = routeHref(path, options.param).slice(1);
   }
 }
 
@@ -67,19 +105,20 @@ function readHash(): string {
 /**
  * The current route. Re-renders on back, forward and link clicks. Applies the first-visit
  * rules: it replaces an empty or unknown hash with the last mode (or the landing page) and
- * remembers each mode the user enters.
+ * remembers each mode the user enters. The returned object only changes when the page or
+ * its parameter does, so it is safe in an effect's dependency list.
  */
-export function useRoute(): RoutePath {
+export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, readHash, () => '');
-  const { path, redirectTo } = resolveHash(hash, loadLastMode());
+  const { path, param, redirectTo, redirectParam } = resolveHash(hash, loadLastMode());
 
   useEffect(() => {
-    if (redirectTo) navigate(redirectTo, { replace: true });
-  }, [redirectTo]);
+    if (redirectTo) navigate(redirectTo, { replace: true, param: redirectParam });
+  }, [redirectTo, redirectParam]);
 
   useEffect(() => {
     if (isModeRoute(path)) saveLastMode(path);
   }, [path]);
 
-  return path;
+  return useMemo(() => ({ path, param }), [path, param]);
 }
