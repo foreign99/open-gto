@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL, STORAGE_PREFIX } from '../src/lib/brand';
@@ -19,6 +19,36 @@ describe('brand constants', () => {
     const description = /<meta\s+name="description"\s+content="([^"]*)"/.exec(html)?.[1] ?? '';
     expect(title).toContain(PRODUCT_NAME);
     expect(description).toContain(PRODUCT_NAME);
+  });
+});
+
+describe('logo files', () => {
+  const publicDir = resolve(__dirname, '../public');
+  const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
+
+  it('are linked from index.html and exist in public', () => {
+    for (const href of ['/favicon.ico', '/favicon.svg', '/png/apple-touch-icon.png', '/site.webmanifest']) {
+      expect(html, href).toContain(`href="${href}"`);
+      expect(existsSync(resolve(publicDir, href.slice(1))), href).toBe(true);
+    }
+  });
+
+  it('are the champagne diamond: no spark, tile #D6BC8B', () => {
+    for (const file of ['favicon.svg', 'svg/gto-libre-mark.svg', 'svg/gto-libre-logo-on-dark.svg']) {
+      const svg = readFileSync(resolve(publicDir, file), 'utf8');
+      expect(svg, file).toContain('fill="#D6BC8B"');
+      expect(svg, file).toContain('M0-6.6C1.4-4.2 3.2-1.9 5 0');
+    }
+  });
+
+  it('are all in the manifest, which points at files that exist', () => {
+    const manifest = JSON.parse(readFileSync(resolve(publicDir, 'site.webmanifest'), 'utf8')) as {
+      name: string;
+      icons: { src: string }[];
+    };
+    expect(manifest.name).toBe(PRODUCT_NAME);
+    expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
+    for (const icon of manifest.icons) expect(existsSync(resolve(publicDir, icon.src)), icon.src).toBe(true);
   });
 });
 
