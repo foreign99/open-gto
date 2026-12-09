@@ -4,11 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { checkBasicsFiles } from '../../schema/validate-lesson.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// An optional first argument names another folder (the tests use it).
-const basicsDir = process.argv[2]
-  ? path.resolve(process.argv[2])
-  : path.resolve(__dirname, '../src/content/basics');
-const label = process.argv[2] ? basicsDir : 'src/content/basics';
+// `--ready-only` is the release gate: it also refuses lessons that use a step or question kind
+// the app cannot show yet. An optional folder argument names another folder (the tests use it).
+const args = process.argv.slice(2);
+const readyOnly = args.includes('--ready-only');
+const folderArg = args.find((arg) => !arg.startsWith('--'));
+const basicsDir = folderArg ? path.resolve(folderArg) : path.resolve(__dirname, '../src/content/basics');
+const label = folderArg ? basicsDir : 'src/content/basics';
 
 function readFolder(dir) {
   const files = {};
@@ -24,7 +26,7 @@ if (!fs.existsSync(basicsDir)) {
 }
 
 const files = readFolder(basicsDir);
-const issues = checkBasicsFiles(files);
+const issues = checkBasicsFiles(files, { readyOnly });
 
 const failing = [...new Set(issues.map((issue) => issue.file))];
 for (const file of failing) {
@@ -35,4 +37,4 @@ for (const file of failing) {
 
 const lessonCount = Object.keys(files).filter((name) => name !== 'index.json').length;
 if (failing.length > 0) process.exit(1);
-console.log(`[OK]   ${label}: ${lessonCount} lesson file(s) and index.json verified`);
+console.log(`[OK]   ${label}: ${lessonCount} lesson file(s) and index.json verified${readyOnly ? ' (release gate: every kind is ready)' : ''}`);

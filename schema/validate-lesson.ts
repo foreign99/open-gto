@@ -14,6 +14,8 @@ import {
   MAX_STEPS,
   MIN_STEPS,
   QUESTION_KINDS,
+  READY_QUESTION_KINDS,
+  READY_STEP_KINDS,
   SEAT_RULES,
   STEP_KINDS,
   STREETS,
@@ -525,8 +527,45 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 }
 
-function checkLessonFile(file: string, data: unknown, ladder: readonly string[], issues: ContentIssue[]): void {
+/** Options for `checkBasicsFiles`. */
+export interface CheckOptions {
+  /**
+   * Refuse step and question kinds that have no widget in the app yet (`READY_STEP_KINDS`,
+   * `READY_QUESTION_KINDS`). The production build turns this on; development leaves it off so
+   * an author can write a lesson before its widgets exist.
+   */
+  readyOnly?: boolean;
+}
+
+function readyKindIssues(lesson: unknown): ValidationIssue[] {
+  if (!isRecord(lesson)) return [];
+  const found: ValidationIssue[] = [];
+  const check = (items: unknown, ready: readonly string[], where: (i: number) => string): void => {
+    (Array.isArray(items) ? items : []).forEach((item, i) => {
+      const kind = isRecord(item) ? get(item, 'kind') : undefined;
+      if (typeof kind === 'string' && !ready.includes(kind)) {
+        found.push({
+          path: where(i),
+          message: `uses the kind "${kind}", which the app cannot show yet. Ready kinds: ${oneOf(ready)}. Keep this lesson out of a production build until the widget exists`,
+        });
+      }
+    });
+  };
+  check(get(lesson, 'steps'), READY_STEP_KINDS, (i) => `step ${i + 1} > kind`);
+  const questions = get(lesson, 'questions');
+  check(isRecord(questions) ? get(questions, 'pool') : [], READY_QUESTION_KINDS, (i) => `question ${i + 1} of the pool > kind`);
+  return found;
+}
+
+function checkLessonFile(
+  file: string,
+  data: unknown,
+  ladder: readonly string[],
+  issues: ContentIssue[],
+  options: CheckOptions,
+): void {
   addAll(issues, file, validateLesson(data).errors);
+  if (options.readyOnly) addAll(issues, file, readyKindIssues(data));
   const id = isRecord(data) ? get(data, 'id') : undefined;
   const expected = file.replace(/\.json$/, '');
   if (typeof id === 'string' && id !== expected) {
@@ -569,7 +608,7 @@ function checkIndexReferences(index: unknown, files: Readonly<Record<string, str
  * Checks a whole content folder given as file name to file text (so it needs no disk).
  * Returns every problem found; an empty list means the folder is good.
  */
-export function checkBasicsFiles(files: Readonly<Record<string, string>>): ContentIssue[] {
+export function checkBasicsFiles(files: Readonly<Record<string, string>>, options: CheckOptions = {}): ContentIssue[] {
   const issues: ContentIssue[] = [];
   if (!Object.hasOwn(files, INDEX_FILE)) {
     return [{ file: INDEX_FILE, path: 'file', message: 'is missing. It lists the lessons in ladder order' }];
@@ -579,7 +618,7 @@ export function checkBasicsFiles(files: Readonly<Record<string, string>>): Conte
   const ladder = isRecord(index) ? stringList(get(index, 'lessons')) : [];
   for (const file of Object.keys(files).filter((name) => name.endsWith('.json') && name !== INDEX_FILE).sort()) {
     const data = parseJson(file, files[file], issues);
-    if (data !== undefined) checkLessonFile(file, data, ladder, issues);
+    if (data !== undefined) checkLessonFile(file, data, ladder, issues, options);
   }
   checkIndexReferences(index, files, issues);
   return issues;
