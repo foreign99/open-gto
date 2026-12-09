@@ -3,6 +3,14 @@ import { isPlaceholderDataset, listOpenSizes } from '../../lib/charts';
 
 export const ENGINE_REPO_URL = 'https://github.com/mortennordbye/cfr-poker-lab';
 
+/** Our public fork of the engine, which holds the code the solved charts were made with. */
+export const FORK_REPO_URL = 'https://github.com/foreign99/cfr-poker-lab';
+
+/** The fork at one commit, for the credit line. */
+export function forkCommitUrl(commit: string): string {
+  return `${FORK_REPO_URL}/commit/${commit}`;
+}
+
 /** Joins items as "a", "a and b" or "a, b and c". */
 export function joinWithAnd(items: readonly string[]): string {
   if (items.length <= 1) return items.join('');

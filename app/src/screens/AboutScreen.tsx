@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/AboutSection';
 import { ChartsSection } from '../components/about/ChartsSection';
 import { PostflopFigures } from '../components/about/PostflopFigures';
-import { ENGINE_REPO_URL, solvedProvenance } from '../components/about/format';
+import { ENGINE_REPO_URL, forkCommitUrl, solvedProvenance } from '../components/about/format';
 import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
@@ -19,7 +19,7 @@ const TRUST_CHECKS = [
 
 const SECTIONS = [
   { id: 'about-what', title: 'What this is' },
-  { id: 'about-charts', title: 'How the opening charts were computed' },
+  { id: 'about-charts', title: 'About these charts' },
   { id: 'about-weak', title: 'What the model assumes, and where it is weak' },
   { id: 'about-trust', title: 'How to trust it' },
   { id: 'about-explore', title: 'The postflop explorer' },
@@ -135,7 +135,8 @@ function EngineBenchmark() {
 /** About the solver: what it is, how the charts were made, where the model is weak. */
 export function AboutScreen() {
   const datasets = [useOpeningDataset('6max'), useOpeningDataset('9max')];
-  const chartsAreSolved = datasets.every((dataset) => dataset !== null && solvedProvenance(dataset) !== null);
+  const hasPlaceholders = datasets.some((dataset) => dataset !== null && solvedProvenance(dataset) === null);
+  const forkCommit = datasets.map((dataset) => dataset && solvedProvenance(dataset)?.forkCommit).find(Boolean);
 
   return (
     <main className="page pb-12 pt-8 sm:pt-14">
@@ -232,10 +233,19 @@ export function AboutScreen() {
             <p>
               {PRODUCT_NAME} is free and licensed under AGPL-3.0. Its postflop solving is built on{' '}
               <strong className="font-semibold text-[var(--ink-primary)]">postflop-solver</strong> by
-              Wataru Inariba. The opening charts {chartsAreSolved ? 'were' : 'will be'} computed with{' '}
+              Wataru Inariba. The opening charts are computed with{' '}
               <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
               Nordbye. Both are also AGPL.
             </p>
+            {forkCommit && (
+              <p>
+                The six-player charts were solved with{' '}
+                <ExternalLink href={forkCommitUrl(forkCommit)}>
+                  our public fork of cfr-poker-lab at commit {forkCommit}
+                </ExternalLink>
+                .{hasPlaceholders && ' The nine-player charts will be solved the same way.'}
+              </p>
+            )}
             <p>
               The code is on <ExternalLink href={SOURCE_URL}>GitHub</ExternalLink>. To report a
               mistake or suggest a change, use the{' '}
