@@ -120,7 +120,10 @@ test.describe('the struggle offer', () => {
     await page.keyboard.press('Tab');
     await expect(notNow).toBeFocused();
 
-    await nextButton(page).focus();
+    // "Not now" removes the card; focus lands on the way on, not on the page.
+    await page.keyboard.press('Enter');
+    await expect(offerCard(page)).toHaveCount(0);
+    await expect(nextButton(page)).toBeFocused();
     await page.keyboard.press('Space');
     await expect(raiseButton(page)).toBeVisible();
     await expect(offerCard(page)).toHaveCount(0);

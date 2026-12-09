@@ -258,6 +258,11 @@ export function ResultPanel({
 }: ResultPanelProps) {
   const { card } = reveal;
   const gapText = describeEvGap(card.evGapBb);
+  // "Not now" removes the card it sits in, so focus moves on to the way on instead of the page.
+  const dismissOffer = () => {
+    onDismissOffer?.();
+    nextRef.current?.focus({ preventScroll: true });
+  };
   return (
     <section className="practise-result panel" aria-label="Result">
       <div className="practise-result-top">
@@ -276,7 +281,7 @@ export function ResultPanel({
         )}
         <Explanation card={card} />
         {offerMisses !== null && (
-          <OfferCard misses={offerMisses} onTake={(target) => onOpenBasics?.(target)} onDismiss={() => onDismissOffer?.()} />
+          <OfferCard misses={offerMisses} onTake={(target) => onOpenBasics?.(target)} onDismiss={dismissOffer} />
         )}
         {offerMisses === null && !isCorrect(reveal.grade) && (
           <BasicsEntry screen="practise-result" variant="text" label="Not sure why? Start from the basics" onOpen={onOpenBasics} />
