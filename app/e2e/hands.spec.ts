@@ -218,6 +218,26 @@ test.describe('hand builder', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Your hands' })).toBeVisible();
   });
 
+  test('no dash punctuation appears in the visible text of the hand screens', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the same text is checked once, on desktop');
+    const dashes = /—|–| -- /;
+    const text = () => page.locator('body').innerText();
+    await page.goto(LIST);
+    const seen = [await text()];
+    await enterHandA(page, new Taps(page, false));
+    await page.goto(LIST);
+    await expect(page.getByTestId('hand-count')).toHaveText('1 hand');
+    seen.push(await text());
+    await page.getByTestId('hand-row').getByRole('link', { name: /^Open/ }).click();
+    await expect(page.getByTestId('says')).toBeVisible();
+    seen.push(await text());
+    await page.keyboard.press('End');
+    seen.push(await text());
+    await page.goto('/#/hands/new');
+    seen.push(await text());
+    for (const shown of seen) expect(shown.split(String.fromCharCode(10)).filter((line) => dashes.test(line))).toEqual([]);
+  });
+
   test('an unknown hand id goes back to the list', async ({ page }) => {
     await page.goto('/#/hands/doesnotexist');
     await expect(page.getByRole('heading', { level: 1, name: 'Your hands' })).toBeVisible();
