@@ -533,6 +533,38 @@ describe('versions and unknown fields', () => {
     expect(actionsOf(streetsOf(changedAction)[1])[1].future).toBeUndefined();
   });
 
+  // An edit can remove a known optional field (hero, name, allIn). The stored copy of the
+  // input must not put it back, or the saved hand says something else or no longer parses.
+  it('does not bring back a known field that an edit removed', () => {
+    const input = structuredClone(handA()) as JsonObject;
+    (input.seats as JsonObject[])[0].name = 'Ann';
+    const result = parseHand(input);
+    if (!result.ok) throw new Error(result.reason);
+    const seats = result.hand.seats.map((seat) => {
+      if (seat.seat === 1) return { seat: seat.seat, stack: seat.stack, cards: seat.cards };
+      if (seat.seat === 4) return { seat: seat.seat, stack: seat.stack, cards: seat.cards };
+      if (seat.seat === 6) return { ...seat, hero: true as const };
+      return seat;
+    });
+    const saved = handToJson({ ...result.hand, seats }, result.raw);
+    const savedSeats = saved.seats as JsonObject[];
+    expect(savedSeats.filter((seat) => seat.hero === true).map((seat) => seat.seat)).toEqual([6]);
+    expect(savedSeats[0]).not.toHaveProperty('name');
+    expect(parseHand(saved).ok).toBe(true);
+  });
+
+  it('does not bring back an all-in mark that an edit removed', () => {
+    const allInHand = makeHand({ stacks: { 4: 30 }, status: 'draft', script: '1:f 2:f 3:f 4:r30! 5:f' });
+    const result = parseHand(JSON.parse(JSON.stringify(allInHand)));
+    if (!result.ok) throw new Error(result.reason);
+    const preflop = result.hand.streets[0];
+    const actions = preflop.actions.map((action) => (action.seat === 4 ? { seat: 4, act: 'raise' as const, to: 20 } : action));
+    const saved = handToJson({ ...result.hand, streets: [{ ...preflop, actions }] }, result.raw);
+    const raise = ((saved.streets as JsonObject[])[0].actions as JsonObject[])[3];
+    expect(raise).not.toHaveProperty('allIn');
+    expect(parseHand(saved).ok).toBe(true);
+  });
+
   it('does not copy unknown fields from the input into the hand itself', () => {
     const seats = (handA().seats as JsonObject[]).map((s) => ({ ...s, extra: 1 }));
     const result = parseHand({ ...handA(), admin: true, seats });

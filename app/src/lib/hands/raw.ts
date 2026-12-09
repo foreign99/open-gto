@@ -56,35 +56,74 @@ export function cloneJson(value: unknown): JsonValue {
   return cloneValue(value, 0, { nodes: 0 });
 }
 
+/** Kinds of object in a hand record, for keeping unknown fields in the right place. */
+type Kind = 'hand' | 'game' | 'ante' | 'straddle' | 'seat' | 'street' | 'action' | 'showdown' | 'shown' | 'winners' | 'note' | 'links';
+
+/**
+ * The keys this version knows for each kind of object, and the kind of each child object or
+ * list item. A known key is always written from the parsed hand, never from the raw copy, so
+ * an edit that removes an optional field (a seat's hero mark or name, an action's all-in mark)
+ * is not undone when the hand is saved.
+ */
+const SHAPES: Readonly<Record<Kind, { keys: readonly string[]; children?: Readonly<Record<string, Kind>> }>> = {
+  hand: {
+    keys: ['format', 'schemaVersion', 'minReaderVersion', 'id', 'rev', 'createdAt', 'updatedAt', 'status', 'kind', 'playedOn', 'title', 'game', 'button', 'seats', 'streets', 'showdown', 'notes', 'actionNotes', 'tags', 'links'],
+    children: { game: 'game', seats: 'seat', streets: 'street', showdown: 'showdown', actionNotes: 'note', links: 'links' },
+  },
+  game: {
+    keys: ['variant', 'tableSize', 'unit', 'smallBlind', 'bigBlind', 'ante', 'straddle', 'stakesLabel'],
+    children: { ante: 'ante', straddle: 'straddle' },
+  },
+  ante: { keys: ['type', 'amount'] },
+  straddle: { keys: ['amount'] },
+  seat: { keys: ['seat', 'stack', 'hero', 'name', 'cards'] },
+  street: { keys: ['street', 'cards', 'actions'], children: { actions: 'action' } },
+  action: { keys: ['seat', 'act', 'to', 'allIn'] },
+  showdown: { keys: ['shown', 'winners'], children: { shown: 'shown', winners: 'winners' } },
+  shown: { keys: ['seat', 'cards', 'mucked'] },
+  winners: { keys: ['pot', 'seats'] },
+  note: { keys: ['street', 'index', 'text'] },
+  links: { keys: ['lessons', 'spots'] },
+};
+
 function sameKey(parsed: JsonObject, raw: JsonObject, key: string): boolean {
   return parsed[key] !== undefined && parsed[key] === raw[key];
 }
 
-/** Finds the raw list item that belongs to a parsed list item, or undefined. */
-function matchingItem(parsedItem: JsonValue, index: number, rawList: JsonValue[]): JsonValue | undefined {
-  if (!isPlainObject(parsedItem)) return undefined;
-  const parsed = parsedItem as JsonObject;
+/** Finds the raw list item that belongs to a parsed list item of the given kind, or undefined. */
+function matchingItem(parsed: JsonObject, index: number, rawList: JsonValue[], kind: Kind): JsonObject | undefined {
   const rawItems = rawList.filter(isPlainObject) as JsonObject[];
-  if (typeof parsed.act === 'string') {
+  if (kind === 'action') {
     const same = rawList[index];
-    return isPlainObject(same) && sameKey(parsed, same as JsonObject, 'seat') && sameKey(parsed, same as JsonObject, 'act') ? same : undefined;
+    return isPlainObject(same) && sameKey(parsed, same as JsonObject, 'seat') && sameKey(parsed, same as JsonObject, 'act') ? (same as JsonObject) : undefined;
   }
-  if (typeof parsed.seat === 'number') return rawItems.find((item) => sameKey(parsed, item, 'seat'));
-  if (typeof parsed.index === 'number') {
-    return rawItems.find((item) => sameKey(parsed, item, 'street') && sameKey(parsed, item, 'index'));
-  }
-  if (typeof parsed.street === 'string') return rawItems.find((item) => sameKey(parsed, item, 'street'));
+  if (kind === 'seat' || kind === 'shown') return rawItems.find((item) => sameKey(parsed, item, 'seat'));
+  if (kind === 'note') return rawItems.find((item) => sameKey(parsed, item, 'street') && sameKey(parsed, item, 'index'));
+  if (kind === 'street') return rawItems.find((item) => sameKey(parsed, item, 'street'));
+  if (kind === 'winners') return rawItems.find((item) => sameKey(parsed, item, 'pot'));
   return undefined;
 }
 
-function mergeValue(parsed: JsonValue, raw: JsonValue | undefined): JsonValue {
-  if (Array.isArray(parsed)) {
-    const rawList = Array.isArray(raw) ? raw : [];
-    return parsed.map((item, index) => mergeValue(item, matchingItem(item, index, rawList)));
+function mergeList(parsed: JsonValue[], raw: JsonValue | undefined, kind: Kind | undefined): JsonValue[] {
+  const rawList = Array.isArray(raw) ? raw : [];
+  if (!kind) return parsed;
+  return parsed.map((item, index) => (isPlainObject(item) ? mergeObject(item as JsonObject, matchingItem(item as JsonObject, index, rawList, kind), kind) : item));
+}
+
+/** The parsed object's own fields, then the raw object's fields this version does not know. */
+function mergeObject(parsed: JsonObject, raw: JsonValue | undefined, kind: Kind): JsonObject {
+  const shape = SHAPES[kind];
+  const rawObject = isPlainObject(raw) ? (raw as JsonObject) : {};
+  const merged: JsonObject = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    const child = shape.children?.[key];
+    if (Array.isArray(value)) merged[key] = mergeList(value, rawObject[key], child);
+    else if (child && isPlainObject(value)) merged[key] = mergeObject(value as JsonObject, rawObject[key], child);
+    else merged[key] = value;
   }
-  if (!isPlainObject(parsed) || !isPlainObject(raw)) return parsed;
-  const merged: JsonObject = { ...(raw as JsonObject) };
-  for (const [key, value] of Object.entries(parsed)) merged[key] = mergeValue(value, (raw as JsonObject)[key]);
+  for (const [key, value] of Object.entries(rawObject)) {
+    if (!shape.keys.includes(key) && !(key in merged)) merged[key] = value;
+  }
   return merged;
 }
 
@@ -92,8 +131,9 @@ function mergeValue(parsed: JsonValue, raw: JsonValue | undefined): JsonValue {
  * The object to store or export for a parsed hand: the hand's own fields, plus every field the
  * original had that this version does not know (added by a newer app), so a hand that passes
  * through an older app does not lose them. Unknown fields are kept at the top level and inside
- * `game`, `seats`, `streets`, `showdown`, actions and notes. `parsed` is the hand as JSON.
+ * every object of the record. Known fields always come from `parsed`, so an edit that removes
+ * one sticks. `parsed` is the hand as JSON.
  */
 export function withUnknownFields(parsed: JsonObject, raw: JsonObject | null): JsonObject {
-  return raw ? (mergeValue(parsed, raw) as JsonObject) : parsed;
+  return raw ? mergeObject(parsed, raw, 'hand') : parsed;
 }
