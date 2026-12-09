@@ -57,7 +57,7 @@ export async function readLearnChart(page: Page): Promise<Map<string, number>> {
     );
   const chart = new Map<string, number>();
   for (const [hand, label] of cells) {
-    const match = /raise (\d+)%$/.exec(label);
+    const match = /raise (\d+)%/.exec(label);
     chart.set(hand, match ? Number(match[1]) : 0);
   }
   return chart;
@@ -72,4 +72,13 @@ export function parseRevealPercent(text: string): { value: number; tolerance: nu
   const match = /\((\d+(?:\.(\d))?)%\)/.exec(text);
   if (!match) throw new Error(`No percentage in "${text}"`);
   return { value: Number(match[1]), tolerance: match[2] === undefined ? 0.5 : 0.05 };
+}
+
+/** The hands the Learn chart on screen marks as close decisions (named in each cell's label). */
+export async function readCloseHands(page: Page): Promise<Set<string>> {
+  const hands = await page
+    .getByRole('grid', { name: 'Starting hands, 13 by 13' })
+    .getByRole('button', { name: /close decision/ })
+    .evaluateAll((buttons) => buttons.map((b) => b.getAttribute('data-hand') ?? ''));
+  return new Set(hands);
 }

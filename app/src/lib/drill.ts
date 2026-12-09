@@ -18,7 +18,7 @@ export type OpenAnswer = 'raise' | 'fold';
 /**
  * How good an answer was, by how often the solver takes that action with the hand:
  * best (50% or more), fine (25% to under 50%), rarely (5% to under 25%, "rarely right"),
- * mistake (under 5%).
+ * mistake (under 5%). On a close decision the other action is never graded below fine.
  */
 export type Grade = 'best' | 'fine' | 'rarely' | 'mistake';
 
@@ -32,12 +32,20 @@ export function emptyGradeCounts(): GradeCounts {
  * Grades an answer. `raisePct` is how often the solver raises the hand, 0 to 100 (all-in
  * counts as a raise when opening). The frequency of the chosen action is `raisePct` for a
  * raise and the real fold share for a fold, `foldPct`, which defaults to `100 - raisePct`
- * when the chart has no other action. Pure; values outside 0 to 100 are clamped.
+ * when the chart has no other action. `isClose` is true for a hand the chart marks as a close
+ * decision: raising and folding are worth almost the same there, so the less frequent action
+ * is graded fine instead of rarely right or a mistake, even when the solver shows it at 0%.
+ * Pure; values outside 0 to 100 are clamped.
  */
-export function gradeAnswer(raisePct: number, answer: OpenAnswer, foldPct?: number): Grade {
+export function gradeAnswer(
+  raisePct: number,
+  answer: OpenAnswer,
+  foldPct?: number,
+  isClose = false,
+): Grade {
   const chosen = answerFrequency(raisePct, answer, foldPct);
   if (chosen >= 50) return 'best';
-  if (chosen >= 25) return 'fine';
+  if (chosen >= 25 || isClose) return 'fine';
   if (chosen >= 5) return 'rarely';
   return 'mistake';
 }
@@ -186,6 +194,8 @@ export interface DrillChart {
   raisePct: Record<string, number>;
   /** The real fold share of each hand. When missing, it is `100 - raisePct`. */
   foldPct?: Record<string, number>;
+  /** Hands the chart marks as close decisions (a near-tie between raising and folding). */
+  closeHands?: readonly string[];
 }
 
 function isOpeningSeat(seat: Seat, format: TableFormat): seat is AnyOpeningSeat {
@@ -200,9 +210,11 @@ export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
     if (!isOpeningSeat(chart.heroSeat, chart.format)) continue;
     const raisePct: Record<string, number> = {};
     const foldPct: Record<string, number> = {};
+    const closeHands: string[] = [];
     for (const [hand, freq] of Object.entries(chart.hands)) {
       raisePct[hand] = raiseFrequency(freq);
       foldPct[hand] = freq.fold;
+      if (freq.close === true) closeHands.push(hand);
     }
     result.push({
       seat: chart.heroSeat,
@@ -211,6 +223,7 @@ export function drillChartsFromDataset(dataset: PreflopDataset): DrillChart[] {
       raiseLabel: chart.raiseLabel,
       raisePct,
       foldPct,
+      closeHands,
     });
   }
   return result;
@@ -281,6 +294,8 @@ export interface DrillCard {
   raisePct: number;
   /** Fold share. */
   foldPct: number;
+  /** True when the chart marks this hand as a close decision. */
+  isClose: boolean;
   faces: [CardFace, CardFace];
 }
 
@@ -368,6 +383,7 @@ function cardFrom(
     hand,
     raisePct,
     foldPct: chart.foldPct?.[hand] ?? 100 - raisePct,
+    isClose: chart.closeHands?.includes(hand) ?? false,
     faces: assignSuits(hand, rng),
   };
 }
@@ -534,7 +550,7 @@ export function buildReviewSession(
 
 /** Grades an answer to a dealt card, against its real raise and fold shares. */
 export function gradeCard(card: DrillCard, choice: OpenAnswer): Grade {
-  return gradeAnswer(card.raisePct, choice, card.foldPct);
+  return gradeAnswer(card.raisePct, choice, card.foldPct, card.isClose);
 }
 
 /** The card to ask now, or null when the session is finished. */
