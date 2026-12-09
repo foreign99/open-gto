@@ -27,7 +27,7 @@ export function PractiseStats({ progress, format }: { progress: Progress; format
     { label: 'Hands to review', value: String(reviewForFormat(progress, format).length) },
   ];
   return (
-    <dl className="practise-stats">
+    <dl className="practise-stats panel">
       {stats.map((stat) => (
         <div key={stat.label} className="practise-stat">
           <dt>{stat.label}</dt>

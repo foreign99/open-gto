@@ -41,26 +41,21 @@ export function ChartDialog({ card, hands, isOpen, onClose }: ChartDialogProps) 
   }, [onClose]);
 
   return (
-    <dialog ref={dialog} aria-labelledby="practise-chart-title" className="learn-sheet practise-chart" onClose={onClose}>
+    <dialog ref={dialog} aria-labelledby="practise-chart-title" className="practise-chart" onClose={onClose}>
       {isOpen && (
-        <div className="flex flex-col gap-3 p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 id="practise-chart-title" className="text-lg font-bold">
+        <div className="practise-chart-body">
+          <div className="practise-chart-head">
+            <div className="min-w-0">
+              <h2 id="practise-chart-title" className="practise-chart-title">
                 Raising first from {seatPhrase(card.seat)}
               </h2>
-              <p className="text-sm text-[var(--ink-muted)]">
+              <p className="practise-chart-sub">
                 Raise {raiseSizeText(card.raiseLabel)}. Your hand,{' '}
-                <span className="font-num font-semibold">{card.hand}</span>, is ringed.
+                <span className="font-num font-semibold text-[var(--ink-primary)]">{card.hand}</span>, is ringed.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
+            <button type="button" onClick={onClose} aria-label="Close" className="practise-chart-close focus-ring">
+              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
           <ChartLegend showExact={false} />

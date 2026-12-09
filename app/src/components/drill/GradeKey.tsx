@@ -34,7 +34,7 @@ export function GradeKey({ glossSolver = true }: { glossSolver?: boolean }) {
       </p>
       <dl className="mt-3 grid gap-2">
         {GRADES.map((grade) => (
-          <div key={grade} className="grid grid-cols-[8.75rem_minmax(0,1fr)] items-center gap-x-3">
+          <div key={grade} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-3">
             <dt>
               <GradeBadge grade={grade} />
             </dt>
