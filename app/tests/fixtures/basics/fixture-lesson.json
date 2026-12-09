@@ -1,0 +1,101 @@
+{
+  "id": "fixture-lesson",
+  "title": "Fixture lesson",
+  "idea": "A small lesson that only the tests use.",
+  "minutes": 3,
+  "truth": "rules",
+  "needs": [],
+  "steps": [
+    {
+      "kind": "text",
+      "heading": "The idea",
+      "text": "This step only has text. Read it, then press Continue."
+    },
+    {
+      "kind": "table-tap",
+      "heading": "The button",
+      "text": "One seat has the dealer button.",
+      "ask": "Tap the button.",
+      "table": { "format": "player", "show": ["dealer"] },
+      "answer": { "seat": "BTN" },
+      "onRight": "That is the button."
+    },
+    {
+      "kind": "table-order",
+      "heading": "Order of play",
+      "text": "Before the flop the seat after the big blind acts first.",
+      "ask": "Press Play to watch the order.",
+      "table": { "format": "player", "show": ["names"] },
+      "order": "preflop"
+    },
+    {
+      "kind": "choice",
+      "heading": "Count the seats",
+      "text": "Count the seats that still act after you.",
+      "ask": "You are in the cutoff. How many players are still to act?",
+      "options": ["2", "3", "4"],
+      "answer": { "rule": "playersToAct", "seat": "CO" },
+      "onRight": "Three: the button and both blinds."
+    },
+    {
+      "kind": "grid-find",
+      "heading": "Find a hand",
+      "text": "Pairs sit on the diagonal of the grid.",
+      "ask": "Find 77 on the grid.",
+      "answer": { "hands": ["77"] },
+      "onRight": "Pocket sevens sit on the diagonal."
+    },
+    {
+      "kind": "grid-read",
+      "heading": "Read the chart",
+      "text": "Red cells are raised and dark cells are folded.",
+      "ask": "Does the button raise or fold this hand?",
+      "answer": { "chart": "raiseOrFold", "seat": "BTN" },
+      "onRight": "That is what the chart says."
+    }
+  ],
+  "questions": {
+    "ask": 4,
+    "pool": [
+      {
+        "kind": "table-tap",
+        "ask": "Tap the seat that acts first before the flop.",
+        "answer": { "rule": "firstToAct", "street": "preflop" },
+        "why": "Under the gun acts first before the flop."
+      },
+      {
+        "kind": "table-tap",
+        "ask": "The hand ends. Where does the button go?",
+        "table": { "format": "player", "show": ["dealer"] },
+        "answer": { "rule": "nextButton" },
+        "why": "One seat to the left."
+      },
+      {
+        "kind": "choice",
+        "ask": "Which seat is one before the button?",
+        "options": ["Hijack", "Cutoff", "Small blind"],
+        "answer": { "key": 1 },
+        "why": "The cutoff is one seat before the button."
+      },
+      {
+        "kind": "grid-find",
+        "ask": "Find a suited hand on the grid.",
+        "answer": { "pick": "suited" },
+        "why": "Suited hands sit above the diagonal."
+      },
+      {
+        "kind": "grid-read",
+        "ask": "From the cutoff, does the chart raise or fold this hand?",
+        "answer": { "chart": "raiseOrFold", "seat": "CO" },
+        "why": "The chart is the answer key."
+      },
+      {
+        "kind": "table-tap",
+        "ask": "Tap the lojack.",
+        "formats": ["9max"],
+        "answer": { "seat": "LJ" },
+        "why": "The lojack is one seat before the hijack."
+      }
+    ]
+  }
+}
