@@ -68,10 +68,11 @@ const IDENTITY_FIELDS = ['id', 'rev', 'createdAt', 'updatedAt'] as const;
 /**
  * Hash of what a hand says, for the import duplicate rules: the parsed hand without its
  * `id`, `rev`, `createdAt` and `updatedAt`, so the same hand exported from two devices
- * hashes the same. Unknown fields from newer versions are not part of the hash.
+ * hashes the same. Unknown fields from newer versions are not part of the hash. The hand is
+ * hashed in its JSON form, so a key set to undefined counts the same as a missing key.
  */
 export function contentHash(hand: Hand): string {
-  const content = { ...hand } as unknown as Record<string, JsonValue>;
+  const content = JSON.parse(JSON.stringify(hand)) as Record<string, JsonValue>;
   for (const field of IDENTITY_FIELDS) delete content[field];
   return sha256Hex(canonicalJson(content));
 }
