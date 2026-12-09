@@ -122,3 +122,28 @@ describe('very long addresses', () => {
     expect(performance.now() - start).toBeLessThan(50);
   });
 });
+
+describe('hands routes', () => {
+  it('shows the list, the entry screen and a replay', () => {
+    expect(resolveHash('#/hands', null)).toEqual({ path: '/hands' });
+    expect(resolveHash('#/hands/new', '/learn')).toEqual({ path: '/hands', param: 'new' });
+    expect(resolveHash('#/hands/h0a1b2c3', null)).toEqual({ path: '/hands', param: 'h0a1b2c3' });
+  });
+
+  it('cleans a trailing slash with a replace', () => {
+    expect(resolveHash('#/hands/', null)).toEqual({ path: '/hands', redirectTo: '/hands' });
+    expect(resolveHash('#/hands/abc/', null)).toEqual({ path: '/hands', param: 'abc', redirectTo: '/hands', redirectParam: 'abc' });
+  });
+
+  it('sends an id that is not safe to the list', () => {
+    for (const bad of ['#/hands/a%20b', '#/hands/../x', '#/hands/a/b', `#/hands/${'x'.repeat(65)}`, '#/hands/<b>']) {
+      expect(resolveHash(bad, null)).toEqual({ path: '/hands', redirectTo: '/hands' });
+    }
+  });
+
+  it('is not a mode, and builds hrefs', () => {
+    expect(isModeRoute('/hands')).toBe(false);
+    expect(ALL_ROUTES).toContain('/hands');
+    expect(routeHref('/hands', 'new')).toBe('#/hands/new');
+  });
+});

@@ -6,12 +6,15 @@ import type { AnyOpeningSeat } from './lib/preflop';
 import { AboutScreen } from './screens/AboutScreen';
 import { BasicsScreen } from './screens/BasicsScreen';
 import { ExploreScreen } from './screens/ExploreScreen';
+import { HandEntryScreen } from './screens/HandEntryScreen';
+import { HandReplayScreen } from './screens/HandReplayScreen';
+import { HandsScreen } from './screens/HandsScreen';
 import { LandingScreen } from './screens/LandingScreen';
 import { LearnScreen } from './screens/LearnScreen';
 import { LessonScreen } from './screens/LessonScreen';
 import { PractiseScreen } from './screens/PractiseScreen';
 import { AppShell } from './shell/AppShell';
-import { routeHref, useRoute } from './shell/routes';
+import { NEW_HAND_PARAM, routeHref, useRoute } from './shell/routes';
 
 export function App() {
   const route = useRoute();
@@ -36,6 +39,9 @@ export function App() {
         {route.path === '/about' && <AboutScreen />}
         {route.path === '/basics' && !route.param && <BasicsScreen />}
         {route.path === '/basics' && route.param && <LessonScreen key={route.param} lessonId={route.param} />}
+        {route.path === '/hands' && !route.param && <HandsScreen />}
+        {route.path === '/hands' && route.param === NEW_HAND_PARAM && <HandEntryScreen />}
+        {route.path === '/hands' && route.param && route.param !== NEW_HAND_PARAM && <HandReplayScreen key={route.param} handId={route.param} />}
       </AppShell>
       <QuickGuideDrawer isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </>
