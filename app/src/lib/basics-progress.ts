@@ -1,6 +1,6 @@
 import { isLessonIdSyntax } from '@schema/lesson.types';
 import { STORAGE_PREFIX } from './brand';
-import { LADDER } from './basics';
+import { ladderIds } from './basics';
 import { readItem, removeItem, writeItem } from './safe-storage';
 import { ALL_ROUTES, type RoutePath } from '../shell/routes';
 
@@ -20,14 +20,19 @@ export const RETURN_STORAGE_KEY = `${STORAGE_PREFIX}.return.v1`;
 const MAX_BASICS_TEXT = 8_192;
 const MAX_TICKET_TEXT = 1_024;
 const MAX_DISMISSED = 1_000;
+const MAX_PASSED = 64;
 const MAX_ISO_LENGTH = 64;
 export const MAX_LABEL_LENGTH = 80;
 /** Control characters, and the invisible marks that can reorder or hide the text beside them. */
 const UNSAFE_CODE_RANGES: ReadonlyArray<readonly [number, number]> = [
   [0x00, 0x1f],
   [0x7f, 0x9f],
+  [0x00ad, 0x00ad],
+  [0x061c, 0x061c],
+  [0x180e, 0x180e],
   [0x200b, 0x200f],
-  [0x202a, 0x202e],
+  [0x2028, 0x202e],
+  [0x2060, 0x2064],
   [0x2066, 0x2069],
   [0xfeff, 0xfeff],
 ];
@@ -37,13 +42,15 @@ export interface OfferState {
   dismissed: number;
   /** ISO time of the last "Not now", or null. */
   lastDismissedAt: string | null;
-  /** Kept in localStorage as the plan says, so it outlives the tab: the offer must reset it when a drill session starts. */
-  shownInSession: boolean;
 }
 
 export interface BasicsProgress {
   version: typeof BASICS_VERSION;
-  /** Lesson id to the ISO time it was passed. Only ids that exist in the ladder. */
+  /**
+   * Lesson id to the ISO time it was passed. Passes for lessons that are not in this build's
+   * ladder are kept, so pulling a lesson from a build does not erase them; anything that counts
+   * or shows passes tests ids against the ladder.
+   */
   passed: Record<string, string>;
   offer: OfferState;
   /** True once the player has opened any lesson. */
@@ -54,7 +61,7 @@ export function emptyBasicsProgress(): BasicsProgress {
   return {
     version: BASICS_VERSION,
     passed: {},
-    offer: { dismissed: 0, lastDismissedAt: null, shownInSession: false },
+    offer: { dismissed: 0, lastDismissedAt: null },
     opened: false,
   };
 }
@@ -79,12 +86,13 @@ function loadableTime(at: string): string {
   return isIsoTime(at) ? at : new Date().toISOString();
 }
 
-function readPassed(value: unknown, knownIds: readonly string[]): Record<string, string> {
+function readPassed(value: unknown): Record<string, string> {
   const passed: Record<string, string> = {};
   if (!isRecord(value)) return passed;
-  for (const id of knownIds) {
-    const at = isLessonIdSyntax(id) ? field(value, id) : undefined;
-    if (isIsoTime(at)) passed[id] = at;
+  for (const id of Object.keys(value)) {
+    if (Object.keys(passed).length >= MAX_PASSED) break;
+    const at = field(value, id);
+    if (isLessonIdSyntax(id) && isIsoTime(at)) passed[id] = at;
   }
   return passed;
 }
@@ -94,33 +102,31 @@ function readOffer(value: unknown): OfferState {
   if (!isRecord(value)) return offer;
   const dismissed = field(value, 'dismissed');
   const at = field(value, 'lastDismissedAt');
-  const shown = field(value, 'shownInSession');
   return {
     dismissed:
-      typeof dismissed === 'number' && Number.isInteger(dismissed) && dismissed >= 0 && dismissed <= MAX_DISMISSED
-        ? dismissed
+      typeof dismissed === 'number' && Number.isInteger(dismissed) && dismissed >= 0
+        ? Math.min(dismissed, MAX_DISMISSED)
         : 0,
     lastDismissedAt: isIsoTime(at) ? at : null,
-    shownInSession: shown === true,
   };
 }
 
 /**
  * Reads stored text. Returns a clean record for null, text that is too long, invalid JSON,
  * a value that is not an object, or another version. Otherwise each part is checked on its
- * own and rebuilt: lesson ids come from `knownIds` and are read by own property (so
- * "__proto__" and "constructor" do nothing), pass times must be exact ISO times, counts must
+ * own and rebuilt: lesson ids are read by own property and must be well formed (so
+ * "__proto__" and "constructor" do nothing), at most 64 are kept, pass times must be exact ISO times, counts must
  * be whole numbers in range, flags must be true or false. Bad parts fall back, good parts
  * stay. Never throws.
  */
-export function parseBasicsProgress(raw: string | null, knownIds: readonly string[] = LADDER): BasicsProgress {
+export function parseBasicsProgress(raw: string | null): BasicsProgress {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_BASICS_TEXT) return emptyBasicsProgress();
   try {
     const data: unknown = JSON.parse(raw);
     if (!isRecord(data) || field(data, 'version') !== BASICS_VERSION) return emptyBasicsProgress();
     return {
       version: BASICS_VERSION,
-      passed: readPassed(field(data, 'passed'), knownIds),
+      passed: readPassed(field(data, 'passed')),
       offer: readOffer(field(data, 'offer')),
       opened: field(data, 'opened') === true,
     };
@@ -138,6 +144,18 @@ export function saveBasicsProgress(progress: BasicsProgress): boolean {
   return writeItem('local', BASICS_STORAGE_KEY, JSON.stringify(progress));
 }
 
+/**
+ * Loads the stored progress, applies `change` and saves the result. Every write goes through
+ * here: a screen never saves a record it has been holding in state, because another tab may
+ * have saved a pass since. Returns the new record even when saving fails, so the page keeps it
+ * in memory.
+ */
+export function updateBasicsProgress(change: (current: BasicsProgress) => BasicsProgress): BasicsProgress {
+  const next = change(loadBasicsProgress());
+  saveBasicsProgress(next);
+  return next;
+}
+
 /** Deletes the stored progress and returns a clean record. */
 export function resetBasicsProgress(): BasicsProgress {
   removeItem('local', BASICS_STORAGE_KEY);
@@ -153,7 +171,7 @@ export function withLessonPassed(
   progress: BasicsProgress,
   lessonId: string,
   at: string = new Date().toISOString(),
-  knownIds: readonly string[] = LADDER,
+  knownIds: readonly string[] = ladderIds(),
 ): BasicsProgress {
   if (!knownIds.includes(lessonId) || isLessonPassed(progress, lessonId)) return progress;
   return { ...progress, passed: { ...progress.passed, [lessonId]: loadableTime(at) } };
@@ -169,17 +187,14 @@ export function withOfferDismissed(progress: BasicsProgress, at: string = new Da
   return { ...progress, offer: { ...progress.offer, dismissed, lastDismissedAt: loadableTime(at) } };
 }
 
-export function withOfferShown(progress: BasicsProgress): BasicsProgress {
-  if (progress.offer.shownInSession) return progress;
-  return { ...progress, offer: { ...progress.offer, shownInSession: true } };
-}
-
 // ---------------------------------------------------------------------------
 // Return ticket
 // ---------------------------------------------------------------------------
 
 /** Where a lesson was opened from. It lives in sessionStorage, so it dies with the tab. */
 export interface ReturnTicket {
+  /** The lesson this ticket was made for. Any other lesson ignores it. */
+  lessonId: string;
   /** The screen to go back to. Never the lessons themselves. */
   route: RoutePath;
   /** What the back link says after "Back to", for example "your drill, hand 7 of 20". */
@@ -209,12 +224,14 @@ function isLabel(value: unknown): value is string {
 
 function readTicket(value: unknown): ReturnTicket | null {
   if (!isRecord(value)) return null;
+  const lessonId = field(value, 'lessonId');
   const route = field(value, 'route');
   const label = field(value, 'label');
   const createdAt = field(value, 'createdAt');
+  if (!isLessonIdSyntax(lessonId)) return null;
   if (typeof route !== 'string' || !RETURN_ROUTES.includes(route)) return null;
   if (!isLabel(label) || !isIsoTime(createdAt)) return null;
-  return { route: route as RoutePath, label, createdAt };
+  return { lessonId, route: route as RoutePath, label, createdAt };
 }
 
 /** Reads stored ticket text. Null for anything that is not a whole, valid ticket. Never throws. */
@@ -227,16 +244,23 @@ export function parseReturnTicket(raw: string | null): ReturnTicket | null {
   }
 }
 
-export function loadReturnTicket(): ReturnTicket | null {
-  return parseReturnTicket(readItem('session', RETURN_STORAGE_KEY));
+/** The ticket for `lessonId`, or null when there is none or it was made for another lesson. */
+export function loadReturnTicket(lessonId: string): ReturnTicket | null {
+  const ticket = parseReturnTicket(readItem('session', RETURN_STORAGE_KEY));
+  return ticket?.lessonId === lessonId ? ticket : null;
 }
 
 /**
  * Stores where the player came from, replacing any earlier ticket. Returns false, and stores
  * nothing, when the route or label is not allowed or storage is blocked.
  */
-export function saveReturnTicket(route: RoutePath, label: string, now: string = new Date().toISOString()): boolean {
-  const ticket = readTicket({ route, label, createdAt: now });
+export function saveReturnTicket(
+  lessonId: string,
+  route: RoutePath,
+  label: string,
+  now: string = new Date().toISOString(),
+): boolean {
+  const ticket = readTicket({ lessonId, route, label, createdAt: now });
   return ticket !== null && writeItem('session', RETURN_STORAGE_KEY, JSON.stringify(ticket));
 }
 

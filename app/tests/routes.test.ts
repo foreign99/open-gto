@@ -70,7 +70,7 @@ describe('the basics routes', () => {
       asked.push(id);
       return true;
     };
-    for (const tail of ['Seats', 'se ats', 'seats/extra', 'seats?x=1', '%73eats', '..', '.', '-seats', 'seats-', 'a--b', '/seats', '__proto__', 'a'.repeat(41), 'a'.repeat(5000), '\u0000']) {
+    for (const tail of ['Seats', 'se ats', 'seats/extra', 'seats?x=1', '%73eats', '..', '.', '-seats', 'seats-', 'a--b', '/seats', '__proto__', 'a'.repeat(41), 'a'.repeat(400), '\u0000']) {
       const resolved = resolveHash(`#/basics/${tail}`, null, spy);
       expect(resolved, tail.slice(0, 20)).toEqual({ path: '/basics', redirectTo: '/basics' });
     }
@@ -110,5 +110,15 @@ describe('route helpers', () => {
     expect(isModeRoute('/learn')).toBe(true);
     expect(isModeRoute('/about')).toBe(false);
     expect(isModeRoute('/')).toBe(false);
+  });
+});
+
+describe('very long addresses', () => {
+  it('fall back at once instead of trimming slashes for a long time', () => {
+    const hash = `#/${'/'.repeat(100_000)}x`;
+    const start = performance.now();
+    expect(resolveHash(hash, null)).toEqual({ path: '/', redirectTo: '/' });
+    expect(resolveHash(hash, '/learn')).toEqual({ path: '/learn', redirectTo: '/learn' });
+    expect(performance.now() - start).toBeLessThan(50);
   });
 });

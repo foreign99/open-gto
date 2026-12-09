@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/lib/basics', () => {
   const LADDER = ['seats', 'chart'];
-  return { LADDER, isLessonId: (id: string) => LADDER.includes(id) };
+  return { ladderIds: () => LADDER, isLessonId: (id: string) => LADDER.includes(id) };
 });
 
 import {
@@ -23,7 +23,7 @@ import {
   withLessonOpened,
   withLessonPassed,
   withOfferDismissed,
-  withOfferShown,
+  updateBasicsProgress,
   type BasicsProgress,
 } from '../src/lib/basics-progress';
 
@@ -34,14 +34,14 @@ const LATER = '2026-12-10T08:30:15.123Z';
 const good: BasicsProgress = {
   version: BASICS_VERSION,
   passed: { seats: AT },
-  offer: { dismissed: 1, lastDismissedAt: LATER, shownInSession: true },
+  offer: { dismissed: 1, lastDismissedAt: LATER },
   opened: true,
 };
 
 const CLEAN = emptyBasicsProgress();
 
 function parse(value: unknown): BasicsProgress {
-  return parseBasicsProgress(JSON.stringify(value), KNOWN);
+  return parseBasicsProgress(JSON.stringify(value));
 }
 
 afterEach(() => {
@@ -78,19 +78,19 @@ describe('parseBasicsProgress: text that is not a record', () => {
 
   it('gives a clean record and does not throw', () => {
     for (const raw of notRecords) {
-      expect(() => parseBasicsProgress(raw, KNOWN), String(raw)).not.toThrow();
-      expect(parseBasicsProgress(raw, KNOWN), String(raw)).toEqual(CLEAN);
+      expect(() => parseBasicsProgress(raw), String(raw)).not.toThrow();
+      expect(parseBasicsProgress(raw), String(raw)).toEqual(CLEAN);
     }
   });
 
   it('refuses values that are not text', () => {
     for (const raw of [undefined, 7, {}, [], true, Symbol('x')]) {
-      expect(parseBasicsProgress(raw as unknown as string, KNOWN)).toEqual(CLEAN);
+      expect(parseBasicsProgress(raw as unknown as string)).toEqual(CLEAN);
     }
   });
 
   it('gives a clean record for an object with nothing in it', () => {
-    expect(parseBasicsProgress('{}', KNOWN)).toEqual(CLEAN);
+    expect(parseBasicsProgress('{}')).toEqual(CLEAN);
     expect(parse({ version: BASICS_VERSION })).toEqual(CLEAN);
   });
 
@@ -110,7 +110,7 @@ describe('parseBasicsProgress: versions', () => {
   });
 
   it('reads 1.0 as version 1', () => {
-    expect(parseBasicsProgress(JSON.stringify(good).replace('"version":1', '"version":1.0'), KNOWN)).toEqual(good);
+    expect(parseBasicsProgress(JSON.stringify(good).replace('"version":1', '"version":1.0'))).toEqual(good);
   });
 
   it('discards a record written in an older shape without crashing', () => {
@@ -120,28 +120,28 @@ describe('parseBasicsProgress: versions', () => {
 
 describe('parseBasicsProgress: size', () => {
   it('does not parse text over the limit, however it is built', () => {
-    expect(parseBasicsProgress(JSON.stringify({ ...good, note: 'x'.repeat(9_000) }), KNOWN)).toEqual(CLEAN);
-    expect(parseBasicsProgress('x'.repeat(50_000_000), KNOWN)).toEqual(CLEAN);
-    expect(parseBasicsProgress(`[${'0,'.repeat(10_000)}0]`, KNOWN)).toEqual(CLEAN);
+    expect(parseBasicsProgress(JSON.stringify({ ...good, note: 'x'.repeat(9_000) }))).toEqual(CLEAN);
+    expect(parseBasicsProgress('x'.repeat(50_000_000))).toEqual(CLEAN);
+    expect(parseBasicsProgress(`[${'0,'.repeat(10_000)}0]`)).toEqual(CLEAN);
   });
 
   it('reads a record that is just under the limit', () => {
     const padding = 'x'.repeat(8_192 - JSON.stringify({ ...good, note: '' }).length);
     const raw = JSON.stringify({ ...good, note: padding });
     expect(raw.length).toBe(8_192);
-    expect(parseBasicsProgress(raw, KNOWN)).toEqual(good);
+    expect(parseBasicsProgress(raw)).toEqual(good);
   });
 
   it('survives very deep nesting inside the limit', () => {
     const deep = `{"version":1,"passed":${'['.repeat(1_500)}${']'.repeat(1_500)},"offer":${'{"a":'.repeat(500)}1${'}'.repeat(500)}}`;
     expect(deep.length).toBeLessThan(8_192);
-    expect(() => parseBasicsProgress(deep, KNOWN)).not.toThrow();
-    expect(parseBasicsProgress(deep, KNOWN)).toEqual(CLEAN);
+    expect(() => parseBasicsProgress(deep)).not.toThrow();
+    expect(parseBasicsProgress(deep)).toEqual(CLEAN);
   });
 
   it('survives huge numbers and long keys', () => {
     const raw = `{"version":1,"offer":{"dismissed":1e999,"${'k'.repeat(7_000)}":1}}`;
-    expect(parseBasicsProgress(raw, KNOWN)).toEqual(CLEAN);
+    expect(parseBasicsProgress(raw)).toEqual(CLEAN);
   });
 });
 
@@ -193,20 +193,24 @@ describe('parseBasicsProgress: passed lessons', () => {
     }
   });
 
-  it('drops lessons that are not in the ladder', () => {
-    expect(parse({ ...good, passed: { seats: AT, ghost: AT, 'made-hands': AT } }).passed).toEqual({ seats: AT });
+  it("keeps a pass for a lesson not in this build's ladder", () => {
+    const passed = { seats: AT, ghost: AT, 'made-hands': AT };
+    expect(parse({ ...good, passed }).passed).toEqual(passed);
   });
 
-  it('reads only the known ids, whatever else is stored', () => {
-    const raw = JSON.stringify({ ...good, passed: { seats: AT, a: AT, b: AT, c: AT } });
-    expect(Object.keys(parseBasicsProgress(raw, KNOWN).passed)).toEqual(['seats']);
-    expect(parseBasicsProgress(raw, []).passed).toEqual({});
-    expect(parseBasicsProgress(raw, ['a', 'b']).passed).toEqual({ a: AT, b: AT });
+  it('drops ids that are not well formed', () => {
+    const passed = { seats: AT, Seats: AT, 'a b': AT, [`x${'y'.repeat(50)}`]: AT, '': AT };
+    expect(parse({ ...good, passed }).passed).toEqual({ seats: AT });
+  });
+
+  it('keeps at most 64 passes', () => {
+    const passed = Object.fromEntries(Array.from({ length: 65 }, (_, i) => [`lesson-${i}`, AT]));
+    expect(Object.keys(parse({ ...good, passed }).passed)).toHaveLength(64);
   });
 
   it('does not read an inherited property as a pass', () => {
     const raw = JSON.stringify({ ...good, passed: {} });
-    expect(parseBasicsProgress(raw, ['constructor', 'toString', 'hasOwnProperty', 'valueOf']).passed).toEqual({});
+    expect(parseBasicsProgress(raw).passed).toEqual({});
   });
 });
 
@@ -221,15 +225,21 @@ describe('parseBasicsProgress: the offer', () => {
     for (const dismissed of [0, 1, 2, 3, 999, 1000]) {
       expect(parse({ ...good, offer: { ...good.offer, dismissed } }).offer.dismissed).toBe(dismissed);
     }
-    const bad = [-1, 0.5, 1.5, 1001, 1e9, '2', '', null, true, [], {}, [2], Number.MAX_SAFE_INTEGER, undefined];
+    const bad = [-1, 0.5, 1.5, '2', '', null, true, [], {}, [2], undefined];
     for (const dismissed of bad) {
       expect(parse({ ...good, offer: { ...good.offer, dismissed } }).offer.dismissed, JSON.stringify(dismissed)).toBe(0);
     }
   });
 
+  it('caps a large count instead of resetting it, so a turned-off offer stays off', () => {
+    for (const dismissed of [1001, 1e9, Number.MAX_SAFE_INTEGER]) {
+      expect(parse({ ...good, offer: { ...good.offer, dismissed } }).offer.dismissed).toBe(1000);
+    }
+  });
+
   it('reads Infinity as bad, not as a count', () => {
-    const raw = '{"version":1,"offer":{"dismissed":1e999,"lastDismissedAt":null,"shownInSession":false}}';
-    expect(parseBasicsProgress(raw, KNOWN).offer.dismissed).toBe(0);
+    const raw = '{"version":1,"offer":{"dismissed":1e999,"lastDismissedAt":null}}';
+    expect(parseBasicsProgress(raw).offer.dismissed).toBe(0);
   });
 
   it('accepts an exact ISO time or null for lastDismissedAt', () => {
@@ -241,17 +251,14 @@ describe('parseBasicsProgress: the offer', () => {
     }
   });
 
-  it('accepts only true as shownInSession', () => {
-    for (const shownInSession of ['true', 1, 'yes', [], {}, null, 0, undefined, false]) {
-      const offer = parse({ ...good, offer: { ...good.offer, shownInSession } }).offer;
-      expect(offer.shownInSession, JSON.stringify(shownInSession)).toBe(false);
-    }
-    expect(parse(good).offer.shownInSession).toBe(true);
+  it('drops a stored shownInSession: that flag belongs to the drill session', () => {
+    const offer = parse({ ...good, offer: { ...good.offer, shownInSession: true } }).offer;
+    expect('shownInSession' in offer).toBe(false);
   });
 
   it('ignores unknown fields inside the offer', () => {
     const offer = parse({ ...good, offer: { ...good.offer, admin: true, never: 'again' } }).offer;
-    expect(Object.keys(offer).sort()).toEqual(['dismissed', 'lastDismissedAt', 'shownInSession']);
+    expect(Object.keys(offer).sort()).toEqual(['dismissed', 'lastDismissedAt']);
   });
 });
 
@@ -265,7 +272,6 @@ describe('parseBasicsProgress: opened', () => {
 });
 
 describe('parseBasicsProgress: hostile keys', () => {
-  const unsafeIds = [...KNOWN, '__proto__', 'constructor', 'toString'];
   const protoCases: string[] = [
     '{"__proto__":{"polluted":true},"version":1}',
     '{"version":1,"__proto__":{"polluted":true}}',
@@ -280,7 +286,7 @@ describe('parseBasicsProgress: hostile keys', () => {
 
   it('never pollutes Object.prototype', () => {
     for (const raw of protoCases) {
-      parseBasicsProgress(raw, unsafeIds);
+      parseBasicsProgress(raw);
       expect(({} as Record<string, unknown>).polluted, raw).toBeUndefined();
       expect(Object.hasOwn(Object.prototype, 'polluted')).toBe(false);
     }
@@ -288,19 +294,18 @@ describe('parseBasicsProgress: hostile keys', () => {
 
   it('returns plain objects with their own prototype and only the expected keys', () => {
     for (const raw of protoCases) {
-      const result = parseBasicsProgress(raw, unsafeIds);
+      const result = parseBasicsProgress(raw);
       expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
       expect(Object.getPrototypeOf(result.passed)).toBe(Object.prototype);
       expect(Object.getPrototypeOf(result.offer)).toBe(Object.prototype);
       expect(Object.keys(result).sort()).toEqual(['offer', 'opened', 'passed', 'version']);
-      expect(Object.keys(result.passed).every((key) => KNOWN.includes(key))).toBe(true);
+      expect(Object.keys(result.passed).every((key) => ['seats', 'constructor'].includes(key))).toBe(true);
     }
   });
 
   it('keeps the good parts next to a poisoned key', () => {
     const result = parseBasicsProgress(
       '{"version":1,"__proto__":{"x":1},"passed":{"__proto__":{"y":1},"seats":"2026-12-09T10:00:00.000Z"},"opened":true}',
-      KNOWN,
     );
     expect(result.passed).toEqual({ seats: AT });
     expect(result.opened).toBe(true);
@@ -308,12 +313,12 @@ describe('parseBasicsProgress: hostile keys', () => {
 
   it('does not accept an id that is not a plain lesson id, even if the caller lists it', () => {
     const raw = '{"version":1,"passed":{"__proto__":"2026-12-09T10:00:00.000Z"}}';
-    expect(parseBasicsProgress(raw, ['__proto__', 'Seats', 'a b', 'x'.repeat(50)]).passed).toEqual({});
+    expect(parseBasicsProgress(raw).passed).toEqual({});
   });
 
   it('keeps a lesson called "constructor" as plain data that changes nothing else', () => {
     const raw = '{"version":1,"passed":{"constructor":"2026-12-09T10:00:00.000Z"}}';
-    const { passed } = parseBasicsProgress(raw, ['constructor']);
+    const { passed } = parseBasicsProgress(raw);
     expect(passed).toEqual({ constructor: AT });
     expect(Object.getPrototypeOf(passed)).toBe(Object.prototype);
     expect(Object.hasOwn(Object.prototype, 'polluted')).toBe(false);
@@ -326,8 +331,8 @@ describe('parseBasicsProgress: hostile keys', () => {
   });
 
   it('does not share objects between two reads', () => {
-    const first = parseBasicsProgress(JSON.stringify(good), KNOWN);
-    const second = parseBasicsProgress(JSON.stringify(good), KNOWN);
+    const first = parseBasicsProgress(JSON.stringify(good));
+    const second = parseBasicsProgress(JSON.stringify(good));
     first.passed.chart = AT;
     expect(second.passed).toEqual({ seats: AT });
     expect(emptyBasicsProgress().passed).toEqual({});
@@ -349,8 +354,8 @@ describe('parseBasicsProgress: always lands on something it can read again', () 
 
   it('gives the same record when its own output is read again', () => {
     for (const raw of samples) {
-      const once = parseBasicsProgress(raw, KNOWN);
-      expect(parseBasicsProgress(JSON.stringify(once), KNOWN), raw).toEqual(once);
+      const once = parseBasicsProgress(raw);
+      expect(parseBasicsProgress(JSON.stringify(once)), raw).toEqual(once);
     }
   });
 
@@ -363,8 +368,8 @@ describe('parseBasicsProgress: always lands on something it can read again', () 
     const pieces = ['{', '}', '[', ']', '"', ':', ',', '1', 'null', 'true', '"version"', '"passed"', '"offer"', '__proto__', 'e999', '-', '\\', '\u0000'];
     for (let i = 0; i < 500; i += 1) {
       const raw = Array.from({ length: 1 + (next() % 30) }, () => pieces[next() % pieces.length]).join('');
-      expect(() => parseBasicsProgress(raw, KNOWN), raw).not.toThrow();
-      expect(parseBasicsProgress(raw, KNOWN).version).toBe(BASICS_VERSION);
+      expect(() => parseBasicsProgress(raw), raw).not.toThrow();
+      expect(parseBasicsProgress(raw).version).toBe(BASICS_VERSION);
     }
   });
 });
@@ -407,7 +412,7 @@ describe('updating progress', () => {
 
   it('counts each "Not now" and stops at the limit', () => {
     let progress = withOfferDismissed(emptyBasicsProgress(), AT);
-    expect(progress.offer).toEqual({ dismissed: 1, lastDismissedAt: AT, shownInSession: false });
+    expect(progress.offer).toEqual({ dismissed: 1, lastDismissedAt: AT });
     progress = withOfferDismissed(progress, LATER);
     expect(progress.offer.dismissed).toBe(2);
     expect(progress.offer.lastDismissedAt).toBe(LATER);
@@ -415,20 +420,17 @@ describe('updating progress', () => {
     expect(withOfferDismissed(full, AT).offer.dismissed).toBe(1000);
   });
 
-  it('records that the offer was shown and that a lesson was opened', () => {
+  it('records that a lesson was opened', () => {
     const start = emptyBasicsProgress();
-    expect(withOfferShown(start).offer.shownInSession).toBe(true);
     expect(withLessonOpened(start).opened).toBe(true);
-    const done = withLessonOpened(withOfferShown(start));
+    const done = withLessonOpened(start);
     expect(withLessonOpened(done)).toBe(done);
-    expect(withOfferShown(done)).toBe(done);
   });
 
   it('does not change the record it is given', () => {
     const copy = structuredClone(good);
     withLessonPassed(good, 'chart', AT, KNOWN);
     withOfferDismissed(good, LATER);
-    withOfferShown(good);
     withLessonOpened(good);
     expect(good).toEqual(copy);
   });
@@ -437,13 +439,13 @@ describe('updating progress', () => {
     let progress = withLessonOpened(emptyBasicsProgress());
     progress = withLessonPassed(progress, 'seats', AT, KNOWN);
     progress = withLessonPassed(progress, 'chart', LATER, KNOWN);
-    progress = withOfferShown(withOfferDismissed(progress, LATER));
+    progress = withOfferDismissed(progress, LATER);
     expect(parse(progress)).toEqual(progress);
   });
 });
 
 describe('the return ticket', () => {
-  const ticket = { route: '/practise', label: 'your drill, hand 7 of 20', createdAt: AT };
+  const ticket = { lessonId: 'seats', route: '/practise', label: 'your drill, hand 7 of 20', createdAt: AT };
 
   it('reads a good ticket back', () => {
     expect(parseReturnTicket(JSON.stringify(ticket))).toEqual(ticket);
@@ -459,7 +461,7 @@ describe('the return ticket', () => {
   });
 
   it('gives null when any field is missing or the wrong type', () => {
-    for (const key of ['route', 'label', 'createdAt']) {
+    for (const key of ['lessonId', 'route', 'label', 'createdAt']) {
       const rest: Record<string, unknown> = { ...ticket };
       delete rest[key];
       expect(parseReturnTicket(JSON.stringify(rest)), key).toBeNull();
@@ -543,7 +545,7 @@ describe('the return ticket', () => {
     const raw = JSON.stringify({ ...ticket, extra: 1 }).replace('{', '{"__proto__":{"polluted":true},');
     const result = parseReturnTicket(raw);
     expect(result).toEqual(ticket);
-    expect(Object.keys(result ?? {}).sort()).toEqual(['createdAt', 'label', 'route']);
+    expect(Object.keys(result ?? {}).sort()).toEqual(['createdAt', 'label', 'lessonId', 'route']);
     expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
@@ -596,22 +598,53 @@ describe('storage keys and places', () => {
     const session = new FakeStorage();
     stubStorage(local, session);
     expect(saveBasicsProgress(good)).toBe(true);
-    expect(saveReturnTicket('/practise', 'your drill, hand 7 of 20', AT)).toBe(true);
+    expect(saveReturnTicket('seats', '/practise', 'your drill, hand 7 of 20', AT)).toBe(true);
     expect([...local.data.keys()]).toEqual([BASICS_STORAGE_KEY]);
     expect([...session.data.keys()]).toEqual([RETURN_STORAGE_KEY]);
     expect(loadBasicsProgress()).toEqual(good);
-    expect(loadReturnTicket()).toEqual({ route: '/practise', label: 'your drill, hand 7 of 20', createdAt: AT });
+    expect(loadReturnTicket('seats')).toEqual({ lessonId: 'seats', route: '/practise', label: 'your drill, hand 7 of 20', createdAt: AT });
   });
 
   it('replaces an earlier ticket and clears it', () => {
     const session = new FakeStorage();
     stubStorage(new FakeStorage(), session);
-    saveReturnTicket('/learn', 'the charts', AT);
-    saveReturnTicket('/practise', 'your drill', LATER);
-    expect(loadReturnTicket()?.route).toBe('/practise');
+    saveReturnTicket('seats', '/learn', 'the charts', AT);
+    saveReturnTicket('seats', '/practise', 'your drill', LATER);
+    expect(loadReturnTicket('seats')?.route).toBe('/practise');
     clearReturnTicket();
-    expect(loadReturnTicket()).toBeNull();
+    expect(loadReturnTicket('seats')).toBeNull();
     expect(session.data.size).toBe(0);
+  });
+
+  it('gives a ticket only to the lesson it was made for', () => {
+    stubStorage(new FakeStorage(), new FakeStorage());
+    saveReturnTicket('seats', '/practise', 'your drill', AT);
+    expect(loadReturnTicket('chart')).toBeNull();
+    expect(loadReturnTicket('seats')?.label).toBe('your drill');
+    expect(saveReturnTicket('Bad Id', '/learn', 'x', AT)).toBe(false);
+  });
+
+  it('refuses labels with invisible characters', () => {
+    stubStorage(new FakeStorage(), new FakeStorage());
+    for (const mark of [' ', ' ', '؜', '⁠', '­', '᠎', '​', '‮']) {
+      expect(saveReturnTicket('seats', '/learn', `the${mark}charts`, AT), mark).toBe(false);
+    }
+  });
+
+  it('keeps a pass when another tab saved it after this one loaded', () => {
+    stubStorage(new FakeStorage(), new FakeStorage());
+    const held = loadBasicsProgress();
+    updateBasicsProgress((p) => withLessonPassed(p, 'seats', AT, KNOWN));
+    const next = updateBasicsProgress(withOfferDismissed);
+    expect(held.passed).toEqual({});
+    expect(next.passed).toEqual({ seats: AT });
+    expect(loadBasicsProgress().passed).toEqual({ seats: AT });
+    expect(loadBasicsProgress().offer.dismissed).toBe(1);
+  });
+
+  it('returns the new record from an update even when saving fails', () => {
+    stubStorage(new Error('blocked'), new Error('blocked'));
+    expect(updateBasicsProgress(withLessonOpened).opened).toBe(true);
   });
 
   it('resets progress', () => {
@@ -626,12 +659,12 @@ describe('storage keys and places', () => {
   it('does not save a ticket with a bad route, label or time', () => {
     const session = new FakeStorage();
     stubStorage(new FakeStorage(), session);
-    expect(saveReturnTicket('/basics', 'the lessons', AT)).toBe(false);
-    expect(saveReturnTicket('/learn', '', AT)).toBe(false);
-    expect(saveReturnTicket('/learn', 'x'.repeat(81), AT)).toBe(false);
-    expect(saveReturnTicket('/learn', 'line\nbreak', AT)).toBe(false);
-    expect(saveReturnTicket('/nope' as never, 'x', AT)).toBe(false);
-    expect(saveReturnTicket('/learn', 'x', 'later')).toBe(false);
+    expect(saveReturnTicket('seats', '/basics', 'the lessons', AT)).toBe(false);
+    expect(saveReturnTicket('seats', '/learn', '', AT)).toBe(false);
+    expect(saveReturnTicket('seats', '/learn', 'x'.repeat(81), AT)).toBe(false);
+    expect(saveReturnTicket('seats', '/learn', 'line\nbreak', AT)).toBe(false);
+    expect(saveReturnTicket('seats', '/nope' as never, 'x', AT)).toBe(false);
+    expect(saveReturnTicket('seats', '/learn', 'x', 'later')).toBe(false);
     expect(session.data.size).toBe(0);
   });
 
@@ -643,7 +676,7 @@ describe('storage keys and places', () => {
       local.setItem(BASICS_STORAGE_KEY, text);
       session.setItem(RETURN_STORAGE_KEY, text);
       expect(loadBasicsProgress(), text.slice(0, 20)).toEqual(CLEAN);
-      expect(loadReturnTicket(), text.slice(0, 20)).toBeNull();
+      expect(loadReturnTicket('seats'), text.slice(0, 20)).toBeNull();
     }
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
@@ -651,7 +684,7 @@ describe('storage keys and places', () => {
   it('writes a record that reads back unchanged after every update', () => {
     stubStorage(new FakeStorage(), new FakeStorage());
     let progress = withLessonPassed(withLessonOpened(emptyBasicsProgress()), 'seats');
-    progress = withOfferDismissed(withOfferShown(progress));
+    progress = withOfferDismissed(progress);
     expect(saveBasicsProgress(progress)).toBe(true);
     expect(loadBasicsProgress()).toEqual(progress);
   });
@@ -672,9 +705,9 @@ describe('a browser that blocks or breaks storage', () => {
 
   function useEverything(): void {
     expect(loadBasicsProgress()).toEqual(CLEAN);
-    expect(loadReturnTicket()).toBeNull();
+    expect(loadReturnTicket('seats')).toBeNull();
     expect(saveBasicsProgress(good)).toBe(false);
-    expect(saveReturnTicket('/learn', 'the charts', AT)).toBe(false);
+    expect(saveReturnTicket('seats', '/learn', 'the charts', AT)).toBe(false);
     expect(resetBasicsProgress()).toEqual(CLEAN);
     expect(() => clearReturnTicket()).not.toThrow();
   }
@@ -703,7 +736,7 @@ describe('a browser that blocks or breaks storage', () => {
   it('reports a full storage as not saved and keeps loading', () => {
     stubStorage(failingStorage('setItem'), failingStorage('setItem'));
     expect(saveBasicsProgress(good)).toBe(false);
-    expect(saveReturnTicket('/learn', 'the charts', AT)).toBe(false);
+    expect(saveReturnTicket('seats', '/learn', 'the charts', AT)).toBe(false);
     expect(loadBasicsProgress()).toEqual(CLEAN);
   });
 
@@ -713,7 +746,7 @@ describe('a browser that blocks or breaks storage', () => {
       storage.getItem = () => value as never;
       stubStorage(storage, storage);
       expect(loadBasicsProgress()).toEqual(CLEAN);
-      expect(loadReturnTicket()).toBeNull();
+      expect(loadReturnTicket('seats')).toBeNull();
     }
   });
 
