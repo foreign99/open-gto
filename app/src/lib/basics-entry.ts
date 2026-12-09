@@ -1,3 +1,4 @@
+import shippedIndex from '../content/basics/index.json';
 import { routeHref, type RoutePath } from '../shell/routes';
 import { isLessonPassed, saveReturnTicket, type BasicsProgress } from './basics-progress';
 
@@ -17,22 +18,24 @@ export type EntryScreen =
   | 'practise-summary'
   | 'quick-guide';
 
-const SEATS_AND_CHART: readonly string[] = ['seats', 'chart'];
+/** The lists in content/basics/index.json, which the content check validates. They are not copied here. */
+const INDEX_SCREENS: Readonly<Record<string, readonly string[]>> = shippedIndex.screens;
+const listOf = (screen: EntryScreen): readonly string[] => INDEX_SCREENS[screen] ?? [];
 
-/** Release 1. A screen with no list always opens the basics home. */
+/** The lessons each screen depends on. Landing and the Quick guide have none, so they always open the basics home. */
 export const SCREEN_DEPENDS: Readonly<Record<EntryScreen, readonly string[]>> = {
   landing: [],
-  learn: SEATS_AND_CHART,
-  'hand-detail': ['chart'],
-  'practise-setup': SEATS_AND_CHART,
-  'practise-hand': SEATS_AND_CHART,
-  'practise-result': SEATS_AND_CHART,
-  'practise-summary': SEATS_AND_CHART,
+  learn: listOf('learn'),
+  'hand-detail': listOf('hand-detail'),
+  'practise-setup': listOf('practise-setup'),
+  'practise-hand': listOf('practise-hand'),
+  'practise-result': listOf('practise-result'),
+  'practise-summary': listOf('practise-summary'),
   'quick-guide': [],
 };
 
 /** The lessons the drill screens depend on, for the struggle offer. */
-export const DRILL_DEPENDS: readonly string[] = SEATS_AND_CHART;
+export const DRILL_DEPENDS: readonly string[] = SCREEN_DEPENDS['practise-result'];
 
 export interface EntryTarget {
   href: string;

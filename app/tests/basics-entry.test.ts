@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { entryTarget, SCREEN_DEPENDS, type EntryScreen } from '../src/lib/basics-entry';
+import shippedIndex from '../src/content/basics/index.json';
+import { DRILL_DEPENDS, entryTarget, SCREEN_DEPENDS, type EntryScreen } from '../src/lib/basics-entry';
 import { emptyBasicsProgress, type BasicsProgress } from '../src/lib/basics-progress';
 import { basicsActions } from '../src/shell/CommandPalette';
 
@@ -68,5 +69,18 @@ describe('the Basics group in the search palette', () => {
     const actions = basicsActions(['seats'], (id) => titles[id], (path, param) => opened.push([path, param]));
     actions.forEach((action) => action.run());
     expect(opened).toEqual([['/basics', undefined], ['/basics', 'seats']]);
+  });
+});
+
+describe('SCREEN_DEPENDS', () => {
+  it('takes each screen list from content/basics/index.json, so there is one list to edit', () => {
+    const screens: Record<string, readonly string[]> = shippedIndex.screens;
+    for (const [screen, lessons] of Object.entries(screens)) expect(SCREEN_DEPENDS[screen as EntryScreen], screen).toBe(lessons);
+    expect(DRILL_DEPENDS).toBe(screens['practise-result']);
+  });
+
+  it('lists nothing for the landing page and the quick guide: they open the basics home', () => {
+    expect(SCREEN_DEPENDS.landing).toEqual([]);
+    expect(SCREEN_DEPENDS['quick-guide']).toEqual([]);
   });
 });
