@@ -39,5 +39,7 @@ test('a fixture lesson address goes to the list in the production build, whateve
   await page.goto('/#/basics/text-choice-lesson');
   await expect(page.getByRole('heading', { level: 1, name: 'Start from the basics' })).toBeVisible();
   await expect(page).toHaveURL(/#\/basics$/);
-  await expect(page.getByText('Coming later')).toHaveCount(10);
+  // Only the two shipped lessons are on the ladder; no fixture is.
+  await expect(page.getByText('Coming later')).toHaveCount(8);
+  await expect(page.locator('.ladder a[href*="text-choice"]')).toHaveCount(0);
 });

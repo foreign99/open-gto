@@ -13,15 +13,16 @@ async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> 
 
 const HEADING = 'Start from the basics';
 
-test.describe('with the shipped ladder (no lessons yet)', () => {
-  test('shows ten rungs as coming later and no broken links', async ({ page }) => {
+test.describe('with the shipped ladder', () => {
+  test('shows the two written lessons, lesson 1 next, and the rest coming later', async ({ page }) => {
     await page.goto('/#/basics');
     await expect(page.getByRole('heading', { level: 1, name: HEADING })).toBeVisible();
     await expect(page.getByText('0 of 10 lessons done')).toBeVisible();
-    await expect(page.getByText('The first lessons are being written. Check back soon.')).toBeVisible();
-    await expect(page.getByText('Coming later')).toHaveCount(10);
-    await expect(page.locator('.ladder a')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /^Start/ })).toHaveCount(0);
+    const rows = page.locator('.rung');
+    await expect(rows.nth(0).getByRole('link', { name: /^Start/ })).toHaveAttribute('href', '#/basics/seats');
+    await expect(rows.nth(1)).toContainText('How to read a chart');
+    await expect(rows.nth(1)).toContainText('After lesson 1');
+    await expect(page.getByText('Coming later')).toHaveCount(8);
   });
 
   test('has no navigation item of its own', async ({ page, isMobile }) => {
@@ -33,8 +34,8 @@ test.describe('with the shipped ladder (no lessons yet)', () => {
   test('does not scroll sideways at 390 px', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'checked on the phone project');
     await page.goto('/#/basics');
-    await expect(page.getByText('Coming later')).toHaveCount(10);
-    await expectNoSidewaysScroll(page, 'basics home, empty ladder');
+    await expect(page.getByText('Coming later')).toHaveCount(8);
+    await expectNoSidewaysScroll(page, 'basics home, shipped ladder');
   });
 });
 

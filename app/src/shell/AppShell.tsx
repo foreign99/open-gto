@@ -2,11 +2,10 @@ import type { TableFormat } from '@schema/preflop.types';
 import { BookOpen, Compass, HelpCircle, Search, Target, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Footer } from '../components/Footer';
-import { PRODUCT_NAME } from '../lib/brand';
 import type { AnyOpeningSeat } from '../lib/preflop';
 import '../styles/shell.css';
-import { BrandMark } from './BrandMark';
 import { CommandPalette } from './CommandPalette';
+import { MotionLogo } from './MotionLogo';
 import { StatusChip } from './StatusChip';
 import { routeHref, type ModeRoute, type Route } from './routes';
 
@@ -51,7 +50,7 @@ function usePaletteShortcut(setOpen: (update: (open: boolean) => boolean) => voi
 }
 
 /**
- * Page frame: skip link, a glass top bar (brand mark, the navigation pill from tablet width,
+ * Page frame: skip link, a glass top bar (logo, the navigation pill from tablet width,
  * About, the placeholder chip, search and the Quick Guide) and, below the `md` breakpoint, a
  * floating dock with the three modes.
  */
@@ -88,13 +87,7 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
 
       <header className="shell-top">
         <div className="page shell-top-in">
-          <a
-            href={routeHref('/')}
-            aria-label={`${PRODUCT_NAME}, home`}
-            className="focus-ring -mx-1 rounded-lg px-1 py-2 text-[var(--ink-primary)] hover:text-[var(--brand-primary)]"
-          >
-            <BrandMark />
-          </a>
+          <MotionLogo href={routeHref('/')} onLanding={route.path === '/'} />
 
           <nav aria-label="Main" className="shell-nav">
             {MODE_NAV.map(({ path, label }) => (

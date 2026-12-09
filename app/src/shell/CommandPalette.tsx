@@ -2,6 +2,7 @@ import type { TableFormat } from '@schema/preflop.types';
 import {
   BookOpen,
   Compass,
+  GraduationCap,
   Grid3x3,
   HelpCircle,
   History,
@@ -14,11 +15,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { seatName } from '../components/drill/seat-info';
+import { getLesson, ladderIds } from '../lib/basics';
 import { openingSeats, type AnyOpeningSeat } from '../lib/preflop';
 import { routeHref, type RoutePath } from './routes';
 
 export interface PaletteAction {
-  group: 'Go to' | 'Opening charts' | 'Help';
+  group: 'Go to' | 'Basics' | 'Opening charts' | 'Help';
   label: string;
   hint: string;
   Icon: LucideIcon;
@@ -48,8 +50,33 @@ const PAGES: ReadonlyArray<PageEntry> = [
 
 const FORMAT_WORDS: Record<TableFormat, string> = { '6max': '6 players', '9max': '9 players' };
 
+/**
+ * The "Basics" group: the basics home and one entry for each lesson that exists. Nothing while
+ * there are no lessons. Lesson titles come from the lessons themselves.
+ */
+export function basicsActions(
+  ladder: readonly string[],
+  titleOf: (id: string) => string | undefined,
+  go: (path: RoutePath, param?: string) => void,
+): PaletteAction[] {
+  if (ladder.length === 0) return [];
+  const home: PaletteAction = {
+    group: 'Basics',
+    label: 'Start from the basics',
+    hint: 'Lessons',
+    Icon: GraduationCap,
+    run: () => go('/basics'),
+  };
+  const lessons = ladder.flatMap((id): PaletteAction[] => {
+    const title = titleOf(id);
+    if (!title) return [];
+    return [{ group: 'Basics', label: title, hint: 'Lesson', Icon: GraduationCap, run: () => go('/basics', id) }];
+  });
+  return [home, ...lessons];
+}
+
 function buildActions(props: CommandPaletteProps): PaletteAction[] {
-  const go = (path: RoutePath, param?: string) => () => {
+  const goTo = (path: RoutePath, param?: string) => {
     window.location.hash = routeHref(path, param);
   };
   const pages = PAGES.map(([path, param, label, hint, Icon]): PaletteAction => ({
@@ -57,8 +84,9 @@ function buildActions(props: CommandPaletteProps): PaletteAction[] {
     label,
     hint,
     Icon,
-    run: go(path, param),
+    run: () => goTo(path, param),
   }));
+  const basics = basicsActions(ladderIds(), (id) => getLesson(id)?.title, goTo);
   const charts = (['6max', '9max'] as const).flatMap((format) =>
     openingSeats(format).map(
       (seat): PaletteAction => ({
@@ -77,7 +105,7 @@ function buildActions(props: CommandPaletteProps): PaletteAction[] {
     Icon: HelpCircle,
     run: props.onOpenGuide,
   };
-  return [...pages, ...charts, help];
+  return [...pages, ...basics, ...charts, help];
 }
 
 /** Every word of the query appears in the label, the hint or the group. */

@@ -1,4 +1,5 @@
-import { routeHref } from '../shell/routes';
+import type { LessonLink } from '@schema/lesson.types';
+import { routeHref, type RoutePath } from '../shell/routes';
 import type { ReturnTicket } from './basics-progress';
 import { lessonAfter, type Rung } from './ladder';
 
@@ -40,4 +41,20 @@ export function finishTargets(
   const next = lessonAfter(rungs, lessonId);
   if (!next) return { main: ALL_LESSONS };
   return { main: { href: routeHref('/basics', next.id), label: `Next: ${next.title}`, usesTicket: false }, all: ALL_LESSONS };
+}
+
+/** Where a text step's link goes: the address, the section the page opens at, and its words. */
+export interface StepLinkTarget {
+  href: string;
+  section: string;
+  label: string;
+}
+
+const STEP_LINKS: Readonly<Record<LessonLink, { route: RoutePath; section: string; label: string }>> = {
+  'about-charts': { route: '/about', section: 'about-charts', label: 'About these charts' },
+};
+
+export function stepLinkTarget(link: LessonLink): StepLinkTarget {
+  const { route, section, label } = STEP_LINKS[link];
+  return { href: routeHref(route), section, label };
 }

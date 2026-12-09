@@ -1,5 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ladderIds } from '../../lib/basics';
+import { SCREEN_DEPENDS, type EntryTarget } from '../../lib/basics-entry';
+import { hasUnpassedDependency } from '../../lib/basics-offer';
+import { loadBasicsProgress } from '../../lib/basics-progress';
 import type { SessionSummary } from '../../lib/drill';
+import { BasicsEntry } from '../basics/BasicsEntry';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
 import { ANSWER_LABEL, GRADE_LABEL } from './grade-text';
 import { GradeBadge, GradeKey } from './GradeKey';
@@ -13,15 +18,23 @@ interface DrillSummaryProps {
   onReview: () => void;
   onNewSession: () => void;
   onChangeSetup: () => void;
+  onOpenBasics: (target: EntryTarget) => void;
 }
 
+/** Under this share right, the summary points to the basics. */
+const LOW_ACCURACY_PCT = 60;
+
 /** End of a session: accuracy on first attempts, the missed hands and what to do next. */
-export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onChangeSetup }: DrillSummaryProps) {
+export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onChangeSetup, onOpenBasics }: DrillSummaryProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
   const { firstAttempts, correct, accuracyPct, missed } = summary;
+  const [basicsUnpassed] = useState(() =>
+    hasUnpassedDependency(loadBasicsProgress(), ladderIds(), SCREEN_DEPENDS['practise-summary']),
+  );
+  const offerBasics = accuracyPct !== null && accuracyPct < LOW_ACCURACY_PCT && basicsUnpassed;
 
   return (
     <div className="practise-summary">
@@ -60,6 +73,14 @@ export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onC
               Change seat or size
             </button>
           </div>
+          {offerBasics && (
+            <BasicsEntry
+              screen="practise-summary"
+              variant="button"
+              helper="The basics cover seat names and how to read the chart."
+              onOpen={onOpenBasics}
+            />
+          )}
         </section>
 
         <section aria-labelledby="practise-missed" className="practise-missed">

@@ -99,13 +99,6 @@ describe('posts', () => {
     expect(state.currentBet).toBe(h(1));
   });
 
-  it('puts a short blind all-in', () => {
-    const state = start({ stacks: { 6: 0.6 } });
-    expect(state.bets[6]).toBe(h(0.6));
-    expect(state.allIn).toContain(6);
-    expect(state.currentBet).toBe(h(0.6));
-  });
-
   it('refuses setups the engine cannot deal', () => {
     expect(createHand(makeHand({ seats: [1] })).ok).toBe(false);
     expect(createHand(makeHand({ button: 9 })).ok).toBe(false);
@@ -496,6 +489,25 @@ describe('a short big blind', () => {
     expect(buildPots(state)).toEqual([{ amount: h(1 + 1 + 0.5 + 1), eligible: [1, 6] }]);
   });
 
+  it('makes the others call and raise from the full big blind when the blind is all-in for less', () => {
+    const state = start({ stacks: { 6: 0.6 } });
+    expect(state.bets[6]).toBe(h(0.6));
+    expect(state.allIn).toContain(6);
+    expect(state.currentBet).toBe(h(1));
+    expect(legalActions(state)).toMatchObject({ toCall: h(1), aggressive: { kind: 'raise', minTo: h(2) } });
+    const called = carryOn(state, '1:c 2:f 3:f 4:f 5:c');
+    expect(called.invested).toMatchObject({ 1: h(1), 5: h(1), 6: h(0.6) });
+    expect(buildPots(called)).toEqual([
+      { amount: h(0.6 * 3), eligible: [1, 5, 6] },
+      { amount: h(0.4 * 2), eligible: [1, 5] },
+    ]);
+  });
+
+  it('returns the part of a lone call above the short big blind', () => {
+    const state = play({ stacks: { 6: 0.6 }, script: '1:c 2:f 3:f 4:f 5:f' });
+    expect(state.invested).toMatchObject({ 1: h(0.6), 6: h(0.6) });
+    expect(buildPots(state)).toEqual([{ amount: h(0.6 + 0.6 + 0.5), eligible: [1, 6] }]);
+  });
 });
 
 describe('side pots', () => {

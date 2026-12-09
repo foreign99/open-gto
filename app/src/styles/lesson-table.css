@@ -1,0 +1,162 @@
+/* A lesson's table: the shared seat table (table.css) with seats a lesson can name, light up,
+   fold, number and mark. Seats are buttons when the player taps them. Colours are tokens. */
+
+.lesson-table-stage {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.lesson-table-wrap {
+  width: 100%;
+}
+
+/* Taller than the opening-chart table, so seats, pot and board have room. */
+.lesson-table {
+  max-width: 40rem;
+  aspect-ratio: 16 / 10;
+}
+
+/* A seat is at least 44px across, even at nine seats on a phone, where table.css lets it shrink. */
+.lesson-table.seat-table[data-seats] .seat-table-seat {
+  --pod: clamp(2.75rem, 11.5cqw, 3.875rem);
+  font-size: clamp(0.6875rem, 2.4cqw, 0.875rem);
+}
+
+.lesson-table.seat-table[data-seats='9'] .seat-table-seat {
+  --pod: clamp(2.75rem, 9.5cqw, 3.25rem);
+  font-size: clamp(0.625rem, 2cqw, 0.8125rem);
+}
+
+/* A button seat: the shared seat look, with the browser's button defaults taken off. */
+button.lesson-seat {
+  appearance: none;
+  min-height: 0;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.lesson-seat[aria-disabled='true'] {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  button.lesson-seat:not([aria-disabled='true']):hover {
+    transform: translate(-50%, calc(-50% - 2px));
+  }
+}
+
+/* A seat with no name yet shows a question mark, quieter than a name. */
+.lesson-seat[data-unnamed] .seat-table-name {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+/* The seat that was just found, and the seat the order of play has reached. */
+.lesson-seat[data-lit] {
+  border-color: var(--brand-lo);
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  box-shadow: var(--brand-metal-shadow), 0 0 0 4px rgb(214 188 139 / 0.16);
+}
+
+.lesson-seat[data-lit] .seat-table-detail,
+.lesson-seat[data-lit] .seat-table-name {
+  color: var(--brand-ink);
+}
+
+.lesson-seat[data-mark='right'] {
+  box-shadow: 0 0 0 2px var(--suit-club), 0 6px 16px -4px rgb(0 0 0 / 0.7);
+}
+
+.lesson-seat[data-mark='wrong'] {
+  box-shadow: 0 0 0 2px var(--suit-heart), 0 6px 16px -4px rgb(0 0 0 / 0.7);
+}
+
+/* A seat that has folded: faded back, and named "Fold" in its own line. */
+.lesson-seat[data-state='folded'] .seat-table-detail {
+  color: var(--ink-faint);
+}
+
+/* Round marks at the top right of a seat: a place in the order, or a right or wrong answer. */
+.lesson-seat-badge {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  display: inline-flex;
+  width: 1.375rem;
+  height: 1.375rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1875rem;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.5);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lesson-seat-badge[data-kind='order'] {
+  background: var(--brand-primary);
+  color: var(--brand-ink);
+}
+
+.lesson-seat-badge[data-kind='right'] {
+  background: var(--suit-club);
+  color: var(--bg-canvas);
+}
+
+.lesson-seat-badge[data-kind='wrong'] {
+  background: var(--suit-heart);
+  color: var(--bg-canvas);
+}
+
+/* Pot and board on the felt. */
+.lesson-table .seat-table-felt {
+  gap: 0.375rem;
+}
+
+.lesson-pot {
+  font-size: clamp(0.8125rem, 3cqw, 1.0625rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.lesson-board {
+  --card-w: clamp(1.75rem, 7.5cqw, 3rem);
+  display: flex;
+  gap: calc(var(--card-w) * 0.12);
+}
+
+/* The names of the seats that are named, one line each. */
+.lesson-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.375rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.lesson-legend li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+
+.lesson-legend b {
+  min-width: 3.75rem;
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* A line under the table when something it should print is not ready. */
+.lesson-table-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
