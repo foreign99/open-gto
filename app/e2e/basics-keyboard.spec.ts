@@ -124,7 +124,7 @@ test('every kind of step and question can be done with the keyboard alone', asyn
     else if (ask.includes('only some of the time')) {
       const mixed = await page.locator('.hand-grid .open-cell:not(.open-cell-fold):not(.open-cell-full)').first().getAttribute('data-hand');
       await chooseHand(page, mixed!);
-    } else if (ask.includes('white diamond')) {
+    } else if (ask.includes('white dot')) {
       const close = await page.locator('.hand-grid button:has(.hand-grid-close)').first().getAttribute('data-hand');
       await chooseHand(page, close!);
     } else if (/raise or fold/.test(ask)) await answerRead(page);

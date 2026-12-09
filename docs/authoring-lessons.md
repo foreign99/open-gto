@@ -55,7 +55,7 @@ A step or question that shows the hand grid may give a `grid`:
 "grid": { "seat": "player", "seatSwitch": true }
 ```
 
-`seat` is a seat, or `player`, the seat last used on Learn (the cutoff if there is none). With no `grid` the grid is plain, with no colours. With one it draws the real chart in two colours with the close diamond. `seatSwitch` adds a seat selector. Charts are the 2.5 big blind opening charts.
+`seat` is a seat, or `player`, the seat last used on Learn (the cutoff if there is none). With no `grid` the grid is plain, with no colours. With one it draws the real chart in two colours with the close dot. `seatSwitch` adds a seat selector. Charts are the 2.5 big blind opening charts.
 
 ## Step kinds
 

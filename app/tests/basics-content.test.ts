@@ -214,10 +214,7 @@ describe('lesson 2, how to read a chart, against the grid and the shipped charts
     const [redAndDark, partRed] = CHART_STATE_HELP.split('. ').map((part, index, all) => (index < all.length - 1 ? `${part}.` : part));
     expect(stepNamed('chart', 'Red and dark').text).toContain(redAndDark);
     expect(stepNamed('chart', 'Part red').text).toContain(partRed);
-    // The owner renamed the close mark from a diamond to a dot. The Learn sentence changes on the
-    // charts branch; until that merge, compare with the mark's name swapped. After it, the swap does nothing.
-    const closeHelp = CLOSE_MARK_HELP.replace('white diamond', 'white dot');
-    expect(stepNamed('chart', 'The white dot').text).toContain(closeHelp);
+    expect(stepNamed('chart', 'The white dot').text).toContain(CLOSE_MARK_HELP);
   });
 
   it('raises a pair of aces and folds seven two offsuit on every seat of every real chart', () => {
