@@ -641,11 +641,15 @@ describe('the validate:content script', () => {
 
 describe('the release gate (ready kinds only)', () => {
   const index = JSON.stringify({ lessons: ['fixture-lesson'], screens: {} });
-  const strict = (files: Record<string, string>) =>
-    checkBasicsFiles(files, { readyOnly: true }).map((i) => `${i.file} ${i.path}: ${i.message}`);
+  const strict = (files: Record<string, string>, readyKinds?: { steps: string[]; questions: string[] }) =>
+    checkBasicsFiles(files, { readyOnly: true, readyKinds }).map((i) => `${i.file} ${i.path}: ${i.message}`);
+  /** The state of the app when only text and choice had widgets, so the gate can be checked whatever is ready today. */
+  const EARLY = { steps: ['text', 'choice'], questions: ['choice'] };
+  const ALL_READY =
+    STEP_KINDS.every((kind) => READY_STEP_KINDS.includes(kind)) && QUESTION_KINDS.every((kind) => READY_QUESTION_KINDS.includes(kind));
 
   it('refuses a lesson that uses a kind the app cannot show yet', () => {
-    const found = strict({ 'index.json': index, 'fixture-lesson.json': FIXTURE_TEXT });
+    const found = strict({ 'index.json': index, 'fixture-lesson.json': FIXTURE_TEXT }, EARLY);
     expect(found.some((m) => m.includes('step 2 > kind') && m.includes('"table-tap"'))).toBe(true);
     expect(found.some((m) => m.includes('step 5 > kind') && m.includes('"grid-find"'))).toBe(true);
     expect(found.some((m) => m.includes('of the pool > kind'))).toBe(true);
@@ -653,12 +657,17 @@ describe('the release gate (ready kinds only)', () => {
 
   it('accepts a lesson made only of ready kinds', () => {
     const lesson = fixture();
-    lesson.steps = lesson.steps.filter((s: Json) => READY_STEP_KINDS.includes(s.kind));
+    lesson.steps = lesson.steps.filter((s: Json) => EARLY.steps.includes(s.kind));
     lesson.steps.push(...lesson.steps.slice(0, 1).map((s: Json) => ({ ...s, heading: 'Again' })));
     lesson.steps.push({ ...lesson.steps[0], heading: 'And again' }, { ...lesson.steps[0], heading: 'Last' });
-    lesson.questions.pool = lesson.questions.pool.filter((q: Json) => READY_QUESTION_KINDS.includes(q.kind));
+    lesson.questions.pool = lesson.questions.pool.filter((q: Json) => EARLY.questions.includes(q.kind));
     lesson.questions.ask = 1;
-    expect(strict({ 'index.json': index, 'fixture-lesson.json': JSON.stringify(lesson) })).toEqual([]);
+    expect(strict({ 'index.json': index, 'fixture-lesson.json': JSON.stringify(lesson) }, EARLY)).toEqual([]);
+  });
+
+  it('uses the real ready lists when none are given', () => {
+    const found = strict({ 'index.json': index, 'fixture-lesson.json': FIXTURE_TEXT });
+    expect(found.length === 0).toBe(ALL_READY);
   });
 
   it('is off by default so authors can write ahead of the widgets', () => {
@@ -678,8 +687,9 @@ describe('the release gate (ready kinds only)', () => {
       const lenient = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
       const gate = spawnSync(process.execPath, [SCRIPT, dir, '--ready-only'], { encoding: 'utf8' });
       expect(lenient.status, lenient.stderr).toBe(0);
-      expect(gate.status).toBe(1);
-      expect(gate.stderr).toMatch(/cannot show yet/);
+      expect(gate.status, gate.stderr).toBe(ALL_READY ? 0 : 1);
+      if (ALL_READY) expect(gate.stdout).toContain('release gate: every kind is ready');
+      else expect(gate.stderr).toMatch(/cannot show yet/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

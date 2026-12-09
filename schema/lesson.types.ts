@@ -33,8 +33,8 @@ export type QuestionKind = (typeof QUESTION_KINDS)[number];
  * cannot be played. Add a kind here in the same change that registers its widget; a unit test
  * keeps the two lists equal.
  */
-export const READY_STEP_KINDS: readonly StepKind[] = ['text', 'choice'];
-export const READY_QUESTION_KINDS: readonly QuestionKind[] = ['choice'];
+export const READY_STEP_KINDS: readonly StepKind[] = ['text', 'choice', 'table-tap', 'table-order'];
+export const READY_QUESTION_KINDS: readonly QuestionKind[] = ['choice', 'table-tap'];
 
 /**
  * Named functions in `poker-maths.ts` that a `formula` answer may call. Empty until that

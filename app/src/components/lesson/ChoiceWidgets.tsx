@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { correctOptionIndex } from '../../lib/lesson-answers';
 import { ChoiceOptions, type OptionMark } from './ChoiceOptions';
 import { StepControls } from './slots';
+import { LookTable } from './TableWidgets';
 import type { QuestionWidgetProps, StepWidgetProps } from './widget-types';
 
 /** A `choice` step: wrong tries are crossed out and the player tries again until it is right. */
@@ -28,9 +29,12 @@ export function ChoiceStepWidget({ step, format, onFeedback, onSolved }: StepWid
   const marks = new Map<number, OptionMark>(wrong.map((index) => [index, 'wrong']));
   if (solved) marks.set(right, 'right');
   return (
-    <StepControls>
-      <ChoiceOptions options={step.options} marks={marks} locked={solved} onChoose={choose} />
-    </StepControls>
+    <>
+      <StepControls>
+        <ChoiceOptions options={step.options} marks={marks} locked={solved} onChoose={choose} />
+      </StepControls>
+      {step.table && <LookTable table={step.table} format={format} />}
+    </>
   );
 }
 
@@ -54,8 +58,11 @@ export function ChoiceQuestionWidget({ question, format, onAnswer }: QuestionWid
     if (chosen !== right) marks.set(chosen, 'wrong');
   }
   return (
-    <StepControls>
-      <ChoiceOptions options={question.options} marks={marks} locked={chosen !== null} onChoose={choose} />
-    </StepControls>
+    <>
+      <StepControls>
+        <ChoiceOptions options={question.options} marks={marks} locked={chosen !== null} onChoose={choose} />
+      </StepControls>
+      {question.table && <LookTable table={question.table} format={format} />}
+    </>
   );
 }

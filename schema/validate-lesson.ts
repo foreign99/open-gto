@@ -727,9 +727,11 @@ export interface CheckOptions {
    * an author can write a lesson before its widgets exist.
    */
   readyOnly?: boolean;
+  /** The kinds counted as ready. Only the tests set it, to check the gate once every real kind is ready. */
+  readyKinds?: { steps: readonly string[]; questions: readonly string[] };
 }
 
-function readyKindIssues(lesson: unknown): ValidationIssue[] {
+function readyKindIssues(lesson: unknown, ready: NonNullable<CheckOptions['readyKinds']>): ValidationIssue[] {
   if (!isRecord(lesson)) return [];
   const found: ValidationIssue[] = [];
   const check = (items: unknown, ready: readonly string[], where: (i: number) => string): void => {
@@ -743,9 +745,9 @@ function readyKindIssues(lesson: unknown): ValidationIssue[] {
       }
     });
   };
-  check(get(lesson, 'steps'), READY_STEP_KINDS, (i) => `step ${i + 1} > kind`);
+  check(get(lesson, 'steps'), ready.steps, (i) => `step ${i + 1} > kind`);
   const questions = get(lesson, 'questions');
-  check(isRecord(questions) ? get(questions, 'pool') : [], READY_QUESTION_KINDS, (i) => `question ${i + 1} of the pool > kind`);
+  check(isRecord(questions) ? get(questions, 'pool') : [], ready.questions, (i) => `question ${i + 1} of the pool > kind`);
   return found;
 }
 
@@ -848,7 +850,9 @@ function checkLessonFile(
   options: CheckOptions,
 ): void {
   addAll(issues, file, validateLesson(data).errors);
-  if (options.readyOnly) addAll(issues, file, readyKindIssues(data));
+  if (options.readyOnly) {
+    addAll(issues, file, readyKindIssues(data, options.readyKinds ?? { steps: READY_STEP_KINDS, questions: READY_QUESTION_KINDS }));
+  }
   if (options.charts) addAll(issues, file, chartIssues(data, options.charts));
   const id = isRecord(data) ? get(data, 'id') : undefined;
   const expected = file.replace(/\.json$/, '');
