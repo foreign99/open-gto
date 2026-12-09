@@ -29,12 +29,13 @@ describe('the widget registry', () => {
     expect(Object.keys(QUESTION_WIDGETS).sort()).toEqual([...READY_QUESTION_KINDS].sort());
   });
 
-  it('leaves the table and chart kinds to the next engineer', () => {
-    for (const kind of ['table-tap', 'table-order', 'grid-find', 'grid-read']) {
+  it('has the table kinds ready and the chart kinds not yet', () => {
+    for (const kind of ['table-tap', 'table-order']) expect(READY_STEP_KINDS).toContain(kind);
+    for (const kind of ['grid-find', 'grid-read']) {
       expect(STEP_KINDS).toContain(kind);
       expect(READY_STEP_KINDS).not.toContain(kind);
     }
-    expect(QUESTION_KINDS.filter((kind) => !READY_QUESTION_KINDS.includes(kind))).toEqual(['table-tap', 'grid-find', 'grid-read']);
+    expect(QUESTION_KINDS.filter((kind) => !READY_QUESTION_KINDS.includes(kind))).toEqual(['grid-find', 'grid-read']);
   });
 });
 

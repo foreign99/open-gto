@@ -151,19 +151,6 @@ test('from the basics home the done screen offers all lessons when no next lesso
   await expect(page.getByRole('link', { name: 'All lessons' })).toBeVisible();
 });
 
-test('a step kind with no widget shows a clear state in development and can be skipped', async ({ page }) => {
-  await openLesson(page, 'fixture-lesson');
-  await tabTo(page, page.getByRole('button', { name: 'Continue' }));
-  await page.keyboard.press('Enter');
-  await expect(stepHeading(page, /The button/)).toBeFocused();
-  const note = page.getByRole('note');
-  await expect(note).toContainText('This step is not available yet.');
-  await expect(note).toContainText('table-tap');
-  await tabTo(page, page.getByRole('button', { name: 'Skip this step' }));
-  await page.keyboard.press('Enter');
-  await expect(stepHeading(page, /Order of play/)).toBeFocused();
-});
-
 test('reduced motion turns the bar and button transitions off', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openLesson(page, LESSON);
