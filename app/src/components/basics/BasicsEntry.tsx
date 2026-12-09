@@ -3,6 +3,7 @@ import { useId, useMemo, useState, type ReactNode } from 'react';
 import { ladderIds } from '../../lib/basics';
 import { loadBasicsProgress } from '../../lib/basics-progress';
 import { entryTarget, type EntryScreen, type EntryTarget } from '../../lib/basics-entry';
+import { opensInThisTab } from '../../shell/link-click';
 import '../../styles/basics-entry.css';
 
 /** The text on every entry button, unless the screen has its own words. */
@@ -25,7 +26,10 @@ interface BasicsEntryProps {
   label?: string;
   /** A muted line under a button. */
   helper?: ReactNode;
-  /** Runs when the link is followed, before the browser moves, for example to save a return ticket. */
+  /**
+   * Runs when the link is followed in this tab, before the browser moves, for example to save a
+   * return ticket. Not run for a click that opens a new tab.
+   */
   onOpen?: (target: EntryTarget) => void;
   /** A button that takes the full width of its container. */
   fill?: boolean;
@@ -40,7 +44,9 @@ export function BasicsEntry({ screen, variant, label = ENTRY_LABEL, helper, onOp
     <a
       href={target.href}
       aria-describedby={helper ? helperId : undefined}
-      onClick={() => onOpen?.(target)}
+      onClick={(event) => {
+        if (opensInThisTab(event)) onOpen?.(target);
+      }}
       className={`focus-ring ${variant === 'button' ? 'btn-quiet basics-entry-btn' : 'basics-entry-text'}`}
     >
       <GraduationCap aria-hidden="true" />

@@ -81,6 +81,25 @@ test.describe('the struggle offer', () => {
     await missHandsWithoutOffer(page, info, 6);
   });
 
+  test('a Ctrl+click or middle click opens the lesson in a new tab and leaves the drill in this tab alone', async ({ page, context, isMobile }) => {
+    test.skip(isMobile, 'modified clicks are a desktop thing');
+    const info = await readCoChart(page);
+    await startCoSession(page);
+    await missUntilOffer(page, info);
+    const link = offerCard(page).getByRole('link', { name: ENTRY });
+
+    for (const click of [{ modifiers: ['ControlOrMeta' as const] }, { button: 'middle' as const }]) {
+      const opened = context.waitForEvent('page');
+      await link.click(click);
+      const tab = await opened;
+      await tab.close();
+      await expect(page).toHaveURL(/#\/practise$/);
+      expect(await session(page, PAUSE_KEY), 'no pause saved in this tab').toBeNull();
+      expect(await session(page, TICKET_KEY), 'no return ticket saved in this tab').toBeNull();
+    }
+    await expect(nextButton(page)).toBeVisible();
+  });
+
   test('"Not now" hides it, is remembered, and the offer does not come back in this or a new session', async ({ page }) => {
     const info = await readCoChart(page);
     await startCoSession(page);
