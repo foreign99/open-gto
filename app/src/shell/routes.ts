@@ -1,3 +1,4 @@
+import { isLessonIdSyntax } from '@schema/lesson.types';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isLessonId } from '../lib/basics';
 import { loadLastMode, saveLastMode } from '../lib/storage';
@@ -22,9 +23,6 @@ export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practise', '/explo
 export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics'];
 
 const LESSON_PREFIX = '/basics/';
-const LESSON_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** Matches the longest id the content validator allows. */
-const MAX_LESSON_ID_LENGTH = 40;
 
 export function isModeRoute(path: RoutePath): path is ModeRoute {
   return (MODE_ROUTES as readonly string[]).includes(path);
@@ -78,8 +76,7 @@ export function resolveHash(
 
 function resolveLesson(cleaned: string, trimmed: string, isLesson: (id: string) => boolean): ResolvedRoute {
   const id = trimmed.slice(LESSON_PREFIX.length);
-  const isPlainId = id.length <= MAX_LESSON_ID_LENGTH && LESSON_ID.test(id);
-  if (!isPlainId || !isLesson(id)) return { path: '/basics', redirectTo: '/basics' };
+  if (!isLessonIdSyntax(id) || !isLesson(id)) return { path: '/basics', redirectTo: '/basics' };
   if (trimmed === cleaned) return { path: '/basics', param: id };
   return { path: '/basics', param: id, redirectTo: '/basics', redirectParam: id };
 }

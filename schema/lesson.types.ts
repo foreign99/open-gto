@@ -6,6 +6,14 @@ import type { Seat, TableFormat } from './preflop.types.ts';
  * same shape for editors. The three must change together.
  */
 
+/** Lesson ids are lower case words joined by hyphens, and they are the file and address names. */
+export const LESSON_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const MAX_LESSON_ID_LENGTH = 40;
+
+export function isLessonIdSyntax(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= MAX_LESSON_ID_LENGTH && LESSON_ID_PATTERN.test(value);
+}
+
 /** How sure the lesson is of what it says: rules of the game, exact arithmetic, or solver output. */
 export const TRUTH_CLASSES = ['rules', 'exact', 'solver'] as const;
 export type TruthClass = (typeof TRUTH_CLASSES)[number];
