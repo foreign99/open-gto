@@ -7,11 +7,13 @@ import type { TableFormat } from '@schema/preflop.types';
  *
  * Pass rule: every planned question is answered right once. A wrong answer sends the question
  * to the back of the queue; its mark stays "bad" until it is answered right. The planned count
- * never changes, so the step bar always shows the same number of question segments.
+ * never changes, so the step bar always shows the same number of question segments. A question
+ * whose chart is not ready can be skipped; it is marked "skipped" and the run then ends read,
+ * not passed.
  */
 
 export type RunPhase = 'steps' | 'questions' | 'done';
-export type QuestionMark = 'todo' | 'ok' | 'bad';
+export type QuestionMark = 'todo' | 'ok' | 'bad' | 'skipped';
 
 export interface RunState {
   phase: RunPhase;
@@ -73,6 +75,18 @@ export function nextQuestion(state: RunState): RunState {
   return { ...state, queue, answered: false, phase: queue.length === 0 ? 'done' : 'questions' };
 }
 
+/**
+ * Skips the current question without an answer, because its chart is not ready, and moves on.
+ * A skipped question does not come back, and the run can no longer pass.
+ */
+export function skipQuestion(state: RunState): RunState {
+  const current = currentQuestion(state);
+  if (current === undefined || state.answered) return state;
+  const marks = state.marks.map((mark, index) => (index === current ? 'skipped' : mark));
+  const queue = state.queue.slice(1);
+  return { ...state, marks, queue, phase: queue.length === 0 ? 'done' : 'questions' };
+}
+
 /** Whether the next press of "Next question" ends the lesson. */
 export function isLastAnswer(state: RunState): boolean {
   const current = currentQuestion(state);
@@ -82,6 +96,19 @@ export function isLastAnswer(state: RunState): boolean {
 /** True when the run ended by answering every planned question right. */
 export function hasPassed(state: RunState): boolean {
   return state.phase === 'done' && state.marks.length > 0 && state.marks.every((mark) => mark === 'ok');
+}
+
+/**
+ * How a finished run ended: `passed`, `read` when there were no questions to ask, or `skipped`
+ * when a question was skipped because its chart is not ready. Only `passed` is stored. Null
+ * while the run is not done.
+ */
+export type RunOutcome = 'passed' | 'read' | 'skipped';
+
+export function runOutcome(state: RunState): RunOutcome | null {
+  if (state.phase !== 'done') return null;
+  if (hasPassed(state)) return 'passed';
+  return state.marks.includes('skipped') ? 'skipped' : 'read';
 }
 
 // ---------------------------------------------------------------------------

@@ -24,7 +24,8 @@ function questionTone(state: RunState, index: number): SegmentTone {
 
 /**
  * One segment per step, then a gap, then one smaller segment per planned question. A question
- * answered wrong stays red until it comes back and is answered right. The bar is one picture
+ * answered wrong stays red until it comes back and is answered right. A skipped question stays
+ * unfilled. The bar is one picture
  * with a spoken label; the text beside it says the same in words.
  */
 export function StepBar({ state }: { state: RunState }) {

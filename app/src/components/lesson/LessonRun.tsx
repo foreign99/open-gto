@@ -1,7 +1,7 @@
 import type { Lesson } from '@schema/lesson.types';
 import type { TableFormat } from '@schema/preflop.types';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
-import { currentQuestion, hasPassed, isLastAnswer, type RunState } from '../../lib/lesson-run';
+import { currentQuestion, isLastAnswer, runOutcome, type RunOutcome, type RunState } from '../../lib/lesson-run';
 import { SlimNote } from '../../shell/SlimNote';
 import { TruthChip } from '../truth/TruthChip';
 import { StepBar } from './StepBar';
@@ -134,7 +134,7 @@ function QuestionPart({ format, api }: { format: TableFormat; api: LessonRunApi 
           {question.ask}
         </h2>
       </div>
-      {Widget && <Widget key={api.turn} question={question} format={format} onAnswer={api.answer} />}
+      {Widget && <Widget key={api.turn} question={question} format={format} onAnswer={api.answer} onSkip={api.skip} />}
       <FeedbackLine api={api} />
       <div className="lesson-cont">
         {run.answered && (
@@ -148,8 +148,20 @@ function QuestionPart({ format, api }: { format: TableFormat; api: LessonRunApi 
   );
 }
 
+const DONE_LINES: Readonly<Record<RunOutcome, string>> = {
+  passed: 'You answered every question right.',
+  read: 'You have read this lesson. Its questions are not available yet.',
+  skipped: 'You skipped questions whose charts are not ready yet, so this lesson is read but not passed.',
+};
+
+/** The line under "Lesson done". Only a pass says the questions were answered. */
+export function doneLine(outcome: RunOutcome): string {
+  return DONE_LINES[outcome];
+}
+
 function DonePart({ api, finish, saveFailed }: { api: LessonRunApi; finish: LessonRunProps['finish']; saveFailed: boolean }) {
-  const passed = hasPassed(api.run);
+  const outcome = runOutcome(api.run) ?? 'read';
+  const passed = outcome === 'passed';
   return (
     <>
       <div className="lesson-txt">
@@ -160,7 +172,7 @@ function DonePart({ api, finish, saveFailed }: { api: LessonRunApi; finish: Less
           Lesson done
         </h2>
         <p className="lesson-text">
-          {passed ? 'You answered every question right.' : 'You have read this lesson. Its questions are not available yet.'}
+          {doneLine(outcome)}
         </p>
       </div>
       <div className="lesson-cont lesson-cont-done">

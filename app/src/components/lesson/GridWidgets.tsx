@@ -244,7 +244,7 @@ export function GridFindStepWidget({ step, format, onFeedback, onSolved }: StepW
 }
 
 /** A `grid-find` question: one tap. Any hand of the kind is right. */
-export function GridFindQuestionWidget({ question, format, onAnswer }: QuestionWidgetProps<GridFindQuestion>) {
+export function GridFindQuestionWidget({ question, format, onAnswer, onSkip }: QuestionWidgetProps<GridFindQuestion>) {
   const { view } = useGridChart(question.grid, format);
   const [tapped, setTapped] = useState<string | null>(null);
   const hands = namedHands(question.answer);
@@ -261,7 +261,7 @@ export function GridFindQuestionWidget({ question, format, onAnswer }: QuestionW
     [tapped, hands, question, view, onAnswer],
   );
 
-  if (view.status === 'unavailable') return <ChartNotReady what="Skip this question" onSkip={() => onAnswer(true)} />;
+  if (view.status === 'unavailable') return <ChartNotReady what="Skip this question" onSkip={onSkip} />;
   return <GridStage view={view} selectedHand={tapped} onSelectHand={pick} readOnly={tapped !== null} />;
 }
 
@@ -341,7 +341,7 @@ export function GridReadStepWidget({ step, format, onFeedback, onSolved }: StepW
 }
 
 /** A `grid-read` question: one answer, then the right option and a wrong choice are marked. */
-export function GridReadQuestionWidget({ question, format, onAnswer }: QuestionWidgetProps<GridReadQuestion>) {
+export function GridReadQuestionWidget({ question, format, onAnswer, onSkip }: QuestionWidgetProps<GridReadQuestion>) {
   const { view, deal, none } = useReadHand(question.answer.seat, format);
   const [chosen, setChosen] = useState<number | null>(null);
 
@@ -355,7 +355,7 @@ export function GridReadQuestionWidget({ question, format, onAnswer }: QuestionW
   );
 
   if (view.status === 'unavailable' || none) {
-    return <ChartNotReady what="Skip this question" onSkip={() => onAnswer(true)} />;
+    return <ChartNotReady what="Skip this question" onSkip={onSkip} />;
   }
   const marks = new Map<number, OptionMark>();
   if (chosen !== null && deal) {
