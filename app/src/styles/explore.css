@@ -4,7 +4,7 @@
 .explore-layout {
   /* The view controls sit above the grid here, so it leaves them room and the whole grid still
      fits on the screen. */
-  --hand-grid-size: clamp(30rem, calc(100dvh - 13rem), 64rem);
+  --hand-grid-size: clamp(30rem, calc(100dvh - var(--shell-top-h) - 9rem), 64rem);
   display: grid;
   gap: 1.25rem;
   grid-template-areas:
