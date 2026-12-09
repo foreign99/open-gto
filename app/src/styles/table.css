@@ -148,10 +148,14 @@ label.seat-table-seat {
 }
 
 /* A seat that cannot be chosen (the big blind) and a seat that has already folded. Both are
-   dashed and faded back, and both are also named in text next to the table. */
+   faded back (a seat with no chart also gets a dashed edge), and both are also named in
+   text next to the table. */
+.seat-table-seat:has(input:disabled) {
+  border-style: dashed;
+}
+
 .seat-table-seat:has(input:disabled),
 .seat-table-seat[data-state='folded'] {
-  border-style: dashed;
   background: var(--bg-canvas);
   box-shadow: none;
   color: var(--ink-faint);
@@ -289,11 +293,11 @@ label.seat-table-seat {
 .table-scene .seat-table-seat[data-state='to-act']::before {
   content: '';
   position: absolute;
-  bottom: calc(100% + 2px);
-  left: 50%;
+  top: -0.3rem;
+  right: -0.15rem;
   width: 0.75rem;
   height: 1rem;
-  translate: -85% 0;
+  rotate: 12deg;
   border: 1px solid var(--bg-canvas);
   border-radius: 2px;
   /* Card backs: graphite with a champagne pinstripe. */
