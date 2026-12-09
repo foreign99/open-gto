@@ -26,7 +26,18 @@ export interface HandFrequencies {
   allin?: number;
   call: number;
   fold: number;
+  /**
+   * Opening charts only. Big blinds gained per deal by raising instead of folding (the best
+   * non-fold action minus folding); negative when folding is worth more. Null when the
+   * solver did not store the hand. Absent on charts without values.
+   */
+  evGapBb?: number | null;
+  /** True when the absolute `evGapBb` is under the chart's close-mark threshold. */
+  close?: boolean;
 }
+
+/** The close-mark threshold, in big blinds, that the solved six-player charts use. */
+export const CLOSE_MARK_THRESHOLD_BB = 0.05;
 
 export interface RakeProfile {
   label: string;
@@ -42,6 +53,28 @@ export interface ProvenanceCheck {
   detail: string;
 }
 
+/** How the close mark was set on a dataset: the threshold and the rule in words. */
+export interface CloseMarkRule {
+  thresholdBb: number;
+  rule?: string;
+  thresholdSource?: string;
+}
+
+/** Close-mark figures for one chart. */
+export interface ChartCloseMark {
+  thresholdBb: number;
+  closeHandClasses: number;
+  closeCombos: number;
+  /** Hands a named note calls close that carry no mark. Only on charts that have a named note. */
+  namedNoteHandsNotMarkedClose?: string[];
+}
+
+/**
+ * The solver's own record for one chart (estimator, tables, flop sample and so on). Kept
+ * as the solver wrote it; only `closeMark` is read by the app.
+ */
+export type ChartProvenance = Record<string, unknown> & { closeMark?: ChartCloseMark };
+
 /** How a solved dataset was produced. Absent on placeholder data. */
 export interface RangeProvenance {
   engine: string;
@@ -53,6 +86,16 @@ export interface RangeProvenance {
   rake: { percentage: number; capBb: number } | null;
   solvedAt: string;
   checks: ProvenanceCheck[];
+  /** The public solver fork and the commit the charts were solved with. */
+  forkCommit?: string;
+  forkBranch?: string;
+  releaseAsset?: string;
+  samplesFolder?: string;
+  closeMark?: CloseMarkRule;
+  engineWorktree?: Record<string, unknown>;
+  rebuiltFromRaw?: Record<string, unknown>;
+  /** Says where `solvedAt` comes from when the file was rebuilt from raw solver output. */
+  solvedAtSource?: string;
 }
 
 export interface RangeSourceMetadata {
@@ -80,6 +123,11 @@ export interface PreflopChart {
   allinLabel?: string;
   isReusedApproximation: boolean;
   summaryNote: string;
+  /** A short note on the limits of the chart, shown beside it. The same text on every solved chart. */
+  limitsNote?: string;
+  /** An extra line on a chart that has hands at the edge of the range needing a word. */
+  namedNote?: string;
+  provenance?: ChartProvenance;
   hands: Record<string, HandFrequencies>;
 }
 

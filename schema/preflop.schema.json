@@ -77,6 +77,22 @@
               ]
             },
             "solvedAt": { "type": "string", "minLength": 1 },
+            "solvedAtSource": { "type": "string" },
+            "forkCommit": { "type": "string", "minLength": 1 },
+            "forkBranch": { "type": "string", "minLength": 1 },
+            "releaseAsset": { "type": "string" },
+            "samplesFolder": { "type": "string" },
+            "closeMark": {
+              "type": "object",
+              "required": ["thresholdBb"],
+              "properties": {
+                "thresholdBb": { "type": "number", "exclusiveMinimum": 0 },
+                "rule": { "type": "string" },
+                "thresholdSource": { "type": "string" }
+              }
+            },
+            "engineWorktree": { "type": "object" },
+            "rebuiltFromRaw": { "type": "object" },
             "checks": {
               "type": "array",
               "items": {
@@ -123,6 +139,24 @@
           "allinLabel": { "type": "string", "minLength": 1 },
           "isReusedApproximation": { "type": "boolean" },
           "summaryNote": { "type": "string", "minLength": 1 },
+          "limitsNote": { "type": "string", "minLength": 1 },
+          "namedNote": { "type": "string", "minLength": 1 },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "closeMark": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["thresholdBb", "closeHandClasses", "closeCombos"],
+                "properties": {
+                  "thresholdBb": { "type": "number", "exclusiveMinimum": 0 },
+                  "closeHandClasses": { "type": "integer", "minimum": 0, "maximum": 169 },
+                  "closeCombos": { "type": "integer", "minimum": 0, "maximum": 1326 },
+                  "namedNoteHandsNotMarkedClose": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          },
           "hands": {
             "type": "object",
             "minProperties": 169,
@@ -135,7 +169,9 @@
                 "raise": { "type": "number", "minimum": 0, "maximum": 100 },
                 "allin": { "type": "number", "minimum": 0, "maximum": 100 },
                 "call": { "type": "number", "minimum": 0, "maximum": 100 },
-                "fold": { "type": "number", "minimum": 0, "maximum": 100 }
+                "fold": { "type": "number", "minimum": 0, "maximum": 100 },
+                "evGapBb": { "type": ["number", "null"] },
+                "close": { "type": "boolean" }
               }
             }
           }
