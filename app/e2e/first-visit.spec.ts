@@ -15,7 +15,7 @@ test('first visit shows the landing page, then the last mode is reopened', async
   await expectOnRoute(page, 'practise');
 
   // The brand mark leads back to the landing page.
-  await page.getByRole('link', { name: 'GTO Libre, home' }).click();
+  await page.getByRole('link', { name: 'GTO Libre home' }).click();
   await expect(page).toHaveURL(/#\/$/);
   await expectOnRoute(page, 'landing');
 });
