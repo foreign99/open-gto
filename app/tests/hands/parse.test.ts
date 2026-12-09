@@ -484,6 +484,17 @@ describe('versions and unknown fields', () => {
     expect(result.ok && result.hand.schemaVersion).toBe(2);
   });
 
+  it('opens a newer hand read-only without the replay, as its rules may be ones this engine lacks', () => {
+    const input = setAt(newer(), ['streets', 0, 'actions', 0], { seat: 1, act: 'check' });
+    const result = parseHand(input);
+    expect(result.ok && result.readOnly).toBe(true);
+  });
+
+  it('still refuses a newer hand that repeats a card or breaks the format', () => {
+    failedWith(parseHand(setAt(newer(), ['streets', 1, 'cards', 0], 'Ah')), 'invalid');
+    failedWith(parseHand({ ...newer(), status: 'unknown' }), 'invalid');
+  });
+
   it('lists a hand that needs a newer version and keeps it untouched', () => {
     const input: JsonObject = { ...newer(), minReaderVersion: 2, streets: 'a new shape' };
     const result = parseHand(input);
