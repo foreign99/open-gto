@@ -96,6 +96,15 @@ describe('content hash', () => {
     expect(contentHash(read({ ...a(), futureField: { x: 1 } }))).toBe(base);
   });
 
+  // A hand built in the app can carry keys set to undefined, which JSON leaves out. The same
+  // hand read back from storage must hash the same, or the import duplicate rules misfire.
+  it('hashes a hand the same as its stored JSON form', () => {
+    const hand = read(a());
+    const [preflop, ...rest] = hand.streets;
+    const built = { ...hand, streets: [{ ...preflop, cards: undefined, actions: preflop.actions.map((x) => ({ ...x, to: x.to, allIn: x.allIn })) }, ...rest] };
+    expect(contentHash(built as unknown as Hand)).toBe(contentHash(hand));
+  });
+
   it('is 64 hex characters', () => {
     expect(contentHash(handA())).toMatch(/^[0-9a-f]{64}$/);
   });
