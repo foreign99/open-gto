@@ -29,7 +29,7 @@ import {
 import { loadSimplifiedView, saveSimplifiedView } from '../lib/storage';
 import { useRiverSolver } from '../wasm/useRiverSolver';
 import { ComboInspector } from './ComboInspector';
-import { BUTTON_BASE, PANEL } from './explore/cardStyle';
+import { ALERT_CLASS, BUTTON_BASE, PANEL } from './explore/cardStyle';
 import { DecisionPanel } from './explore/DecisionPanel';
 import { GridLegend } from './explore/GridLegend';
 import { LineBreadcrumb, type BreadcrumbStep } from './explore/LineBreadcrumb';
@@ -54,13 +54,19 @@ interface PostflopScreenProps {
 type Street = 'flop' | 'turn' | 'river';
 type Formation = PostflopManifest['formations'][number];
 
-const ALERT_CLASS =
-  'flex items-start gap-2 rounded-xl border border-[var(--action-raise-big)] bg-[var(--bg-surface)] p-3 text-sm text-[var(--ink-primary)]';
+/** The flop high to low, as the spot list shows it. */
+function sortedFlop(board: number[]): number[] {
+  return [...board.slice(0, 3)].sort((a, b) => b - a);
+}
 
-/** Flop cards high to low ("A♠ 7♦ 2♣"), as the spot list shows them; later streets follow in order. */
-function formatBoardBadges(board: number[]): string {
-  const flop = [...board.slice(0, 3)].sort((a, b) => b - a);
-  return [...flop, ...board.slice(3)].map(cardToDisplay).join(' ');
+/** A slim alert: a red mark and the message. */
+function Alert({ message }: { message: string }) {
+  return (
+    <div role="alert" className={ALERT_CLASS}>
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--action-raise-big)]" strokeWidth={1.5} aria-hidden="true" />
+      <span>{message}</span>
+    </div>
+  );
 }
 
 function formatBlinds(tenths: number): string {
@@ -78,8 +84,9 @@ function buildOpeningTrail(
   formation: Formation | null,
 ): { nodeIdx: number; trail: BreadcrumbStep[] } {
   const { nodeIdx, path } = findFirstMixedDecision(chunk.nodes);
+  const flop = sortedFlop(chunk.board);
   const trail: BreadcrumbStep[] = [
-    { label: `Flop ${formatBoardBadges(chunk.board)}`, street: 'flop', nodeIdx: 0 },
+    { label: `Flop ${flop.map(cardToDisplay).join(' ')}`, street: 'flop', nodeIdx: 0, cards: flop },
   ];
   for (const step of path) {
     const node = chunk.nodes[step.fromNodeIdx];
@@ -312,7 +319,7 @@ export function PostflopScreen({
       setNodeIdx(0);
       setTrail((prev) => [
         ...prev,
-        { label: `Turn ${cardToDisplay(card)}`, street: 'turn', nodeIdx: 0 },
+        { label: `Turn ${cardToDisplay(card)}`, street: 'turn', nodeIdx: 0, cards: [card] },
       ]);
     } catch (err) {
       setChunkError(err instanceof Error ? err.message : String(err));
@@ -352,7 +359,12 @@ export function PostflopScreen({
       const withoutPriorRiver = prev.filter((step) => step.street !== 'river');
       return [
         ...withoutPriorRiver,
-        { label: `River ${cardToDisplay(activeRiverCard)}`, street: 'river', nodeIdx: 0 },
+        {
+          label: `River ${cardToDisplay(activeRiverCard)}`,
+          street: 'river',
+          nodeIdx: 0,
+          cards: [activeRiverCard],
+        },
       ];
     });
   }, [riverSolver.result, activeRiverCard]);
@@ -365,98 +377,75 @@ export function PostflopScreen({
     });
   };
 
-  const currentBoard =
-    street === 'river' && riverSolver.result
-      ? riverSolver.result.chunk.board
-      : street === 'turn' && turnChunk
-        ? turnChunk.board
-        : (flopChunk?.board ?? []);
-
   const selectedCell = selectedHand ? (matrixCells[selectedHand] ?? null) : null;
   const showDecision = !chunkLoading && decisionNode && activeChunk;
 
   return (
-    <main className="w-full px-3 py-3 sm:px-5 lg:px-6 xl:px-8">
-      <div className="explore-layout">
+    <main className="page py-5 sm:py-8">
+      <div className="explore-layout" data-view={viewTab}>
         <div className="explore-rail">
-          <PreviewNotice />
-          {manifestError && (
-            <div role="alert" className={ALERT_CLASS}>
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{manifestError}</span>
-            </div>
-          )}
-          <SpotPicker
-            spots={visibleSpots}
-            formations={formationsById}
-            selectedKey={selectedSpotKey}
-            onSelect={setSelectedSpotKey}
-          />
-          {showDecision && (
-            <DecisionPanel
-              node={decisionNode}
-              board={currentBoard}
-              actingSeat={actingSeat}
-              preflopLine={activeFormation ? describePreflopLine(activeFormation) : ''}
-              riverSolveMs={street === 'river' && riverSolver.result ? riverSolver.result.elapsedMs : null}
-              onTakeAction={handleTakeAction}
+          <div className="panel">
+            <PreviewNotice />
+            <SpotPicker
+              spots={visibleSpots}
+              formations={formationsById}
+              selectedKey={selectedSpotKey}
+              onSelect={setSelectedSpotKey}
             />
-          )}
-        </div>
-
-        <section aria-label="Strategy explorer" className="explore-main">
-          <div className={`${PANEL} flex flex-col gap-3`}>
-            <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />
-            {decisionNode && (
-              <ViewControls
-                viewTab={viewTab}
-                onViewTab={setViewTab}
-                isSimplified={isSimplifiedView}
-                onToggleSimplified={toggleSimplified}
-                showGuides={showGuides}
-                onShowGuides={setShowGuides}
+            {trail.length > 0 && <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />}
+            {showDecision && (
+              <DecisionPanel
+                node={decisionNode}
+                actingSeat={actingSeat}
+                preflopLine={activeFormation ? describePreflopLine(activeFormation) : ''}
+                riverSolveMs={street === 'river' && riverSolver.result ? riverSolver.result.elapsedMs : null}
+                onTakeAction={handleTakeAction}
               />
             )}
           </div>
+          {manifestError && <Alert message={manifestError} />}
+        </div>
 
-          {chunkError && (
-            <div role="alert" className={ALERT_CLASS}>
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{chunkError}</span>
-            </div>
+        <section aria-label="Strategy explorer" className="explore-main">
+          {decisionNode && (
+            <ViewControls
+              viewTab={viewTab}
+              onViewTab={setViewTab}
+              isSimplified={isSimplifiedView}
+              onToggleSimplified={toggleSimplified}
+              showGuides={showGuides}
+              onShowGuides={setShowGuides}
+            />
           )}
+
+          {chunkError && <Alert message={chunkError} />}
 
           {chunkLoading && (
             <div
               role="status"
-              className={`${PANEL} flex items-center gap-2 text-sm text-[var(--ink-muted)]`}
+              className={`${PANEL} flex items-center gap-2.5 text-sm text-[var(--ink-muted)]`}
             >
-              <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" strokeWidth={1.5} aria-hidden="true" />
               <span>Loading this spot...</span>
             </div>
           )}
 
           {riverSolver.solving && (
-            <div role="status" className={`${PANEL} border-[var(--brand-primary)]`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-[var(--ink-primary)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Cpu className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+            <div role="status" className={PANEL}>
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-[var(--ink-primary)]">
+                <span className="inline-flex items-center gap-2">
+                  <Cpu className="h-4 w-4 text-[var(--brand-primary)]" strokeWidth={1.5} aria-hidden="true" />
                   Solving this river in your browser...
                 </span>
                 <button type="button" onClick={riverSolver.cancel} className={BUTTON_BASE}>
-                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   Cancel
                 </button>
               </div>
             </div>
           )}
 
-          {riverSolver.error && (
-            <div role="alert" className={ALERT_CLASS}>
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{riverSolver.error}</span>
-            </div>
-          )}
+          {riverSolver.error && <Alert message={riverSolver.error} />}
 
           {showDecision && viewTab === 'groups' && (
             <HandGroupsPanel
@@ -489,7 +478,7 @@ export function PostflopScreen({
           )}
 
           {!chunkLoading && chanceNode && flopChunk && (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-4">
               <RunoutIntro title="The flop betting is over. Choose a turn card.">
                 {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
               </RunoutIntro>
@@ -504,7 +493,7 @@ export function PostflopScreen({
           )}
 
           {!chunkLoading && turnLeafNode && turnChunk && (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-4">
               <RunoutIntro title="The turn betting is over. Choose a river card.">
                 {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
               </RunoutIntro>
@@ -520,15 +509,17 @@ export function PostflopScreen({
           )}
 
           {!chunkLoading && currentNode?.type === 'terminal' && (
-            <RunoutIntro title="The hand ends here">
-              {`The pot is ${formatBlinds(currentNode.pot)}. Use the moves above to go back and try another action.`}
-            </RunoutIntro>
+            <div className={PANEL}>
+              <RunoutIntro title="The hand ends here">
+                {`The pot is ${formatBlinds(currentNode.pot)}. Use the moves in the line to go back and try another action.`}
+              </RunoutIntro>
+            </div>
           )}
         </section>
 
         {showDecision && viewTab === 'grid' && (
-          // Under the rail once a hand is picked; from 1536px a column of its own, always shown.
-          <div className={`explore-detail ${selectedHand ? '' : 'hidden 2xl:block'}`}>
+          // Under the rail once a hand is picked; from 1280px a column of its own, always shown.
+          <div className="explore-detail" data-empty={selectedHand === null}>
             <ComboInspector
               cell={selectedCell}
               actions={decisionNode.actions}

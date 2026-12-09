@@ -11,14 +11,14 @@ export function SelectedHandLine({ cell, actions }: SelectedHandLineProps) {
   return (
     <p
       aria-live="polite"
-      className="min-h-11 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)]"
+      className="flex min-h-11 items-start gap-2.5 px-1 text-sm leading-relaxed text-[var(--ink-primary)]"
     >
       {cell ? (
         <>
-          <span className="font-num mr-2 rounded bg-[var(--brand-primary)] px-2 py-0.5 text-xs font-bold text-[var(--brand-ink)]">
+          <span className="font-num btn-metal mt-px shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold">
             {cell.hand}
           </span>
-          {describeCellStrategy(cell.hand, cell.freqs, actions)}.
+          <span>{describeCellStrategy(cell.hand, cell.freqs, actions)}.</span>
         </>
       ) : (
         <span className="text-[var(--ink-muted)]">

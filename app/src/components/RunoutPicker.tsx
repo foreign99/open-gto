@@ -42,18 +42,15 @@ export function RunoutPicker({
   const deadSet = new Set(deadCards);
 
   return (
-    <section
-      aria-label={title}
-      className="-mx-2 border-y border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-3.5 sm:mx-0 sm:rounded-xl sm:border sm:p-4"
-    >
-      <div className="mb-2.5 px-1 sm:px-0">
-        <h2 className="text-sm font-bold text-[var(--ink-primary)]">{title}</h2>
-        <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{subtitle}</p>
+    <section aria-label={title} className="panel px-2.5 py-4 sm:p-5">
+      <div className="mb-3.5 px-1 sm:px-0">
+        <h2 className="eyebrow">{title}</h2>
+        <p className="mt-1 text-[0.8125rem] text-[var(--ink-muted)]">{subtitle}</p>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-1 sm:space-y-1.5">
         {SUITS.map((suit) => (
-          <div key={suit.label} className="grid grid-cols-13 gap-px sm:gap-1">
+          <div key={suit.label} className="grid grid-cols-13 gap-0.5 sm:gap-1.5">
             {RANKS_DESC.map((rank) => {
               const card = rank.rankIdx * 4 + suit.suitIdx;
               const isDead = deadSet.has(card);
@@ -67,12 +64,12 @@ export function RunoutPicker({
                   aria-label={`${rank.name} of ${suit.label.toLowerCase()}${isDead ? ', already on the board' : ''}`}
                   aria-pressed={isSelected}
                   onClick={() => onSelectCard(card)}
-                  className={`runout-cell focus-ring flex h-10 min-w-0 items-center justify-center rounded-md border font-num text-xs font-semibold transition-colors ${
+                  className={`runout-cell focus-ring font-num flex h-10 min-w-0 items-center justify-center rounded-md text-xs font-semibold sm:h-11 sm:rounded-lg sm:text-[0.8125rem] ${
                     isSelected
-                      ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-ink)]'
+                      ? ''
                       : isDead
-                        ? 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-faint)] line-through'
-                        : `border-[var(--border-strong)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-raised)] ${suit.color}`
+                        ? 'cursor-not-allowed text-[var(--ink-faint)] line-through'
+                        : suit.color
                   }`}
                 >
                   <span>{rank.label}</span>

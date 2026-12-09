@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { FlopTextureGroup, ManifestSpotEntry, PostflopManifest } from '@schema/postflop.types';
 import { describePotType, describePreflopLine, formatFlopString } from '../../lib/postflop';
-import { PANEL } from './cardStyle';
+import { BUTTON_BASE } from './cardStyle';
+import { SuitText } from './Cards';
 
 type Formation = PostflopManifest['formations'][number];
 
@@ -47,9 +48,9 @@ export function SpotPicker({ spots, formations, selectedKey, onSelect }: SpotPic
   };
 
   return (
-    <section aria-label="Solved spots" className={PANEL}>
-      <h2 className="text-sm font-bold text-[var(--ink-primary)]">Pick a spot ({spots.length})</h2>
-      <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+    <section aria-label="Solved spots" className="explore-group">
+      <h2 className="eyebrow">Pick a spot ({spots.length})</h2>
+      <p className="mt-1 text-[0.8125rem] text-[var(--ink-muted)]">
         Each one starts after the flop is dealt.
       </p>
 
@@ -57,13 +58,13 @@ export function SpotPicker({ spots, formations, selectedKey, onSelect }: SpotPic
         <div className="mt-3 flex items-center justify-between gap-3">
           <p className="font-num min-w-0 text-sm text-[var(--ink-primary)]">
             {selectedFormation ? describePreflopLine(selectedFormation) : selected.formationId},{' '}
-            {formatFlopString(selected.flop)}
+            <SuitText text={formatFlopString(selected.flop)} />
           </p>
           <button
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((open) => !open)}
-            className="focus-ring inline-flex min-h-10 shrink-0 items-center rounded-lg border border-[var(--border-strong)] px-3 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+            className={`${BUTTON_BASE} shrink-0`}
           >
             {expanded ? 'Hide spots' : 'Change spot'}
           </button>
@@ -83,19 +84,19 @@ export function SpotPicker({ spots, formations, selectedKey, onSelect }: SpotPic
                   type="button"
                   onClick={() => choose(spot.spotKey)}
                   aria-pressed={isSelected}
-                  className={`focus-ring flex min-h-11 w-full flex-col items-start rounded-lg border p-2.5 text-left transition-colors ${
+                  className={`focus-ring flex min-h-11 w-full flex-col items-start rounded-xl px-3.5 py-3 text-left transition-colors ${
                     isSelected
-                      ? 'border-[var(--brand-primary)] bg-[var(--brand-soft)]'
-                      : 'border-[var(--border-strong)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-raised)]'
+                      ? 'bg-[var(--brand-soft)] shadow-[inset_0_0_0_1px_var(--brand-lo)]'
+                      : 'bg-[var(--bg-raised)] shadow-[inset_0_1px_0_rgb(255_255_255/0.045),0_0_0_1px_var(--border-hairline)] hover:bg-[var(--bg-overlay)]'
                   }`}
                 >
-                  <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                  <span className="text-sm font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
                     {formation ? describePreflopLine(formation) : spot.formationId}
                   </span>
-                  <span className="font-num mt-0.5 text-sm text-[var(--ink-primary)]">
-                    Flop: {formatFlopString(spot.flop)}
+                  <span className="font-num mt-1 text-sm text-[var(--ink-primary)]">
+                    Flop: <SuitText text={formatFlopString(spot.flop)} />
                   </span>
-                  <span className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                  <span className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
                     {TEXTURE_LABELS[spot.texture] ?? spot.texture}
                     {formation && describePotType(formation.potType)
                       ? `. ${describePotType(formation.potType)}`

@@ -5,6 +5,7 @@ import { OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
 import { routeHref } from '../shell/routes';
 import { LINK_CLASS } from './about/AboutSection';
 import { GRADE_LABEL, GRADE_MEANING, GRADES } from './drill/grade-text';
+import '../styles/guide.css';
 
 interface QuickGuideDrawerProps {
   isOpen: boolean;
@@ -70,12 +71,12 @@ function GuideSection({ id, title, children }: { id: string; title: string; chil
   return (
     <section
       aria-labelledby={id}
-      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4"
+      className="border-t border-[rgb(243_239_230/0.08)] py-6 first:border-t-0 first:pt-1"
     >
-      <h3 id={id} className="text-base font-bold text-[var(--ink-primary)]">
+      <h3 id={id} className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
         {title}
       </h3>
-      <div className="mt-2 space-y-2 text-sm leading-relaxed text-[var(--ink-muted)]">{children}</div>
+      <div className="mt-2.5 space-y-3 text-sm leading-relaxed text-[var(--ink-muted)]">{children}</div>
     </section>
   );
 }
@@ -86,7 +87,7 @@ function StateSwatch({ state }: { state: OpenState }) {
     <span
       aria-hidden="true"
       style={style}
-      className={`inline-block h-10 w-10 shrink-0 rounded-md border border-[var(--matrix-tray-border)] ${className}`}
+      className={`inline-block h-10 w-10 shrink-0 rounded-lg ${className}`}
     />
   );
 }
@@ -128,52 +129,49 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch">
-      <div
-        aria-hidden="true"
-        onClick={onClose}
-        className="absolute inset-0 bg-[var(--bg-canvas)]/70 backdrop-blur-[1px]"
-      />
+    <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch sm:p-2">
+      <div aria-hidden="true" onClick={onClose} className="guide-backdrop absolute inset-0" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-guide-title"
-        className="relative flex max-h-[90dvh] w-full flex-col rounded-t-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xl sm:h-full sm:max-h-none sm:max-w-lg sm:rounded-none sm:border-y-0 sm:border-r-0"
+        className="guide-sheet relative flex max-h-[90dvh] w-full flex-col rounded-t-[1.5rem] text-[var(--ink-primary)] sm:max-h-none sm:max-w-[30rem] sm:rounded-[1.25rem]"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-4">
-          <div className="flex items-start gap-2.5">
+        <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--border-strong)] sm:hidden" />
+        <div className="flex items-start justify-between gap-3 px-6 pt-4 pb-5 sm:pt-6">
+          <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand-primary)]"
+              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.625rem] bg-[var(--brand-soft)] text-[var(--brand-primary)] shadow-[inset_0_0_0_1px_rgb(214_188_139/0.2)]"
             >
-              <BookOpen className="h-4 w-4" />
+              <BookOpen className="h-4 w-4" strokeWidth={1.5} />
             </span>
             <div>
-              <h2 id="quick-guide-title" className="text-lg font-bold tracking-tight">
+              <h2 id="quick-guide-title" className="display text-[1.5rem]">
                 Quick guide
               </h2>
-              <p className="mt-0.5 text-sm text-[var(--ink-muted)]">How to read the charts, in two minutes.</p>
+              <p className="mt-1.5 text-sm text-[var(--ink-muted)]">How to read the charts, in two minutes.</p>
             </div>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="focus-ring inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
+            className="btn-quiet focus-ring inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[0.625rem] px-3 text-sm font-medium"
           >
             <span>Close</span>
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-5">
+        <div className="flex-1 overflow-y-auto border-t border-[rgb(243_239_230/0.08)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-6">
           <GuideSection id="guide-layout" title="How the chart is laid out">
             <p>
               Every starting hand has one square in a 13 by 13 grid. Pairs run down the diagonal
               from the top left. Suited hands are above the diagonal. Offsuit hands are below it.
             </p>
-            <div className="rounded-lg bg-[var(--matrix-tray)] p-1.5" role="img" aria-label="A three by three corner of the chart: pairs on the diagonal, suited hands above it, offsuit hands below it.">
+            <div className="rounded-xl bg-[var(--matrix-tray)] p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.03),0_0_0_1px_var(--matrix-tray-border)]" role="img" aria-label="A three by three corner of the chart: pairs on the diagonal, suited hands above it, offsuit hands below it.">
               <div className="grid grid-cols-3 gap-1 text-center">
                 {EXAMPLE_GRID.map((cell) => {
                   const { style, className } = openStateStyle(cell.state);
@@ -181,9 +179,9 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
                     <div
                       key={cell.hand}
                       style={style}
-                      className={`relative rounded-[4px] py-2 ${cell.kind === 'Pair' ? 'diag-mark' : ''} ${className}`}
+                      className={`relative rounded-[6px] py-2.5 ${cell.kind === 'Pair' ? 'diag-mark' : ''} ${className}`}
                     >
-                      <div className="font-num text-sm font-bold leading-none">{cell.hand}</div>
+                      <div className="font-num text-sm font-semibold leading-none">{cell.hand}</div>
                       <div className="mt-1 text-xs font-medium">{cell.kind}</div>
                     </div>
                   );
@@ -195,7 +193,6 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
               small corner mark shows a pair.
             </p>
           </GuideSection>
-
           <GuideSection id="guide-states" title="Always, sometimes and never">
             <p>
               The solver is a program that works out how often each action should be used. These are
@@ -223,7 +220,7 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
             <dl className="space-y-2">
               {GRADES.map((grade) => (
                 <div key={grade}>
-                  <dt className="inline font-bold text-[var(--ink-primary)]">{GRADE_LABEL[grade]}: </dt>
+                  <dt className="inline font-semibold text-[var(--ink-primary)]">{GRADE_LABEL[grade]}: </dt>
                   <dd className="inline">{GRADE_MEANING[grade]}</dd>
                 </div>
               ))}
@@ -234,7 +231,7 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
             <dl className="space-y-2">
               {WORDS.map((entry) => (
                 <div key={entry.word}>
-                  <dt className="inline font-bold text-[var(--ink-primary)]">{entry.word}: </dt>
+                  <dt className="inline font-semibold text-[var(--ink-primary)]">{entry.word}: </dt>
                   <dd className="inline">{entry.meaning}</dd>
                 </div>
               ))}

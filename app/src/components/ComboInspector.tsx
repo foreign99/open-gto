@@ -2,12 +2,9 @@ import { HAND_GROUPS } from '@schema/hand-groups';
 import type { DecodedNodeAction } from '@schema/postflop.types';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
-import {
-  describeActionLabel,
-  describeHandKey,
-  getPostflopActionToken,
-  type MatrixCellSummary,
-} from '../lib/postflop';
+import { describeHandKey, type MatrixCellSummary } from '../lib/postflop';
+import { SuitText } from './explore/Cards';
+import { actionSwatches, StrategyBar, StrategyFigures } from './explore/StrategyBar';
 
 interface ComboInspectorProps {
   cell: MatrixCellSummary | null;
@@ -31,25 +28,22 @@ export function ComboInspector({ cell, actions, onClose }: ComboInspectorProps) 
     return () => window.removeEventListener('keydown', onKey);
   }, [cell, onClose]);
 
-  const tokens = actions.map((a) => getPostflopActionToken(a.kind, a.potPct));
+  const swatches = actionSwatches(actions);
 
   return (
-    <aside
-      aria-label="Selected hand"
-      aria-live="polite"
-      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 sm:p-4"
-    >
+    <aside aria-label="Selected hand" aria-live="polite" className="panel p-5">
       {cell ? (
         <div>
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[var(--ink-primary)]">
+              <p className="eyebrow">Selected hand</p>
+              <h2 className="display mt-2 text-[1.375rem] text-[var(--ink-primary)]">
                 {describeHandKey(cell.hand)}{' '}
-                <span className="font-num text-sm font-medium text-[var(--ink-muted)]">
+                <span className="font-num text-sm font-medium tracking-normal text-[var(--ink-muted)]">
                   {cell.hand}
                 </span>
               </h2>
-              <p className="text-xs text-[var(--ink-muted)]">
+              <p className="mt-1.5 text-[0.8125rem] text-[var(--ink-muted)]">
                 {cell.combos.length} suit {cell.combos.length === 1 ? 'version' : 'versions'} of
                 this hand can get here.
               </p>
@@ -58,91 +52,45 @@ export function ComboInspector({ cell, actions, onClose }: ComboInspectorProps) 
               type="button"
               onClick={onClose}
               aria-label="Clear the selected hand"
-              className="focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--ink-primary)]"
+              className="btn-quiet focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[0.625rem] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
 
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {actions.map((act, idx) => {
-              const pct = Math.round(cell.freqs[idx] ?? 0);
-              if (pct === 0) return null;
-              return (
-                <li
-                  key={`agg-${act.label}-${idx}`}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2 py-1 text-xs"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="h-3 w-3 rounded-xs border border-[var(--border-strong)]"
-                    style={{ backgroundColor: tokens[idx].bg }}
-                  />
-                  <span className="font-medium text-[var(--ink-primary)]">
-                    {describeActionLabel(act)}
-                  </span>
-                  <span className="font-num font-semibold text-[var(--ink-primary)]">
-                    {pct}%
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="mt-4 flex flex-col gap-2.5">
+            <StrategyBar swatches={swatches} freqs={cell.freqs} />
+            <StrategyFigures swatches={swatches} freqs={cell.freqs} minPct={0.5} showLabels />
+          </div>
 
-          <h3 className="mt-3.5 text-xs font-semibold text-[var(--ink-muted)]">
-            Each suit version on its own
-          </h3>
-          <ul className="mt-1.5 max-h-80 space-y-2 overflow-y-auto pr-1">
+          <h3 className="eyebrow mt-6">Each suit version on its own</h3>
+          <ul className="mt-1 max-h-96 overflow-y-auto pr-1">
             {cell.combos.map((combo) => (
               <li
                 key={combo.comboIndex}
-                className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5"
+                className="border-b border-[var(--border-hairline)] py-3 last:border-b-0"
               >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-num text-sm font-bold text-[var(--ink-primary)]">
-                    {combo.label}
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-num text-sm font-semibold text-[var(--ink-primary)]">
+                    <SuitText text={combo.label} />
                   </span>
-                  <span className="rounded-sm bg-[var(--bg-raised)] px-1.5 py-0.5 text-xs font-medium text-[var(--ink-muted)]">
+                  <span className="text-xs text-[var(--ink-muted)]">
                     {GROUP_LABELS[combo.group] ?? combo.group}
                   </span>
                 </div>
-
-                <div
-                  aria-hidden="true"
-                  className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-raised)]"
-                >
-                  {actions.map((act, idx) => {
-                    const pct = combo.freqs[idx] ?? 0;
-                    if (pct <= 0) return null;
-                    return (
-                      <div
-                        key={`${combo.comboIndex}-${act.label}-${idx}`}
-                        style={{ width: `${pct}%`, backgroundColor: tokens[idx].bg }}
-                      />
-                    );
-                  })}
+                <div className="mt-2 flex flex-col gap-2">
+                  <StrategyBar swatches={swatches} freqs={combo.freqs} size="sm" />
+                  <StrategyFigures swatches={swatches} freqs={combo.freqs} minPct={0.5} />
                 </div>
-
-                <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-[var(--ink-muted)]">
-                  {actions.map((act, idx) => {
-                    const pct = combo.freqs[idx] ?? 0;
-                    if (pct === 0) return null;
-                    return (
-                      <span key={`${combo.comboIndex}-t-${act.label}-${idx}`}>
-                        {describeActionLabel(act)}:{' '}
-                        <strong className="font-num text-[var(--ink-primary)]">{pct}%</strong>
-                      </span>
-                    );
-                  })}
-                </p>
               </li>
             ))}
           </ul>
         </div>
       ) : (
         <div className="text-sm text-[var(--ink-muted)]">
-          <h2 className="font-semibold text-[var(--ink-primary)]">Select a hand</h2>
-          <p className="mt-1 text-xs leading-relaxed">
+          <p className="eyebrow">Selected hand</p>
+          <h2 className="display mt-2 text-lg text-[var(--ink-primary)]">Select a hand</h2>
+          <p className="mt-1.5 text-[0.8125rem] leading-relaxed">
             Tap a hand in the grid, or move to it with the arrow keys and press Enter, to see how
             each suit version of it plays.
           </p>

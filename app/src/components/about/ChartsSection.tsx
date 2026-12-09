@@ -1,5 +1,5 @@
 import type { PreflopDataset, RangeProvenance } from '@schema/preflop.types';
-import { AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ExternalLink } from './AboutSection';
 import {
@@ -23,9 +23,9 @@ interface FactRowProps {
 
 function FactRow({ label, children }: FactRowProps) {
   return (
-    <div className="grid gap-1 border-b border-[var(--border-hairline)] py-3 last:border-b-0 sm:grid-cols-[11rem_1fr] sm:gap-4">
-      <dt className="text-sm font-semibold text-[var(--ink-primary)]">{label}</dt>
-      <dd className="text-base">{children}</dd>
+    <div className="grid gap-1 border-b border-[var(--border-hairline)] py-3.5 last:border-b-0 sm:grid-cols-[11rem_1fr] sm:gap-5">
+      <dt className="eyebrow pt-1">{label}</dt>
+      <dd className="text-[0.9375rem] leading-relaxed">{children}</dd>
     </div>
   );
 }
@@ -36,18 +36,18 @@ function CheckList({ checks }: { checks: RangeProvenance['checks'] }) {
       {checks.map((check) => (
         <li key={check.name} className="flex items-start gap-3 py-3">
           {check.passed ? (
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--action-call)]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--suit-club)]" strokeWidth={1.5} aria-hidden="true" />
           ) : (
-            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--action-raise-big)]" aria-hidden="true" />
+            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--suit-heart)]" strokeWidth={1.5} aria-hidden="true" />
           )}
           <div>
-            <p className="text-base font-semibold text-[var(--ink-primary)]">
+            <p className="text-[0.9375rem] font-semibold text-[var(--ink-primary)]">
               {check.name}
               <span className="ml-2 text-sm font-semibold text-[var(--ink-muted)]">
                 {check.passed ? 'Passed' : 'Failed'}
               </span>
             </p>
-            <p className="text-sm">{check.detail}</p>
+            <p className="mt-0.5 text-sm leading-relaxed">{check.detail}</p>
           </div>
         </li>
       ))}
@@ -59,12 +59,12 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
   const settings = describeSettings(dataset);
   return (
     <>
-      <h3 className="pt-2 text-base font-bold text-[var(--ink-primary)]">{tableTitle(dataset)}</h3>
+      <h3 className="display pt-4 text-xl text-[var(--ink-primary)]">{tableTitle(dataset)}</h3>
       <p>
         These charts were solved on the project owner&apos;s own computer, with open-source
         software. Here is exactly how.
       </p>
-      <dl className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4">
+      <dl className="panel px-5 py-1">
         <FactRow label="Engine">
           <ExternalLink href={ENGINE_REPO_URL}>{provenance.engine}</ExternalLink>, commit{' '}
           <span className="font-num text-sm">{shortCommit(provenance.engineCommit)}</span>
@@ -85,10 +85,10 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
         </FactRow>
         <FactRow label="Solved on">{formatSolvedDate(provenance.solvedAt)}</FactRow>
       </dl>
-      <h4 className="pt-2 text-base font-bold text-[var(--ink-primary)]">
+      <h4 className="pt-2 text-base font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
         Checks <span className="font-normal text-[var(--ink-muted)]">({summariseChecks(provenance.checks)})</span>
       </h4>
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4">
+      <div className="panel px-5 py-1">
         <CheckList checks={provenance.checks} />
       </div>
     </>
@@ -100,12 +100,9 @@ function PlaceholderCharts({ datasets, isPartial }: { datasets: readonly Preflop
   const which = isPartial ? `${datasets.map(tableWord).join(' and ')} ` : '';
   return (
     <>
-      <div
-        role="note"
-        className="flex items-start gap-3 rounded-xl border border-[var(--warn-border)] bg-[var(--warn-bg)] p-4 text-[var(--warn-ink)]"
-      >
-        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <p className="text-base font-semibold">
+      <div role="note" className="flex items-start gap-3 py-1 text-[var(--warn-ink)]">
+        <span aria-hidden="true" className="notice-dot mt-[0.6rem]" />
+        <p className="text-base font-medium leading-relaxed">
           The {which}charts shown in the app right now are placeholders. They are not real strategy
           yet, so do not study them or copy them.
         </p>
@@ -116,11 +113,11 @@ function PlaceholderCharts({ datasets, isPartial }: { datasets: readonly Preflop
         run on the project owner&apos;s own computer, with no vendors and no bought or copied charts.
       </p>
       <p>The tables they will describe:</p>
-      <ul className="list-disc space-y-2 pl-5">
+      <ul className="panel divide-y divide-[var(--border-hairline)] px-5 py-1">
         {datasets.map((dataset) => {
           const settings = describeSettings(dataset);
           return (
-            <li key={dataset.format}>
+            <li key={dataset.format} className="py-3.5 text-[0.9375rem] leading-relaxed">
               {formatSettingsLine(settings)} {formatRaiseSizes(settings)} The small blind raises or
               folds. {settings.rake}
             </li>

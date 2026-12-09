@@ -11,14 +11,6 @@ interface ViewControlsProps {
   onShowGuides: (show: boolean) => void;
 }
 
-function tabClass(active: boolean): string {
-  return `focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
-    active
-      ? 'bg-[var(--brand-primary)] text-[var(--brand-ink)]'
-      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-  }`;
-}
-
 export function ViewControls({
   viewTab,
   onViewTab,
@@ -28,35 +20,31 @@ export function ViewControls({
   onShowGuides,
 }: ViewControlsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div
-        role="group"
-        aria-label="How to show the strategy"
-        className="inline-flex rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-0.5"
-      >
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+      <div role="group" aria-label="How to show the strategy" className="explore-segments">
         <button
           type="button"
           aria-pressed={viewTab === 'groups'}
           onClick={() => onViewTab('groups')}
-          className={tabClass(viewTab === 'groups')}
+          className="explore-segment focus-ring"
         >
-          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+          <Layers className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span>Hand groups</span>
         </button>
         <button
           type="button"
           aria-pressed={viewTab === 'grid'}
           onClick={() => onViewTab('grid')}
-          className={tabClass(viewTab === 'grid')}
+          className="explore-segment focus-ring"
         >
-          <Grid3x3 className="h-3.5 w-3.5" aria-hidden="true" />
+          <Grid3x3 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span>13 by 13 grid</span>
         </button>
       </div>
 
       {viewTab === 'grid' && (
-        <>
-          <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]">
+        <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
+          <label className="explore-toggle">
             <input
               type="checkbox"
               checked={showGuides}
@@ -70,23 +58,14 @@ export function ViewControls({
             role="switch"
             aria-checked={isSimplified}
             onClick={onToggleSimplified}
-            className="focus-ring inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--ink-primary)]"
+            className="explore-toggle focus-ring"
           >
-            <span>Simplified colours</span>
-            <span
-              aria-hidden="true"
-              className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
-                isSimplified ? 'bg-[var(--brand-primary)]' : 'bg-[var(--border-strong)]'
-              }`}
-            >
-              <span
-                className={`h-3 w-3 rounded-full bg-[var(--ink-primary)] transition-transform ${
-                  isSimplified ? 'translate-x-3' : 'translate-x-0'
-                }`}
-              />
+            <span className="explore-switch" aria-hidden="true">
+              <span />
             </span>
+            <span>Simplified colours</span>
           </button>
-        </>
+        </div>
       )}
     </div>
   );
