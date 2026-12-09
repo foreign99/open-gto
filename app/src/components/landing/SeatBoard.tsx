@@ -3,7 +3,9 @@ import { Pause, Play } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { classifyOpen, findOpenChart, raiseFrequency } from '../../lib/charts';
 import {
+  formatPercent,
   getSeatInfo,
+  openingPercentage,
   openingSeats,
   seatOpeningShares,
   seatPhrase,
@@ -12,21 +14,58 @@ import {
 import { PlaceholderBanner } from '../../shell/PlaceholderBanner';
 import { useOpeningDataset } from '../../shell/useOpeningDataset';
 import { SuitText } from '../drill/PlayingCard';
+import { SEAT_INFO } from '../drill/seat-info';
 import { seatLabelWithShare } from '../SeatSelector';
-import { ChartLegend } from '../learn/ChartLegend';
 import { PreflopMatrix } from '../PreflopMatrix';
-import { describeBigBlinds, raiseToBb } from '../learn/RaiseSizeControl';
 import { SeatPicker } from '../table/SeatTable';
-import { TableSizeSwitch } from '../table/TableSizeSwitch';
+import { seatCount, TableSizeSwitch } from '../table/TableSizeSwitch';
 import { describeHandReadout } from './handReadout';
+import { useCountUp } from './useCountUp';
 import { useSeatTour } from './useSeatTour';
+import '../../styles/landing.css';
 
 const START_SEAT: AnyOpeningSeat = 'BTN';
 
+/** The seat's name and the share of hands it raises, with the share counting up on a change. */
+function SeatReadout({ seat, pct }: { seat: AnyOpeningSeat; pct: number | null }) {
+  const shown = useCountUp(pct ?? 0);
+  return (
+    <div className="landing-readout">
+      <p className="eyebrow landing-readout-seat">{SEAT_INFO[seat].name}</p>
+      <p className="landing-readout-line">
+        <span className="landing-readout-big font-num" aria-hidden="true">
+          {Math.round(shown)}%
+        </span>
+        {pct !== null && <span className="sr-only">{formatPercent(pct)}</span>}
+        <span className="landing-readout-words">
+          <span>of hands raised from {seatPhrase(seat)}</span>
+          <span>when everyone folds to you</span>
+        </span>
+      </p>
+    </div>
+  );
+}
+
+function TourToggle({ isOn, onToggle }: { isOn: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Auto play"
+      aria-pressed={isOn}
+      title={isOn ? 'Pause the seat tour' : 'Play the seat tour'}
+      className="focus-ring landing-tour-toggle"
+      onClick={onToggle}
+    >
+      {isOn ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+    </button>
+  );
+}
+
 /**
- * The live table on the landing page: pick six or nine players and a seat, and that seat's
- * opening chart appears next to it, with a one-line readout for the chosen hand. Until the
- * visitor picks something, the board steps through the seats on its own.
+ * The live chart on the landing page, framed as a device: pick six or nine players and a
+ * seat, and that seat's opening chart appears next to the table, with a one-line readout for
+ * the chosen hand. Until the visitor picks something, the board steps through the seats on
+ * its own.
  */
 export function SeatBoard() {
   const [format, setFormat] = useState<TableFormat>('6max');
@@ -51,54 +90,44 @@ export function SeatBoard() {
   };
 
   return (
-    <section ref={board} aria-labelledby="landing-board-title" className="landing-board">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 id="landing-board-title" className="text-lg font-semibold">
-            Pick a seat to see its chart
-          </h2>
-          <p className="mt-0.5 text-base text-[var(--ink-muted)]">
-            Everyone before you has folded and you raise to{' '}
-            {describeBigBlinds(raiseToBb(seat, DEFAULT_OPEN_SIZE_BB))}.
-          </p>
+    <section ref={board} aria-labelledby="landing-board-title" className="landing-device-wrap">
+      <h2 id="landing-board-title" className="sr-only">
+        Pick a seat to see its chart
+      </h2>
+      <div className="landing-device panel">
+        <div className="landing-device-top">
+          <SeatReadout seat={seat} pct={chart ? openingPercentage(chart) : null} />
+          <div className="landing-device-controls">
+            <div className="landing-size">
+              <TableSizeSwitch name="landing-table-size" format={format} onChange={changeFormat} />
+            </div>
+            <TourToggle isOn={tour.isOn} onToggle={() => tour.setOn(!tour.isOn)} />
+          </div>
         </div>
-        <button
-          type="button"
-          aria-pressed={tour.isOn}
-          className="segment landing-tour-toggle shrink-0"
-          onClick={() => tour.setOn(!tour.isOn)}
-        >
-          {tour.isOn ? <Pause aria-hidden="true" size={16} /> : <Play aria-hidden="true" size={16} />}
-          Auto play
-        </button>
-      </div>
-      <div className="mt-3">
-        <TableSizeSwitch name="landing-table-size" format={format} onChange={changeFormat} />
-      </div>
 
-      <div className="landing-board-body mt-4" {...tour.holdProps}>
-        <SeatPicker
-          legend="Seat"
-          name="landing-seat"
-          seats={seats}
-          value={seat}
-          onSelect={(option) => {
-            if (option === 'BB') return;
-            tour.setOn(false);
-            setSeat(option);
-          }}
-          seatLabel={(option) => seatLabelWithShare(getSeatInfo(option, format).label, shares.get(option))}
-          isDisabled={(option) => option === 'BB'}
-          detail={(option) => (option === 'BB' ? 'no chart' : shares.get(option))}
-          centre={
-            <>
-              <span className="seat-table-figure font-num">{shares.get(seat) ?? ''}</span>
-              <span>of hands raised from {seatPhrase(seat)}</span>
-            </>
-          }
-        />
-        <div className="min-w-0">
-          <div className="landing-tray">
+        <div className="landing-device-body" {...tour.holdProps}>
+          <div className="landing-seats">
+            <SeatPicker
+              legend="Seat"
+              name="landing-seat"
+              seats={seats}
+              value={seat}
+              onSelect={(option) => {
+                if (option === 'BB') return;
+                tour.setOn(false);
+                setSeat(option);
+              }}
+              seatLabel={(option) => seatLabelWithShare(getSeatInfo(option, format).label, shares.get(option))}
+              isDisabled={(option) => option === 'BB'}
+              detail={(option) => (option === 'BB' ? 'no chart' : shares.get(option))}
+              centre={
+                <span className="landing-felt-mark">
+                  {seatCount(format)} players · 100bb
+                </span>
+              }
+            />
+          </div>
+          <div className="landing-chart">
             {chart ? (
               <PreflopMatrix
                 hands={chart.hands}
@@ -115,23 +144,17 @@ export function SeatBoard() {
             ) : (
               <div className="landing-grid-skeleton animate-pulse motion-reduce:animate-none" />
             )}
-          </div>
-          <p
-            aria-live={tour.isOn ? 'off' : 'polite'}
-            className="font-num mt-3 min-h-6 text-base font-semibold text-[var(--ink-primary)]"
-          >
-            {chart ? (
-              <SuitText text={describeHandReadout(selected, pct, classifyOpen(pct))} />
-            ) : (
-              'Loading the chart'
-            )}
-          </p>
-          <div className="mt-3">
-            <ChartLegend showExact={false} />
+            <p aria-live={tour.isOn ? 'off' : 'polite'} className="landing-hand-readout font-num">
+              {chart ? (
+                <SuitText text={describeHandReadout(selected, pct, classifyOpen(pct))} />
+              ) : (
+                'Loading the chart'
+              )}
+            </p>
           </div>
         </div>
       </div>
-      <PlaceholderBanner dataset={dataset} className="mt-4" />
+      <PlaceholderBanner dataset={dataset} className="landing-device-note" />
     </section>
   );
 }
