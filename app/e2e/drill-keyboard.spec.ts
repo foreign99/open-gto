@@ -5,6 +5,7 @@ import {
   handClassFromCards,
   isCorrect,
   parseRevealPercent,
+  readCloseHands,
   readLearnChart,
   type Answer,
   type GradeName,
@@ -30,7 +31,7 @@ async function pickCoSetup(page: Page): Promise<void> {
 }
 
 /** Plays every card by keyboard. The first rare-enough hand is answered wrongly on purpose. */
-async function playSession(page: Page, chart: Map<string, number>): Promise<Played[]> {
+async function playSession(page: Page, chart: Map<string, number>, close: Set<string>): Promise<Played[]> {
   const played: Played[] = [];
   let missedOnPurpose = false;
   for (let guard = 0; guard < 60; guard += 1) {
@@ -47,7 +48,8 @@ async function playSession(page: Page, chart: Map<string, number>): Promise<Play
 
     const lessOften: Answer = raisePct < 50 ? 'raise' : 'fold';
     const moreOften: Answer = lessOften === 'raise' ? 'fold' : 'raise';
-    const rareEnough = (lessOften === 'raise' ? raisePct : 100 - raisePct) < 20;
+    // A close decision is graded fine whichever way it is answered, so it cannot be missed on purpose.
+    const rareEnough = (lessOften === 'raise' ? raisePct : 100 - raisePct) < 20 && !close.has(hand);
     let answer = moreOften;
     if (!retry && !missedOnPurpose && rareEnough) {
       answer = lessOften;
@@ -65,7 +67,9 @@ async function playSession(page: Page, chart: Map<string, number>): Promise<Play
     expect(Math.abs(shownRaise - raisePct), `${hand} reveal vs Learn chart`).toBeLessThanOrEqual(1);
 
     const chosenShown = answer === 'raise' ? shownRaise : 100 - shownRaise;
-    expect(gradesPossibleFor(chosenShown, tolerance), `${hand} ${answer} at ${chosenShown}% shown ${grade}`).toContain(grade);
+    const allowed = gradesPossibleFor(chosenShown, tolerance);
+    if (close.has(hand) && allowed.some((g) => g === 'Rarely right' || g === 'Mistake')) allowed.push('Fine');
+    expect(allowed, `${hand} ${answer} at ${chosenShown}% shown ${grade}`).toContain(grade);
     played.push({ retry, hand, answer, grade, shownPercent: chosenShown });
 
     await page.keyboard.press('Space');
@@ -82,6 +86,7 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
   await pickRadio(page, 'CO (cutoff)');
   await pickRadio(page, '2.5 big blinds', { exact: true });
   const chart = await readLearnChart(page);
+  const close = await readCloseHands(page);
   expect(chart.size).toBe(169);
 
   await openRoute(page, 'practise');
@@ -104,7 +109,7 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
   await expect(nextButton(page)).toHaveCount(0);
   await raiseButton(page).focus(); // closing the guide returns focus to its opener
 
-  const played = await playSession(page, chart);
+  const played = await playSession(page, chart, close);
   await expect(finished(page)).toBeVisible();
 
   const first = played.filter((p) => !p.retry);

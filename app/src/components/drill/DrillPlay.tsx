@@ -2,6 +2,7 @@ import type { HandFrequencies } from '@schema/preflop.types';
 import { Grid3x3 } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { classifyOpen } from '../../lib/charts';
+import { closeDecisionText } from '../../lib/close-mark';
 import {
   answerFrequency,
   describeRaiseFrequency,
@@ -243,6 +244,11 @@ function ResultPanel({ reveal, nextRef, canShowChart, onShowChart, onNext }: Res
       </div>
       <div className="practise-result-body">
         <ChartPlace card={card} />
+        {card.isClose && (
+          <p className="practise-result-close">
+            <b>{closeDecisionText()}.</b> Either answer is fine here.
+          </p>
+        )}
         <Explanation card={card} />
       </div>
       <div className="practise-result-actions">

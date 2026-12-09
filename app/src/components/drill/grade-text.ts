@@ -14,7 +14,7 @@ export const GRADE_LABEL: Record<Grade, string> = {
  */
 export const GRADE_MEANING: Record<Grade, string> = {
   best: 'The action the solver uses more often with this hand.',
-  fine: 'The other action, when the solver uses it at least about a quarter of the time.',
+  fine: 'The other action, when the solver uses it at least about a quarter of the time, or when the hand is a close decision.',
   rarely: 'The solver uses this action only now and then, between about 5% and 25% of the time.',
   mistake: 'The solver almost never does this, under about 5% of the time.',
 };
