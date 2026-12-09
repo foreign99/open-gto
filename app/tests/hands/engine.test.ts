@@ -403,6 +403,30 @@ describe('short all-ins do not reopen the betting', () => {
     expect(legalActions(backToRaiser)?.aggressive).toMatchObject({ kind: 'raise', minTo: h(30) });
   });
 
+  // TDA rule 49-A: "an all-in wager (or cumulative multiple short all-ins) totaling less than
+  // a full bet or raise will not reopen betting". Two short all-ins that add up to a full
+  // raise over what a seat last matched do reopen it, and the minimum raise stays the last
+  // full raise of the round.
+  it('reopens the betting when two short all-ins add up to a full raise', () => {
+    const state = carryOn(start({ stacks: { 2: 13, 3: 20 } }), '1:r10 2:r13! 3:r20! 4:c 5:f 6:f');
+    expect(state.toAct).toBe(1);
+    expect(legalActions(state)?.actions).toEqual(['fold', 'call', 'raise']);
+    expect(legalActions(state)?.aggressive?.minTo).toBe(h(29));
+  });
+
+  it('does not reopen when the short all-ins add up to less than a full raise', () => {
+    const state = carryOn(start({ stacks: { 2: 13, 3: 18 } }), '1:r10 2:r13! 3:r18! 4:c 5:f 6:f');
+    expect(state.toAct).toBe(1);
+    expect(legalActions(state)?.actions).toEqual(['fold', 'call']);
+  });
+
+  it('counts from what a caller matched, not from the first bet', () => {
+    // Seat 4 called 13 after the first short all-in, so it faces only 7 more: no raise.
+    const state = carryOn(start({ stacks: { 2: 13, 5: 20 } }), '1:r10 2:r13! 3:f 4:c 5:r20! 6:f 1:c');
+    expect(state.toAct).toBe(4);
+    expect(legalActions(state)?.actions).toEqual(['fold', 'call']);
+  });
+
   it('treats an all-in for less than the current bet as a call', () => {
     const state = carryOn(start({ stacks: { 2: 6 } }), '1:r10 2:c!');
     expect(state.stacks[2]).toBe(0);
