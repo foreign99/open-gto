@@ -189,9 +189,18 @@ describe('the straddle', () => {
     expect(legalActions(limped)?.actions).toEqual(['check', 'raise']);
   });
 
-  it('makes the first raise a full raise over the straddle', () => {
-    expect(legalActions(start({ straddle: 2 }))?.aggressive?.minTo).toBe(h(3));
-    expect(legalActions(start({ straddle: 3 }))?.aggressive?.minTo).toBe(h(5));
+  // Robert's Rules of Poker, no-limit rule 2: "A straddle bet sets a new minimum bring-in,
+  // and is not treated as a raise." The straddle plays as the big blind, so a raise adds at
+  // least the straddle: to 4 over a straddle of 2.
+  it('makes the smallest raise over a straddle twice the straddle', () => {
+    expect(legalActions(start({ straddle: 2 }))?.aggressive?.minTo).toBe(h(4));
+    expect(legalActions(start({ straddle: 3 }))?.aggressive?.minTo).toBe(h(6));
+    expect(reasonOf(attempt(start({ button: 4, straddle: 2 }), { seat: 2, act: 'raise', to: 3 }))).toContain('less than the minimum');
+  });
+
+  it('goes back to the big blind as the minimum bet after the flop', () => {
+    const flop = carryOn(limpAround(start({ button: 4, straddle: 2 })), 'Qs 7d 2c');
+    expect(legalActions(flop)?.aggressive).toMatchObject({ kind: 'bet', minTo: h(1) });
   });
 
   it('works at three players, where the button straddles', () => {

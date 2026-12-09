@@ -187,8 +187,10 @@ function postBlindsAndAntes(draft: Draft, setup: HandSetup): number {
  * blind or the straddler), who has the option. Heads-up, the button posts the small blind
  * and acts first.
  *
- * Straddle and the minimum raise: the straddle counts as a raise of its size over the big
- * blind, so the first raise must be at least the larger of the big blind and that raise.
+ * Straddle and the minimum raise: the straddle plays as a bigger big blind, so before the
+ * flop a raise must add at least the straddle (to 4 over a straddle of 2). Robert's Rules of
+ * Poker, no-limit rule 2: "A straddle bet sets a new minimum bring-in, and is not treated as
+ * a raise." After the flop the minimum bet is the big blind again.
  */
 export function createHand(setup: HandSetup): Applied {
   const problem = checkSetup(setup);
@@ -218,8 +220,7 @@ export function createHand(setup: HandSetup): Applied {
   };
   const lastPoster = postBlindsAndAntes(draft, setup);
   draft.currentBet = Math.max(...seats.map((seat) => draft.bets[seat]));
-  const straddleRaise = setup.game.straddle ? draft.currentBet - bigBlind : 0;
-  draft.raiseIncrement = Math.max(bigBlind, straddleRaise);
+  draft.raiseIncrement = setup.game.straddle ? Math.max(bigBlind, draft.bets[lastPoster]) : bigBlind;
   draft.canRaise = activeSeats(draft);
   draft.pending = clockwiseFrom(seats, lastPoster).filter((seat) => !draft.allIn.includes(seat));
   advance(draft);
