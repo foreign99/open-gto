@@ -16,9 +16,13 @@ export function seatLabelWithShare(label: string, share: string | undefined): st
   return share === undefined ? label : `${label}, raises ${share} of hands`;
 }
 
+function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /**
  * Seat picker for the opening seats, drawn as the table at every width. The big blind is
- * shown but cannot be chosen, and the reason is printed below.
+ * shown but cannot be chosen: its seat says "no chart" and the reason is printed below.
  */
 export function SeatSelector({ format, seat, onSelect, detail }: SeatSelectorProps) {
   const seats: readonly Seat[] = [...openingSeats(format), 'BB'];
@@ -36,18 +40,18 @@ export function SeatSelector({ format, seat, onSelect, detail }: SeatSelectorPro
         }}
         seatLabel={(option) => seatLabelWithShare(getSeatInfo(option, format).label, shareOf(option))}
         isDisabled={(option) => option === 'BB'}
-        detail={shareOf}
+        detail={(option) => (option === 'BB' ? 'no chart' : shareOf(option))}
         centre={
-          <>
+          <span className="learn-felt-mark">
             <span>{seatCount(format)} players</span>
-            <span className="font-normal">100 big blinds each</span>
-          </>
+            <span>100 big blinds each</span>
+          </span>
         }
       />
-      <p className="mt-3 text-sm text-[var(--ink-primary)]" aria-live="polite">
-        <strong className="font-semibold">{info.label}:</strong> {info.gloss}
+      <p className="learn-seat-note" aria-live="polite">
+        <strong>{capitalise(info.name)}.</strong> {info.gloss}
       </p>
-      <p className="mt-1.5 text-sm text-[var(--ink-muted)]">{BB_REASON}</p>
+      <p className="learn-seat-aside">{BB_REASON}</p>
     </section>
   );
 }
