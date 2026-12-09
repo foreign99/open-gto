@@ -225,6 +225,12 @@ describe('lesson 2, how to read a chart, against the grid and the shipped charts
     expect(stepNamed('chart', 'The white dot').text).toContain(CLOSE_MARK_HELP);
   });
 
+  it('links the last step to About these charts, which it names', () => {
+    const step = stepNamed('chart', 'What a chart does not cover');
+    expect(step.kind === 'text' && step.link).toBe('about-charts');
+    expect(step.text).toContain('About these charts');
+  });
+
   it('raises a pair of aces and folds seven two offsuit on every seat of every real chart', () => {
     for (const dataset of REAL) {
       for (const seat of openingSeats(dataset.format)) {

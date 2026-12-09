@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { QUESTION_KINDS, READY_QUESTION_KINDS, READY_STEP_KINDS, STEP_KINDS, type Lesson } from '@schema/lesson.types';
 import { validateLesson } from '@schema/validate-lesson';
 import { ChoiceOptions } from '../src/components/lesson/ChoiceOptions';
+import { doneLine } from '../src/components/lesson/LessonRun';
 import { stepBarLabel } from '../src/components/lesson/StepBar';
 import { UnavailableStep } from '../src/components/lesson/UnavailableStep';
 import { QUESTION_WIDGETS, STEP_WIDGETS } from '../src/components/lesson/widgets';
@@ -126,5 +127,13 @@ describe('markup', () => {
     expect(html(createElement(TruthChip, { truth: 'rules' }))).toContain('Rules of the game');
     expect(html(createElement(TruthChip, { truth: 'exact' }))).toContain('Exact maths');
     expect(html(createElement(TruthChip, { truth: 'solver' }))).toContain('Solver-backed');
+  });
+});
+
+describe('the done screen line', () => {
+  it('says every question was right only for a pass, and says read, not passed after a skip', () => {
+    expect(doneLine('passed')).toBe('You answered every question right.');
+    expect(doneLine('read')).toBe('You have read this lesson. Its questions are not available yet.');
+    expect(doneLine('skipped')).toBe('You skipped questions whose charts are not ready yet, so this lesson is read but not passed.');
   });
 });
