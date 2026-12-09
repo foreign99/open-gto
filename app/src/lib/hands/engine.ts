@@ -44,8 +44,14 @@ export interface HandState {
   readonly currentBet: Hundredths;
   /** The size of the last full bet or raise; the next raise must add at least this much. */
   readonly raiseIncrement: Hundredths;
-  /** Seats allowed to raise. A short all-in does not add seats; acting removes the actor. */
+  /**
+   * Seats allowed to raise. A seat that has acted on this street may raise again only when it
+   * faces at least a full raise over the bet it last matched, from one raise or from several
+   * short all-ins together (TDA rule 49-A).
+   */
   readonly canRaise: readonly number[];
+  /** The highest bet on this street when each seat last acted. Seats that have not acted are absent. */
+  readonly matched: Readonly<Record<number, Hundredths>>;
   /** True when fewer than two seats can still bet, so the rest of the board is just dealt. */
   readonly runout: boolean;
   /** Hole cards known from the setup. */
@@ -76,7 +82,7 @@ export interface LegalActions {
   aggressive: { kind: 'bet' | 'raise'; minTo: Hundredths; maxTo: Hundredths } | null;
 }
 
-type CollectionKey = 'seats' | 'board' | 'folded' | 'allIn' | 'pending' | 'canRaise' | 'stacks' | 'bets' | 'invested' | 'holeCards';
+type CollectionKey = 'seats' | 'board' | 'folded' | 'allIn' | 'pending' | 'canRaise' | 'matched' | 'stacks' | 'bets' | 'invested' | 'holeCards';
 
 /** A HandState being built inside one transition. Never leaves this file. */
 type Draft = { -readonly [K in Exclude<keyof HandState, CollectionKey>]: HandState[K] } & {
@@ -86,6 +92,7 @@ type Draft = { -readonly [K in Exclude<keyof HandState, CollectionKey>]: HandSta
   allIn: number[];
   pending: number[];
   canRaise: number[];
+  matched: Record<number, Hundredths>;
   stacks: Record<number, Hundredths>;
   bets: Record<number, Hundredths>;
   invested: Record<number, Hundredths>;
@@ -114,6 +121,7 @@ function draftOf(state: HandState): Draft {
     allIn: [...state.allIn],
     pending: [...state.pending],
     canRaise: [...state.canRaise],
+    matched: { ...state.matched },
     holeCards: { ...state.holeCards },
   };
 }
@@ -215,6 +223,7 @@ export function createHand(setup: HandSetup): Applied {
     currentBet: 0,
     raiseIncrement: bigBlind,
     canRaise: [],
+    matched: {},
     runout: false,
     holeCards: Object.fromEntries(setup.seats.filter((s) => s.cards).map((s) => [s.seat, s.cards as HoleCards])),
   };
@@ -285,6 +294,7 @@ function clearStreet(draft: Draft): void {
   draft.currentBet = 0;
   draft.pending = [];
   draft.canRaise = [];
+  draft.matched = {};
 }
 
 function endUncontested(draft: Draft): void {
@@ -334,6 +344,12 @@ function applyCall(draft: Draft, legal: LegalActions, action: HandAction): Failu
   return null;
 }
 
+/** True when `seat` has not acted on this street, or the bet has gone up by a full raise since it last did. */
+function facesFullRaise(draft: Draft, seat: number): boolean {
+  const last = draft.matched[seat];
+  return last === undefined || draft.currentBet - last >= draft.raiseIncrement;
+}
+
 function applyAggressive(draft: Draft, legal: LegalActions, action: HandAction): Failure | null {
   const { seat } = legal;
   const wanted = action.act === 'bet' ? 'bets' : 'raises';
@@ -350,7 +366,8 @@ function applyAggressive(draft: Draft, legal: LegalActions, action: HandAction):
   const full = increment >= draft.raiseIncrement;
   if (full) draft.raiseIncrement = increment;
   draft.currentBet = to;
-  draft.canRaise = (full ? activeSeats(draft) : draft.canRaise).filter((s) => s !== seat);
+  draft.matched[seat] = to;
+  draft.canRaise = activeSeats(draft).filter((s) => facesFullRaise(draft, s));
   draft.pending = clockwiseFrom(draft.seats, seat).filter((s) => s !== seat && activeSeats(draft).includes(s));
   return null;
 }
@@ -359,8 +376,9 @@ function applyAggressive(draft: Draft, legal: LegalActions, action: HandAction):
  * Applies one action by the seat to act. Rules: fold and call need a bet to face (a fold when
  * checking is free is also accepted); a bet or raise is "to" the total on this street, at
  * least the last full raise above the current bet unless it is the seat's whole stack; a
- * call for more than the stack is an all-in call; a short all-in raise does not let seats
- * that already acted raise again; the street closes when every seat that can act has
+ * call for more than the stack is an all-in call; a seat that already acted may raise again
+ * only when it faces a full raise over what it matched, counting several short all-ins
+ * together (TDA rule 49-A); the street closes when every seat that can act has
  * matched the highest bet.
  */
 export function applyAction(state: HandState, action: HandAction): Applied {
@@ -377,7 +395,10 @@ export function applyAction(state: HandState, action: HandAction): Applied {
   else if (aggressive) problem = applyAggressive(draft, legal, action);
   else problem = fail(sentence(seat, 'does something that is not an action', state.street));
   if (problem) return problem;
-  if (!aggressive) removeFromFront(draft, seat);
+  if (!aggressive) {
+    draft.matched[seat] = draft.currentBet;
+    removeFromFront(draft, seat);
+  }
   advance(draft);
   return { ok: true, state: seal(draft) };
 }
