@@ -8,6 +8,7 @@ import {
   SEATS_9MAX,
 } from '../../schema/preflop.types.ts';
 import { validatePreflopDataset } from '../../schema/validate-preflop.ts';
+import { assertNotSolved, DEV_PLACEHOLDER_TARGETS } from './dev-preflop-guard.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, '../src/data/preflop');
@@ -375,16 +376,7 @@ function generateDataset(gameType, format, stackBb) {
   };
 }
 
-const TARGETS = [
-  ['cash', '6max', 100],
-  ['cash', '9max', 100],
-  ['mtt', '6max', 40],
-  ['mtt', '9max', 40],
-  ['mtt', '6max', 20],
-  ['mtt', '9max', 20],
-];
-
-for (const [gameType, format, stackBb] of TARGETS) {
+for (const [gameType, format, stackBb] of DEV_PLACEHOLDER_TARGETS) {
   const dataset = generateDataset(gameType, format, stackBb);
   const validation = validatePreflopDataset(dataset);
   if (!validation.valid) {
@@ -392,6 +384,7 @@ for (const [gameType, format, stackBb] of TARGETS) {
     process.exit(1);
   }
   const fileName = `${gameType}-${format}-${stackBb}bb.json`;
+  assertNotSolved(outDir, fileName);
   const outPath = path.join(outDir, fileName);
   fs.writeFileSync(outPath, JSON.stringify(dataset, null, 2));
   console.log(`Wrote ${fileName} (${dataset.charts.length} charts)`);
