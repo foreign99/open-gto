@@ -188,6 +188,14 @@ describe('lesson 1, the raise shares it describes, on the real six-player charts
   it('types no share into the lesson text', () => {
     for (const step of lesson('seats').steps) expect(step.text).not.toMatch(/\d+%/);
   });
+
+  it('prints the six-player shares its text names, whatever table size the player uses', () => {
+    // At nine seats the player's own table would show nine-seat shares (or none while that
+    // chart is not ready), and "about twice as many" would not hold there.
+    const step = stepNamed('seats', 'Why it matters');
+    expect(step.text).toContain('six-player charts');
+    expect(step.kind === 'text' ? step.table?.format : step.kind).toBe('6max');
+  });
 });
 
 function openShares(dataset: PreflopDataset): Map<Seat, number> {
