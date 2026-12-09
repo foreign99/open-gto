@@ -1,6 +1,10 @@
 import { OPEN_SIZES_BB, type TableFormat } from '@schema/preflop.types';
 import { Play } from 'lucide-react';
 import { useState } from 'react';
+import { ladderIds } from '../../lib/basics';
+import { canShowFirstDrillNote } from '../../lib/basics-offer';
+import { loadBasicsProgress } from '../../lib/basics-progress';
+import type { EntryTarget } from '../../lib/basics-entry';
 import { drillSeats, type DrillChart, type SeatChoice } from '../../lib/drill';
 import { getSeatInfo } from '../../lib/preflop';
 import {
@@ -10,6 +14,7 @@ import {
   type DrillSetup as Setup,
   type Progress,
 } from '../../lib/progress';
+import { BasicsEntry } from '../basics/BasicsEntry';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
 import { ANSWER_LABEL } from './grade-text';
 import { GradeKey } from './GradeKey';
@@ -22,6 +27,7 @@ interface DrillSetupProps {
   onChange: (setup: Setup) => void;
   onStart: () => void;
   onStartReview: () => void;
+  onOpenBasics: (target: EntryTarget) => void;
   onReset: () => void;
 }
 
@@ -182,6 +188,19 @@ function ReviewList({
   );
 }
 
+/** The line for a first visit: no stored answers and no lesson opened yet. */
+function FirstDrillNote({ progress }: { progress: Progress }) {
+  const [show] = useState(() =>
+    canShowFirstDrillNote({
+      hasAnswers: Object.keys(progress.buckets).length > 0,
+      progress: loadBasicsProgress(),
+      ladder: ladderIds(),
+    }),
+  );
+  if (!show) return null;
+  return <p className="basics-first-note">First time here? The basics take about five minutes and make the drill easier.</p>;
+}
+
 function ResetControl({ onReset, hasProgress }: { onReset: () => void; hasProgress: boolean }) {
   const [confirming, setConfirming] = useState(false);
   if (!hasProgress) return null;
@@ -222,6 +241,7 @@ export function DrillSetup({
   onChange,
   onStart,
   onStartReview,
+  onOpenBasics,
   onReset,
 }: DrillSetupProps) {
   const format = setupFormat(setup);
@@ -242,6 +262,13 @@ export function DrillSetup({
           how often the solver does each. The solver is a program that works out how often each
           action should be used. Sizes such as 2.5bb are in big blinds (bb), the unit poker bets are measured in.
         </p>
+        <FirstDrillNote progress={progress} />
+        <BasicsEntry
+          screen="practise-setup"
+          variant="button"
+          helper="Not sure what cutoff or hijack mean? Three minutes."
+          onOpen={onOpenBasics}
+        />
 
         <div className="practise-fields">
           <OptionGroup<SeatChoice>

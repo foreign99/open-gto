@@ -1,0 +1,120 @@
+{
+  "id": "seats-shape",
+  "title": "Seats and who acts when",
+  "idea": "Your seat's name, and when it is your turn.",
+  "minutes": 3,
+  "truth": "rules",
+  "needs": [],
+  "steps": [
+    {
+      "kind": "table-tap",
+      "heading": "The button",
+      "text": "One seat has the dealer button, marked D. After every hand the button moves one seat to the left, so every player gets it in turn. Every other seat is named by where it sits compared with the button.",
+      "ask": "Tap the button.",
+      "table": { "format": "player", "show": ["dealer"], "named": [], "namedOnRight": ["BTN"] },
+      "answer": { "seat": "BTN" },
+      "onRight": "That is the button. It is the best seat, and you will see why."
+    },
+    {
+      "kind": "table-tap",
+      "heading": "The blinds",
+      "text": "The two seats to the left of the button must bet before the cards are dealt. The small blind puts in half a big blind. The big blind puts in one. Everyone else is fighting for that money.",
+      "ask": "Tap the big blind.",
+      "table": { "format": "player", "show": ["dealer", "blinds"], "named": ["BTN"], "namedOnRight": ["SB", "BB"] },
+      "answer": { "seat": "BB" },
+      "onRight": "Right."
+    },
+    {
+      "kind": "table-tap",
+      "heading": "The other seats",
+      "text": "Count back from the button. The cutoff is one seat before it. The hijack is two seats before it. The seat that has to act first is called under the gun.",
+      "ask": "Tap the cutoff.",
+      "table": { "format": "player", "show": ["dealer", "blinds", "legend"], "named": ["BTN", "SB", "BB"], "namedOnRight": "all" },
+      "answer": { "seat": "CO" },
+      "onRight": "Right."
+    },
+    {
+      "kind": "table-order",
+      "heading": "Before the flop",
+      "text": "The first round of betting starts under the gun and goes round to the left. The blinds act last, because their bets are already in.",
+      "ask": "Press Play to watch the order.",
+      "table": { "format": "player", "show": ["dealer", "blinds", "legend"] },
+      "order": "preflop"
+    },
+    {
+      "kind": "table-order",
+      "heading": "After the flop",
+      "text": "On the flop, the turn and the river the order changes. The small blind acts first and the button acts last. Players who have folded are skipped. Acting last is called being in position: you see what the others do before you choose.",
+      "ask": "Press Play.",
+      "table": { "format": "player", "show": ["dealer", "blinds", "legend"], "board": ["Qs", "7d", "2c"] },
+      "order": "postflop"
+    },
+    {
+      "kind": "text",
+      "heading": "Why it matters",
+      "text": "The later you act, the more hands you can play. In our six-player charts, under the gun raises about 22% of hands and the button about 44%.",
+      "table": { "format": "player", "show": ["dealer", "blinds", "shares", "legend"] }
+    }
+  ],
+  "questions": {
+    "ask": 4,
+    "pool": [
+      {
+        "kind": "table-tap",
+        "ask": "Tap the seat that acts first before the flop.",
+        "answer": { "rule": "firstToAct", "street": "preflop" },
+        "why": "Under the gun acts first before the flop."
+      },
+      {
+        "kind": "table-tap",
+        "ask": "Tap the seat that acts last after the flop.",
+        "answer": { "rule": "lastToAct", "street": "postflop" },
+        "why": "The button acts last on the flop, turn and river."
+      },
+      {
+        "kind": "choice",
+        "ask": "You are in the cutoff. Everyone before you folded. How many players are still to act?",
+        "table": { "format": "player", "show": ["blinds"], "hero": "CO" },
+        "options": ["2", "3", "4"],
+        "answer": { "rule": "playersToAct", "seat": "CO" },
+        "why": "Three: the button, the small blind and the big blind."
+      },
+      {
+        "kind": "table-tap",
+        "ask": "The button, the small blind and the big blind see the flop. Who acts first?",
+        "table": { "format": "player", "inHand": ["BTN", "SB", "BB"] },
+        "answer": { "rule": "firstToAct", "street": "postflop" },
+        "why": "After the flop the small blind acts first."
+      },
+      {
+        "kind": "choice",
+        "ask": "Which seat is one before the button?",
+        "options": ["Hijack", "Cutoff", "Small blind"],
+        "answer": { "key": 1 },
+        "why": "The cutoff is one seat before the button."
+      },
+      {
+        "kind": "choice",
+        "ask": "You are the big blind. Before the flop, when do you act?",
+        "options": ["First", "In the middle", "Last"],
+        "answer": { "key": 2 },
+        "why": "The big blind acts last before the flop. After the flop it acts right after the small blind."
+      },
+      {
+        "kind": "table-tap",
+        "ask": "The hand ends. Where does the button go?",
+        "table": { "format": "player", "show": ["dealer"] },
+        "answer": { "rule": "nextButton" },
+        "why": "One seat to the left: the player who was the small blind gets it."
+      },
+      {
+        "kind": "table-tap",
+        "ask": "Tap the lojack.",
+        "formats": ["9max"],
+        "table": { "format": "9max", "show": ["dealer"], "named": [] },
+        "answer": { "seat": "LJ" },
+        "why": "The lojack is one seat before the hijack."
+      }
+    ]
+  }
+}

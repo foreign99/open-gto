@@ -8,6 +8,7 @@ import {
   hasPassed,
   nextQuestion,
   nextStep,
+  skipQuestion,
   skipToQuestions,
   startRun,
   type RunState,
@@ -31,6 +32,8 @@ export interface LessonRunApi {
   continueStep: () => void;
   skipSteps: () => void;
   answer: (correct: boolean) => void;
+  /** Skips the current question because its chart is not ready. The run then cannot pass. */
+  skip: () => void;
   next: () => void;
 }
 
@@ -90,6 +93,7 @@ export function useLessonRun(lesson: Lesson, format: TableFormat, onPassed: () =
     continueStep: () => moveTo(nextStep(run)),
     skipSteps: () => moveTo(skipToQuestions(run)),
     answer,
+    skip: () => moveTo(skipQuestion(run)),
     next: () => moveTo(nextQuestion(run)),
   };
 }

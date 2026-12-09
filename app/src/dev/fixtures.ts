@@ -1,7 +1,9 @@
 import type { Lesson } from '@schema/lesson.types';
 import { libraryOf, setLessonLibrary } from '../lib/lesson-library';
 import { readItem } from '../lib/safe-storage';
+import chartShape from '../../tests/fixtures/basics/chart-shape.json';
 import fixtureLesson from '../../tests/fixtures/basics/fixture-lesson.json';
+import seatsShape from '../../tests/fixtures/basics/seats-shape.json';
 import textChoiceLesson from '../../tests/fixtures/basics/text-choice-lesson.json';
 
 /**
@@ -10,13 +12,16 @@ import textChoiceLesson from '../../tests/fixtures/basics/text-choice-lesson.jso
  * checks the bundle). A page opts in by setting this sessionStorage key before it loads; a
  * player cannot, because the code is not shipped.
  *
- * - `lesson`: the text and choice lesson, then the all-kinds fixture lesson.
+ * - `lesson`: the text and choice lesson, the all-kinds fixture lesson, and two lessons shaped like
+ *   release 1 lessons 1 and 2 (every step and question shape they need).
  * - `two`: two lessons with the ids and titles of the release 1 lessons, for the basics home.
  */
 export const DEV_FIXTURES_KEY = 'opengto.dev.fixtures';
 
 const TEXT_CHOICE = textChoiceLesson as unknown as Lesson;
 const ALL_KINDS = fixtureLesson as unknown as Lesson;
+const SEATS_SHAPE = seatsShape as unknown as Lesson;
+const CHART_SHAPE = chartShape as unknown as Lesson;
 
 function releaseOneLessons(): Lesson[] {
   return [
@@ -27,6 +32,6 @@ function releaseOneLessons(): Lesson[] {
 
 export function installDevFixtures(): void {
   const preset = readItem('session', DEV_FIXTURES_KEY);
-  if (preset === 'lesson') setLessonLibrary(libraryOf([TEXT_CHOICE, ALL_KINDS]));
+  if (preset === 'lesson') setLessonLibrary(libraryOf([TEXT_CHOICE, ALL_KINDS, SEATS_SHAPE, CHART_SHAPE]));
   if (preset === 'two') setLessonLibrary(libraryOf(releaseOneLessons()));
 }

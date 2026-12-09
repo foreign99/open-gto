@@ -5,6 +5,18 @@
    order here too; otherwise components would rank below base and lose to its resets. */
 @layer theme, base, components, utilities;
 
+/* Height of the top bar: the logo (36 px on phones, 40 px from tablet width) plus 24 px or 32 px.
+   Sticky panels and scroll offsets read it, so they follow the bar. */
+:root {
+  --shell-top-h: 3.75rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --shell-top-h: 4.5rem;
+  }
+}
+
 /* In the components layer so Tailwind utilities (such as max-md:hidden) can override it. */
 @layer components {
   .shell-top {
@@ -22,15 +34,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    min-height: 3.5rem;
+    height: var(--shell-top-h);
   }
 
   /* From tablet width the navigation pill sits in the middle of the bar. */
   @media (min-width: 768px) {
-    .shell-top-in {
-      min-height: 4rem;
-    }
-
     .shell-top-in > .shell-nav {
       position: absolute;
       left: 50%;

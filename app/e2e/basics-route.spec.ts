@@ -33,7 +33,7 @@ test('the old page title comes back when the basics page is left', async ({ page
 test('a lesson address that does not exist goes to the list and leaves no history entry', async ({ page }) => {
   await openRoute(page, 'learn');
   await page.evaluate(() => {
-    window.location.hash = '/basics/seats';
+    window.location.hash = '/basics/made-hands';
   });
   await expectOnRoute(page, 'basics');
   await expect(page).toHaveURL(/#\/basics$/);

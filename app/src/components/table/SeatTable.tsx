@@ -4,23 +4,34 @@ import '../../styles/table.css';
 
 const DEALER_SEAT = 'BTN';
 
-function pointStyle(index: number, seatCount: number, bottomIndex?: number): CSSProperties {
+/** Where a seat sits, as the two custom properties the stylesheet reads. */
+export function pointStyle(index: number, seatCount: number, bottomIndex?: number): CSSProperties {
   const { x, y } = seatPoint(index, seatCount, bottomIndex);
   return { '--seat-x': `${x.toFixed(2)}%`, '--seat-y': `${y.toFixed(2)}%` } as CSSProperties;
 }
 
-function SeatFace({ seat, detail }: { seat: string; detail?: string }) {
+interface SeatFaceProps {
+  seat: string;
+  detail?: string;
+  /** What is printed as the name, when it is not the seat's own name (a lesson shows "?"). */
+  text?: string;
+  /** False leaves the dealer disc off the button seat. */
+  dealer?: boolean;
+}
+
+/** The name, the line under it and the dealer disc, drawn inside a seat. All of it is hidden from screen readers: the seat carries its own name. */
+export function SeatFace({ seat, detail, text = seat, dealer = true }: SeatFaceProps) {
   return (
     <>
       <span className="seat-table-name" aria-hidden="true">
-        {seat}
+        {text}
       </span>
       {detail !== undefined && (
         <span className="seat-table-detail font-num" aria-hidden="true">
           {detail}
         </span>
       )}
-      {seat === DEALER_SEAT && (
+      {dealer && seat === DEALER_SEAT && (
         <span className="seat-table-dealer" aria-hidden="true">
           D
         </span>

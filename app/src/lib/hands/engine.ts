@@ -251,7 +251,10 @@ export function createHand(setup: HandSetup): Applied {
     holeCards: Object.fromEntries(setup.seats.filter((s) => s.cards).map((s) => [s.seat, s.cards as HoleCards])),
   };
   const lastPoster = postBlindsAndAntes(draft, setup);
-  draft.currentBet = Math.max(...seats.map((seat) => draft.bets[seat]));
+  // A big blind all-in for less than the blind still sets the bet at the full big blind: the
+  // others call and raise from it (owner ruling on the H1 and H2 review). Any excess over the
+  // short blind is a side pot, or is returned when it is uncalled.
+  draft.currentBet = Math.max(bigBlind, ...seats.map((seat) => draft.bets[seat]));
   draft.raiseIncrement = setup.game.straddle ? Math.max(bigBlind, draft.bets[lastPoster]) : bigBlind;
   draft.canRaise = activeSeats(draft);
   draft.pending = clockwiseFrom(seats, lastPoster).filter((seat) => !draft.allIn.includes(seat));

@@ -1,6 +1,9 @@
 import type { LessonQuestion, LessonStep, QuestionKind, StepKind } from '@schema/lesson.types';
 import type { ComponentType } from 'react';
 import { ChoiceQuestionWidget, ChoiceStepWidget } from './ChoiceWidgets';
+import { GridFindQuestionWidget, GridFindStepWidget, GridReadQuestionWidget, GridReadStepWidget } from './GridWidgets';
+import { TableOrderStepWidget, TableTapQuestionWidget, TableTapStepWidget } from './TableWidgets';
+import { TextStepWidget } from './TextStepWidget';
 import type { QuestionWidgetProps, StepWidgetProps } from './widget-types';
 
 /**
@@ -20,18 +23,20 @@ type QuestionOf<K extends QuestionKind> = Extract<LessonQuestion, { kind: K }>;
 type StepWidgets = { [K in StepKind]?: ComponentType<StepWidgetProps<StepOf<K>>> };
 type QuestionWidgets = { [K in QuestionKind]?: ComponentType<QuestionWidgetProps<QuestionOf<K>>> };
 
-/** A `text` step has nothing to do; the screen draws its heading and text. */
-function NoControls(): null {
-  return null;
-}
-
 export const STEP_WIDGETS: StepWidgets = {
-  text: NoControls,
+  text: TextStepWidget,
   choice: ChoiceStepWidget,
+  'table-tap': TableTapStepWidget,
+  'table-order': TableOrderStepWidget,
+  'grid-find': GridFindStepWidget,
+  'grid-read': GridReadStepWidget,
 };
 
 export const QUESTION_WIDGETS: QuestionWidgets = {
   choice: ChoiceQuestionWidget,
+  'table-tap': TableTapQuestionWidget,
+  'grid-find': GridFindQuestionWidget,
+  'grid-read': GridReadQuestionWidget,
 };
 
 /** The widget for a step, or undefined when its kind has none yet. */

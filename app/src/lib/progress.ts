@@ -360,22 +360,28 @@ export function setupFormat(setup: Pick<DrillSetup, 'format'>): TableFormat {
 export const DEFAULT_SETUP: DrillSetup = { seat: 'all', openSizeBb: 2.5 };
 
 /**
+ * Reads a setup from parsed data, or null when it is unusable. A seat that does not exist in
+ * the stored format counts as unusable. Rebuilds the setup from known fields only.
+ */
+export function readSetup(data: unknown): DrillSetup | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const seat = Object.hasOwn(data, 'seat') ? (data as Partial<DrillSetup>).seat : undefined;
+  const size = Object.hasOwn(data, 'openSizeBb') ? (data as Partial<DrillSetup>).openSizeBb : undefined;
+  const stored = Object.hasOwn(data, 'format') ? (data as Partial<DrillSetup>).format : undefined;
+  const format = stored === undefined ? '6max' : stored;
+  if (!TABLE_FORMATS.includes(format as TableFormat)) return null;
+  if (!isSeatChoice(seat, format as TableFormat)) return null;
+  if (!OPEN_SIZES_BB.includes(size as number)) return null;
+  return { seat, openSizeBb: size as number, ...formatField(format as TableFormat) };
+}
+
+/**
  * Reads stored setup text; anything unusable gives the default (six seats, all seats, 2.5bb).
- * A seat that does not exist in the stored format counts as unusable.
  */
 export function parseSetup(raw: string | null): DrillSetup {
   if (!raw) return DEFAULT_SETUP;
   try {
-    const data = JSON.parse(raw) as Partial<DrillSetup> | null;
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return DEFAULT_SETUP;
-    const seat = Object.hasOwn(data, 'seat') ? data.seat : undefined;
-    const size = Object.hasOwn(data, 'openSizeBb') ? data.openSizeBb : undefined;
-    const stored = Object.hasOwn(data, 'format') ? data.format : undefined;
-    const format = stored === undefined ? '6max' : stored;
-    if (!TABLE_FORMATS.includes(format as TableFormat)) return DEFAULT_SETUP;
-    if (!isSeatChoice(seat, format as TableFormat)) return DEFAULT_SETUP;
-    if (!OPEN_SIZES_BB.includes(size as number)) return DEFAULT_SETUP;
-    return { seat, openSizeBb: size as number, ...formatField(format as TableFormat) };
+    return readSetup(JSON.parse(raw)) ?? DEFAULT_SETUP;
   } catch {
     return DEFAULT_SETUP;
   }
