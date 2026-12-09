@@ -2,8 +2,11 @@ import type { PreflopDataset, RangeProvenance } from '@schema/preflop.types';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ExternalLink } from './AboutSection';
+import { ChartsExplainer } from './ChartsExplainer';
 import {
   ENGINE_REPO_URL,
+  forkCommitUrl,
+  FORK_REPO_URL,
   describeRealization,
   describeSettings,
   formatIterations,
@@ -69,6 +72,15 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
           <ExternalLink href={ENGINE_REPO_URL}>{provenance.engine}</ExternalLink>, commit{' '}
           <span className="font-num text-sm">{shortCommit(provenance.engineCommit)}</span>
         </FactRow>
+        {provenance.forkCommit && (
+          <FactRow label="Our fork">
+            <ExternalLink href={forkCommitUrl(provenance.forkCommit)}>
+              foreign99/cfr-poker-lab at commit {shortCommit(provenance.forkCommit)}
+            </ExternalLink>
+            . The public copy of the solver code these charts were made with. You can also read the{' '}
+            <ExternalLink href={FORK_REPO_URL}>whole repository</ExternalLink>.
+          </FactRow>
+        )}
         <FactRow label="Table">{formatSettingsLine(settings)}</FactRow>
         <FactRow label="Raise sizes">{formatRaiseSizes(settings)}</FactRow>
         <FactRow label="Small blind">Raises or folds. It never limps.</FactRow>
@@ -91,6 +103,7 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
       <div className="panel px-5 py-1">
         <CheckList checks={provenance.checks} />
       </div>
+      {dataset.format === '6max' && provenance.closeMark && <ChartsExplainer />}
     </>
   );
 }

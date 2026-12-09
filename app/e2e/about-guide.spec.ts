@@ -5,7 +5,7 @@ test('About renders its sections under one h1 and opens the benchmark', async ({
   await openRoute(page, 'about');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   for (const title of [
-    'How the opening charts were computed',
+    'About these charts',
     'How to trust it',
     'The postflop explorer',
     'Licence and credits',
