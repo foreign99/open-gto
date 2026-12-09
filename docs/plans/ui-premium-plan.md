@@ -1,7 +1,13 @@
 # GTO Libre: premium UI plan
 
-Status: 2026-12-08, decisions settled (section 6); static concept built at
-`sandbox/open-gto-ui-samples/d-private-room/` and waiting for owner sign-off. App unchanged.
+Status: 2026-12-09, built. The owner approved concept D (`sandbox/open-gto-ui-samples/d-private-room/`)
+on 2026-12-08 and the look is now in the app on local branch `v1/private-room` (from `v1/B23`, not
+pushed): theme, grid, table, cards, shell, then Landing, Learn, Practise, Explore, About and the
+Quick guide, one commit each. Typecheck, lint, 339 unit tests, build and the Playwright suite
+(63 passed, 11 skipped by project) pass. Known departures from the concept, all kept for the e2e
+specs or accuracy: at 1280px and below a hand on Learn opens in a dialog, not a side panel; the
+Learn headline sentence is screen-reader text inside the h2; raise sizes read 2bb/2.5bb/3bb on
+screen; the landing closer button says "Start a drill"; Practise has no blind chips or seat captions.
 Base: local branch `v1/B23`.
 Screenshots of the current state were taken from the `v1/B23` dev build at 1600x1000 and 390x844.
 
