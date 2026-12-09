@@ -8,6 +8,8 @@ import {
   isLastAnswer,
   nextQuestion,
   nextStep,
+  runOutcome,
+  skipQuestion,
   skipToQuestions,
   startRun,
   type RunState,
@@ -105,6 +107,43 @@ describe('the pass rule', () => {
     const copy = structuredClone(run);
     nextQuestion(answerQuestion(run, true));
     expect(run).toEqual(copy);
+  });
+});
+
+describe('a question skipped because its chart is not ready', () => {
+  it('moves on without an answer and ends the run read, not passed', () => {
+    let run = toQuestions(startRun(4, 3));
+    run = nextQuestion(answerQuestion(run, true));
+    run = skipQuestion(run);
+    expect(run.marks).toEqual(['ok', 'skipped', 'todo']);
+    expect([run.phase, currentQuestion(run), run.answered]).toEqual(['questions', 2, false]);
+    run = nextQuestion(answerQuestion(run, true));
+    expect(run.phase).toBe('done');
+    expect(hasPassed(run)).toBe(false);
+    expect(runOutcome(run)).toBe('skipped');
+  });
+
+  it('ends the run when the last question is skipped, and never comes back', () => {
+    let run = toQuestions(startRun(4, 1));
+    run = skipQuestion(run);
+    expect(run.phase).toBe('done');
+    expect(run.queue).toEqual([]);
+    expect(hasPassed(run)).toBe(false);
+  });
+
+  it('does nothing once the question is answered, or outside the questions', () => {
+    const answered = answerQuestion(toQuestions(startRun(4, 2)), true);
+    expect(skipQuestion(answered)).toBe(answered);
+    const steps = startRun(4, 2);
+    expect(skipQuestion(steps)).toBe(steps);
+  });
+
+  it('tells the three ends apart', () => {
+    let passed = toQuestions(startRun(4, 1));
+    passed = nextQuestion(answerQuestion(passed, true));
+    expect(runOutcome(passed)).toBe('passed');
+    expect(runOutcome(skipToQuestions(startRun(4, 0)))).toBe('read');
+    expect(runOutcome(startRun(4, 1))).toBe(null);
   });
 });
 

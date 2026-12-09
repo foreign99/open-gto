@@ -142,11 +142,8 @@ test('lesson 1 uses the nine-seat table when that is the table the player uses',
   await expect(page.getByRole('list', { name: 'Seat names' })).toContainText('Lojack');
 });
 
-test('lesson 2, how to read a chart, can be passed from the first step to the end', async ({ page }) => {
-  await seedPassed(page, ['seats']);
-  await openLesson(page, 'chart');
-  await expect(page.getByRole('heading', { level: 1, name: 'How to read a chart' })).toBeVisible();
-
+/** Lesson 2: does every step up to the last one, "What a chart does not cover". */
+async function walkChartSteps(page: Page): Promise<void> {
   for (const hand of ['AKs', '77', 'T9o']) await cell(page, hand).click();
   await expect(feedback(page)).toContainText('That is all three.');
   await continueTo(page, /Red and dark/);
@@ -167,6 +164,13 @@ test('lesson 2, how to read a chart, can be passed from the first step to the en
   expect(await page.locator('.hand-grid .open-cell:not(.open-cell-fold)').count()).toBeGreaterThan(utg);
   await expectNoSidewaysScroll(page, 'chart, seat switch');
   await continueTo(page, /What a chart does not cover/);
+}
+
+test('lesson 2, how to read a chart, can be passed from the first step to the end', async ({ page }) => {
+  await seedPassed(page, ['seats']);
+  await openLesson(page, 'chart');
+  await expect(page.getByRole('heading', { level: 1, name: 'How to read a chart' })).toBeVisible();
+  await walkChartSteps(page);
 
   await continueButton(page).click();
   expect(await answerAll(page)).toHaveLength(4);
@@ -201,4 +205,13 @@ test('lesson 2 can be tested out of: straight to the questions, and a miss comes
   expect(rest.at(-1), 'the missed question comes back last').toBe(first);
   await expect(page.getByRole('heading', { level: 2, name: 'Lesson done' })).toBeVisible();
   expect((await passedLessons(page)).sort()).toEqual(['chart', 'seats']);
+});
+
+test('lesson 2 step 6 links to About these charts, opened at that section', async ({ page }) => {
+  await seedPassed(page, ['seats']);
+  await openLesson(page, 'chart');
+  await walkChartSteps(page);
+  await page.locator('.lesson-txt').getByRole('link', { name: 'About these charts' }).click();
+  await expect(page).toHaveURL(/#\/about$/);
+  await expect(page.locator('#about-charts')).toBeFocused();
 });

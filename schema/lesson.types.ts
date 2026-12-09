@@ -140,11 +140,20 @@ interface StepBase {
   text: string;
 }
 
+/**
+ * Places in the app a text step can link to. A lesson names one; the app owns its words and
+ * address, so lesson content never carries a URL.
+ */
+export const LESSON_LINKS = ['about-charts'] as const;
+export type LessonLink = (typeof LESSON_LINKS)[number];
+
 export interface TextStep extends StepBase {
   kind: 'text';
   /** At most one of `table` and `grid`. */
   table?: LessonTable;
   grid?: LessonGrid;
+  /** A link shown under the text. */
+  link?: LessonLink;
 }
 
 export interface TableTapStep extends StepBase {

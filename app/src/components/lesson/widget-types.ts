@@ -34,4 +34,6 @@ export interface QuestionWidgetProps<Q extends LessonQuestion = LessonQuestion> 
   format: TableFormat;
   /** Called once, with whether the answer was right. */
   onAnswer: (correct: boolean) => void;
+  /** Skips the question without an answer when its chart is not ready. The lesson is then read, not passed. */
+  onSkip: () => void;
 }

@@ -20,6 +20,7 @@ import {
   HAND_KINDS,
   isLessonIdSyntax,
   LESSON_FORMATS,
+  LESSON_LINKS,
   MAX_BOARD_CARDS,
   MAX_LESSON_ID_LENGTH,
   MAX_STEPS,
@@ -486,7 +487,7 @@ function checkGridReadAnswer(ctx: Ctx, parent: Obj, formats: readonly TableForma
 }
 
 export const STEP_FIELDS: Record<string, readonly string[]> = {
-  text: ['kind', 'heading', 'text', 'table', 'grid'],
+  text: ['kind', 'heading', 'text', 'table', 'grid', 'link'],
   'table-tap': ['kind', 'heading', 'text', 'ask', 'table', 'answer', 'onRight'],
   'table-order': ['kind', 'heading', 'text', 'ask', 'table', 'order'],
   'grid-find': ['kind', 'heading', 'text', 'ask', 'grid', 'answer', 'onRight'],
@@ -542,6 +543,7 @@ function validateStep(errors: ValidationIssue[], step: unknown, index: number): 
   if (kind === 'text' && Object.hasOwn(step, 'table') && Object.hasOwn(step, 'grid')) {
     fail(ctx, 'grid', 'a text step shows a table or a grid, not both');
   }
+  if (kind === 'text' && Object.hasOwn(step, 'link')) readChoice(ctx, step, 'link', LESSON_LINKS);
   if (STEP_FIELDS[kind].includes('grid')) checkGrid(ctx, step, ALL_FORMATS);
   checkAnswerPart(ctx, step, kind, formats, table);
 }
