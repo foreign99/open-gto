@@ -105,6 +105,18 @@ describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
       }
     });
 
+    it('never widens a seat by more than 1 point when the raise size steps up', () => {
+      for (const seat of OPENING_SEATS_6MAX) {
+        const played = OPEN_SIZES_BB.map((size) => {
+          const chart = openCharts.find((c) => c.heroSeat === seat && c.openSizeBb === size) as PreflopChart;
+          return computeRangeSummary(chart).playedPct;
+        });
+        for (let step = 1; step < played.length; step++) {
+          expect(played[step] - played[step - 1], `${seat} step ${step}`).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+
     it('rejects a missing opening chart', () => {
       const broken = structuredClone(cash6Max);
       broken.charts = broken.charts.filter((c) => c.id !== 'cash-100bb-6max-CO-open-3');
@@ -164,6 +176,7 @@ describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
           rake: { percentage: 5, capBb: 3 },
           solvedAt: '2026-12-07',
           checks: [{ name: 'stability', passed: true, detail: 'max change 0.4 points' }],
+          closeMark: { thresholdBb: 0.05 },
         },
       },
     };
