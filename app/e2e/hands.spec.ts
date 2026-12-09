@@ -110,6 +110,7 @@ test.describe('hand builder', () => {
     await enterHandA(page, new Taps(page, false));
     await page.getByRole('button', { name: 'Replay this hand' }).click();
     const says = page.getByTestId('says');
+    await expect(says).toHaveText('Start. The blinds are posted.');
     await page.keyboard.press('ArrowRight');
     await expect(says).toHaveText('Under the gun folds.');
     await page.keyboard.press('End');
