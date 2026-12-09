@@ -55,7 +55,7 @@ function OptionGroup<T extends string | number>({
 }) {
   return (
     <div role="radiogroup" aria-labelledby={`${name}-label`} className="practise-field">
-      <p id={`${name}-label`} className="practise-field-label">
+      <p id={`${name}-label`} className="eyebrow">
         {legend}
       </p>
       <div className="segments">
@@ -92,18 +92,15 @@ function MissingChartNotice({
       ? `No charts for ${sizeLabel(setup.openSizeBb)} yet.`
       : `No chart for ${setup.seat} at ${sizeLabel(setup.openSizeBb)} yet.`;
   return (
-    <div
-      role="status"
-      className="mt-5 rounded-xl border border-[var(--warn-border)] bg-[var(--warn-bg)] p-3.5 text-sm text-[var(--warn-ink)]"
-    >
+    <div role="status" className="practise-missing">
       <p>{what} These seats and sizes are available:</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2.5 flex flex-wrap gap-2">
         {charts.map((chart) => (
           <button
             key={`${chart.seat}@${chart.openSizeBb}`}
             type="button"
             onClick={() => onChange({ ...setup, seat: chart.seat, openSizeBb: chart.openSizeBb })}
-            className="focus-ring min-h-12 rounded-lg border border-[var(--warn-border)] px-3 text-sm font-semibold"
+            className="practise-missing-pick focus-ring"
           >
             {chart.seat} at {sizeLabel(chart.openSizeBb)}
           </button>
@@ -115,19 +112,24 @@ function MissingChartNotice({
 
 function ProgressSummary({ progress, format }: { progress: Progress; format: TableFormat }) {
   return (
-    <section aria-labelledby="practise-progress">
-      <h2 id="practise-progress" className="text-lg font-bold">
+    <section aria-labelledby="practise-progress" className="practise-card panel">
+      <h2 id="practise-progress" className="practise-card-title">
         Your answers so far
       </h2>
-      <p className="mt-1 text-sm text-[var(--ink-muted)]">
+      <p className="practise-card-lede">
         Share of hands you got right the first time they came up. Stored in this browser only.
       </p>
-      <ul className="mt-3 divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      <ul className="practise-rows">
         {drillSeats(format).map((seat) => {
           const result = seatAccuracy(progress, seat, format);
           return (
-            <li key={seat} className="flex items-center justify-between gap-3 px-4 py-3 text-base">
+            <li key={seat} className="practise-row">
               <span className="font-semibold">{seat}</span>
+              {result.accuracyPct !== null && (
+                <span className="practise-meter" aria-hidden="true">
+                  <span style={{ width: `${result.accuracyPct}%` }} />
+                </span>
+              )}
               <span className="font-num text-[var(--ink-muted)]">
                 {result.accuracyPct === null
                   ? 'No answers yet'
@@ -149,19 +151,16 @@ function ReviewList({
   const review = reviewForFormat(progress, format);
   if (review.length === 0) return null;
   return (
-    <section aria-labelledby="practise-review">
-      <h2 id="practise-review" className="text-lg font-bold">
+    <section aria-labelledby="practise-review" className="practise-card panel">
+      <h2 id="practise-review" className="practise-card-title">
         Hands to review ({review.length})
       </h2>
-      <p className="mt-1 text-sm text-[var(--ink-muted)]">
+      <p className="practise-card-lede">
         Hands you got wrong. A hand leaves this list after you get it right twice in a row.
       </p>
-      <ul className="mt-3 divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      <ul className="practise-rows">
         {review.slice(0, 8).map((entry) => (
-          <li
-            key={`${entry.seat}@${entry.openSizeBb}:${entry.hand}`}
-            className="flex flex-wrap items-center justify-between gap-x-3 px-4 py-2.5 text-base"
-          >
+          <li key={`${entry.seat}@${entry.openSizeBb}:${entry.hand}`} className="practise-row practise-row-wrap">
             <span>
               <span className="font-num font-semibold">{entry.hand}</span> from{' '}
               {seatName(entry.seat)} (
@@ -174,9 +173,9 @@ function ReviewList({
         ))}
       </ul>
       {review.length > 8 && (
-        <p className="mt-2 text-sm text-[var(--ink-muted)]">and {review.length - 8} more.</p>
+        <p className="practise-card-lede">and {review.length - 8} more.</p>
       )}
-      <button type="button" onClick={onStartReview} className={`${SECONDARY_BUTTON} mt-3 w-full sm:w-auto`}>
+      <button type="button" onClick={onStartReview} className={`${SECONDARY_BUTTON} mt-4 w-full sm:w-auto`}>
         Practise these hands
       </button>
     </section>
@@ -188,14 +187,14 @@ function ResetControl({ onReset, hasProgress }: { onReset: () => void; hasProgre
   if (!hasProgress) return null;
   if (!confirming) {
     return (
-      <button type="button" onClick={() => setConfirming(true)} className={`${SECONDARY_BUTTON} mt-8`}>
+      <button type="button" onClick={() => setConfirming(true)} className="practise-link practise-reset focus-ring">
         Reset progress
       </button>
     );
   }
   return (
-    <div role="alertdialog" aria-label="Confirm reset" className="mt-8 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4">
-      <p className="text-base">Delete all saved answers and the hands to review? This cannot be undone.</p>
+    <div role="alertdialog" aria-label="Confirm reset" className="practise-card practise-confirm panel">
+      <p className="text-[0.9375rem]">Delete all saved answers and the hands to review? This cannot be undone.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
@@ -234,14 +233,17 @@ export function DrillSetup({
   const hasProgress = progress.review.length > 0 || Object.keys(progress.buckets).length > 0;
   return (
     <div className="practise-setup">
-      <div className="practise-setup-controls">
-        <p className="max-w-2xl text-base text-[var(--ink-muted)]">
+      <section className="practise-setup-controls panel" aria-labelledby="practise-setup-title">
+        <h2 id="practise-setup-title" className="practise-setup-title display">
+          Set up a session
+        </h2>
+        <p className="practise-setup-lede">
           You are first to open the pot: everyone before you has folded. Choose raise or fold, then see
           how often the solver does each. The solver is a program that works out how often each
           action should be used. Sizes such as 2.5bb are in big blinds (bb), the unit poker bets are measured in.
         </p>
 
-        <div className="mt-5 flex flex-col gap-3">
+        <div className="practise-fields">
           <OptionGroup<SeatChoice>
             legend="Seat"
             name="practise-seat"
@@ -270,27 +272,22 @@ export function DrillSetup({
           type="button"
           disabled={available.length === 0}
           onClick={onStart}
-          className={`${PRIMARY_BUTTON} practise-start mt-4 w-full`}
+          className={`${PRIMARY_BUTTON} practise-start`}
         >
-          <Play className="mr-2.5 h-5 w-5" aria-hidden="true" />
+          <Play className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           Start a 20 hand session
         </button>
-        <p className="mt-2 text-center text-sm text-[var(--ink-muted)]">
-          No daily limit. Play as many sessions as you like.
-        </p>
-      </div>
+        <p className="practise-start-note">No daily limit. Play as many sessions as you like.</p>
+      </section>
 
-      <div className="practise-setup-progress flex flex-col gap-8">
+      <div className="practise-setup-side">
         <ProgressSummary progress={progress} format={format} />
         <ReviewList progress={progress} format={format} onStartReview={onStartReview} />
-      </div>
-
-      <div className="practise-setup-key">
-        <section aria-labelledby="practise-grades">
-          <h2 id="practise-grades" className="text-lg font-bold">
+        <section aria-labelledby="practise-grades" className="practise-card panel">
+          <h2 id="practise-grades" className="practise-card-title">
             How answers are graded
           </h2>
-          <div className="mt-2">
+          <div className="mt-3">
             <GradeKey glossSolver={false} />
           </div>
         </section>

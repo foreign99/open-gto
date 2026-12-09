@@ -1,13 +1,12 @@
 import type { HandFrequencies } from '@schema/preflop.types';
-import { ArrowLeft, Check, Grid3x3, X } from 'lucide-react';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { Grid3x3 } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { classifyOpen } from '../../lib/charts';
 import {
   answerFrequency,
-  bestAnswer,
   describeRaiseFrequency,
   drillSeats,
-  isCorrect,
+  type Attempt,
   type DrillCard,
   type Grade,
   type OpenAnswer,
@@ -17,12 +16,13 @@ import { explainHand } from '../../lib/explain';
 import { OPEN_STATE_LABEL, openStateStyle } from '../../lib/open-state-style';
 import { formatPercent } from '../../lib/preflop';
 import { TableScene } from '../table/SeatTable';
-import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
 import { ChartDialog } from './ChartDialog';
-import { GradeBadge, GradeKey } from './GradeKey';
+import { GradeBadge } from './GradeKey';
 import { ANSWER_LABEL, GRADE_LABEL } from './grade-text';
+import { GradingDisclosure } from './GradingDisclosure';
 import { cardName, HandCards, SUIT_SYMBOL, SuitText } from './PlayingCard';
 import { raiseSizeText, SEAT_INFO, toActText } from './seat-info';
+import { SessionHud } from './SessionHud';
 
 /** What was just answered, shown until the player moves on. */
 export interface Reveal {
@@ -34,6 +34,8 @@ export interface Reveal {
 interface DrillPlayProps {
   card: DrillCard;
   status: SessionStatus;
+  /** Every answer given so far in this session, for the bar over the table. */
+  attempts: readonly Attempt[];
   reveal: Reveal | null;
   /** The whole chart a card was dealt from, for the "See the chart" dialog. */
   handsFor: (card: DrillCard) => Record<string, HandFrequencies> | null;
@@ -41,12 +43,13 @@ interface DrillPlayProps {
   onNext: () => void;
   /** Ends the session early and goes back to the setup. */
   onLeave: () => void;
+  /** A quiet line under the answers while a hand waits, such as the placeholder notice. */
+  notice?: ReactNode;
 }
 
 /** The blinds every opening spot starts with, in big blinds. */
 const BLINDS: Readonly<Record<string, string>> = { SB: '0.5 BB', BB: '1 BB' };
 const POT_TEXT = 'Pot 1.5 BB';
-const BLINDS_STEP = { seat: 'Blinds', what: '0.5 and 1', kind: 'post' } as const;
 
 const INTERACTIVE = 'a, button, input, select, textarea, summary, [role="button"]';
 
@@ -98,37 +101,6 @@ function useDrillKeys(
   }, [container, reveal, onAnswer, onNext]);
 }
 
-/** The session's place and a way out: "Hand 3 of 20" over a thin bar. */
-function PlayHead({
-  label,
-  isCount,
-  status,
-  onLeave,
-}: {
-  label: string;
-  /** True when the label is a plain count such as "3 of 20", which reads better after "Hand". */
-  isCount: boolean;
-  status: SessionStatus;
-  onLeave: () => void;
-}) {
-  return (
-    <div className="practise-play-head">
-      <button type="button" onClick={onLeave} aria-label="Leave this session" className="practise-leave focus-ring">
-        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-      </button>
-      <div className="min-w-0 text-center">
-        <p className="text-base font-bold">
-          {isCount && <span className="font-normal text-[var(--ink-muted)]">Hand </span>}
-          <span>{label}</span>
-        </p>
-        <div className="practise-bar mx-auto mt-2" aria-hidden="true">
-          <span style={{ width: `${(status.done / Math.max(status.total, 1)) * 100}%` }} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** The table in words, for the picture's accessible name. */
 function tableLabel(card: DrillCard, seats: readonly string[]): string {
   const folded = seats.indexOf(card.seat);
@@ -139,78 +111,36 @@ function tableLabel(card: DrillCard, seats: readonly string[]): string {
   return `Table with ${seats.length} seats. Your seat: ${SEAT_INFO[card.seat].name}. ${before} ${toActText(card.seat, card.format)}.`;
 }
 
-/** The table from the player's own chair, with the two cards in front of it. */
+/** The table from the player's own chair, with the two cards in front of it, under a soft light. */
 function TableView({ card }: { card: DrillCard }) {
   const seats = [...drillSeats(card.format), 'BB'];
   return (
-    <TableScene
-      seats={seats}
-      hero={card.seat}
-      label={tableLabel(card, seats)}
-      bets={BLINDS}
-      centre={<span className="font-num">{POT_TEXT}</span>}
-    >
-      {/* Keyed by card, so each new hand is dealt in. */}
-      <HandCards key={card.id} faces={card.faces} />
-    </TableScene>
+    <div className="practise-stage">
+      <TableScene
+        seats={seats}
+        hero={card.seat}
+        label={tableLabel(card, seats)}
+        bets={BLINDS}
+        centre={<span className="practise-pot font-num">{POT_TEXT}</span>}
+      >
+        {/* Keyed by card, so each new hand is dealt in. */}
+        <HandCards key={card.id} faces={card.faces} />
+      </TableScene>
+    </div>
   );
 }
 
-interface Step {
-  seat: string;
-  what: string;
-  kind: 'post' | 'fold' | 'you';
-}
-
-/** What has happened so far, in order: the blinds, the folds, then the player's turn. */
-function stepsBefore(card: DrillCard): Step[] {
-  const seats = drillSeats(card.format);
-  const folded = seats.slice(0, seats.indexOf(card.seat));
-  const you: Step = { seat: card.seat, what: 'your turn', kind: 'you' };
-  if (folded.length === 0) return [BLINDS_STEP, you];
-  // One fold is named; more are counted, so the strip stays on one line on a phone.
-  const folds: Step =
-    folded.length === 1
-      ? { seat: folded[0], what: 'folds', kind: 'fold' }
-      : { seat: `${folded.length} seats`, what: 'fold', kind: 'fold' };
-  return [BLINDS_STEP, folds, you];
-}
-
-function ActionStrip({ card }: { card: DrillCard }) {
+/** The spot in one small line, then the question. */
+function Prompt({ card }: { card: DrillCard }) {
+  const isFirst = drillSeats(card.format).indexOf(card.seat) === 0;
   return (
-    <ol aria-label="The hand so far" className="practise-steps">
-      {stepsBefore(card).map((step) => (
-        <li key={`${step.seat}:${step.what}`} data-kind={step.kind} className="practise-step">
-          <span className="practise-step-seat font-num">{step.seat}</span>
-          <span>{step.what}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** The spot in one line: where you sit and who is left. */
-function SpotLine({ card }: { card: DrillCard }) {
-  const info = SEAT_INFO[card.seat];
-  return (
-    <p className="practise-spot">
-      <span className="font-bold text-[var(--ink-primary)]">{info.name}, folded to you.</span>{' '}
-      <span>{toActText(card.seat, card.format)}</span>
-    </p>
-  );
-}
-
-/** How often the solver takes one action, shown on its button once the player has answered. */
-function FrequencyBadge({ card, action, reveal }: { card: DrillCard; action: OpenAnswer; reveal: Reveal }) {
-  const share = answerFrequency(card.raisePct, action, card.foldPct);
-  const isBest = bestAnswer(card.raisePct, card.foldPct) === action;
-  const isWrongPick = reveal.answer === action && !isCorrect(reveal.grade);
-  const Icon = isBest ? Check : isWrongPick ? X : null;
-  return (
-    <span className="practise-answer-share font-num" data-best={isBest} aria-hidden="true">
-      {Icon && <Icon className="h-3.5 w-3.5" />}
-      {formatPercent(share)}
-    </span>
+    <div className="practise-prompt">
+      <p className="eyebrow">
+        {SEAT_INFO[card.seat].name} · {isFirst ? 'first to act' : 'folded to you'} ·{' '}
+        {toActText(card.seat, card.format)}
+      </p>
+      <h2 className="practise-prompt-title display">Raise or fold?</h2>
+    </div>
   );
 }
 
@@ -224,114 +154,130 @@ interface AnswerButtonProps {
 
 /**
  * One answer. Before the answer it is a button with its key; afterwards it stays where it
- * was and shows how often the solver takes that action, so nothing jumps.
+ * was and shows how often the solver takes that action, as a number and a bar along its foot.
  */
 function AnswerButton({ action, card, reveal, onAnswer, buttonRef }: AnswerButtonProps) {
   const key = action === 'raise' ? 'R' : 'F';
+  const share = answerFrequency(card.raisePct, action, card.foldPct);
   return (
     <button
       ref={buttonRef}
       type="button"
       data-kind={action}
       data-chosen={reveal ? reveal.answer === action : undefined}
-      data-best={reveal ? bestAnswer(card.raisePct, card.foldPct) === action : undefined}
       aria-keyshortcuts={key}
       disabled={reveal !== null}
       onClick={() => onAnswer(action)}
       className="practise-answer"
     >
-      {reveal && <FrequencyBadge card={card} action={action} reveal={reveal} />}
       <span>
         {ANSWER_LABEL[action]}
         {action === 'raise' && <span className="practise-answer-size"> {raiseSizeText(card.raiseLabel)}</span>}
       </span>
-      {!reveal && (
-        <span className="practise-key font-num" aria-hidden="true">
+      {reveal ? (
+        <>
+          <span className="practise-answer-pct font-num" aria-hidden="true">
+            {formatPercent(share)}
+          </span>
+          <i className="practise-answer-fill" style={{ '--share': `${share}%` } as CSSProperties} aria-hidden="true" />
+        </>
+      ) : (
+        <kbd className="keycap" aria-hidden="true">
           {key}
-        </span>
+        </kbd>
       )}
     </button>
   );
 }
 
-/** The grade and what was chosen, straight under the answers. */
-function Verdict({ reveal }: { reveal: Reveal }) {
-  return (
-    <div className="practise-reveal flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-      <GradeBadge grade={reveal.grade} />
-      <span className="text-sm text-[var(--ink-muted)]">You chose {ANSWER_LABEL[reveal.answer]}.</span>
-    </div>
-  );
-}
-
-/** Why: where the hand sits on the chart, how often the solver raises it, and the reason. */
-function RevealDetail({ reveal }: { reveal: Reveal }) {
-  const { card } = reveal;
+/** Where the hand sits on the chart, as a coloured chip and in words. */
+function ChartPlace({ card }: { card: DrillCard }) {
   const state = classifyOpen(card.raisePct);
   const chip = openStateStyle(state, card.raisePct);
   return (
-    <div className="practise-reveal rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
-      <div className="flex items-center gap-3">
-        <span
-          style={chip.style}
-          className={`font-num inline-flex min-h-10 min-w-14 items-center justify-center rounded-[4px] px-2 text-base font-bold ${chip.className}`}
-        >
-          {card.hand}
-        </span>
-        <span className="text-sm font-semibold">On the chart: {OPEN_STATE_LABEL[state]}</span>
-      </div>
-      <p className="mt-3 text-base">{describeRaiseFrequency(card.raisePct)}</p>
-      <p className="mt-2 text-base text-[var(--ink-muted)]">
-        <SuitText
-          text={explainHand({
-            seat: card.seat,
-            hand: card.hand,
-            raisePct: card.raisePct,
-            openSizeBb: card.openSizeBb,
-            format: card.format,
-            handLabel: card.faces.map((face) => `${face.rank}${SUIT_SYMBOL[face.suit]}`).join(''),
-          })}
-        />
-      </p>
-    </div>
+    <p className="practise-result-place">
+      <span style={chip.style} className={`practise-hand-chip font-num ${chip.className}`}>
+        {card.hand}
+      </span>
+      <span>On the chart: {OPEN_STATE_LABEL[state]}</span>
+    </p>
   );
 }
 
-/** After an answer: look at the whole chart, or go on. */
-function AfterAnswer({
-  nextRef,
-  canShowChart,
-  onShowChart,
-  onNext,
-}: {
+/** The reason, in the words of explain.ts, with the suits coloured. */
+function Explanation({ card }: { card: DrillCard }) {
+  const handLabel = card.faces.map((face) => `${face.rank}${SUIT_SYMBOL[face.suit]}`).join('');
+  const text = explainHand({
+    seat: card.seat,
+    hand: card.hand,
+    raisePct: card.raisePct,
+    openSizeBb: card.openSizeBb,
+    format: card.format,
+    handLabel,
+  });
+  return (
+    <p className="practise-result-why">
+      <SuitText text={text} />
+    </p>
+  );
+}
+
+interface ResultPanelProps {
+  reveal: Reveal;
   nextRef: RefObject<HTMLButtonElement | null>;
   canShowChart: boolean;
   onShowChart: () => void;
   onNext: () => void;
-}) {
+}
+
+/** After an answer: the grade, what the solver does, why, and the way on. */
+function ResultPanel({ reveal, nextRef, canShowChart, onShowChart, onNext }: ResultPanelProps) {
+  const { card } = reveal;
   return (
-    <div className="practise-after">
-      {canShowChart && (
-        <button type="button" onClick={onShowChart} className={SECONDARY_BUTTON}>
-          <Grid3x3 className="mr-2 h-4 w-4" aria-hidden="true" />
-          See the chart
+    <section className="practise-result panel" aria-label="Result">
+      <div className="practise-result-top">
+        <GradeBadge grade={reveal.grade} />
+        <p>
+          <b>You chose {ANSWER_LABEL[reveal.answer]}.</b> <span>{describeRaiseFrequency(card.raisePct)}</span>
+        </p>
+      </div>
+      <div className="practise-result-body">
+        <ChartPlace card={card} />
+        <Explanation card={card} />
+      </div>
+      <div className="practise-result-actions">
+        {canShowChart && (
+          <button type="button" onClick={onShowChart} className="practise-btn btn-quiet focus-ring">
+            <Grid3x3 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            See the chart
+          </button>
+        )}
+        <button ref={nextRef} type="button" onClick={onNext} className="practise-btn btn-metal focus-ring">
+          Next hand
+          <kbd className="keycap" aria-hidden="true">
+            Space
+          </kbd>
         </button>
-      )}
-      <button ref={nextRef} type="button" onClick={onNext} className={PRIMARY_BUTTON}>
-        Next
-        <span className="practise-key font-num ml-3" aria-hidden="true">
-          Space
-        </span>
-      </button>
-    </div>
+      </div>
+    </section>
   );
 }
 
 /**
- * One hand: the table and the two cards, the two answers, then in the same place how often
- * the solver takes each, the grade and the reason.
+ * One hand: the session bar, the table and the two cards, the question and the two answers.
+ * Once answered, the answers show how often the solver takes each, and the result slides up.
  */
-export function DrillPlay({ card, status, reveal, handsFor, onAnswer, onNext, onLeave }: DrillPlayProps) {
+export function DrillPlay({
+  card,
+  status,
+  attempts,
+  reveal,
+  handsFor,
+  onAnswer,
+  onNext,
+  onLeave,
+  notice,
+}: DrillPlayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const raiseRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -356,40 +302,35 @@ export function DrillPlay({ card, status, reveal, handsFor, onAnswer, onNext, on
     : `${SEAT_INFO[shown.seat].name}. ${cardName(card.faces[0])} and ${cardName(card.faces[1])}. Raise or fold?`;
 
   return (
-    <div ref={containerRef} className="practise-play">
-      <div className="practise-play-main">
-        <PlayHead label={label} isCount={!isSecondLook} status={status} onLeave={onLeave} />
-        <TableView card={shown} />
-        <ActionStrip card={shown} />
-        <SpotLine card={shown} />
-        <div className="practise-answers">
-          <AnswerButton action="fold" card={shown} reveal={reveal} onAnswer={onAnswer} />
-          <AnswerButton action="raise" card={shown} reveal={reveal} onAnswer={onAnswer} buttonRef={raiseRef} />
+    <div ref={containerRef} className="practise-play" data-answered={reveal !== null}>
+      <SessionHud
+        label={label}
+        isCount={!isSecondLook}
+        status={status}
+        attempts={attempts}
+        isAsking={!reveal && !status.retry}
+        onLeave={onLeave}
+      />
+      <TableView card={shown} />
+      {!reveal && <Prompt card={shown} />}
+      <div className="practise-answers">
+        <AnswerButton action="fold" card={shown} reveal={reveal} onAnswer={onAnswer} />
+        <AnswerButton action="raise" card={shown} reveal={reveal} onAnswer={onAnswer} buttonRef={raiseRef} />
+      </div>
+      {reveal ? (
+        <ResultPanel
+          reveal={reveal}
+          nextRef={nextRef}
+          canShowChart={hands !== null}
+          onShowChart={() => setChartOpen(true)}
+          onNext={onNext}
+        />
+      ) : (
+        <div className="practise-under">
+          {notice}
+          <GradingDisclosure />
         </div>
-        {reveal && (
-          <>
-            <Verdict reveal={reveal} />
-            <AfterAnswer
-              nextRef={nextRef}
-              canShowChart={hands !== null}
-              onShowChart={() => setChartOpen(true)}
-              onNext={onNext}
-            />
-          </>
-        )}
-      </div>
-
-      <div className="practise-play-side">
-        {reveal && <RevealDetail reveal={reveal} />}
-        <aside className="practise-play-key" aria-labelledby="practise-play-key-title">
-          <h2 id="practise-play-key-title" className="text-lg font-bold">
-            How answers are graded
-          </h2>
-          <div className="mt-2">
-            <GradeKey />
-          </div>
-        </aside>
-      </div>
+      )}
 
       {hands !== null && (
         <ChartDialog card={shown} hands={hands} isOpen={chartOpen && reveal !== null} onClose={() => setChartOpen(false)} />

@@ -172,11 +172,13 @@ export function PractiseScreen() {
       <DrillPlay
         card={card}
         status={sessionStatus(session)}
+        attempts={session.attempts}
         reveal={reveal}
         handsFor={(shown) => (dataset ? (findOpenChart(dataset, shown.seat, shown.openSizeBb)?.hands ?? null) : null)}
         onAnswer={handleAnswer}
         onNext={() => setReveal(null)}
         onLeave={leaveSession}
+        notice={<PlaceholderBanner dataset={dataset} className="practise-notice" />}
       />
     );
   };
@@ -184,32 +186,34 @@ export function PractiseScreen() {
   const isPlaying = session !== null && !(isFinished(session) && reveal === null);
 
   return (
-    <main className="page py-4 sm:py-8">
+    <main className="page practise-page" data-view={isPlaying ? 'play' : 'page'}>
       {/* During a session the table is the page: the title stays for screen readers only. */}
-      <h1 className={isPlaying ? 'sr-only' : 'text-2xl font-bold tracking-tight'}>Practise</h1>
-      <PlaceholderBanner dataset={dataset} className="mt-4 max-w-3xl" />
+      <div className={isPlaying ? 'sr-only' : 'practise-head'}>
+        <h1 className={isPlaying ? undefined : 'practise-title display'}>Practise</h1>
+        {session === null && (
+          // Outside body() so the switch, and keyboard focus on it, survives while charts load.
+          <div className="practise-head-tools">
+            <TableSizeSwitch
+              name="practise-table-size"
+              format={format}
+              onChange={(next) => handleChange(withFormat(storedSetup, next))}
+            />
+            <PractiseStats progress={progress} format={format} />
+          </div>
+        )}
+      </div>
+      {!isPlaying && <PlaceholderBanner dataset={dataset} className="practise-notice-top" />}
       {!canSave && (
-        <p role="status" className="mt-4 text-sm text-[var(--ink-muted)]">
+        <p role="status" className="practise-status">
           Progress will not be saved in this browser.
         </p>
       )}
       {notice && (
-        <p role="status" className="mt-4 text-sm text-[var(--warn-ink)]">
+        <p role="status" className="practise-status practise-status-warn">
           {notice}
         </p>
       )}
-      {session === null && (
-        // Outside body() so the switch, and keyboard focus on it, survives while charts load.
-        <div className="practise-top mt-5">
-          <PractiseStats progress={progress} format={format} />
-          <TableSizeSwitch
-            name="practise-table-size"
-            format={format}
-            onChange={(next) => handleChange(withFormat(storedSetup, next))}
-          />
-        </div>
-      )}
-      <div className="mt-5">{body()}</div>
+      <div className="practise-body">{body()}</div>
     </main>
   );
 }
