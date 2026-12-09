@@ -12,6 +12,14 @@ export function offerTitle(misses: number): string {
   return `${word} misses in the last five hands.`;
 }
 
+/**
+ * What the live region adds after the grade when the card appears. It names the link but not where
+ * it is: the card is above "Next hand" on a desktop, below it on a phone, and before it in reading order.
+ */
+export function offerAnnouncement(misses: number): string {
+  return `${offerTitle(misses)} This result offers a link to Start from the basics.`;
+}
+
 export interface OfferProps {
   /** Misses among the last five first attempts, when the offer was shown. */
   misses: number;
