@@ -31,7 +31,8 @@ import { findRepeatedCard, validateHand } from './replay';
  * `parseHand` is the one door every hand comes through: storage, a file, a share link, Drive.
  * It never throws. It rebuilds a fresh hand from known keys only, refuses anything outside
  * the format, cuts text to the limits, and then replays the hand with the engine so an
- * illegal hand is rejected with a plain reason. Reasons never repeat the input's text.
+ * illegal hand is rejected with a plain reason (a hand from a newer version is not replayed).
+ * Reasons never repeat the input's text.
  */
 
 export type ParseFailureCode =
@@ -56,7 +57,10 @@ export type ParseResult =
   | { ok: false; code: ParseFailureCode; reason: string; raw: JsonObject | null };
 
 export interface ParseOptions {
-  /** Replay the hand with the engine (default true). Turn off only to read a hand the engine would refuse. */
+  /**
+   * Replay the hand with the engine (default true). Turn off only to read a hand the engine
+   * would refuse. Hands from a newer version (`readOnly`) are never replayed.
+   */
   replay?: boolean;
 }
 
@@ -346,11 +350,14 @@ function readSafely(input: unknown, options: ParseOptions): ParseResult {
   const hand = readHand(migrated ? migrateHand(raw, schemaVersion) : raw);
   const duplicate = findRepeatedCard(hand);
   if (duplicate) return failure('invalid', duplicate, raw);
-  if (options.replay !== false) {
+  // A hand from a newer version may use a rule this engine lacks, so it is not replayed: it
+  // opens read-only instead of failing as illegal. The checks above still apply to it.
+  const readOnly = schemaVersion > HAND_SCHEMA_VERSION;
+  if (options.replay !== false && !readOnly) {
     const verdict = validateHand(hand);
     if (!verdict.ok) return failure('illegal', verdict.reason, raw);
   }
-  return { ok: true, hand, raw, readOnly: schemaVersion > HAND_SCHEMA_VERSION, migratedFrom: migrated ? schemaVersion : null };
+  return { ok: true, hand, raw, readOnly, migratedFrom: migrated ? schemaVersion : null };
 }
 
 /**
