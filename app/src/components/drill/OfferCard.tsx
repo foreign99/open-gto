@@ -2,6 +2,7 @@ import { GraduationCap } from 'lucide-react';
 import { ENTRY_LABEL, useEntryTarget } from '../basics/BasicsEntry';
 import type { EntryTarget } from '../../lib/basics-entry';
 import { OFFER_WINDOW } from '../../lib/basics-offer';
+import { opensInThisTab } from '../../shell/link-click';
 import '../../styles/basics-entry.css';
 
 const NUMBER_WORDS: Readonly<Record<number, string>> = { 3: 'Three', 4: 'Four', 5: 'Five' };
@@ -46,7 +47,9 @@ export function OfferCard({ misses, onTake, onDismiss }: OfferProps) {
       <div className="offer-card-actions">
         <a
           href={target.href}
-          onClick={() => onTake(target)}
+          onClick={(event) => {
+            if (opensInThisTab(event)) onTake(target);
+          }}
           className="focus-ring btn-quiet basics-entry-btn"
         >
           <GraduationCap aria-hidden="true" />
