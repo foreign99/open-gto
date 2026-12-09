@@ -74,7 +74,7 @@
   /* How wide the 13 by 13 hand grid gets wherever the page has room for it. It takes the
      height of the window less the top bar and the line above the grid, so the whole grid
      fills the screen. Learn, the landing page, Explore and the drill's chart all use it. */
-  --hand-grid-size: clamp(30rem, calc(100dvh - 10.5rem), 64rem);
+  --hand-grid-size: clamp(30rem, calc(100dvh - var(--shell-top-h) - 6.5rem), 64rem);
 
   /* Matrix framing tray */
   --matrix-tray: #121110;
@@ -156,7 +156,7 @@
        they must never make the page scroll sideways. */
     overflow-x: clip;
     /* Keep a focused control clear of the sticky header and, on phones, the bottom dock. */
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: calc(var(--shell-top-h) + 0.5rem);
     scroll-padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px) + 1rem);
   }
 

@@ -17,7 +17,7 @@
 .where {
   grid-area: where;
   position: sticky;
-  top: 5.5rem;
+  top: calc(var(--shell-top-h) + 1.5rem);
   display: grid;
   gap: 1rem;
   padding: 1.5rem;

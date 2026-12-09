@@ -25,7 +25,7 @@
 
   .about-rail > nav {
     position: sticky;
-    top: 6rem;
+    top: calc(var(--shell-top-h) + 2rem);
   }
 }
 
@@ -46,7 +46,7 @@
   position: relative;
   padding-block: 3rem;
   border-top: 1px solid var(--border-hairline);
-  scroll-margin-top: 5rem;
+  scroll-margin-top: calc(var(--shell-top-h) + 1rem);
 }
 
 .about-section::before {
