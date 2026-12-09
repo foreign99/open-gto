@@ -64,8 +64,9 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
     <>
       <h3 className="display pt-4 text-xl text-[var(--ink-primary)]">{tableTitle(dataset)}</h3>
       <p>
-        These charts were solved on the project owner&apos;s own computer, with open-source
-        software. Here is exactly how.
+        The calibration rounds ran on the project owner&apos;s computer and on GitHub-hosted
+        machines, up to 20 at a time. The final chart solves ran on the project owner&apos;s
+        computer. All of it used open-source software. Here is exactly how.
       </p>
       <dl className="panel px-5 py-1">
         <FactRow label="Engine">
@@ -123,7 +124,7 @@ function PlaceholderCharts({ datasets, isPartial }: { datasets: readonly Preflop
       <p>
         They stand in so the app can be built and tested. The real charts will be computed with
         the open-source solver <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink>,
-        run on the project owner&apos;s own computer, with no vendors and no bought or copied charts.
+        run with no vendors and no bought or copied charts.
       </p>
       <p>The tables they will describe:</p>
       <ul className="panel divide-y divide-[var(--border-hairline)] px-5 py-1">

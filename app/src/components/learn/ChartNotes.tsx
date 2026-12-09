@@ -1,5 +1,6 @@
 import type { PreflopChart } from '@schema/preflop.types';
 import { SlimNote } from '../../shell/SlimNote';
+import { requestSection } from '../../shell/pending-section';
 import { routeHref } from '../../shell/routes';
 
 /**
@@ -17,7 +18,11 @@ export function ChartNotes({ chart }: { chart: Pick<PreflopChart, 'limitsNote' |
           {note}
         </SlimNote>
       ))}
-      <a href={routeHref('/about')} className="focus-ring learn-notes-link">
+      <a
+        href={routeHref('/about')}
+        onClick={() => requestSection('about-charts')}
+        className="focus-ring learn-notes-link"
+      >
         About these charts
       </a>
     </section>

@@ -21,7 +21,7 @@ export function PlaceholderBanner({ dataset, className = '' }: PlaceholderBanner
   return (
     <SlimNote role="status" className={className}>
       <strong className="font-medium text-[var(--warn-ink)]">Placeholder charts.</strong> The {table}{' '}
-      charts are still being solved, so these are rough stand-ins and not real strategy. Do not study
+      charts are not solved yet, so these are rough stand-ins and not real strategy. Do not study
       from them.
       {!canDrillOn(dataset) && ` ${capitalise(table)} drills are switched off in this build until the real charts are in.`}
     </SlimNote>
