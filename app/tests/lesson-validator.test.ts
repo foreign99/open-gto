@@ -4,6 +4,14 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  clearFoldHands,
+  clearRaiseHands,
+  closeHands,
+  mixedHands,
+  raisePercent,
+} from '@schema/chart-hands';
+import { ALL_CANONICAL_HANDS, type PreflopDataset } from '@schema/preflop.types';
+import {
   HAND_KINDS,
   QUESTION_KINDS,
   READY_QUESTION_KINDS,
@@ -14,12 +22,21 @@ import {
   TRUTH_CLASSES,
 } from '@schema/lesson.types';
 import {
+  chartIssues,
   checkBasicsFiles,
+  listKeyAnswers,
+  QUESTION_FIELDS,
+  STEP_FIELDS,
   validateBasicsIndex,
   validateLesson,
   type ValidationIssue,
 } from '@schema/validate-lesson';
 
+import { raiseFrequency } from '../src/lib/charts';
+import realSixSeat from '../src/data/preflop/cash-6max-100bb.json';
+
+const REAL_SIX = realSixSeat as unknown as PreflopDataset;
+const ALL_HANDS: readonly string[] = ALL_CANONICAL_HANDS;
 const FIXTURE_TEXT = readFileSync(resolve(__dirname, 'fixtures/basics/fixture-lesson.json'), 'utf8');
 const BASICS_DIR = resolve(__dirname, '../src/content/basics');
 const SCRIPT = resolve(__dirname, '../scripts/validate-content.mjs');
@@ -175,16 +192,20 @@ describe('tables', () => {
     expect(only((l) => delete l.steps[1].table)).toMatch(/step 2 "The button" > table: must be an object/);
     expect(only((l) => (l.steps[1].table.format = '7max'))).toMatch(/> table.format: must be one of/);
     expect(only((l) => (l.steps[1].table.show = ['dealer', 'dealer']))).toMatch(/> table.show: lists the same entry twice/);
-    expect(only((l) => (l.steps[1].table.show = ['sparkles']))).toMatch(/> table.show: each entry must be/);
+    expect(only((l) => (l.steps[1].table.show = ['dealer', 'sparkles']))).toMatch(/> table.show: each entry must be/);
     expect(only((l) => (l.steps[1].table.show = []))).toMatch(/> table.show: must be a non-empty list/);
     expect(only((l) => (l.steps[1].table.colour = 'red'))).toMatch(/> table.colour: unknown field/);
   });
 
-  it('knows what a table can show', () => {
+  it('knows what a table can show, and no longer knows "names" or "board" as shows', () => {
+    expect([...TABLE_SHOWS]).toEqual(['dealer', 'blinds', 'shares', 'legend']);
     for (const show of TABLE_SHOWS) {
       const lesson = fixture();
-      lesson.steps[1].table.show = [show];
+      lesson.steps[1].table.show = [...new Set(['dealer', show])];
       expect(problems(lesson)).toEqual([]);
+    }
+    for (const old of ['names', 'board']) {
+      expect(only((l) => (l.steps[1].table.show = ['dealer', old]))).toMatch(/> table.show: each entry must be/);
     }
   });
 
@@ -215,7 +236,12 @@ describe('seat answers', () => {
   });
 
   it('keeps nine-seat names out of questions that can be asked at six seats', () => {
-    expect(only((l) => delete l.questions.pool[5].formats)).toMatch(/"LJ" exists only at nine seats\. Set "formats" to \["9max"\]/);
+    expect(
+      only((l) => {
+        l.questions.pool[5].table = { format: 'player', show: ['dealer'], named: [] };
+        delete l.questions.pool[5].formats;
+      }),
+    ).toMatch(/"LJ" exists only at nine seats\. Set "formats" to \["9max"\]/);
     expect(only((l) => (l.steps[1].answer = { seat: 'UTG+1' }))).toMatch(/exists only at nine seats/);
     const lesson = fixture();
     lesson.steps[1].table.format = '9max';
@@ -288,7 +314,8 @@ describe('choice answers', () => {
 describe('seats still in the hand', () => {
   const tap = (table: Json, answer: Json) => {
     const lesson = fixture();
-    Object.assign(lesson.steps[1], { table, answer });
+    Object.assign(lesson.steps[1], { table: { show: ['dealer'], named: [], ...table }, answer });
+    delete lesson.steps[1].table.namedOnRight;
     return problems(lesson).map((i) => `${i.path}: ${i.message}`);
   };
 
@@ -360,6 +387,7 @@ describe('grid answers', () => {
     for (const pick of HAND_KINDS) {
       const lesson = fixture();
       lesson.steps[4].answer = { pick };
+      lesson.steps[4].grid = { seat: 'UTG' };
       expect(problems(lesson)).toEqual([]);
     }
     expect(only((l) => (l.steps[4].answer = { pick: 'broadway' }))).toMatch(/answer.pick: must be one of/);
@@ -389,10 +417,10 @@ describe('the question pool', () => {
   it('must hold at least as many questions as it asks', () => {
     const found = (() => {
       const lesson = fixture();
-      lesson.questions.ask = 7;
+      lesson.questions.ask = 8;
       return problems(lesson).map((i) => i.message);
     })();
-    expect(found).toContain('has 6 questions but "ask" is 7; the pool must hold at least as many as are asked');
+    expect(found).toContain('has 7 questions but "ask" is 8; the pool must hold at least as many as are asked');
     expect(only((l) => (l.questions.ask = 0))).toMatch(/questions.ask: must be a whole number from 1 to 10/);
     expect(only((l) => (l.questions.ask = '4'))).toMatch(/questions.ask/);
     expect(only((l) => (l.questions.pool = {}))).toMatch(/questions.pool: must be a list/);
@@ -678,5 +706,360 @@ describe('lesson.schema.json', () => {
       (ref: Json) => schema.$defs[ref.$ref.split('/').pop()].properties.kind.const,
     );
     expect(questionKinds).toEqual([...QUESTION_KINDS]);
+  });
+});
+
+describe('seat names on a table', () => {
+  const stepTable = (lesson: Json) => lesson.steps[1].table as Json;
+  const withTable = (change: (table: Json, lesson: Json) => void) => (lesson: Json) => change(stepTable(lesson), lesson);
+
+  it('accepts "all", a list and an empty list for named', () => {
+    for (const named of ['all', ['SB', 'BB'], []]) {
+      const lesson = fixture();
+      lesson.steps[1].table = { format: 'player', show: ['dealer'], named };
+      lesson.steps[1].answer = { rule: 'firstToAct', street: 'preflop' };
+      expect(problems(lesson), JSON.stringify(named)).toEqual([]);
+    }
+  });
+
+  it('refuses a bad named or namedOnRight', () => {
+    expect(only(withTable((t) => (t.named = 'some')))).toMatch(/table.named: must be "all" or a list of seat names/);
+    expect(only(withTable((t) => (t.named = ['Dealer'])))).toMatch(/table.named: must be a seat name/);
+    expect(only(withTable((t) => (t.named = ['SB', 'SB'])))).toMatch(/table.named: lists the same seat twice/);
+    expect(only(withTable((t) => (t.namedOnRight = ['LJ'])))).toMatch(/table.namedOnRight: "LJ" exists only at nine seats/);
+    expect(only(withTable((t) => (t.namedOnRight = 'BTN')))).toMatch(/table.namedOnRight: must be "all" or a list/);
+  });
+
+  it('needs the D marker when some seats are unnamed', () => {
+    expect(only(withTable((t) => (t.show = ['blinds'])))).toMatch(/table.show: must include "dealer" when some seats are unnamed/);
+    expect(only(withTable((t) => delete t.show))).toMatch(/table.show: must include "dealer"/);
+  });
+
+  it('allows namedOnRight on a table-tap step only', () => {
+    expect(only((l) => (l.questions.pool[1].table.namedOnRight = ['SB']))).toMatch(/question 2.*table.namedOnRight: is only for a "table-tap" step/);
+    expect(only((l) => (l.steps[2].table.namedOnRight = ['SB']))).toMatch(/step 3.*table.namedOnRight: is only for a "table-tap" step/);
+  });
+
+  it('refuses naming a seat on a right answer when it is named already', () => {
+    expect(only(withTable((t) => (t.named = ['SB'], t.namedOnRight = ['SB', 'BTN'])))).toMatch(/namedOnRight: lists a seat that is already named/);
+  });
+
+  it('refuses a table that names the seat the player must tap', () => {
+    const message = /table.named: "BTN" is named before the player taps it, which gives the answer away/;
+    const unnamedOnRight = (change: (t: Json) => void) => withTable((t) => (delete t.namedOnRight, change(t)));
+    expect(only(unnamedOnRight((t) => delete t.named))).toMatch(message);
+    expect(only(unnamedOnRight((t) => (t.named = 'all')))).toMatch(message);
+    expect(only(unnamedOnRight((t) => (t.named = ['BTN', 'SB'])))).toMatch(message);
+    const fine = fixture();
+    stepTable(fine).named = ['SB', 'BB'];
+    expect(problems(fine)).toEqual([]);
+  });
+
+  it('applies the same rule to a tap question, with or without a table', () => {
+    const message = /question 6 of the pool.*table.named: "LJ" is named before the player taps it/;
+    expect(only((l) => delete l.questions.pool[5].table.named)).toMatch(message);
+    expect(only((l) => delete l.questions.pool[5].table)).toMatch(message);
+  });
+
+  it('does not apply the rule to a rule answer', () => {
+    const lesson = fixture();
+    lesson.questions.pool[0].table = { format: 'player', show: ['legend'] };
+    expect(problems(lesson)).toEqual([]);
+  });
+
+  it('accepts a hero and refuses one who has folded', () => {
+    const good = fixture();
+    good.questions.pool[1].table = { format: 'player', show: ['dealer'], hero: 'CO' };
+    expect(problems(good)).toEqual([]);
+    expect(only((l) => (l.questions.pool[1].table = { format: 'player', show: ['dealer'], hero: 'LJ' }))).toMatch(/table.hero: "LJ" exists only at nine seats/);
+    expect(only((l) => (l.questions.pool[1].table = { format: 'player', show: ['dealer'], hero: 'CO', inHand: ['BTN', 'SB'] }))).toMatch(/table.hero: "CO" has folded/);
+  });
+
+  it('allows a table on a choice step and a choice question', () => {
+    const lesson = fixture();
+    lesson.questions.pool[2].table = { format: 'player', hero: 'CO' };
+    lesson.steps[3].table = { format: 'player', show: ['blinds', 'legend'] };
+    expect(problems(lesson)).toEqual([]);
+  });
+});
+
+describe('the board on a table', () => {
+  const setBoard = (board: unknown) => (lesson: Json) => (lesson.steps[2].table.board = board);
+
+  it('takes three to five cards', () => {
+    for (const board of [['Qs', '7d', '2c'], ['Qs', '7d', '2c', 'Th'], ['Qs', '7d', '2c', 'Th', 'Ah']]) {
+      const lesson = fixture();
+      setBoard(board)(lesson);
+      expect(problems(lesson)).toEqual([]);
+    }
+  });
+
+  it('refuses the wrong count, a bad card and a repeat', () => {
+    expect(only(setBoard(['Qs', '7d']))).toMatch(/table.board: must be 3 to 5 cards/);
+    expect(only(setBoard(['Qs', '7d', '2c', 'Th', 'Ah', 'Kh']))).toMatch(/table.board: must be 3 to 5 cards/);
+    expect(only(setBoard('Qs7d2c'))).toMatch(/table.board: must be 3 to 5 cards/);
+    expect(only(setBoard(['Qs', '7d', '1c']))).toMatch(/table.board: "1c" is not a card/);
+    expect(only(setBoard(['Qs', '7d', 'qs']))).toMatch(/"qs" is not a card/);
+    expect(only(setBoard(['Qs', '7d', 'Qs']))).toMatch(/table.board: lists the same card twice/);
+    expect(only(setBoard(['Qs', '7d', 5]))).toMatch(/"5" is not a card/);
+  });
+});
+
+describe('the chart on a grid step', () => {
+  it('accepts a grid on a text step, a grid-find step and a grid-find question', () => {
+    const lesson = fixture();
+    lesson.steps[0] = { kind: 'text', heading: 'The chart', text: 'Look at it.', grid: { seat: 'BTN', seatSwitch: true } };
+    lesson.steps[4].grid = { seat: 'player' };
+    lesson.questions.pool[3].grid = { seat: 'CO' };
+    expect(problems(lesson)).toEqual([]);
+  });
+
+  it('checks the seat and the switch', () => {
+    expect(only((l) => (l.steps[4].grid = { seat: 'BB' }))).toMatch(/grid.seat: the big blind has no opening chart/);
+    expect(only((l) => (l.steps[4].grid = { seat: 'Dealer' }))).toMatch(/grid.seat: must be a seat name/);
+    expect(only((l) => (l.steps[4].grid = { seat: 'LJ' }))).toMatch(/grid.seat: "LJ" exists only at nine seats\. Use a seat every table has/);
+    expect(only((l) => (l.steps[4].grid = {}))).toMatch(/grid.seat: must be a seat name/);
+    expect(only((l) => (l.steps[4].grid = { seat: 'CO', seatSwitch: 'yes' }))).toMatch(/grid.seatSwitch: must be true or false/);
+    expect(only((l) => (l.steps[4].grid = { seat: 'CO', colour: 'red' }))).toMatch(/grid.colour: unknown field/);
+    expect(only((l) => (l.steps[4].grid = 'CO'))).toMatch(/grid: must be an object/);
+  });
+
+  it('lets a nine-seat only question use a nine-seat seat', () => {
+    const lesson = fixture();
+    lesson.questions.pool[3].grid = { seat: 'LJ' };
+    lesson.questions.pool[3].formats = ['9max'];
+    expect(problems(lesson)).toEqual([]);
+    expect(only((l) => (l.questions.pool[3].grid = { seat: 'LJ' }))).toMatch(/grid.seat: "LJ" exists only at nine seats\. Set "formats"/);
+  });
+
+  it('keeps a text step to one picture, and keeps grids off other kinds', () => {
+    expect(
+      only((l) => {
+        l.steps[0].table = { format: 'player' };
+        l.steps[0].grid = { seat: 'CO' };
+      }),
+    ).toMatch(/step 1.*grid: a text step shows a table or a grid, not both/);
+    expect(only((l) => (l.steps[5].grid = { seat: 'CO' }))).toMatch(/step 6.*grid: unknown field/);
+    expect(only((l) => (l.steps[1].grid = { seat: 'CO' }))).toMatch(/step 2.*grid: unknown field/);
+    expect(only((l) => (l.questions.pool[4].grid = { seat: 'CO' }))).toMatch(/grid: unknown field/);
+  });
+
+  it('needs a chart for the picks that read it', () => {
+    for (const pick of ['mixed', 'close']) {
+      expect(only((l) => (l.steps[4].answer = { pick })), pick).toMatch(
+        new RegExp(`answer.pick: "pick": "${pick}" reads the chart, so the step needs "grid": \\{"seat": \\.\\.\\.\\}`),
+      );
+      expect(only((l) => (l.questions.pool[3].answer = { pick })), pick).toMatch(/reads the chart/);
+      const lesson = fixture();
+      lesson.steps[4].answer = { pick };
+      lesson.steps[4].grid = { seat: 'CO' };
+      expect(problems(lesson)).toEqual([]);
+    }
+    for (const pick of ['pair', 'suited', 'offsuit']) {
+      const lesson = fixture();
+      lesson.steps[4].answer = { pick };
+      expect(problems(lesson)).toEqual([]);
+    }
+  });
+});
+
+describe('counting the hands a chart question draws from', () => {
+  const hands = (raise: number, close = false) => ({ raise, call: 0, fold: 100 - raise, ...(close ? { close: true } : {}) });
+  /** A chart with `raises` clear raises, `folds` clear folds, `mixes` mixed hands and `closes` close hands. */
+  function chart(raises: number, folds: number, mixes = 0, closes = 0) {
+    const names = ALL_HANDS.slice();
+    const out: Record<string, ReturnType<typeof hands>> = {};
+    for (let i = 0; i < raises; i += 1) out[names.pop() as string] = hands(100);
+    for (let i = 0; i < folds; i += 1) out[names.pop() as string] = hands(0);
+    for (let i = 0; i < mixes; i += 1) out[names.pop() as string] = hands(60);
+    for (let i = 0; i < closes; i += 1) out[names.pop() as string] = hands(40, true);
+    return out;
+  }
+  const messages = (lesson: Json, lookup: Parameters<typeof chartIssues>[1]) =>
+    chartIssues(lesson, lookup).map((i) => `${i.path}: ${i.message}`);
+
+  it('needs five clear raises and five clear folds for a raise-or-fold question', () => {
+    expect(messages(fixture(), () => chart(5, 5, 1))).toEqual([]);
+    const found = messages(fixture(), () => chart(4, 9));
+    expect(found.some((m) => m.includes('step 6') && m.includes('only 4 of the clear raises and clear folds'))).toBe(true);
+    expect(found.some((m) => m.includes('question') && m.includes('From the cutoff'))).toBe(true);
+    expect(messages(fixture(), () => chart(9, 4)).length).toBeGreaterThan(0);
+  });
+
+  it('does not count a close hand or a mixed hand as clear', () => {
+    expect(messages(fixture(), () => chart(4, 9, 3, 3)).length).toBeGreaterThan(0);
+    const closeRaise = chart(4, 9);
+    closeRaise['72o'] = hands(100, true);
+    expect(messages(fixture(), () => closeRaise).length).toBeGreaterThan(0);
+  });
+
+  it('needs at least one hand of the kind for a mixed or close pick', () => {
+    const lesson = fixture();
+    expect(messages(lesson, () => chart(5, 5, 0)).some((m) => m.includes('mixed hands'))).toBe(true);
+    expect(messages(lesson, () => chart(5, 5, 1)).some((m) => m.includes('mixed hands'))).toBe(false);
+    lesson.steps[4].answer = { pick: 'close' };
+    lesson.steps[4].grid = { seat: 'CO' };
+    expect(messages(lesson, () => chart(5, 5, 1, 0)).some((m) => m.includes('close hands'))).toBe(true);
+    expect(messages(lesson, () => chart(5, 5, 1, 1)).some((m) => m.includes('close hands'))).toBe(false);
+  });
+
+  it('checks every seat for a grid on "player"', () => {
+    const lesson = fixture();
+    lesson.steps[4].answer = { pick: 'mixed' };
+    lesson.steps[4].grid = { seat: 'player' };
+    const seen: string[] = [];
+    chartIssues(lesson, (format, seat) => {
+      seen.push(`${format}:${seat}`);
+      return chart(5, 5, 1);
+    });
+    expect(seen).toContain('6max:UTG');
+    expect(seen).toContain('6max:SB');
+    expect(seen).toContain('9max:LJ');
+    expect(seen).not.toContain('6max:LJ');
+    expect(seen.some((s) => s.endsWith(':BB'))).toBe(false);
+  });
+
+  it('skips a chart it has none for, and only looks at the sizes a question can be asked at', () => {
+    expect(chartIssues(fixture(), () => undefined)).toEqual([]);
+    const lesson = fixture();
+    lesson.questions.pool[4].formats = ['9max'];
+    lesson.questions.pool[4].answer.seat = 'LJ';
+    const seen: string[] = [];
+    chartIssues(lesson, (format, seat) => {
+      if (seat === 'LJ') seen.push(format);
+      return chart(5, 5, 1);
+    });
+    expect(seen).toEqual(['9max']);
+  });
+
+  it('is run by the folder check when it is given charts', () => {
+    const index = JSON.stringify({ lessons: ['fixture-lesson'], screens: {} });
+    const found = checkBasicsFiles({ 'index.json': index, 'fixture-lesson.json': FIXTURE_TEXT }, { charts: () => chart(1, 1) });
+    expect(found.some((i) => i.file === 'fixture-lesson.json' && i.message.includes('chart for'))).toBe(true);
+  });
+
+  it('passes the fixture on the real six-seat charts', () => {
+    const real: PreflopDataset = REAL_SIX;
+    const lookup = (format: string, seat: string) =>
+      format === '6max' ? real.charts.find((c) => c.situation === 'open' && c.heroSeat === seat && c.openSizeBb === 2.5)?.hands : undefined;
+    expect(messages(fixture(), lookup)).toEqual([]);
+  });
+
+  it('shows why a part red pick needs a seat with such a hand: the button has none on the real chart', () => {
+    const lesson = fixture();
+    lesson.steps[4].answer = { pick: 'mixed' };
+    lesson.steps[4].grid = { seat: 'BTN' };
+    const lookup = (format: string, seat: string) =>
+      format === '6max' ? REAL_SIX.charts.find((c) => c.situation === 'open' && c.heroSeat === seat && c.openSizeBb === 2.5)?.hands : undefined;
+    expect(messages(lesson, lookup).join(' ')).toMatch(/six-seat chart for BTN has only 0 of the mixed hands/);
+  });
+});
+
+describe('chart hand rules', () => {
+  it('uses the same raise share as the app', () => {
+    for (const f of [{ raise: 30, call: 0, fold: 70 }, { raise: 60, allin: 50, call: 0, fold: 0 }, { raise: 0, call: 0, fold: 100 }]) {
+      expect(raisePercent(f)).toBe(raiseFrequency(f));
+    }
+  });
+
+  it('draws the clear, mixed and close lines where the plan puts them', () => {
+    const chartHands = {
+      AA: { raise: 100, call: 0, fold: 0 },
+      A5o: { raise: 99.5, call: 0, fold: 0.5 },
+      A4o: { raise: 99.4, call: 0, fold: 0.6 },
+      K7s: { raise: 93, call: 0, fold: 7 },
+      Q8s: { raise: 28, call: 0, fold: 72 },
+      J9s: { raise: 5, call: 0, fold: 95 },
+      T9s: { raise: 0.5, call: 0, fold: 99.5 },
+      '72o': { raise: 0, call: 0, fold: 100 },
+      '83o': { raise: 100, call: 0, fold: 0, close: true },
+      '94o': { raise: 0, call: 0, fold: 100, close: true },
+    };
+    expect(clearRaiseHands(chartHands).sort()).toEqual(['A5o', 'AA']);
+    expect(clearFoldHands(chartHands).sort()).toEqual(['72o', 'T9s']);
+    expect(mixedHands(chartHands).sort()).toEqual(['K7s', 'Q8s']);
+    expect(closeHands(chartHands).sort()).toEqual(['83o', '94o']);
+  });
+});
+
+describe('listing the hand-typed answers', () => {
+  const index = JSON.stringify({ lessons: ['fixture-lesson'], screens: {} });
+
+  it('lists each key answer with its place and the option it picks', () => {
+    const keys = listKeyAnswers({ 'index.json': index, 'fixture-lesson.json': FIXTURE_TEXT });
+    expect(keys).toEqual([
+      {
+        file: 'fixture-lesson.json',
+        path: 'question 3 of the pool "Which seat is one before the button?"',
+        ask: 'Which seat is one before the button?',
+        option: 'Cutoff',
+        number: 2,
+        of: 3,
+        options: ['Hijack', 'Cutoff', 'Small blind'],
+      },
+    ]);
+  });
+
+  it('lists a key in a step, and leaves out computed answers and broken files', () => {
+    const lesson = fixture();
+    lesson.steps[3].answer = { key: 2 };
+    lesson.steps[3].options = ['1', '2', '3'];
+    const keys = listKeyAnswers({ 'index.json': index, 'fixture-lesson.json': JSON.stringify(lesson), 'broken.json': '{', 'list.json': '[]' });
+    expect(keys.map((k) => k.path)).toEqual(['step 4 "Count the seats"', 'question 3 of the pool "Which seat is one before the button?"']);
+    expect(listKeyAnswers({ 'index.json': index, 'fixture-lesson.json': JSON.stringify({ ...lesson, steps: 'x', questions: [] }) })).toEqual([]);
+  });
+
+  it('is printed by validate:content --keys, and does not change the result', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basics-keys-'));
+    try {
+      writeFileSync(join(dir, 'index.json'), index);
+      writeFileSync(join(dir, 'fixture-lesson.json'), FIXTURE_TEXT);
+      const plain = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
+      const listed = spawnSync(process.execPath, [SCRIPT, dir, '--keys'], { encoding: 'utf8' });
+      expect(plain.stdout).not.toContain('Hand-typed answers');
+      expect(listed.status, listed.stderr).toBe(0);
+      expect(listed.stdout).toContain('Hand-typed answers for the content review: 1');
+      expect(listed.stdout).toContain('fixture-lesson.json  question 3 of the pool');
+      expect(listed.stdout).toContain('option 2 of 3, "Cutoff"');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('says so when the folder has none', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basics-nokeys-'));
+    try {
+      writeFileSync(join(dir, 'index.json'), JSON.stringify({ lessons: [], screens: {} }));
+      const listed = spawnSync(process.execPath, [SCRIPT, dir, '--keys'], { encoding: 'utf8' });
+      expect(listed.stdout).toContain('Hand-typed answers for the content review: 0');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('lesson.schema.json matches the new fields', () => {
+  const schema = JSON.parse(readFileSync(resolve(__dirname, '../../schema/lesson.schema.json'), 'utf8')) as Json;
+
+  it('lists the table fields, hand kinds and grid fields of the types', () => {
+    expect(Object.keys(schema.$defs.table.properties).sort()).toEqual(
+      ['board', 'format', 'hero', 'inHand', 'named', 'namedOnRight', 'show'],
+    );
+    expect(schema.$defs.gridFindAnswer.oneOf[1].properties.pick.enum).toEqual([...HAND_KINDS]);
+    expect(Object.keys(schema.$defs.grid.properties)).toEqual(['seat', 'seatSwitch']);
+    for (const name of ['textStep', 'gridFindStep', 'gridFindQuestion']) {
+      expect(schema.$defs[name].properties.grid.$ref ?? schema.$defs[name].properties.grid).toBeTruthy();
+    }
+    for (const name of ['choiceStep', 'choiceQuestion']) expect(schema.$defs[name].properties.table).toBeTruthy();
+  });
+
+  it('allows the fields the validator allows, per kind', () => {
+    const schemaFields = (name: string) => Object.keys(schema.$defs[name].properties).sort();
+    expect(schemaFields('tableTapStep')).toEqual([...STEP_FIELDS['table-tap']].sort());
+    expect(schemaFields('textStep')).toEqual([...STEP_FIELDS.text].sort());
+    expect(schemaFields('gridFindStep')).toEqual([...STEP_FIELDS['grid-find']].sort());
+    expect(schemaFields('choiceStep')).toEqual([...STEP_FIELDS.choice].sort());
+    expect(schemaFields('gridFindQuestion')).toEqual([...QUESTION_FIELDS['grid-find']].sort());
+    expect(schemaFields('choiceQuestion')).toEqual([...QUESTION_FIELDS.choice].sort());
   });
 });

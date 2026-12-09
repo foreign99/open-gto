@@ -56,6 +56,14 @@
     "seat": { "enum": ["UTG", "UTG+1", "UTG+2", "LJ", "HJ", "CO", "BTN", "SB", "BB"] },
     "street": { "enum": ["preflop", "postflop"] },
     "tableFormat": { "enum": ["6max", "9max"] },
+    "seatSelection": {
+      "description": "Every seat, or a list of seats (which may be empty).",
+      "oneOf": [
+        { "const": "all" },
+        { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/seat" } }
+      ]
+    },
+    "card": { "type": "string", "pattern": "^[AKQJT98765432][shdc]$" },
     "table": {
       "type": "object",
       "additionalProperties": false,
@@ -66,9 +74,23 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["dealer", "blinds", "names", "shares", "board"] }
+          "items": { "enum": ["dealer", "blinds", "shares", "legend"] }
         },
-        "inHand": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/seat" } }
+        "inHand": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/seat" } },
+        "hero": { "description": "The seat the player is in, marked \"You\". Seats before it are drawn folded unless inHand says otherwise.", "$ref": "#/$defs/seat" },
+        "named": { "description": "Seats whose short name is shown before the answer. Default all. Seats left out show a question mark, so show must include dealer. On a tap with a seat answer, that seat must not be listed.", "$ref": "#/$defs/seatSelection" },
+        "namedOnRight": { "description": "Seats named once a table-tap step is answered right. Only on table-tap steps.", "$ref": "#/$defs/seatSelection" },
+        "board": { "type": "array", "minItems": 3, "maxItems": 5, "uniqueItems": true, "items": { "$ref": "#/$defs/card" } }
+      }
+    },
+    "grid": {
+      "description": "The chart drawn on the grid. player is the seat last used on Learn. Without a grid the hand grid is drawn plain.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seat"],
+      "properties": {
+        "seat": { "oneOf": [{ "$ref": "#/$defs/seat" }, { "const": "player" }] },
+        "seatSwitch": { "type": "boolean" }
       }
     },
     "seatAnswer": {
@@ -124,7 +146,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["pick"],
-          "properties": { "pick": { "enum": ["pair", "suited", "offsuit"] } }
+          "properties": { "pick": { "description": "mixed and close read the chart, so the step or question needs grid.seat.", "enum": ["pair", "suited", "offsuit", "mixed", "close"] } }
         }
       ]
     },
@@ -149,7 +171,8 @@
         "kind": { "const": "text" },
         "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
         "text": { "$ref": "#/$defs/text" },
-        "table": { "$ref": "#/$defs/table" }
+        "table": { "description": "At most one of table and grid.", "$ref": "#/$defs/table" },
+        "grid": { "$ref": "#/$defs/grid" }
       }
     },
     "tableTapStep": {
@@ -188,6 +211,7 @@
         "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
         "text": { "$ref": "#/$defs/text" },
         "ask": { "$ref": "#/$defs/line" },
+        "grid": { "$ref": "#/$defs/grid" },
         "answer": { "$ref": "#/$defs/gridFindAnswer" },
         "onRight": { "$ref": "#/$defs/line" }
       }
@@ -214,6 +238,7 @@
         "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
         "text": { "$ref": "#/$defs/text" },
         "ask": { "$ref": "#/$defs/line" },
+        "table": { "$ref": "#/$defs/table" },
         "options": { "$ref": "#/$defs/options" },
         "answer": { "$ref": "#/$defs/choiceAnswer" },
         "onRight": { "$ref": "#/$defs/line" }
@@ -241,6 +266,7 @@
         "ask": { "$ref": "#/$defs/line" },
         "why": { "$ref": "#/$defs/line" },
         "formats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tableFormat" } },
+        "grid": { "$ref": "#/$defs/grid" },
         "answer": { "$ref": "#/$defs/gridFindAnswer" }
       }
     },
@@ -265,6 +291,7 @@
         "ask": { "$ref": "#/$defs/line" },
         "why": { "$ref": "#/$defs/line" },
         "formats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tableFormat" } },
+        "table": { "$ref": "#/$defs/table" },
         "options": { "$ref": "#/$defs/options" },
         "answer": { "$ref": "#/$defs/choiceAnswer" }
       }
