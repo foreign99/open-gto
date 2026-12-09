@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isModeRoute, resolveHash, routeHref } from '../src/shell/routes';
+import { isLessonId } from '../src/lib/basics';
+import { ALL_ROUTES, isModeRoute, resolveHash, routeHref } from '../src/shell/routes';
 
 describe('resolveHash', () => {
   it('shows each known route as it is', () => {
@@ -35,10 +36,74 @@ describe('resolveHash', () => {
   });
 });
 
+const known = (id: string) => id === 'seats' || id === 'chart-2';
+
+describe('the basics routes', () => {
+  it('shows the lesson list for #/basics, whatever mode is stored', () => {
+    expect(resolveHash('#/basics', null, known)).toEqual({ path: '/basics' });
+    expect(resolveHash('#/basics', '/explore', known)).toEqual({ path: '/basics' });
+  });
+
+  it('shows a lesson for #/basics/<id> when the lesson exists', () => {
+    expect(resolveHash('#/basics/seats', null, known)).toEqual({ path: '/basics', param: 'seats' });
+    expect(resolveHash('#/basics/chart-2', '/learn', known)).toEqual({ path: '/basics', param: 'chart-2' });
+  });
+
+  it('tidies a trailing slash and keeps the lesson', () => {
+    expect(resolveHash('#/basics/', null, known)).toEqual({ path: '/basics', redirectTo: '/basics' });
+    expect(resolveHash('#/basics/seats/', null, known)).toEqual({
+      path: '/basics',
+      param: 'seats',
+      redirectTo: '/basics',
+      redirectParam: 'seats',
+    });
+  });
+
+  it('sends an unknown lesson to the list with a replace', () => {
+    expect(resolveHash('#/basics/nope', null, known)).toEqual({ path: '/basics', redirectTo: '/basics' });
+    expect(resolveHash('#/basics/nope', '/learn', known)).toEqual({ path: '/basics', redirectTo: '/basics' });
+  });
+
+  it('sends anything that is not a plain lesson id to the list, without asking the lesson check', () => {
+    const asked: string[] = [];
+    const spy = (id: string) => {
+      asked.push(id);
+      return true;
+    };
+    for (const tail of ['Seats', 'se ats', 'seats/extra', 'seats?x=1', '%73eats', '..', '.', '-seats', 'seats-', 'a--b', '/seats', '__proto__', 'a'.repeat(41), 'a'.repeat(5000), '\u0000']) {
+      const resolved = resolveHash(`#/basics/${tail}`, null, spy);
+      expect(resolved, tail.slice(0, 20)).toEqual({ path: '/basics', redirectTo: '/basics' });
+    }
+    expect(asked).toEqual([]);
+  });
+
+  it('leaves the old fallbacks alone for addresses near the new ones', () => {
+    expect(resolveHash('#/basic', null, known)).toEqual({ path: '/', redirectTo: '/' });
+    expect(resolveHash('#/basicsx', '/learn', known)).toEqual({ path: '/learn', redirectTo: '/learn' });
+    expect(resolveHash('#/Basics', null, known)).toEqual({ path: '/', redirectTo: '/' });
+    expect(resolveHash('#/learn/seats', null, known)).toEqual({ path: '/', redirectTo: '/' });
+    expect(resolveHash('#/about/x', '/explore', known)).toEqual({ path: '/explore', redirectTo: '/explore' });
+  });
+
+  it('checks lessons against the real ladder by default', () => {
+    expect(isLessonId('seats')).toBe(false);
+    expect(isLessonId('__proto__')).toBe(false);
+    expect(isLessonId('constructor')).toBe(false);
+    expect(resolveHash('#/basics/seats', null)).toEqual({ path: '/basics', redirectTo: '/basics' });
+  });
+
+  it('is one of the known routes and is not a mode', () => {
+    expect(ALL_ROUTES).toContain('/basics');
+    expect(isModeRoute('/basics')).toBe(false);
+  });
+});
+
 describe('route helpers', () => {
   it('builds hrefs', () => {
     expect(routeHref('/learn')).toBe('#/learn');
     expect(routeHref('/')).toBe('#/');
+    expect(routeHref('/basics')).toBe('#/basics');
+    expect(routeHref('/basics', 'seats')).toBe('#/basics/seats');
   });
 
   it('knows which routes are modes', () => {

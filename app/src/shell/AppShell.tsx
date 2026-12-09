@@ -8,7 +8,7 @@ import '../styles/shell.css';
 import { BrandMark } from './BrandMark';
 import { CommandPalette } from './CommandPalette';
 import { StatusChip } from './StatusChip';
-import { routeHref, type ModeRoute, type RoutePath } from './routes';
+import { routeHref, type ModeRoute, type Route } from './routes';
 
 interface ModeNavItem {
   path: ModeRoute;
@@ -25,7 +25,7 @@ const MODE_NAV: readonly ModeNavItem[] = [
 const CONTENT_ID = 'content';
 
 interface AppShellProps {
-  route: RoutePath;
+  route: Route;
   onOpenGuide: () => void;
   /** Opens Learn on one seat's chart (from the search palette). */
   onOpenChart: (seat: AnyOpeningSeat, format: TableFormat) => void;
@@ -101,7 +101,7 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
               <a
                 key={path}
                 href={routeHref(path)}
-                aria-current={route === path ? 'page' : undefined}
+                aria-current={route.path === path ? 'page' : undefined}
                 className="shell-nav-link focus-ring max-md:hidden"
               >
                 {label}
@@ -109,7 +109,7 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
             ))}
             <a
               href={routeHref('/about')}
-              aria-current={route === '/about' ? 'page' : undefined}
+              aria-current={route.path === '/about' ? 'page' : undefined}
               className="shell-nav-link focus-ring"
             >
               About
@@ -156,7 +156,7 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
           <a
             key={path}
             href={routeHref(path)}
-            aria-current={route === path ? 'page' : undefined}
+            aria-current={route.path === path ? 'page' : undefined}
             className="shell-dock-link focus-ring"
           >
             <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
