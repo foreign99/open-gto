@@ -1,6 +1,10 @@
 /* The page frame: the glass top bar, its navigation pill, the placeholder chip, the search
    palette, the floating mode dock on phones and the footer. Colours come from the theme. */
 
+/* This file can load before index.css (App is imported first), so state Tailwind's layer
+   order here too; otherwise components would rank below base and lose to its resets. */
+@layer theme, base, components, utilities;
+
 /* In the components layer so Tailwind utilities (such as max-md:hidden) can override it. */
 @layer components {
   .shell-top {
