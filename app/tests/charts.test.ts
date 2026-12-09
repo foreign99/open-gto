@@ -1,6 +1,7 @@
 import type { PreflopDataset } from '@schema/preflop.types';
 import { describe, expect, it } from 'vitest';
 import cash6Max from '../src/data/preflop/cash-6max-100bb.json';
+import cash9Max from '../src/data/preflop/cash-9max-100bb.json';
 import {
   canDrillOn,
   classifyOpen,
@@ -10,7 +11,8 @@ import {
   raiseFrequency,
 } from '../src/lib/charts';
 
-const placeholder = cash6Max as unknown as PreflopDataset;
+const sixPlayer = cash6Max as unknown as PreflopDataset;
+const placeholder = cash9Max as unknown as PreflopDataset;
 const solved = {
   ...placeholder,
   isDevPlaceholder: false,
@@ -46,14 +48,14 @@ describe('raiseFrequency', () => {
 
 describe('open chart lookups', () => {
   it('finds each seat and size', () => {
-    expect(findOpenChart(placeholder, 'CO', 3)?.id).toBe('cash-100bb-6max-co-open-3');
-    expect(findOpenChart(placeholder, 'SB', 2.5)?.raiseLabel).toBe('Raise to 3bb');
-    expect(findOpenChart(placeholder, 'BB', 2.5)).toBeUndefined();
-    expect(findOpenChart(placeholder, 'UTG', 4)).toBeUndefined();
+    expect(findOpenChart(sixPlayer, 'CO', 3)?.id).toBe('cash-100bb-6max-CO-open-3');
+    expect(findOpenChart(sixPlayer, 'SB', 2.5)?.raiseLabel).toBe('Raise to 3bb');
+    expect(findOpenChart(sixPlayer, 'BB', 2.5)).toBeUndefined();
+    expect(findOpenChart(sixPlayer, 'UTG', 4)).toBeUndefined();
   });
 
   it('lists sizes smallest first', () => {
-    expect(listOpenSizes(placeholder, 'BTN')).toEqual([2, 2.5, 3]);
+    expect(listOpenSizes(sixPlayer, 'BTN')).toEqual([2, 2.5, 3]);
   });
 });
 
@@ -62,6 +64,13 @@ describe('placeholder guard', () => {
     expect(isPlaceholderDataset(placeholder)).toBe(true);
     expect(canDrillOn(placeholder, true)).toBe(false);
     expect(canDrillOn(placeholder, false)).toBe(true);
+  });
+
+  it('lets the solved six-player charts be drilled in production, and not the nine-player placeholders', () => {
+    expect(isPlaceholderDataset(sixPlayer)).toBe(false);
+    expect(canDrillOn(sixPlayer, true)).toBe(true);
+    expect(isPlaceholderDataset(placeholder)).toBe(true);
+    expect(canDrillOn(placeholder, true)).toBe(false);
   });
 
   it('allows solved data everywhere', () => {
