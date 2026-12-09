@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canShowFirstDrillNote,
   canShowStruggleOffer,
+  firstAttemptGrades,
   hasUnpassedDependency,
   OFFER_PAUSE_MS,
   type StruggleOfferInput,
@@ -151,5 +152,30 @@ describe('canShowFirstDrillNote', () => {
 
   it('is not shown with no lessons', () => {
     expect(canShowFirstDrillNote({ ...base, ladder: [] })).toBe(false);
+  });
+});
+
+describe('firstAttemptGrades', () => {
+  it('keeps first attempts only, in order: a second look at a missed hand does not count', () => {
+    const attempts = [
+      { attemptNo: 1, grade: MISS },
+      { attemptNo: 1, grade: OK },
+      { attemptNo: 2, grade: OK },
+      { attemptNo: 1, grade: RARE },
+      { attemptNo: 2, grade: MISS },
+    ] as const;
+    expect(firstAttemptGrades(attempts)).toEqual([MISS, OK, RARE]);
+  });
+});
+
+describe('the "Not now" pause', () => {
+  it('is seven days', () => {
+    // Pinned in days, not through the constant, so a change to the constant shows here.
+    const DAY = 24 * 60 * 60 * 1000;
+    const at = (days: number) => new Date(NOW - days * DAY).toISOString();
+    const after = (days: number) => canShowStruggleOffer(input({ progress: progress({ offer: { dismissed: 1, lastDismissedAt: at(days) } }) }));
+    expect(after(6.99)).toBe(false);
+    expect(after(7)).toBe(true);
+    expect(OFFER_PAUSE_MS).toBe(7 * DAY);
   });
 });

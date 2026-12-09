@@ -1,4 +1,4 @@
-import { isCorrect, type Grade } from './drill';
+import { isCorrect, type Attempt, type Grade } from './drill';
 import { isLessonPassed, type BasicsProgress } from './basics-progress';
 
 /**
@@ -42,6 +42,11 @@ export function hasUnpassedDependency(
   dependsOn: readonly string[],
 ): boolean {
   return dependsOn.some((id) => ladder.includes(id) && !isLessonPassed(progress, id));
+}
+
+/** The grades of the first attempts, in order. A second look at a missed hand is not counted (plan 2.2). */
+export function firstAttemptGrades(attempts: readonly Pick<Attempt, 'attemptNo' | 'grade'>[]): Grade[] {
+  return attempts.filter((attempt) => attempt.attemptNo === 1).map((attempt) => attempt.grade);
 }
 
 /** How many of the last five first attempts were misses. */
