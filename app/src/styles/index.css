@@ -100,7 +100,7 @@
   --open-fold-ink: #B4AD9F;
   --open-fold-edge: #6F6758;
 
-  /* The close-decision mark on an opening chart cell: a white diamond with a dark ring. White
+  /* The close-decision mark on an opening chart cell: a white dot with a dark ring. White
      reaches 3:1 against the red part and the dark part of a cell, and the ring keeps it
      apart from either. Contrast-tested in tests/contrast.test.ts. */
   --close-mark: #FFFFFF;

@@ -100,7 +100,7 @@ const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string
   { edge: '--open-raise', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
   // In a mixed cell the red part has to stand apart from the dark part without hue.
   { edge: '--open-raise', surfaces: ['--open-fold'] },
-  // The close-decision mark: a white diamond on the red and dark parts of a cell, with a dark ring.
+  // The close-decision mark: a white dot on the red and dark parts of a cell, with a dark ring.
   {
     edge: '--close-mark',
     surfaces: ['--open-raise', '--open-raise-hi', '--open-raise-lo', '--open-fold', '--close-mark-edge'],

@@ -60,7 +60,7 @@ function cellContent(html: string, hand: string): string {
 }
 
 describe('the close mark in the hand grid', () => {
-  it('renders the diamond inside the cell of each close hand, and in no clear cell', () => {
+  it('renders the dot inside the cell of each close hand, and in no clear cell', () => {
     const html = matrix({ closeThresholdBb: 0.05 });
     for (const hand of ['65s', '54s']) {
       expect(cellContent(html, hand), hand).toContain('class="hand-grid-close"');
