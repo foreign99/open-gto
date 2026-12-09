@@ -56,7 +56,7 @@ describe('convertSolverExport', () => {
 
   it('refuses a local file path in any string', () => {
     const raw = solverExport();
-    raw.source.provenance!.samplesFolder = 'C:\\Projects\\sandbox\\results';
+    raw.source.provenance!.samplesFolder = 'D:\\data\\export';
     expect(() => convertSolverExport(raw)).toThrow(/local file path/);
   });
 
