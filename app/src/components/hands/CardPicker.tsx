@@ -1,0 +1,80 @@
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { PICKER_CARDS, PICKER_RANKS, PICKER_SUITS, cardLabel, faceOf } from '../../lib/hand-builder/cards';
+import { cardName } from '../drill/PlayingCard';
+import '../../styles/hands.css';
+
+interface CardPickerProps {
+  /** Cards that cannot be picked again: shown dimmed, never hidden, so the grid does not shift. */
+  used: ReadonlySet<string>;
+  onPick: (card: string) => void;
+  /** Names the grid for a screen reader: "Your cards", "Flop". */
+  label: string;
+}
+
+const COLUMNS = PICKER_RANKS.length;
+
+/**
+ * All 52 cards in four rows of thirteen. One tap picks a card. Arrow keys move over the grid
+ * and Enter picks. Used cards stay in place, dimmed and marked as used.
+ */
+export function CardPicker({ used, onPick, label }: CardPickerProps) {
+  const [focus, setFocus] = useState(0);
+  const cells = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const move = (index: number) => {
+    const next = Math.max(0, Math.min(PICKER_CARDS.length - 1, index));
+    setFocus(next);
+    cells.current[next]?.focus();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS };
+    if (event.key in steps) {
+      event.preventDefault();
+      move(index + steps[event.key]);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      move(index - (index % COLUMNS));
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      move(index - (index % COLUMNS) + COLUMNS - 1);
+    }
+  };
+
+  return (
+    <div className="hand-picker" role="group" aria-label={label}>
+      {PICKER_CARDS.map((card, index) => {
+        const isUsed = used.has(card);
+        const name = cardName(faceOf(card));
+        const suit = PICKER_SUITS.indexOf(card[1]);
+        return (
+          <button
+            key={card}
+            ref={(element) => {
+              cells.current[index] = element;
+            }}
+            type="button"
+            className="hand-picker-cell focus-ring"
+            data-suit={card[1]}
+            data-row={suit}
+            tabIndex={index === focus ? 0 : -1}
+            aria-disabled={isUsed || undefined}
+            aria-label={isUsed ? `${name}, already used` : name}
+            onFocus={() => setFocus(index)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+            onClick={() => {
+              if (!isUsed) onPick(card);
+            }}
+          >
+            <span aria-hidden="true" className="hand-picker-rank">
+              {card[0] === 'T' ? '10' : card[0]}
+            </span>
+            <span aria-hidden="true" className="hand-picker-suit">
+              {cardLabel(card).slice(-1)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

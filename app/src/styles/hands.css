@@ -1,0 +1,929 @@
+/* The hand builder: entry, list and replay. Tokens only (index.css). */
+
+.hand-page {
+  padding-block: 1rem 3rem;
+}
+
+.hand-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hand-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.hand-lede {
+  margin: 0 0 1rem;
+  max-width: 36rem;
+  color: var(--ink-muted);
+}
+
+.hand-panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hand-muted {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.hand-says {
+  min-height: 1.4em;
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.hand-error,
+.hand-warning {
+  margin: 0;
+  color: var(--warn-ink);
+  font-size: 0.875rem;
+}
+
+.hand-error:empty {
+  display: none;
+}
+
+.hand-warning {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--warn-border);
+  border-radius: 0.75rem;
+  background: var(--warn-bg);
+}
+
+.hand-status {
+  min-height: 1.25rem;
+  margin: 0 0 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.hand-result {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hand-note-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hand-confirm-text {
+  margin: 0;
+}
+
+/* ---- Layout: the table on the left, everything else on the right from desktop width ---- */
+.hand-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.hand-stage-table,
+.hand-stage-panel {
+  min-width: 0;
+}
+
+.hand-stage-panel {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  .hand-stage {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .hand-stage-panel {
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background: var(--bg-surface);
+    box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline), var(--shadow-2);
+  }
+}
+
+.hand-section {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hand-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.hand-strip-text {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* ---- The table ---- */
+.hand-table {
+  --seat-table-max: 46rem;
+  margin-bottom: 1.25rem;
+}
+
+.table-scene.hand-table .seat-table {
+  aspect-ratio: 1.3 / 1;
+}
+
+@media (min-width: 640px) {
+  .table-scene.hand-table .seat-table {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.hand-setup-table .seat-table {
+  aspect-ratio: 1.45 / 1;
+}
+
+@media (min-width: 640px) {
+  .hand-setup-table .seat-table {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.hand-pot {
+  padding: 0.125rem 0.75rem;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.38);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.hand-board {
+  --card-w: clamp(1.75rem, 8cqw, 2.9rem);
+  display: flex;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 1px;
+  margin-top: 0.375rem;
+}
+
+.hand-table .table-scene-hand {
+  --card-w: clamp(2.75rem, 11cqw, 4.5rem);
+  bottom: 17%;
+}
+
+.hand-seat {
+  cursor: default;
+}
+
+button.hand-seat {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.hand-seat::after {
+  /* A 44 px touch target even on the small nine-seat pods. */
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+}
+
+.hand-seat:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.hand-seat[data-acting] {
+  box-shadow: 0 0 0 3px var(--brand-primary), 0 6px 16px -4px rgb(0 0 0 / 0.7);
+  border-color: var(--brand-primary);
+}
+
+.hand-seat[data-winner] {
+  box-shadow: 0 0 0 3px var(--action-call), 0 6px 16px -4px rgb(0 0 0 / 0.7);
+}
+
+.hand-seat-stack {
+  position: absolute;
+  top: calc(100% + 0.125rem);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}
+
+.hand-seat[data-all-in] .hand-seat-stack {
+  font-weight: 700;
+}
+
+.hand-bet {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid rgb(214 188 139 / 0.55);
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.55);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ---- Buttons and fields ---- */
+.hand-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.75rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hand-chip:not(.btn-metal) {
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong);
+}
+
+.hand-chip:not(.btn-metal):hover {
+  background: var(--bg-overlay);
+}
+
+.hand-chip[aria-pressed='true'] {
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+
+.hand-chip-main {
+  font-weight: 600;
+}
+
+.hand-chip-danger:not(.btn-metal) {
+  box-shadow: 0 0 0 1px var(--warn-ink);
+  color: var(--warn-ink);
+}
+
+.hand-chip-wide {
+  min-width: 5rem;
+}
+
+.hand-link {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--brand-primary);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hand-confirm {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.875rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hand-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: saturate(0.5);
+}
+
+.hand-start .hand-confirm,
+.hand-size-field .hand-confirm,
+.hand-save .hand-confirm {
+  width: 100%;
+}
+
+.hand-new {
+  min-height: 2.75rem;
+}
+
+.hand-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.hand-field-label {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.hand-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.625rem;
+  background: #0b0b0a;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+textarea.hand-input {
+  min-height: 5rem;
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
+}
+
+.hand-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: 0.5rem;
+}
+
+.hand-action {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0.875rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  .hand-keycap {
+    display: none;
+  }
+}
+
+/* ---- Size control ---- */
+.hand-size {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.hand-size-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hand-size-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hand-size-context {
+  margin: 0;
+  color: var(--ink-muted);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+.hand-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.375rem, 1fr));
+  gap: 0.375rem;
+}
+
+.hand-preset {
+  display: grid;
+  min-height: 3.25rem;
+  place-items: center;
+  align-content: center;
+  gap: 0;
+  padding: 0.125rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--bg-raised);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong);
+  color: var(--ink-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.hand-preset:hover {
+  background: var(--bg-overlay);
+}
+
+.hand-preset[data-last] {
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+
+.hand-preset-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.hand-preset-amount {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.hand-size-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.hand-size-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.375rem;
+}
+
+/* ---- Setup ---- */
+.hand-setup {
+  display: grid;
+  gap: 1rem;
+}
+
+.hand-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hand-slot {
+  --card-w: 3.25rem;
+  display: grid;
+  width: 3.5rem;
+  aspect-ratio: 5 / 7;
+  place-items: center;
+  padding: 0;
+  border: 1px dashed var(--control-edge);
+  border-radius: 0.5rem;
+  background: #0b0b0a;
+  cursor: pointer;
+}
+
+.hand-slot[data-current] {
+  border: 2px solid var(--brand-primary);
+  box-shadow: 0 0 0 3px rgb(214 188 139 / 0.16);
+}
+
+.hand-slot:not([data-empty]) {
+  border-style: solid;
+  background: none;
+}
+
+.hand-slot-text {
+  min-width: 4rem;
+}
+
+.hand-picker {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 1px;
+  padding: 2px;
+  border-radius: 0.75rem;
+  background: #0b0b0a;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.hand-picker-cell {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  align-content: center;
+  gap: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--card-face);
+  color: var(--card-spade);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.05;
+  cursor: pointer;
+}
+
+.hand-picker-cell:focus-visible {
+  outline-offset: -3px;
+}
+
+.hand-picker-cell[data-suit='h'] {
+  color: var(--card-heart);
+}
+
+.hand-picker-cell[data-suit='d'] {
+  color: var(--card-diamond);
+}
+
+.hand-picker-cell[data-suit='c'] {
+  color: var(--card-club);
+}
+
+.hand-picker-cell[aria-disabled='true'] {
+  background: #2a2824;
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.hand-lines {
+  gap: 0.5rem;
+}
+
+.hand-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--border-hairline);
+  font-size: 0.9375rem;
+}
+
+.hand-editor {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.hand-kind {
+  min-width: 0;
+}
+
+.hand-kind legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.hand-start {
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .hand-start {
+    position: sticky;
+    z-index: 5;
+    bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px));
+    padding-block: 0.5rem;
+    background: var(--bg-canvas);
+  }
+}
+
+/* ---- Log, tags, showdown ---- */
+.hand-log {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hand-log-title {
+  margin: 0 0 0.25rem;
+  color: var(--ink-faint);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hand-log-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hand-log-chip {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+
+button.hand-log-chip {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.hand-log-chip[aria-current='step'] {
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+
+.hand-tags {
+  gap: 0.375rem;
+}
+
+.hand-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hand-tag {
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.hand-showdown-rows {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hand-showdown-row {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.hand-winner {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hand-inline {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+/* ---- List ---- */
+.hand-count {
+  margin: 0 0 0.75rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.hand-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .hand-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hand-row-item {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem;
+  border-radius: 1rem;
+  background: var(--bg-surface);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline);
+}
+
+.hand-row-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.hand-row-text {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.hand-row-title {
+  color: var(--ink-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hand-row-result {
+  margin: 0;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hand-row-result[data-result='won'] {
+  color: var(--suit-club);
+}
+
+.hand-row-result[data-result='lost'] {
+  color: var(--suit-heart);
+}
+
+.hand-mini-cards {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.hand-mini {
+  display: inline-grid;
+  min-width: 1.75rem;
+  height: 2.125rem;
+  place-items: center;
+  padding: 0 0.125rem;
+  border-radius: 0.25rem;
+  background: var(--card-face);
+  color: var(--card-spade);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.hand-mini[data-suit='h'] {
+  color: var(--card-heart);
+}
+
+.hand-mini[data-suit='d'] {
+  color: var(--card-diamond);
+}
+
+.hand-mini[data-suit='c'] {
+  color: var(--card-club);
+}
+
+.hand-empty {
+  display: grid;
+  max-width: 35rem;
+  gap: 0.75rem;
+  justify-items: center;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.hand-empty-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* ---- Replay steps ---- */
+.hand-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.hand-steps-slider {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.hand-range {
+  width: 100%;
+  min-height: 2.75rem;
+  accent-color: var(--brand-primary);
+}
+
+.hand-steps-count {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.hand-steps-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.hand-step {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hand-step:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .hand-steps {
+    position: sticky;
+    z-index: 5;
+    bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px));
+    padding-block: 0.5rem;
+    background: var(--bg-canvas);
+  }
+}
+
+.hand-jumps {
+  margin-bottom: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-seat,
+  .hand-preset,
+  .hand-chip {
+    transition: none;
+  }
+}
+
+/* The touch rule in index.css gives every button a 40 px minimum, which also beats the single
+   class rules above. These controls need 44 px (the card cells 26 px wide), so the weight of an
+   id selector that matches nothing lifts them over it. */
+.hand-chip:not(#hand-touch),
+.hand-link:not(#hand-touch),
+.hand-preset:not(#hand-touch),
+.hand-step:not(#hand-touch),
+button.hand-log-chip:not(#hand-touch) {
+  min-height: 2.75rem;
+}
+
+.hand-confirm:not(#hand-touch),
+.hand-action:not(#hand-touch),
+.hand-preset:not(#hand-touch) {
+  min-height: 3.25rem;
+}
+
+.hand-picker-cell:not(#hand-touch) {
+  min-width: 0;
+  min-height: 2.75rem;
+}
+
+.hand-link:not(#hand-touch) {
+  min-width: 2.75rem;
+}
