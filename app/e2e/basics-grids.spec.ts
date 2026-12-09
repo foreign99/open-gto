@@ -37,7 +37,7 @@ async function toStep(page: Page, heading: RegExp): Promise<void> {
     if (await stepHeading(page, /Part red/).isVisible()) {
       await page.locator('.hand-grid .open-cell:not(.open-cell-fold):not(.open-cell-full)').first().click();
     }
-    if (await stepHeading(page, /The white diamond/).isVisible()) {
+    if (await stepHeading(page, /The white dot/).isVisible()) {
       await page.locator('.hand-grid button:has(.hand-grid-close)').first().click();
     }
     await continueButton(page).click();
@@ -81,7 +81,7 @@ test('the arrow keys move around the grid without choosing, and Enter chooses', 
   await expect(feedback(page)).toHaveText('AKs found. Now 77.');
 });
 
-test('a step with a chart draws the two colours and the close diamond, and reads any tapped hand', async ({ page }) => {
+test('a step with a chart draws the two colours and the close dot, and reads any tapped hand', async ({ page }) => {
   await toStep(page, /Red and dark/);
   await expect(page.locator('.hand-grid .open-cell')).toHaveCount(169);
   expect(await page.locator('.hand-grid-close').count()).toBeGreaterThan(0);
@@ -110,8 +110,8 @@ test('the mixed step takes a part red cell, says how often it is raised, and ref
   await expect(continueButton(page)).toBeEnabled();
 });
 
-test('the close step takes a cell with the diamond, and refuses one without', async ({ page }) => {
-  await toStep(page, /The white diamond/);
+test('the close step takes a cell with the dot, and refuses one without', async ({ page }) => {
+  await toStep(page, /The white dot/);
   await cell(page, 'AA').click();
   await expect(feedback(page)).toHaveText('Not that one. Try again.');
   await page.locator('.hand-grid button:has(.hand-grid-close)').first().click();
@@ -131,14 +131,14 @@ test('the seat switch changes the chart', async ({ page }) => {
 });
 
 /** The ringed hand of a raise-or-fold question: its cell's name says what the chart does. */
-async function ringedCell(page: Page): Promise<{ name: string; hasDiamond: boolean }> {
+async function ringedCell(page: Page): Promise<{ name: string; hasDot: boolean }> {
   await expect(page.locator('.hand-grid-ring')).toBeVisible();
   return page.evaluate(() => {
     const ring = document.querySelector<HTMLElement>('.hand-grid-ring')!;
     const row = ring.style.getPropertyValue('--ring-row');
     const col = ring.style.getPropertyValue('--ring-col');
     const target = document.querySelector<HTMLElement>(`.hand-grid [data-row="${row}"][data-col="${col}"]`)!;
-    return { name: target.getAttribute('aria-label') ?? '', hasDiamond: target.querySelector('.hand-grid-close') !== null };
+    return { name: target.getAttribute('aria-label') ?? '', hasDot: target.querySelector('.hand-grid-close') !== null };
   });
 }
 
@@ -164,10 +164,10 @@ test('questions: a find takes one tap, a read deals a clear hand and takes one a
       await expect(page.locator('.hand-grid button[data-hand]')).toHaveCount(0);
     } else if (/raise or fold/.test(ask)) {
       await expect(page.getByRole('group', { name: /^Your hand: / })).toBeVisible();
-      const { name, hasDiamond } = await ringedCell(page);
+      const { name, hasDot } = await ringedCell(page);
       expect(name, 'a clear hand only').toMatch(/always raise|fold/i);
       expect(name).not.toMatch(/sometimes|close/i);
-      expect(hasDiamond).toBe(false);
+      expect(hasDot).toBe(false);
       const right = /always raise/i.test(name) ? 'Raise' : 'Fold';
       const wrong = right === 'Raise' ? 'Fold' : 'Raise';
       await page.getByRole('button', { name: wrong, exact: true }).click();

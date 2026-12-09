@@ -76,7 +76,7 @@ interface GridDrawingProps {
   readOnly?: boolean;
 }
 
-/** The grid: plain with no chart, or the player's two-colour chart with the close diamond. */
+/** The grid: plain with no chart, or the player's two-colour chart with the close dot. */
 function GridDrawing({ view, selectedHand, onSelectHand, readOnly = false }: GridDrawingProps) {
   if (view.status === 'ready') {
     const showClose = hasCloseHands(view.chart.hands);

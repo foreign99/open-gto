@@ -172,14 +172,14 @@
       },
       {
         "kind": "grid-find",
-        "ask": "Find a hand with the white diamond.",
+        "ask": "Find a hand with the white dot.",
         "grid": {
           "seat": "CO"
         },
         "answer": {
           "pick": "close"
         },
-        "why": "The diamond marks a close decision."
+        "why": "The dot marks a close decision."
       },
       {
         "kind": "choice",

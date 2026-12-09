@@ -31,9 +31,9 @@
     },
     {
       "kind": "grid-find",
-      "heading": "The white diamond",
-      "text": "A small white diamond in the corner of a cell marks a close decision: either choice is fine.",
-      "ask": "Tap a cell with the white diamond.",
+      "heading": "The white dot",
+      "text": "A small white dot in the corner of a cell marks a close decision: either choice is fine.",
+      "ask": "Tap a cell with the white dot.",
       "grid": { "seat": "CO" },
       "answer": { "pick": "close" },
       "onRight": "Raising and folding are worth almost the same there."
@@ -67,7 +67,7 @@
       },
       {
         "kind": "choice",
-        "ask": "What does the white diamond mean?",
+        "ask": "What does the white dot mean?",
         "options": ["Either choice is fine", "Always raise", "Never play it"],
         "answer": { "key": 0 },
         "why": "It marks a close decision: raising and folding are worth almost the same."
