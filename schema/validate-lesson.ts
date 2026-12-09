@@ -7,8 +7,10 @@ import {
 } from './preflop.types.ts';
 import {
   HAND_KINDS,
+  isLessonIdSyntax,
   KNOWN_FORMULAS,
   LESSON_FORMATS,
+  MAX_LESSON_ID_LENGTH,
   MAX_STEPS,
   MIN_STEPS,
   QUESTION_KINDS,
@@ -41,8 +43,6 @@ export interface ContentIssue extends ValidationIssue {
   file: string;
 }
 
-const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const MAX_ID = 40;
 const MAX_TITLE = 80;
 const MAX_LINE = 200;
 const MAX_TEXT = 700;
@@ -140,8 +140,8 @@ function readText(ctx: Ctx, parent: Obj, field: string, max: number): string | u
 }
 
 function readId(ctx: Ctx, value: unknown, field: string): string | undefined {
-  if (typeof value === 'string' && value.length <= MAX_ID && ID_PATTERN.test(value)) return value;
-  fail(ctx, field, `must be lower case words joined by hyphens, up to ${MAX_ID} characters (got ${quote(value)})`);
+  if (isLessonIdSyntax(value)) return value;
+  fail(ctx, field, `must be lower case words joined by hyphens, up to ${MAX_LESSON_ID_LENGTH} characters (got ${quote(value)})`);
   return undefined;
 }
 
