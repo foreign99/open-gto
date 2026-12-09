@@ -38,7 +38,7 @@ function Figure({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
       <dt className="text-xs text-[var(--ink-muted)]">{label}</dt>
-      <dd className="font-mono-num mt-1 text-lg font-bold">{value}</dd>
+      <dd className="font-num mt-1 text-lg font-bold">{value}</dd>
     </div>
   );
 }
@@ -69,7 +69,7 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
               {handName(hand)}
             </h2>
             <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
-              <span className="font-mono-num font-semibold text-[var(--ink-primary)]">{hand}</span>
+              <span className="font-num font-semibold text-[var(--ink-primary)]">{hand}</span>
               {' from '}
               {seatPhrase(seat)}
               {'. '}

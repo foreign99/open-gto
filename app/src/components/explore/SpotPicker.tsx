@@ -55,7 +55,7 @@ export function SpotPicker({ spots, formations, selectedKey, onSelect }: SpotPic
 
       {!isWide && selected && (
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="font-mono-num min-w-0 text-sm text-[var(--ink-primary)]">
+          <p className="font-num min-w-0 text-sm text-[var(--ink-primary)]">
             {selectedFormation ? describePreflopLine(selectedFormation) : selected.formationId},{' '}
             {formatFlopString(selected.flop)}
           </p>
@@ -92,7 +92,7 @@ export function SpotPicker({ spots, formations, selectedKey, onSelect }: SpotPic
                   <span className="text-sm font-semibold text-[var(--ink-primary)]">
                     {formation ? describePreflopLine(formation) : spot.formationId}
                   </span>
-                  <span className="font-mono-num mt-0.5 text-sm text-[var(--ink-primary)]">
+                  <span className="font-num mt-0.5 text-sm text-[var(--ink-primary)]">
                     Flop: {formatFlopString(spot.flop)}
                   </span>
                   <span className="mt-0.5 text-xs text-[var(--ink-muted)]">

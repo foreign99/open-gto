@@ -14,7 +14,7 @@ const REASSURANCES = ['No daily limit', 'No account', 'Runs in your browser'];
 function HeroCopy({ onOpenGuide }: LandingScreenProps) {
   return (
     <div className="landing-hero-copy">
-      <p className="font-mono-num text-base font-medium text-[var(--brand-primary)]">{TAGLINE}</p>
+      <p className="font-num text-base font-medium text-[var(--brand-primary)]">{TAGLINE}</p>
       <h1 className="mt-3 text-[2.5rem] font-bold leading-[1.08] tracking-tight sm:text-[3.5rem]">
         <span className="block text-balance">Unlimited GTO practice.</span>{' '}
         <span className="block text-[var(--brand-primary)]">100% free.</span>

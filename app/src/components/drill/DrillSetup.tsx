@@ -128,7 +128,7 @@ function ProgressSummary({ progress, format }: { progress: Progress; format: Tab
           return (
             <li key={seat} className="flex items-center justify-between gap-3 px-4 py-3 text-base">
               <span className="font-semibold">{seat}</span>
-              <span className="font-mono-num text-[var(--ink-muted)]">
+              <span className="font-num text-[var(--ink-muted)]">
                 {result.accuracyPct === null
                   ? 'No answers yet'
                   : `${result.accuracyPct}% (${result.correct} of ${result.answered})`}
@@ -163,7 +163,7 @@ function ReviewList({
             className="flex flex-wrap items-center justify-between gap-x-3 px-4 py-2.5 text-base"
           >
             <span>
-              <span className="font-mono-num font-semibold">{entry.hand}</span> from{' '}
+              <span className="font-num font-semibold">{entry.hand}</span> from{' '}
               {seatName(entry.seat)} (
               {entry.openSizeBb}bb)
             </span>

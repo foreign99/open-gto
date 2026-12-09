@@ -45,7 +45,7 @@ export function ComboInspector({ cell, actions, onClose }: ComboInspectorProps) 
             <div>
               <h2 className="text-base font-bold text-[var(--ink-primary)]">
                 {describeHandKey(cell.hand)}{' '}
-                <span className="font-mono-num text-sm font-medium text-[var(--ink-muted)]">
+                <span className="font-num text-sm font-medium text-[var(--ink-muted)]">
                   {cell.hand}
                 </span>
               </h2>
@@ -81,7 +81,7 @@ export function ComboInspector({ cell, actions, onClose }: ComboInspectorProps) 
                   <span className="font-medium text-[var(--ink-primary)]">
                     {describeActionLabel(act)}
                   </span>
-                  <span className="font-mono-num font-semibold text-[var(--ink-primary)]">
+                  <span className="font-num font-semibold text-[var(--ink-primary)]">
                     {pct}%
                   </span>
                 </li>
@@ -99,7 +99,7 @@ export function ComboInspector({ cell, actions, onClose }: ComboInspectorProps) 
                 className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono-num text-sm font-bold text-[var(--ink-primary)]">
+                  <span className="font-num text-sm font-bold text-[var(--ink-primary)]">
                     {combo.label}
                   </span>
                   <span className="rounded-sm bg-[var(--bg-raised)] px-1.5 py-0.5 text-xs font-medium text-[var(--ink-muted)]">
@@ -130,7 +130,7 @@ export function ComboInspector({ cell, actions, onClose }: ComboInspectorProps) 
                     return (
                       <span key={`${combo.comboIndex}-t-${act.label}-${idx}`}>
                         {describeActionLabel(act)}:{' '}
-                        <strong className="font-mono-num text-[var(--ink-primary)]">{pct}%</strong>
+                        <strong className="font-num text-[var(--ink-primary)]">{pct}%</strong>
                       </span>
                     );
                   })}

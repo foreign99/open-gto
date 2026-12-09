@@ -29,7 +29,7 @@ export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onC
         <h2 ref={headingRef} tabIndex={-1} className="mt-2 text-xl font-bold outline-none">
           Session finished
         </h2>
-        <p className="mt-3 text-3xl font-bold font-mono-num">{accuracyPct === null ? 'No answers' : `${accuracyPct}%`}</p>
+        <p className="mt-3 text-3xl font-bold font-num">{accuracyPct === null ? 'No answers' : `${accuracyPct}%`}</p>
         <p className="mt-1 text-base">
           You got {correct} of {firstAttempts} right the first time. Best and Fine count as right.
         </p>
@@ -41,7 +41,7 @@ export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onC
           {(['best', 'fine', 'rarely', 'mistake'] as const).map((grade) => (
             <li key={grade} className="flex items-center gap-2">
               <GradeBadge grade={grade} />
-              <span className="font-mono-num">{summary.counts[grade]}</span>
+              <span className="font-num">{summary.counts[grade]}</span>
             </li>
           ))}
         </ul>
@@ -63,7 +63,7 @@ export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onC
                     <HandCards faces={card.faces} compact />
                     <div className="min-w-0">
                       <p className="text-base font-semibold">
-                        <span className="font-mono-num">{card.hand}</span> from {seatName(card.seat)}
+                        <span className="font-num">{card.hand}</span> from {seatName(card.seat)}
                       </p>
                       <p className="text-sm text-[var(--ink-muted)]">{card.openSizeBb}bb raise</p>
                     </div>

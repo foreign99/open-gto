@@ -148,7 +148,7 @@ function TableView({ card }: { card: DrillCard }) {
       hero={card.seat}
       label={tableLabel(card, seats)}
       bets={BLINDS}
-      centre={<span className="font-mono-num">{POT_TEXT}</span>}
+      centre={<span className="font-num">{POT_TEXT}</span>}
     >
       {/* Keyed by card, so each new hand is dealt in. */}
       <HandCards key={card.id} faces={card.faces} />
@@ -181,7 +181,7 @@ function ActionStrip({ card }: { card: DrillCard }) {
     <ol aria-label="The hand so far" className="practise-steps">
       {stepsBefore(card).map((step) => (
         <li key={`${step.seat}:${step.what}`} data-kind={step.kind} className="practise-step">
-          <span className="practise-step-seat font-mono-num">{step.seat}</span>
+          <span className="practise-step-seat font-num">{step.seat}</span>
           <span>{step.what}</span>
         </li>
       ))}
@@ -207,7 +207,7 @@ function FrequencyBadge({ card, action, reveal }: { card: DrillCard; action: Ope
   const isWrongPick = reveal.answer === action && !isCorrect(reveal.grade);
   const Icon = isBest ? Check : isWrongPick ? X : null;
   return (
-    <span className="practise-answer-share font-mono-num" data-best={isBest} aria-hidden="true">
+    <span className="practise-answer-share font-num" data-best={isBest} aria-hidden="true">
       {Icon && <Icon className="h-3.5 w-3.5" />}
       {formatPercent(share)}
     </span>
@@ -246,7 +246,7 @@ function AnswerButton({ action, card, reveal, onAnswer, buttonRef }: AnswerButto
         {action === 'raise' && <span className="practise-answer-size"> {raiseSizeText(card.raiseLabel)}</span>}
       </span>
       {!reveal && (
-        <span className="practise-key font-mono-num" aria-hidden="true">
+        <span className="practise-key font-num" aria-hidden="true">
           {key}
         </span>
       )}
@@ -274,7 +274,7 @@ function RevealDetail({ reveal }: { reveal: Reveal }) {
       <div className="flex items-center gap-3">
         <span
           style={chip.style}
-          className={`font-mono-num inline-flex min-h-10 min-w-14 items-center justify-center rounded-[4px] px-2 text-base font-bold ${chip.className}`}
+          className={`font-num inline-flex min-h-10 min-w-14 items-center justify-center rounded-[4px] px-2 text-base font-bold ${chip.className}`}
         >
           {card.hand}
         </span>
@@ -319,7 +319,7 @@ function AfterAnswer({
       )}
       <button ref={nextRef} type="button" onClick={onNext} className={PRIMARY_BUTTON}>
         Next
-        <span className="practise-key font-mono-num ml-3" aria-hidden="true">
+        <span className="practise-key font-num ml-3" aria-hidden="true">
           Space
         </span>
       </button>

@@ -92,7 +92,7 @@ export function SeatBoard() {
           detail={(option) => (option === 'BB' ? 'no chart' : shares.get(option))}
           centre={
             <>
-              <span className="seat-table-figure font-mono-num">{shares.get(seat) ?? ''}</span>
+              <span className="seat-table-figure font-num">{shares.get(seat) ?? ''}</span>
               <span>of hands raised from {seatPhrase(seat)}</span>
             </>
           }
@@ -118,7 +118,7 @@ export function SeatBoard() {
           </div>
           <p
             aria-live={tour.isOn ? 'off' : 'polite'}
-            className="font-mono-num mt-3 min-h-6 text-base font-semibold text-[var(--ink-primary)]"
+            className="font-num mt-3 min-h-6 text-base font-semibold text-[var(--ink-primary)]"
           >
             {chart ? (
               <SuitText text={describeHandReadout(selected, pct, classifyOpen(pct))} />

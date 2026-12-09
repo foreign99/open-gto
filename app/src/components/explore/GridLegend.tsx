@@ -82,7 +82,7 @@ export function GridLegend({ actions, isSimplified, showGuides }: GridLegendProp
         <li className="flex items-start gap-2.5">
           <span
             aria-hidden="true"
-            className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] text-xs font-bold"
+            className="font-num flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] text-xs font-bold"
             style={{ backgroundColor: first }}
           />
           <span>
@@ -93,7 +93,7 @@ export function GridLegend({ actions, isSimplified, showGuides }: GridLegendProp
         <li className="flex items-start gap-2.5">
           <span
             aria-hidden="true"
-            className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-[var(--matrix-oor-bg)] text-xs text-[var(--matrix-oor-ink)]"
+            className="font-num flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] bg-[var(--matrix-oor-bg)] text-xs text-[var(--matrix-oor-ink)]"
           />
           <span>
             <strong>Dimmed cell:</strong> the player would not be holding this hand in this

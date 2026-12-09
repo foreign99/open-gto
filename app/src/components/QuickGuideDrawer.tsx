@@ -183,7 +183,7 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
                       style={style}
                       className={`relative rounded-[4px] py-2 ${cell.kind === 'Pair' ? 'diag-mark' : ''} ${className}`}
                     >
-                      <div className="font-mono-num text-sm font-bold leading-none">{cell.hand}</div>
+                      <div className="font-num text-sm font-bold leading-none">{cell.hand}</div>
                       <div className="mt-1 text-xs font-medium">{cell.kind}</div>
                     </div>
                   );

@@ -55,13 +55,13 @@ export function PostflopFigures() {
             <tr key={spot.spotId}>
               <th scope="row" className="px-3 py-2 font-medium text-[var(--ink-primary)]">
                 {spot.label}
-                <span className="font-mono-num ml-2 text-[var(--ink-muted)]">{spot.board}</span>
+                <span className="font-num ml-2 text-[var(--ink-muted)]">{spot.board}</span>
               </th>
-              <td className="font-mono-num px-3 py-2">{formatOptionalPct(spot.exploitabilityPctPot)}</td>
-              <td className="font-mono-num px-3 py-2">{formatOptionalPct(spot.maxRoundingDriftPct)}</td>
+              <td className="font-num px-3 py-2">{formatOptionalPct(spot.exploitabilityPctPot)}</td>
+              <td className="font-num px-3 py-2">{formatOptionalPct(spot.maxRoundingDriftPct)}</td>
               <td className="px-3 py-2">{spot.rakeLabel ?? 'Not recorded'}</td>
-              <td className="font-mono-num px-3 py-2">{formatBytes(spot.flopChunkBytes)}</td>
-              <td className="font-mono-num px-3 py-2">{turnDataText(spot)}</td>
+              <td className="font-num px-3 py-2">{formatBytes(spot.flopChunkBytes)}</td>
+              <td className="font-num px-3 py-2">{turnDataText(spot)}</td>
             </tr>
           ))}
         </tbody>
