@@ -1,9 +1,11 @@
 import type { DecodedNodeAction } from '@schema/postflop.types';
+import type { HandGroupSummary } from '../lib/postflop';
 import {
-  describeActionLabel,
-  getPostflopActionToken,
-  type HandGroupSummary,
-} from '../lib/postflop';
+  ActionKey,
+  actionSwatches,
+  StrategyBar,
+  StrategyFigures,
+} from './explore/StrategyBar';
 
 interface HandGroupsPanelProps {
   groups: HandGroupSummary[];
@@ -12,74 +14,53 @@ interface HandGroupsPanelProps {
   player?: string;
 }
 
-const PANEL_CLASS =
-  'rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 sm:p-4';
-
 export function HandGroupsPanel({ groups, actions, player = 'the player' }: HandGroupsPanelProps) {
-  const tokens = actions.map((a) => getPostflopActionToken(a.kind, a.potPct));
+  const swatches = actionSwatches(actions);
 
   if (groups.length === 0) {
-    return (
-      <div className={`${PANEL_CLASS} text-sm text-[var(--ink-muted)]`}>
-        No hands reach this point.
-      </div>
-    );
+    return <div className="panel p-5 text-sm text-[var(--ink-muted)]">No hands reach this point.</div>;
   }
 
   return (
-    <section aria-label="Strategy by hand strength" className={PANEL_CLASS}>
-      <h2 className="text-base font-bold text-[var(--ink-primary)]">Strategy by hand strength</h2>
-      <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-        What {player} does with each kind of hand, and how many of their hands fall in each kind.
-      </p>
+    <section aria-label="Strategy by hand strength" className="panel">
+      <header className="flex flex-col gap-4 px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+        <div>
+          <h2 className="display text-[1.375rem] text-[var(--ink-primary)]">
+            Strategy by hand strength
+          </h2>
+          <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
+            What {player} does with each kind of hand, and how many of their hands fall in each
+            kind.
+          </p>
+        </div>
+        <ActionKey swatches={swatches} label="Colour key" />
+      </header>
 
-      <ul className="mt-3 divide-y divide-[var(--border-hairline)]">
+      <ul className="border-t border-[var(--border-hairline)] px-5 sm:px-6">
         {groups.map((group) => (
-          <li key={group.id} className="py-3 first:pt-1 last:pb-1">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">{group.label}</h3>
-              <span className="font-num text-xs text-[var(--ink-muted)]">
-                {group.rangeSharePct.toFixed(0)}% of their hands
-              </span>
-            </div>
-            <p className="text-xs text-[var(--ink-muted)]">{group.hint}</p>
-
-            <div
-              aria-hidden="true"
-              className="mt-2 flex h-3.5 w-full overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-raised)]"
-            >
-              {actions.map((act, idx) => {
-                const pct = group.freqs[idx] ?? 0;
-                if (pct < 0.5) return null;
-                return (
-                  <div
-                    key={`${group.id}-${act.label}-${idx}`}
-                    style={{ width: `${pct}%`, backgroundColor: tokens[idx].bg }}
-                  />
-                );
-              })}
+          <li
+            key={group.id}
+            className="grid gap-x-6 gap-y-2.5 border-b border-[var(--border-hairline)] py-4 last:border-b-0 md:grid-cols-[minmax(9rem,13rem)_minmax(0,1fr)]"
+          >
+            <div className="flex items-baseline justify-between gap-3 md:block">
+              <div>
+                <h3 className="text-sm font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
+                  {group.label}
+                </h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-muted)]">{group.hint}</p>
+              </div>
+              <p className="shrink-0 text-xs text-[var(--ink-muted)] md:mt-1.5">
+                <span className="font-num text-[0.8125rem] font-semibold text-[var(--ink-primary)]">
+                  {group.rangeSharePct.toFixed(0)}%
+                </span>{' '}
+                of their hands
+              </p>
             </div>
 
-            <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-              {actions.map((act, idx) => {
-                const pct = group.freqs[idx] ?? 0;
-                if (pct < 2) return null;
-                return (
-                  <li
-                    key={`${group.id}-lbl-${act.label}-${idx}`}
-                    className="inline-flex items-center gap-1.5 text-[var(--ink-primary)]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-3 w-3 rounded-xs border border-[var(--border-strong)]"
-                      style={{ backgroundColor: tokens[idx].bg }}
-                    />
-                    <span>{describeActionLabel(act)}</span>
-                    <span className="font-num font-semibold">{Math.round(pct)}%</span>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="flex min-w-0 flex-col justify-center gap-2.5">
+              <StrategyBar swatches={swatches} freqs={group.freqs} />
+              <StrategyFigures swatches={swatches} freqs={group.freqs} />
+            </div>
           </li>
         ))}
       </ul>

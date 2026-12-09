@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/AboutSection';
 import { ChartsSection } from '../components/about/ChartsSection';
 import { PostflopFigures } from '../components/about/PostflopFigures';
@@ -16,15 +17,113 @@ const TRUST_CHECKS = [
   'Each seat’s opening percentage is compared with commonly published ballpark figures. This is a warning light only: if a number looks far off, we investigate. We never adjust charts to hit a target.',
 ] as const;
 
+const SECTIONS = [
+  { id: 'about-what', title: 'What this is' },
+  { id: 'about-charts', title: 'How the opening charts were computed' },
+  { id: 'about-weak', title: 'What the model assumes, and where it is weak' },
+  { id: 'about-trust', title: 'How to trust it' },
+  { id: 'about-explore', title: 'The postflop explorer' },
+  { id: 'about-curious', title: 'For the curious' },
+  { id: 'about-licence', title: 'Licence and credits' },
+  { id: 'about-study', title: 'Study tool only' },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]['id'];
+
+const SECTION_NUMBER = Object.fromEntries(SECTIONS.map((s, idx) => [s.id, idx + 1])) as Record<SectionId, number>;
+const SECTION_TITLE = Object.fromEntries(SECTIONS.map((s) => [s.id, s.title])) as Record<SectionId, string>;
+
+const WEAK_POINTS = [
+  {
+    title: 'Play after the flop is estimated.',
+    text: 'For most pots the solver does not play out the flop, turn and river. It uses an estimate of what each hand is worth once the flop comes.',
+  },
+  {
+    title: 'Pots that see a flop count as two players.',
+    text: 'In some single-raised pots the model allows three, approximately.',
+  },
+  {
+    title: 'There is no single correct answer.',
+    text: 'Poker with more than two players has no guaranteed “right” strategy, so the results are a careful approximation.',
+  },
+  {
+    title: 'Marginal hands can differ from other tools.',
+    text: 'Hands near the edge of what a chart raises are where solvers disagree most. Treat them as close calls.',
+  },
+] as const;
+
+/** The section nearest the top of the window, for the contents rail. */
+function useSectionInView(): SectionId {
+  const [current, setCurrent] = useState<SectionId>(SECTIONS[0].id);
+  useEffect(() => {
+    const headings = SECTIONS.map((s) => document.getElementById(s.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length === 0) return;
+        const top = visible.reduce((a, b) => (a.boundingClientRect.top < b.boundingClientRect.top ? a : b));
+        setCurrent(top.target.id as SectionId);
+      },
+      { rootMargin: '-80px 0px -60% 0px' },
+    );
+    headings.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  return current;
+}
+
+function goToSection(id: SectionId) {
+  const heading = document.getElementById(id);
+  if (!heading) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  heading.focus({ preventScroll: true });
+}
+
+function ContentsRail() {
+  const current = useSectionInView();
+  return (
+    <nav aria-label="On this page">
+      <p className="eyebrow">On this page</p>
+      <ul className="mt-3">
+        {SECTIONS.map((section) => (
+          <li key={section.id}>
+            <button
+              type="button"
+              onClick={() => goToSection(section.id)}
+              aria-current={current === section.id ? 'location' : undefined}
+              className="about-toc-link focus-ring"
+            >
+              {section.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Section({ id, children }: { id: SectionId; children: ReactNode }) {
+  return (
+    <AboutSection id={id} title={SECTION_TITLE[id]} number={SECTION_NUMBER[id]}>
+      {children}
+    </AboutSection>
+  );
+}
+
 function EngineBenchmark() {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <details
-      onToggle={(event) => setIsOpen(event.currentTarget.open)}
-      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
-    >
-      <summary className="focus-ring cursor-pointer rounded-xl px-4 py-3 text-base font-semibold text-[var(--ink-primary)]">
-        Engine benchmark
+    <details onToggle={(event) => setIsOpen(event.currentTarget.open)} className="panel group">
+      <summary className="focus-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[1.25rem] px-5 py-3 text-base font-semibold text-[var(--ink-primary)] [&::-webkit-details-marker]:hidden">
+        <span>Engine benchmark</span>
+        <ChevronDown
+          className="h-5 w-5 shrink-0 text-[var(--ink-muted)] transition-transform duration-200 group-open:rotate-180"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
       </summary>
       <div className="border-t border-[var(--border-hairline)]">
         {isOpen && <SolverSpikeScreen />}
@@ -39,116 +138,124 @@ export function AboutScreen() {
   const chartsAreSolved = datasets.every((dataset) => dataset !== null && solvedProvenance(dataset) !== null);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-6 pt-6 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">About the solver</h1>
-      <p className="mt-2 text-base text-[var(--ink-muted)]">
-        How the answers in {PRODUCT_NAME} are computed, and where they are weak.
-      </p>
+    <main className="page pb-12 pt-8 sm:pt-14">
+      <div className="about-layout">
+        <aside className="about-rail">
+          <ContentsRail />
+        </aside>
 
-      <div className="mt-6">
-        <AboutSection id="about-what" title="What this is">
-          <p>
-            A solver is a program that plays a poker situation against itself, over and over, until
-            neither side can improve by changing its play. The strategy that comes out is what the
-            charts show.
-          </p>
-          <p>
-            {PRODUCT_NAME} runs a solver for you ahead of time and shows the result. Learn lets you
-            read the opening charts, Practise quizzes you on them, and Explore lets you look at a
-            few postflop spots.
-          </p>
-        </AboutSection>
+        <article className="about-article">
+          <header className="pb-12">
+            <p className="eyebrow">About</p>
+            <h1 className="display mt-4 text-[2.75rem] text-[var(--ink-primary)] sm:text-[3.75rem]">
+              About the solver
+            </h1>
+            <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-[var(--ink-muted)] sm:text-xl">
+              How the answers in {PRODUCT_NAME} are computed, and where they are weak.
+            </p>
+          </header>
 
-        <AboutSection id="about-charts" title="How the opening charts were computed">
-          <ChartsSection datasets={datasets} />
-        </AboutSection>
+          <Section id="about-what">
+            <p>
+              A solver is a program that plays a poker situation against itself, over and over, until
+              neither side can improve by changing its play. The strategy that comes out is what the
+              charts show.
+            </p>
+            <p>
+              {PRODUCT_NAME} runs a solver for you ahead of time and shows the result. Learn lets you
+              read the opening charts, Practise quizzes you on them, and Explore lets you look at a
+              few postflop spots.
+            </p>
+          </Section>
 
-        <AboutSection id="about-weak" title="What the model assumes, and where it is weak">
-          <ul className="list-disc space-y-2 pl-5">
-            <li>
-              <strong className="text-[var(--ink-primary)]">Play after the flop is estimated.</strong>{' '}
-              For most pots the solver does not play out the flop, turn and river. It uses an
-              estimate of what each hand is worth once the flop comes.
-            </li>
-            <li>
-              <strong className="text-[var(--ink-primary)]">Pots that see a flop count as two players.</strong>{' '}
-              In some single-raised pots the model allows three, approximately.
-            </li>
-            <li>
-              <strong className="text-[var(--ink-primary)]">There is no single correct answer.</strong>{' '}
-              Poker with more than two players has no guaranteed &ldquo;right&rdquo; strategy, so the
-              results are a careful approximation.
-            </li>
-            <li>
-              <strong className="text-[var(--ink-primary)]">Marginal hands can differ from other tools.</strong>{' '}
-              Hands near the edge of what a chart raises are where solvers disagree most. Treat them as close
-              calls.
-            </li>
-          </ul>
-        </AboutSection>
+          <Section id="about-charts">
+            <ChartsSection datasets={datasets} />
+          </Section>
 
-        <AboutSection id="about-trust" title="How to trust it">
-          <p>A chart is published only when it passes these checks:</p>
-          <ol className="list-decimal space-y-2 pl-5">
-            {TRUST_CHECKS.map((check) => (
-              <li key={check}>{check}</li>
-            ))}
-          </ol>
-          <p>
-            If some charts fail, the ones that pass are published and the rest are held back. The
-            owner looks at every chart before it is published.
-          </p>
-        </AboutSection>
+          <Section id="about-weak">
+            <ul className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+              {WEAK_POINTS.map((point) => (
+                <li key={point.title} className="py-4">
+                  <strong className="block font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
+                    {point.title}
+                  </strong>{' '}
+                  <span className="mt-1 block">{point.text}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-        <AboutSection id="about-explore" title="The postflop explorer">
-          <p>
-            Explore shows a small set of spots from after the flop (postflop) that were solved ahead
-            of time. You pick a
-            board and see how often each hand bets, checks or folds.
-          </p>
-          <p>
-            It is marked as a preview because the starting hands assumed for each player in those solves
-            were rough estimates, and it covers only a few fixed spots. The solves will be redone from the
-            real opening charts. Use it to get a feel for how a board changes play, not as a
-            finished reference. These are the checking figures for each spot:
-          </p>
-          <PostflopFigures />
-        </AboutSection>
+          <Section id="about-trust">
+            <p>A chart is published only when it passes these checks:</p>
+            <ol className="space-y-3">
+              {TRUST_CHECKS.map((check, idx) => (
+                <li key={check} className="grid grid-cols-[2.25rem_1fr] gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="font-mono pt-[0.3rem] text-xs font-medium tracking-[0.08em] text-[var(--brand-primary)]"
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{check}</span>
+                </li>
+              ))}
+            </ol>
+            <p>
+              If some charts fail, the ones that pass are published and the rest are held back. The
+              owner looks at every chart before it is published.
+            </p>
+          </Section>
 
-        <AboutSection id="about-curious" title="For the curious">
-          <p>
-            This part uses engine terms. It runs the solver engine in your browser and times it on
-            this device.
-          </p>
-          <EngineBenchmark />
-        </AboutSection>
+          <Section id="about-explore">
+            <p>
+              Explore shows a small set of spots from after the flop (postflop) that were solved ahead
+              of time. You pick a board and see how often each hand bets, checks or folds.
+            </p>
+            <p>
+              It is marked as a preview because the starting hands assumed for each player in those
+              solves were rough estimates, and it covers only a few fixed spots. The solves will be
+              redone from the real opening charts. Use it to get a feel for how a board changes play,
+              not as a finished reference. These are the checking figures for each spot:
+            </p>
+            <PostflopFigures />
+          </Section>
 
-        <AboutSection id="about-licence" title="Licence and credits">
-          <p>
-            {PRODUCT_NAME} is free and licensed under AGPL-3.0. Its postflop solving is built on{' '}
-            <strong className="text-[var(--ink-primary)]">postflop-solver</strong> by Wataru
-            Inariba. The opening charts {chartsAreSolved ? 'were' : 'will be'} computed with{' '}
-            <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
-            Nordbye. Both are also AGPL.
-          </p>
-          <p>
-            The code is on <ExternalLink href={SOURCE_URL}>GitHub</ExternalLink>. To report a
-            mistake or suggest a change, use the{' '}
-            <ExternalLink href={ISSUES_URL}>issues page</ExternalLink>.
-          </p>
-        </AboutSection>
+          <Section id="about-curious">
+            <p>
+              This part uses engine terms. It runs the solver engine in your browser and times it on
+              this device.
+            </p>
+            <EngineBenchmark />
+          </Section>
 
-        <AboutSection id="about-study" title="Study tool only">
-          <p>
-            {PRODUCT_NAME} is for study away from the table. Do not use it during live or online
-            play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
-          </p>
-          <p>
-            <a href={routeHref('/learn')} className={LINK_CLASS}>
-              Back to Learn
-            </a>
-          </p>
-        </AboutSection>
+          <Section id="about-licence">
+            <p>
+              {PRODUCT_NAME} is free and licensed under AGPL-3.0. Its postflop solving is built on{' '}
+              <strong className="font-semibold text-[var(--ink-primary)]">postflop-solver</strong> by
+              Wataru Inariba. The opening charts {chartsAreSolved ? 'were' : 'will be'} computed with{' '}
+              <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
+              Nordbye. Both are also AGPL.
+            </p>
+            <p>
+              The code is on <ExternalLink href={SOURCE_URL}>GitHub</ExternalLink>. To report a
+              mistake or suggest a change, use the{' '}
+              <ExternalLink href={ISSUES_URL}>issues page</ExternalLink>.
+            </p>
+          </Section>
+
+          <Section id="about-study">
+            <p>
+              {PRODUCT_NAME} is for study away from the table. Do not use it during live or online
+              play. It has no hand importers, no tools that read your screen and no overlays, and none
+              will be added.
+            </p>
+            <p>
+              <a href={routeHref('/learn')} className={LINK_CLASS}>
+                Back to Learn
+              </a>
+            </p>
+          </Section>
+        </article>
       </div>
     </main>
   );

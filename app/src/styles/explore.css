@@ -1,12 +1,12 @@
-/* Explore screen. Laid out like Learn: from 1024px the notice, the spot and the decision sit
-   in a narrow rail and the strategy takes the rest of the page from the top, so the grid can
-   grow to the shared --hand-grid-size. From 1536px the chosen hand gets its own column. */
+/* Explore screen. One inspector panel on the left (the spot, the line and the decision) and the
+   strategy canvas on the right. From 1280px the grid view gives the chosen hand its own
+   column. Colours come from the theme tokens. */
 .explore-layout {
-  /* The line and view controls sit above the grid here, so it leaves them 3.5rem more than
-     the shared size does and the whole grid still fits on the screen. */
-  --hand-grid-size: clamp(30rem, calc(100dvh - 14rem), 64rem);
+  /* The view controls sit above the grid here, so it leaves them room and the whole grid still
+     fits on the screen. */
+  --hand-grid-size: clamp(30rem, calc(100dvh - 13rem), 64rem);
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   grid-template-areas:
     'rail'
     'main'
@@ -18,7 +18,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .explore-rail {
@@ -34,6 +34,11 @@
   min-width: 0;
 }
 
+/* The chosen hand's panel waits for a hand, except where it has a column of its own. */
+.explore-detail[data-empty='true'] {
+  display: none;
+}
+
 @media (min-width: 1024px) {
   .explore-layout {
     grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr);
@@ -41,31 +46,368 @@
     grid-template-areas:
       'rail main'
       'detail main';
-    column-gap: clamp(1.25rem, 2vw, 2rem);
+    column-gap: clamp(1.5rem, 2.5vw, 2.5rem);
     align-items: start;
   }
 
-  /* As wide as the grid, so the controls above it and the legend below line up with it. */
+  /* The canvas is centred in its column: as wide as the grid in the grid view, so the controls
+     above it and the legend below line up with it, and a comfortable reading width for the
+     hand groups. */
   .explore-main {
+    width: 100%;
+    justify-self: center;
+    max-width: 60rem;
+  }
+
+  .explore-layout[data-view='grid'] .explore-main {
     max-width: var(--hand-grid-size);
   }
 }
 
-@media (min-width: 1536px) {
-  .explore-layout {
-    grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr) minmax(18rem, 22rem);
+@media (min-width: 1280px) {
+  .explore-layout[data-view='grid'] {
+    grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr) minmax(17rem, 21rem);
     grid-template-rows: auto;
     grid-template-areas: 'rail main detail';
   }
+
+  .explore-detail[data-empty='true'] {
+    display: block;
+  }
 }
 
-/* Phones: the grid runs to the edges of the screen (the page gutter is 0.75rem here). */
+/* Phones: the grid runs to the edges of the screen (the page gutter is 1rem here). */
 @media (max-width: 639px) {
   .explore-grid .hand-grid {
-    width: calc(100% + 1.5rem);
+    width: calc(100% + 2rem);
     max-width: none;
-    margin-inline: -0.75rem;
-    border-inline: 0;
+    margin-inline: -1rem;
     border-radius: 0;
   }
+}
+
+/* ---- Inspector: one panel, its groups split by hairlines ---- */
+.explore-group {
+  padding: 1.125rem 1.25rem;
+}
+
+.explore-group + .explore-group {
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (min-width: 640px) {
+  .explore-group {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+/* The PREVIEW chip: amber text on a faint amber wash, the same pattern as the placeholder
+   notice in the top bar. */
+.explore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--warn-ink);
+  background: rgb(242 198 109 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(242 198 109 / 0.24);
+}
+
+/* ---- Segmented track (view toggle), the look of .segments in table.css ---- */
+.explore-segments {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 0.1875rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.75rem;
+  background: #0B0B0A;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.explore-segment {
+  display: inline-flex;
+  flex: 1 0 auto;
+  min-height: 2.375rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  padding: 0 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 0.5625rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.explore-segment:hover {
+  color: var(--ink-primary);
+}
+
+.explore-segment[aria-pressed='true'] {
+  border-color: var(--brand-lo);
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  font-weight: 600;
+  box-shadow: var(--brand-metal-shadow);
+}
+
+/* A quiet toggle beside the track: a raised graphite face, no outline. */
+.explore-toggle {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.explore-toggle:hover {
+  background: var(--bg-subtle);
+}
+
+.explore-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The switch track: its off state keeps a 3:1 outline on the page. */
+.explore-switch {
+  display: inline-flex;
+  width: 2rem;
+  height: 1.125rem;
+  flex: none;
+  align-items: center;
+  padding: 0.125rem;
+  border-radius: 9999px;
+  background: #0B0B0A;
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+  transition: background 200ms ease;
+}
+
+.explore-switch > span {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background: var(--ink-muted);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  transition: transform 200ms var(--ease-move), background 200ms ease;
+}
+
+[aria-checked='true'] > .explore-switch {
+  background: var(--brand-metal);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+[aria-checked='true'] > .explore-switch > span {
+  transform: translateX(0.875rem);
+  background: var(--brand-ink);
+}
+
+/* ---- Strategy bars: 12px, fully rounded, a faint top highlight ---- */
+.strat-bar {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #0B0B0A;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.strat-bar[data-size='sm'] {
+  height: 0.5rem;
+}
+
+.strat-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 60%);
+}
+
+.strat-seg {
+  flex: none;
+  height: 100%;
+  transition: width 320ms var(--ease-move);
+}
+
+/* A hairline of shadow between two segments, so neighbours never run together. */
+.strat-seg + .strat-seg {
+  box-shadow: inset 1px 0 0 rgb(0 0 0 / 0.45);
+}
+
+/* Fold is a dark fill: an edge keeps it a segment. */
+.strat-seg[data-fold='true'] {
+  box-shadow: inset 0 0 0 1px var(--cell-edge);
+}
+
+/* A colour key swatch. */
+.strat-swatch {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: none;
+  border-radius: 0.1875rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+.strat-swatch[data-fold='true'] {
+  box-shadow: inset 0 0 0 1px var(--cell-edge);
+}
+
+/* The decision's action rows: a raised graphite face with a thin frequency line along the
+   bottom in the action's colour. */
+.action-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline), var(--shadow-1);
+  transition:
+    background-color 200ms ease,
+    transform 160ms var(--ease-pop);
+}
+
+.action-row:hover {
+  background: var(--bg-overlay);
+}
+
+.action-row:active {
+  transform: scale(0.98);
+}
+
+.action-row-meter {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  opacity: 0.9;
+}
+
+/* ---- Small ivory cards for the board in the line ---- */
+.mini-cards {
+  display: inline-flex;
+  gap: 0.1875rem;
+}
+
+.mini-card {
+  display: inline-grid;
+  width: 1.375rem;
+  height: 1.875rem;
+  place-items: center;
+  align-content: center;
+  border-radius: 0.25rem;
+  background: linear-gradient(180deg, #FCF9F2 0%, var(--card-face) 100%);
+  color: var(--card-spade);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.mini-card > span + span {
+  margin-top: 1px;
+  font-size: 0.6875rem;
+}
+
+.mini-card[data-suit='s'] {
+  color: var(--card-spade);
+}
+.mini-card[data-suit='h'] {
+  color: var(--card-heart);
+}
+.mini-card[data-suit='d'] {
+  color: var(--card-diamond);
+}
+.mini-card[data-suit='c'] {
+  color: var(--card-club);
+}
+
+/* A step in the line: quiet, the current one in champagne. */
+.line-step {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline);
+  transition: background-color 200ms ease;
+}
+
+.line-step:hover {
+  background: var(--bg-overlay);
+}
+
+.line-step[aria-current='step'] {
+  background: var(--brand-soft);
+  color: var(--brand-hi);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--brand-lo);
+}
+
+/* ---- Card picker for the turn and river ---- */
+.runout-cell {
+  background: var(--bg-raised);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline);
+  transition:
+    background-color 200ms ease,
+    transform 160ms var(--ease-pop);
+}
+
+.runout-cell:not(:disabled):hover {
+  background: var(--bg-overlay);
+}
+
+.runout-cell:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.runout-cell[aria-pressed='true'] {
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  box-shadow: var(--brand-metal-shadow);
+}
+
+.runout-cell:disabled:not([aria-pressed='true']) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
 }

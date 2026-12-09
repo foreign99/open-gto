@@ -3,7 +3,11 @@ import {
   loadPostflopVerification,
   type PostflopSpotVerification,
 } from '../../lib/postflop-verification';
+import { SuitText } from '../explore/Cards';
 import { formatBytes, formatOptionalPct } from './format';
+
+const HEAD = 'px-3 py-3 align-bottom font-medium first:pl-5 last:pr-5';
+const CELL = 'px-3 py-3.5 align-top first:pl-5 last:pr-5';
 
 type LoadState = { status: 'loading' } | { status: 'ready'; spots: PostflopSpotVerification[] };
 
@@ -30,38 +34,37 @@ export function PostflopFigures() {
   if (state.status === 'loading') return <p>Loading the figures.</p>;
   if (state.spots.length === 0) {
     return (
-      <p className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
-        No figures available.
-      </p>
+      <p className="panel p-5">No figures available.</p>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+    <div className="panel overflow-x-auto">
       <table className="w-full min-w-[40rem] text-left text-sm">
-        <caption className="sr-only">Checking figures for each postflop spot</caption>
+        <caption className="eyebrow px-5 pt-5 pb-1 text-left">
+          Checking figures for each postflop spot
+        </caption>
         <thead>
-          <tr className="border-b border-[var(--border-hairline)] text-[var(--ink-primary)]">
-            <th scope="col" className="px-3 py-2 font-semibold">Spot</th>
-            <th scope="col" className="px-3 py-2 font-semibold">Distance from perfect (% of pot)</th>
-            <th scope="col" className="px-3 py-2 font-semibold">Largest rounding drift</th>
-            <th scope="col" className="px-3 py-2 font-semibold">Rake</th>
-            <th scope="col" className="px-3 py-2 font-semibold">Flop data</th>
-            <th scope="col" className="px-3 py-2 font-semibold">Turn data</th>
+          <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--ink-faint)]">
+            <th scope="col" className={HEAD}>Spot</th>
+            <th scope="col" className={HEAD}>Distance from perfect (% of pot)</th>
+            <th scope="col" className={HEAD}>Largest rounding drift</th>
+            <th scope="col" className={HEAD}>Rake</th>
+            <th scope="col" className={HEAD}>Flop data</th>
+            <th scope="col" className={HEAD}>Turn data</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--border-hairline)]">
           {state.spots.map((spot) => (
             <tr key={spot.spotId}>
-              <th scope="row" className="px-3 py-2 font-medium text-[var(--ink-primary)]">
-                {spot.label}
-                <span className="font-num ml-2 text-[var(--ink-muted)]">{spot.board}</span>
+              <th scope="row" className={`${CELL} font-medium text-[var(--ink-primary)]`}>
+                <SuitText text={spot.label} />
               </th>
-              <td className="font-num px-3 py-2">{formatOptionalPct(spot.exploitabilityPctPot)}</td>
-              <td className="font-num px-3 py-2">{formatOptionalPct(spot.maxRoundingDriftPct)}</td>
-              <td className="px-3 py-2">{spot.rakeLabel ?? 'Not recorded'}</td>
-              <td className="font-num px-3 py-2">{formatBytes(spot.flopChunkBytes)}</td>
-              <td className="font-num px-3 py-2">{turnDataText(spot)}</td>
+              <td className={`${CELL} font-num`}>{formatOptionalPct(spot.exploitabilityPctPot)}</td>
+              <td className={`${CELL} font-num`}>{formatOptionalPct(spot.maxRoundingDriftPct)}</td>
+              <td className={CELL}>{spot.rakeLabel ?? 'Not recorded'}</td>
+              <td className={`${CELL} font-num`}>{formatBytes(spot.flopChunkBytes)}</td>
+              <td className={`${CELL} font-num`}>{turnDataText(spot)}</td>
             </tr>
           ))}
         </tbody>
