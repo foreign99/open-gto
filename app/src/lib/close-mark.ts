@@ -21,7 +21,7 @@ export function closeThresholdOf(chart: Pick<PreflopChart, 'provenance'> | undef
 
 /** The one sentence that says what the mark means. The legend, the cell and the detail share it. */
 export function closeDecisionText(thresholdBb: number = CLOSE_MARK_THRESHOLD_BB): string {
-  return `Close decision: raising and folding are within ${thresholdBb} big blinds`;
+  return `Close decision: raising and folding are within ${thresholdBb} big blinds of each other`;
 }
 
 /** Big blinds to three places under 1 and two places above, as in "0.047" or "7.72". */

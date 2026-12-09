@@ -130,8 +130,10 @@
 .hand-grid-close {
   --mark-size: clamp(5px, 1.4cqw, 10px);
   position: absolute;
-  top: calc(var(--mark-size) * 0.35 + 1px);
-  right: calc(var(--mark-size) * 0.35 + 1px);
+  /* Turned 45 degrees, the corners reach 0.21 of the size past the box, so this puts the point
+     about half a pixel from the cell edge and keeps the diamond clear of the letters. */
+  top: calc(var(--mark-size) * 0.21 + 0.5px);
+  right: calc(var(--mark-size) * 0.21 + 0.5px);
   width: var(--mark-size);
   aspect-ratio: 1;
   background: var(--close-mark);

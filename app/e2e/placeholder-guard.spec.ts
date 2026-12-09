@@ -38,7 +38,7 @@ test('Learn says the nine-player charts are placeholders and the six-player char
 
   await pickRadio(page, '9 players');
   await expect(page.getByText(NOTICE)).toBeVisible();
-  await expect(page.getByText('The nine-player charts are still being solved')).toBeVisible();
+  await expect(page.getByText('The nine-player charts are not solved yet')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Placeholder charts' })).toBeVisible();
   await expect(grid.getByRole('button')).toHaveCount(169);
 
