@@ -166,6 +166,16 @@ export function TextGridStage({ step, format }: { step: TextStep & { grid: Lesso
   const select = useCallback((next: string) => setHand(next), []);
   const showClose = view.status === 'ready' && hasCloseHands(view.chart.hands);
   const readout = hand ? handReadout(hand, frequenciesOf(view, hand), showClose) : 'Tap a hand to read what the chart does with it.';
+  // With no chart the grid would be plain while the text talks about its colours, so say why.
+  if (view.status === 'unavailable') {
+    return (
+      <StepControls>
+        <div className="lesson-unavailable" role="note">
+          <p className="lesson-unavailable-title">The chart for this table size is not ready yet.</p>
+        </div>
+      </StepControls>
+    );
+  }
   return (
     <>
       {step.grid.seatSwitch && seat !== undefined && (
