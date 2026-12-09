@@ -417,10 +417,10 @@ describe('the question pool', () => {
   it('must hold at least as many questions as it asks', () => {
     const found = (() => {
       const lesson = fixture();
-      lesson.questions.ask = 8;
+      lesson.questions.ask = 10;
       return problems(lesson).map((i) => i.message);
     })();
-    expect(found).toContain('has 7 questions but "ask" is 8; the pool must hold at least as many as are asked');
+    expect(found).toContain('has 9 questions but "ask" is 10; the pool must hold at least as many as are asked');
     expect(only((l) => (l.questions.ask = 0))).toMatch(/questions.ask: must be a whole number from 1 to 10/);
     expect(only((l) => (l.questions.ask = '4'))).toMatch(/questions.ask/);
     expect(only((l) => (l.questions.pool = {}))).toMatch(/questions.pool: must be a list/);
@@ -889,7 +889,7 @@ describe('counting the hands a chart question draws from', () => {
     chartIssues(lesson, lookup).map((i) => `${i.path}: ${i.message}`);
 
   it('needs five clear raises and five clear folds for a raise-or-fold question', () => {
-    expect(messages(fixture(), () => chart(5, 5, 1))).toEqual([]);
+    expect(messages(fixture(), () => chart(5, 5, 1, 1))).toEqual([]);
     const found = messages(fixture(), () => chart(4, 9));
     expect(found.some((m) => m.includes('step 6') && m.includes('only 4 of the clear raises and clear folds'))).toBe(true);
     expect(found.some((m) => m.includes('question') && m.includes('From the cutoff'))).toBe(true);

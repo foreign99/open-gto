@@ -1,7 +1,9 @@
 import type { LessonQuestion, LessonStep, QuestionKind, StepKind } from '@schema/lesson.types';
 import type { ComponentType } from 'react';
 import { ChoiceQuestionWidget, ChoiceStepWidget } from './ChoiceWidgets';
-import { TableOrderStepWidget, TextStepWidget, TableTapQuestionWidget, TableTapStepWidget } from './TableWidgets';
+import { GridFindQuestionWidget, GridFindStepWidget, GridReadQuestionWidget, GridReadStepWidget } from './GridWidgets';
+import { TableOrderStepWidget, TableTapQuestionWidget, TableTapStepWidget } from './TableWidgets';
+import { TextStepWidget } from './TextStepWidget';
 import type { QuestionWidgetProps, StepWidgetProps } from './widget-types';
 
 /**
@@ -26,11 +28,15 @@ export const STEP_WIDGETS: StepWidgets = {
   choice: ChoiceStepWidget,
   'table-tap': TableTapStepWidget,
   'table-order': TableOrderStepWidget,
+  'grid-find': GridFindStepWidget,
+  'grid-read': GridReadStepWidget,
 };
 
 export const QUESTION_WIDGETS: QuestionWidgets = {
   choice: ChoiceQuestionWidget,
   'table-tap': TableTapQuestionWidget,
+  'grid-find': GridFindQuestionWidget,
+  'grid-read': GridReadQuestionWidget,
 };
 
 /** The widget for a step, or undefined when its kind has none yet. */
