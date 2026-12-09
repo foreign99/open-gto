@@ -1,6 +1,6 @@
 import type { HandFrequencies, TableFormat } from '@schema/preflop.types';
-import { X } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { ArrowRight, X } from 'lucide-react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
 import { explainHand } from '../lib/explain';
 import { OPEN_STATE_LABEL } from '../lib/open-state-style';
@@ -13,7 +13,10 @@ import {
   TOTAL_COMBOS,
   type AnyOpeningSeat,
 } from '../lib/preflop';
+import { saveSetup } from '../lib/progress';
+import { routeHref } from '../shell/routes';
 import { exampleFaces, PlayingCard, SUIT_SYMBOL, SuitText } from './drill/PlayingCard';
+import { StateSwatch } from './learn/ChartLegend';
 import '../styles/learn.css';
 
 /** The spot a hand is looked up in. */
@@ -30,81 +33,132 @@ interface HandDetailProps {
   frequencies: HandFrequencies;
   spot: HandSpot;
   titleId: string;
-  /** Rendered at the top right, beside the title: the dialog puts its close button here. */
+  /** Rendered at the top right: the dialog puts its close button here. */
   action?: ReactNode;
 }
 
-function Figure({ label, value }: { label: string; value: string | number }) {
+const RING_RADIUS = 40;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+/** The raise share as a red ring round the number. The number is read out by the text beside it. */
+function RaiseRing({ raisePct }: { raisePct: number }) {
+  const gradientId = useId();
+  const share = Math.min(100, Math.max(0, raisePct));
   return (
-    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2.5">
-      <dt className="text-xs text-[var(--ink-muted)]">{label}</dt>
-      <dd className="font-num mt-1 text-lg font-bold">{value}</dd>
+    <div className="learn-ring" aria-hidden="true">
+      <svg viewBox="0 0 92 92">
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="var(--open-raise-hi)" />
+            <stop offset="1" stopColor="var(--open-raise-lo)" />
+          </linearGradient>
+        </defs>
+        <circle className="learn-ring-track" cx="46" cy="46" r={RING_RADIUS} />
+        {share > 0 && (
+          <circle
+            className="learn-ring-value"
+            cx="46"
+            cy="46"
+            r={RING_RADIUS}
+            stroke={`url(#${gradientId})`}
+            strokeDasharray={RING_LENGTH}
+            strokeDashoffset={RING_LENGTH * (1 - share / 100)}
+            style={{ '--ring-length': RING_LENGTH } as CSSProperties}
+          />
+        )}
+      </svg>
+      <span className="learn-ring-label">
+        <b className="font-num">{formatPercent(raisePct).replace('under 1%', '<1%')}</b>
+        <span>raise</span>
+      </span>
     </div>
   );
 }
 
+/** "7.2": how many of the hand's combinations are raised on average. */
+function raisedCombos(hand: string, raisePct: number): string {
+  return ((comboCount(hand) * raisePct) / 100).toFixed(1).replace(/\.0$/, '');
+}
+
+/** Opens Practise on this seat and raise size, by storing them as the drill setup first. */
+function PractiseLink({ spot }: { spot: HandSpot }) {
+  const { format, seat, openSizeBb } = spot;
+  const keepSetup = () => saveSetup(format === '9max' ? { seat, openSizeBb, format } : { seat, openSizeBb });
+  return (
+    <a href={routeHref('/practise')} onClick={keepSetup} className="btn-metal focus-ring learn-hand-cta">
+      Practise from {seatPhrase(seat)}
+      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    </a>
+  );
+}
+
 /**
- * One hand in one spot: two example cards, its name, its state in words, the exact raise
- * share, the number of combinations and the one-line explanation.
+ * One hand in one spot: two example cards, the raise share as a ring, its name, its state in
+ * words, the one-line explanation, the number of combinations and a way into Practise.
  */
 export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDetailProps) {
   const raisePct = raiseFrequency(frequencies);
   const allinPct = (frequencies.allin ?? 0) >= 0.5 ? (frequencies.allin ?? 0) : 0;
   const { format, seat, openSizeBb, raiseLabel } = spot;
+  const state = classifyOpen(raisePct);
   const faces = exampleFaces(hand);
   // The sentence names the same two cards that are drawn above it.
   const handLabel = faces.map((face) => `${face.rank}${SUIT_SYMBOL[face.suit]}`).join('');
 
   return (
-    <div className="learn-sheet-body">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="drill-hand-compact flex shrink-0 gap-1.5" aria-hidden="true">
-            {faces.map((face) => (
-              <PlayingCard key={`${face.rank}${face.suit}`} face={face} />
-            ))}
-          </div>
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-xl font-bold text-[var(--ink-primary)]">
-              {handName(hand)}
-            </h2>
-            <p className="mt-0.5 text-sm text-[var(--ink-muted)]">
-              <span className="font-num font-semibold text-[var(--ink-primary)]">{hand}</span>
-              {' from '}
-              {seatPhrase(seat)}
-              {'. '}
-              {spellOutBigBlinds(raiseLabel)}.
-            </p>
-          </div>
+    <div className="learn-hand">
+      <div className="learn-hand-top">
+        <div className="learn-hand-cards" aria-hidden="true">
+          {faces.map((face) => (
+            <PlayingCard key={`${face.rank}${face.suit}`} face={face} />
+          ))}
         </div>
+        <RaiseRing raisePct={raisePct} />
         {action}
       </div>
 
-      <p className="mt-4 text-base font-semibold text-[var(--ink-primary)]">
-        {OPEN_STATE_LABEL[classifyOpen(raisePct)]}
-      </p>
-
-      <div
-        aria-hidden="true"
-        className="mt-2 flex h-3 w-full overflow-hidden rounded-full border border-[var(--open-fold-edge)] bg-[var(--open-fold)]"
-      >
-        <div className="h-full bg-[var(--open-raise)]" style={{ width: `${Math.min(100, raisePct)}%` }} />
+      <div>
+        <div className="learn-hand-title">
+          <h2 id={titleId} className="learn-hand-name">
+            {handName(hand)}
+          </h2>
+          <span className="learn-hand-code font-num">{hand}</span>
+        </div>
+        <p className="learn-hand-state">
+          <StateSwatch state={state} />
+          <span>
+            {OPEN_STATE_LABEL[state]} from {seatPhrase(seat)}
+            <span className="sr-only">, raised {formatPercent(raisePct)} of the time</span>
+          </span>
+        </p>
+        {raiseLabel && state !== 'never' && (
+          <p className="learn-hand-size">{spellOutBigBlinds(raiseLabel)}.</p>
+        )}
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-        <Figure label="Raise" value={formatPercent(raisePct)} />
-        <Figure label="Fold" value={formatPercent(Math.max(0, frequencies.fold))} />
-        <Figure label="Combinations" value={comboCount(hand)} />
-      </dl>
-      <p className="mt-2 text-xs text-[var(--ink-muted)]">
-        Combinations are the ways to be dealt this hand, out of {TOTAL_COMBOS.toLocaleString('en-US')}{' '}
-        possible two-card hands.
-        {allinPct > 0 && ` The raise includes going all in ${formatPercent(allinPct)} of the time.`}
-      </p>
-
-      <p className="mt-4 text-sm leading-relaxed text-[var(--ink-primary)]">
+      <p className="learn-hand-why">
         <SuitText text={explainHand({ seat, hand, raisePct, openSizeBb, format, handLabel })} />
       </p>
+
+      <div>
+        <dl className="learn-facts">
+          <div>
+            <dt>Combinations</dt>
+            <dd className="font-num">{comboCount(hand)}</dd>
+          </div>
+          <div>
+            <dt>Of them raised</dt>
+            <dd className="font-num">{raisedCombos(hand, raisePct)}</dd>
+          </div>
+        </dl>
+        <p className="learn-facts-note">
+          Combinations are the ways to be dealt this hand, out of {TOTAL_COMBOS.toLocaleString('en-US')}{' '}
+          possible two-card hands.
+          {allinPct > 0 && ` The raise includes going all in ${formatPercent(allinPct)} of the time.`}
+        </p>
+      </div>
+
+      <PractiseLink spot={spot} />
     </div>
   );
 }
@@ -146,22 +200,24 @@ export function HandDetailSheet({ hand, frequencies, spot, onClose }: HandDetail
   return (
     <dialog ref={dialog} aria-labelledby="learn-sheet-title" className="learn-sheet" onClose={onClose}>
       {hand !== null && frequencies !== null && (
-        <HandDetail
-          hand={hand}
-          frequencies={frequencies}
-          spot={spot}
-          titleId="learn-sheet-title"
-          action={
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] text-[var(--ink-primary)] hover:bg-[var(--bg-raised)]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          }
-        />
+        <div className="learn-sheet-body">
+          <HandDetail
+            hand={hand}
+            frequencies={frequencies}
+            spot={spot}
+            titleId="learn-sheet-title"
+            action={
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="btn-quiet focus-ring learn-sheet-close"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            }
+          />
+        </div>
       )}
     </dialog>
   );
@@ -175,20 +231,25 @@ function panelStatus(hand: string, frequencies: HandFrequencies): string {
 
 /** The hand detail as a panel beside the chart, for screens wide enough to hold both. */
 export function HandDetailPanel({ hand, frequencies, spot }: Omit<HandDetailSheetProps, 'onClose'>) {
+  const isShown = hand !== null && frequencies !== null;
   return (
-    <section aria-label="Selected hand" className="learn-panel">
+    <section aria-label="Selected hand" className={isShown ? 'learn-panel panel' : 'learn-panel-empty'}>
       <p role="status" className="sr-only">
-        {hand !== null && frequencies !== null ? panelStatus(hand, frequencies) : ''}
+        {isShown ? panelStatus(hand, frequencies) : ''}
       </p>
-      {hand !== null && frequencies !== null ? (
+      {isShown ? (
         // Keyed by hand, so each newly chosen hand fades in instead of swapping in place.
         <div key={hand} className="learn-panel-in">
           <HandDetail hand={hand} frequencies={frequencies} spot={spot} titleId="learn-panel-title" />
         </div>
       ) : (
-        <div className="learn-sheet-body">
-          <h2 className="text-base font-semibold">Pick a hand</h2>
-          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+        <div className="learn-empty">
+          <div className="learn-empty-cards" aria-hidden="true">
+            <span />
+            <span />
+          </div>
+          <h2 className="learn-empty-title">Pick a hand</h2>
+          <p className="learn-empty-text">
             Choose any hand in the chart to see how often to raise it from this seat, and why.
           </p>
         </div>

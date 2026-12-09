@@ -1,60 +1,45 @@
 import type { OpenState } from '../../lib/charts';
-import { exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../../lib/open-state-style';
+import { OPEN_STATE_LABEL } from '../../lib/open-state-style';
 import '../../styles/learn.css';
 
-const STATES: readonly { state: OpenState; sample: string; detail?: string }[] = [
-  { state: 'always', sample: 'AA' },
-  { state: 'sometimes', sample: 'K9o', detail: 'the red part is how often' },
-  { state: 'never', sample: '72o' },
+const STATES: readonly { state: OpenState; detail?: string }[] = [
+  { state: 'always' },
+  { state: 'sometimes', detail: 'red shows how often' },
+  { state: 'never' },
 ];
 
-const LIST_CLASS = 'm-0 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0 text-sm';
-
-/** The three cell looks in words, for the line under the chart. */
+/** The three cell looks in words, for the notes under the chart. */
 export const CHART_STATE_HELP =
   'Red cells are raised every time or very nearly and dark cells are folded. A cell that is part red is a mix: the red part shows how often you raise it.';
+
+/** A small square in the look of a chart cell: all red, part red or dark. */
+export function StateSwatch({ state }: { state: OpenState }) {
+  return <i className="learn-swatch" data-state={state} aria-hidden="true" />;
+}
 
 /** What the three cell looks mean, or what the fill and number mean in the exact view. */
 export function ChartLegend({ showExact }: { showExact: boolean }) {
   if (showExact) {
-    const exactFill = exactFillStyle(40);
     return (
-      <ul aria-label="Legend" className={LIST_CLASS}>
-        <li className="flex items-center gap-2.5">
-          <span
-            className={`learn-swatch font-num ${exactFill.className}`}
-            style={exactFill.style}
-            aria-hidden="true"
-          >
-            40
-          </span>
-          <span className="text-[var(--ink-muted)]">
-            The red part of each cell, and its number, show how often you raise that hand.
-          </span>
+      <ul aria-label="Legend" className="learn-legend">
+        <li>
+          <StateSwatch state="sometimes" />
+          The red part of each cell, and its number, show how often you raise that hand.
         </li>
       </ul>
     );
   }
   return (
-    <ul aria-label="Legend" className={LIST_CLASS}>
-      {STATES.map(({ state, sample, detail }) => {
-        const { style, className } = openStateStyle(state);
-        return (
-          <li key={state} className="flex items-center gap-2">
-            <span
-              className={`learn-swatch font-num ${className}`}
-              style={style}
-              aria-hidden="true"
-            >
-              {sample}
-            </span>
-            <span className="font-semibold text-[var(--ink-primary)]">
-              {OPEN_STATE_LABEL[state]}
-              {detail && <span className="font-normal text-[var(--ink-muted)]">, {detail}</span>}
-            </span>
-          </li>
-        );
-      })}
+    <ul aria-label="Legend" className="learn-legend">
+      {STATES.map(({ state, detail }) => (
+        <li key={state}>
+          <StateSwatch state={state} />
+          <span>
+            {OPEN_STATE_LABEL[state]}
+            {detail && `, ${detail}`}
+          </span>
+        </li>
+      ))}
     </ul>
   );
 }

@@ -4,9 +4,10 @@ import {
   type Seat,
   type TableFormat,
 } from '@schema/preflop.types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CHART_STATE_HELP, ChartLegend } from '../components/learn/ChartLegend';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
+import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
 import { PreflopMatrix } from '../components/PreflopMatrix';
 import { SeatSelector } from '../components/SeatSelector';
@@ -42,7 +43,7 @@ interface HandSelection {
 }
 
 /** From this width the hand detail sits beside the chart instead of opening as a dialog. */
-const PANEL_QUERY = '(min-width: 1536px)';
+const PANEL_QUERY = '(min-width: 1281px)';
 
 function sizeSummary(seat: AnyOpeningSeat, openSizeBb: number, raiseLabel: string | undefined): string {
   if (seat === 'SB') return raiseLabel ?? 'Raise to a little more than the other seats';
@@ -94,43 +95,41 @@ export function LearnScreen() {
   const frequencies = selectedHand && chart ? (chart.hands[selectedHand] ?? null) : null;
 
   return (
-    <main className="page py-6 sm:py-8">
+    <main className="page learn-page">
       <div className="learn-layout">
-        <header className="learn-intro">
-          <h1 className="text-2xl font-bold tracking-tight">Opening charts</h1>
-          <p className="mt-2 max-w-2xl text-base text-[var(--ink-muted)]">
+        <section aria-label="Chart settings" className="learn-inspector panel">
+          <h1 className="learn-title">Opening charts</h1>
+          <p className="learn-lede">
             Which hands to raise when everyone before you has folded, in a {tableSizeWord(format)}{' '}
-            cash game with 100 big blind stacks. Pick a seat and a raise size, then tap any hand.
+            cash game with 100 big blinds each.
           </p>
-          <PlaceholderBanner dataset={dataset} className="mt-5 max-w-3xl" />
-        </header>
-
-        <div className="learn-side">
-          <TableSizeSwitch
-            name="learn-table-size"
-            format={format}
-            onChange={(next) => setPrefs(withFormat(prefs, next))}
-          />
-          <SeatSelector
-            format={format}
-            seat={seat}
-            onSelect={(next) => setPrefs({ ...prefs, seat: next })}
-            detail={(option) => shares.get(option)}
-          />
+          <div className="learn-section">
+            <TableSizeSwitch
+              name="learn-table-size"
+              format={format}
+              onChange={(next) => setPrefs(withFormat(prefs, next))}
+            />
+          </div>
+          <div className="learn-section">
+            <SeatSelector
+              format={format}
+              seat={seat}
+              onSelect={(next) => setPrefs({ ...prefs, seat: next })}
+              detail={(option) => shares.get(option)}
+            />
+          </div>
           {sizes.length > 0 && (
-            <div>
+            <div className="learn-section">
               <RaiseSizeControl
                 seat={seat}
                 sizes={sizes}
                 openSizeBb={openSizeBb}
                 onChange={(next) => setPrefs({ ...prefs, openSizeBb: next })}
               />
-              <p className="mt-2 text-sm text-[var(--ink-muted)]">
-                {sizeSummary(seat, openSizeBb, chart?.raiseLabel)}
-              </p>
+              <p className="learn-seat-aside">{sizeSummary(seat, openSizeBb, chart?.raiseLabel)}</p>
             </div>
           )}
-        </div>
+        </section>
 
         <section aria-label="Chart" className="learn-chart">
           <ChartSection
@@ -146,7 +145,9 @@ export function LearnScreen() {
               returnFocusTo.current = cell;
               setSelection({ hand, shownIn: hasPanel ? 'panel' : 'dialog' });
             }}
+            notice={<PlaceholderBanner dataset={dataset} className="learn-notice" />}
           />
+          <SeatNotes seat={seat} format={format} />
         </section>
 
         {hasPanel && (
@@ -154,10 +155,6 @@ export function LearnScreen() {
             <HandDetailPanel hand={selectedHand} frequencies={frequencies} spot={spot} />
           </div>
         )}
-
-        <div className="learn-notes">
-          <SeatNotes seat={seat} format={format} />
-        </div>
       </div>
 
       <HandDetailSheet
@@ -180,6 +177,37 @@ interface ChartSectionProps {
   selectedHand: string | null;
   opensDialog: boolean;
   onSelectHand: (hand: string, cell: HTMLButtonElement) => void;
+  /** The placeholder line, shown under the grid beside the switch. */
+  notice: ReactNode;
+}
+
+/** A share as the headline figure: whole numbers, "<1%" for a tiny share. */
+function headlinePercent(pct: number): string {
+  return pct > 0 && pct < 1 ? '<1%' : `${Math.round(pct)}%`;
+}
+
+/**
+ * The seat's raise share as a big number that counts to its new value. A screen reader
+ * hears the whole sentence once instead of the moving number.
+ */
+function RaiseShare({ seat, chart }: { seat: AnyOpeningSeat; chart: PreflopChart }) {
+  const pct = openingPercentage(chart);
+  const shown = useCountUp(pct);
+  const settled = Math.abs(shown - pct) < 0.05;
+  return (
+    <h2 className="learn-share" aria-live="polite">
+      <span className="sr-only">
+        From {seatPhrase(seat)} you raise about {formatPercent(pct)} of hands.
+      </span>
+      <span className="learn-share-figure font-num" aria-hidden="true">
+        {settled ? headlinePercent(pct) : `${Math.round(shown)}%`}
+      </span>
+      <span className="learn-share-words" aria-hidden="true">
+        <span>of hands raised</span>
+        <b>from {seatPhrase(seat)}</b>
+      </span>
+    </h2>
+  );
 }
 
 function ChartSection({
@@ -192,19 +220,20 @@ function ChartSection({
   selectedHand,
   opensDialog,
   onSelectHand,
+  notice,
 }: ChartSectionProps) {
   if (isLoading) {
     return (
-      <p role="status" className="text-sm text-[var(--ink-muted)]">
+      <p role="status" className="learn-hint">
         Loading charts
       </p>
     );
   }
   if (!chart) {
     return (
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
-        <p className="text-lg font-semibold">Not available yet</p>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
+      <div className="learn-unavailable panel">
+        <p className="learn-unavailable-title">Not available yet</p>
+        <p className="learn-hint">
           The chart for {seatPhrase(seat)} at {openSizeBb} big blinds is not ready. Try another seat
           or raise size.
         </p>
@@ -214,9 +243,7 @@ function ChartSection({
   return (
     <>
       <div className="learn-chart-head">
-        <h2 className="text-lg font-semibold" aria-live="polite">
-          From {seatPhrase(seat)} you raise about {formatPercent(openingPercentage(chart))} of hands.
-        </h2>
+        <RaiseShare seat={seat} chart={chart} />
         <ChartLegend showExact={showExact} />
       </div>
       <PreflopMatrix
@@ -226,37 +253,40 @@ function ChartSection({
         opensDialog={opensDialog}
         onSelectHand={onSelectHand}
       />
-      <label className="flex min-h-10 w-fit cursor-pointer items-center gap-2.5 text-sm font-medium">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={showExact}
-          onChange={(event) => onShowExact(event.target.checked)}
-          className="focus-ring h-5 w-5 accent-[var(--brand-primary)]"
-        />
-        Show exact percentages
-      </label>
-      <p className="max-w-2xl text-sm text-[var(--ink-muted)]">
-        Pairs run down the diagonal, suited hands sit above it and offsuit hands below. Find a hand
-        by its two ranks: the row gives one card and the column the other. {CHART_STATE_HELP}
-      </p>
+      <div className="learn-chart-foot">
+        <label className="learn-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={showExact}
+            onChange={(event) => onShowExact(event.target.checked)}
+            className="focus-ring"
+          />
+          Show exact percentages
+        </label>
+        {notice}
+      </div>
     </>
   );
 }
 
 function SeatNotes({ seat, format }: { seat: AnyOpeningSeat; format: TableFormat }) {
   return (
-    <section aria-label={`About ${getSeatInfo(seat, format).name}`}>
-      <h2 className="text-sm font-semibold">Why this seat plays as it does</h2>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
-        {explainSeat(seat, format)}
-      </p>
-      <a
-        href={routeHref('/about')}
-        className="focus-ring mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--brand-primary)] underline underline-offset-2 hover:text-[var(--brand-hover)]"
-      >
-        How was this computed?
-      </a>
-    </section>
+    <div className="learn-notes">
+      <section aria-label={`About ${getSeatInfo(seat, format).name}`}>
+        <h2 className="learn-notes-title">Why this seat plays as it does</h2>
+        <p className="learn-notes-text">{explainSeat(seat, format)}</p>
+        <a href={routeHref('/about')} className="focus-ring learn-notes-link">
+          How was this computed?
+        </a>
+      </section>
+      <section aria-label="Reading the chart">
+        <h2 className="learn-notes-title">Reading the chart</h2>
+        <p className="learn-notes-text">
+          Pairs run down the diagonal, suited hands sit above it and offsuit hands below. Find a
+          hand by its two ranks: the row gives one card and the column the other. {CHART_STATE_HELP}
+        </p>
+      </section>
+    </div>
   );
 }

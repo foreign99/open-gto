@@ -20,7 +20,7 @@ import { PreflopMatrix } from '../PreflopMatrix';
 import { SeatPicker } from '../table/SeatTable';
 import { seatCount, TableSizeSwitch } from '../table/TableSizeSwitch';
 import { describeHandReadout } from './handReadout';
-import { useCountUp } from './useCountUp';
+import { useCountUp } from '../../shell/useCountUp';
 import { useSeatTour } from './useSeatTour';
 import '../../styles/landing.css';
 

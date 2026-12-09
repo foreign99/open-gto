@@ -19,7 +19,15 @@ export function describeBigBlinds(bb: number): string {
   return `${bb} big blinds`;
 }
 
-/** The raise sizes as radio buttons. The labels show what the chosen seat raises to. */
+/** Raise size in short form for a tight control, for example "2.5bb". */
+function shortBigBlinds(bb: number): string {
+  return `${bb}bb`;
+}
+
+/**
+ * The raise sizes as radio buttons. The labels show what the chosen seat raises to: short
+ * on screen ("2.5bb"), spelled out for a screen reader ("2.5 big blinds").
+ */
 export function RaiseSizeControl({ seat, sizes, openSizeBb, onChange }: RaiseSizeControlProps) {
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
@@ -33,8 +41,9 @@ export function RaiseSizeControl({ seat, sizes, openSizeBb, onChange }: RaiseSiz
               value={size}
               checked={size === openSizeBb}
               onChange={() => onChange(size)}
+              aria-label={describeBigBlinds(raiseToBb(seat, size))}
             />
-            <span>{describeBigBlinds(raiseToBb(seat, size))}</span>
+            <span className="font-num">{shortBigBlinds(raiseToBb(seat, size))}</span>
           </label>
         ))}
       </div>
