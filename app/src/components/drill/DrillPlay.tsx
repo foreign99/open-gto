@@ -7,20 +7,24 @@ import {
   answerFrequency,
   describeRaiseFrequency,
   drillSeats,
+  isCorrect,
   type Attempt,
   type DrillCard,
   type Grade,
   type OpenAnswer,
   type SessionStatus,
 } from '../../lib/drill';
+import type { EntryTarget } from '../../lib/basics-entry';
 import { explainHand } from '../../lib/explain';
 import { OPEN_STATE_LABEL, openStateStyle } from '../../lib/open-state-style';
 import { formatPercent } from '../../lib/preflop';
+import { BasicsEntry } from '../basics/BasicsEntry';
 import { TableScene } from '../table/SeatTable';
 import { ChartDialog } from './ChartDialog';
 import { GradeBadge } from './GradeKey';
 import { ANSWER_LABEL, GRADE_LABEL } from './grade-text';
 import { GradingDisclosure } from './GradingDisclosure';
+import { OfferCard, offerTitle } from './OfferCard';
 import { cardName, HandCards, SUIT_SYMBOL, SuitText } from './PlayingCard';
 import { raiseSizeText, SEAT_INFO, toActText } from './seat-info';
 import { SessionHud } from './SessionHud';
@@ -46,6 +50,11 @@ interface DrillPlayProps {
   onLeave: () => void;
   /** A quiet line under the answers while a hand waits, such as the placeholder notice. */
   notice?: ReactNode;
+  /** The struggle offer for the hand on show: how many misses it counts, or null for none. */
+  offerMisses?: number | null;
+  /** An entry into the basics was followed: the screen saves the drill and a return ticket. */
+  onOpenBasics?: (target: EntryTarget) => void;
+  onDismissOffer?: () => void;
 }
 
 /** The blinds every opening spot starts with, in big blinds. */
@@ -230,10 +239,23 @@ interface ResultPanelProps {
   canShowChart: boolean;
   onShowChart: () => void;
   onNext: () => void;
+  /** Shows the struggle offer in the panel when set. */
+  offerMisses?: number | null;
+  onOpenBasics?: (target: EntryTarget) => void;
+  onDismissOffer?: () => void;
 }
 
 /** After an answer: the grade, what the solver does, why, and the way on. */
-export function ResultPanel({ reveal, nextRef, canShowChart, onShowChart, onNext }: ResultPanelProps) {
+export function ResultPanel({
+  reveal,
+  nextRef,
+  canShowChart,
+  onShowChart,
+  onNext,
+  offerMisses = null,
+  onOpenBasics,
+  onDismissOffer,
+}: ResultPanelProps) {
   const { card } = reveal;
   const gapText = describeEvGap(card.evGapBb);
   return (
@@ -253,6 +275,12 @@ export function ResultPanel({ reveal, nextRef, canShowChart, onShowChart, onNext
           </p>
         )}
         <Explanation card={card} />
+        {offerMisses !== null && (
+          <OfferCard misses={offerMisses} onTake={(target) => onOpenBasics?.(target)} onDismiss={() => onDismissOffer?.()} />
+        )}
+        {offerMisses === null && !isCorrect(reveal.grade) && (
+          <BasicsEntry screen="practise-result" variant="text" label="Not sure why? Start from the basics" onOpen={onOpenBasics} />
+        )}
       </div>
       <div className="practise-result-actions">
         {canShowChart && (
@@ -286,6 +314,9 @@ export function DrillPlay({
   onNext,
   onLeave,
   notice,
+  offerMisses = null,
+  onOpenBasics,
+  onDismissOffer,
 }: DrillPlayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const raiseRef = useRef<HTMLButtonElement>(null);
@@ -306,8 +337,9 @@ export function DrillPlay({
   const label = isSecondLook
     ? `Second look at a missed hand (${status.done} of ${status.total} done)`
     : `${Math.min(Math.max(position, 1), status.total)} of ${status.total}`;
+  const offerNote = reveal && offerMisses !== null ? ` ${offerTitle(offerMisses)} Start from the basics is below.` : '';
   const announcement = reveal
-    ? `${GRADE_LABEL[reveal.grade]}. ${describeRaiseFrequency(reveal.card.raisePct)}`
+    ? `${GRADE_LABEL[reveal.grade]}. ${describeRaiseFrequency(reveal.card.raisePct)}${offerNote}`
     : `${SEAT_INFO[shown.seat].name}. ${cardName(card.faces[0])} and ${cardName(card.faces[1])}. Raise or fold?`;
 
   return (
@@ -333,11 +365,15 @@ export function DrillPlay({
           canShowChart={hands !== null}
           onShowChart={() => setChartOpen(true)}
           onNext={onNext}
+          offerMisses={offerMisses}
+          onOpenBasics={onOpenBasics}
+          onDismissOffer={onDismissOffer}
         />
       ) : (
         <div className="practise-under">
           {notice}
           <GradingDisclosure />
+          <BasicsEntry screen="practise-hand" variant="text" onOpen={onOpenBasics} />
         </div>
       )}
 

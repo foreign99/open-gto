@@ -1,5 +1,5 @@
 import { DEFAULT_OPEN_SIZE_BB, type TableFormat } from '@schema/preflop.types';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DrillPlay, type Reveal } from '../components/drill/DrillPlay';
 import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
@@ -18,10 +18,25 @@ import {
   sessionStatus,
   summarise,
   type DrillChart,
+  type Grade,
   type OpenAnswer,
+  type ReviewTarget,
   type Session,
 } from '../lib/drill';
 import { canDrillOn, findOpenChart } from '../lib/charts';
+import { DRILL_DEPENDS, rememberReturn, type EntryTarget } from '../lib/basics-entry';
+import { ladderIds } from '../lib/basics';
+import { loadBasicsProgress, updateBasicsProgress, withOfferDismissed } from '../lib/basics-progress';
+import { canShowStruggleOffer, missesInWindow } from '../lib/basics-offer';
+import {
+  clearDrillPause,
+  loadDrillPause,
+  pauseOf,
+  rebuildSession,
+  saveDrillPause,
+  type DrillOrigin,
+  type DrillPause,
+} from '../lib/drill-pause';
 import {
   loadProgress,
   loadSetup,
@@ -59,12 +74,38 @@ function withUsableSize(setup: Setup, charts: readonly DrillChart[]): Setup {
   return { ...setup, openSizeBb };
 }
 
+function toTargets(hands: readonly ReviewTarget[], format: TableFormat): ReviewTarget[] {
+  return hands.map((hand) => ({ seat: hand.seat, format: hand.format ?? format, openSizeBb: hand.openSizeBb, hand: hand.hand }));
+}
+
+function firstAttemptGrades(session: Session): Grade[] {
+  return session.attempts.filter((attempt) => attempt.attemptNo === 1).map((attempt) => attempt.grade);
+}
+
+/** What the lesson's back link says: "your drill, hand 7 of 20" is the hand the player returns to. */
+function returnLabel(session: Session | null): string {
+  if (!session) return 'Practise';
+  if (isFinished(session)) return 'your results';
+  const status = sessionStatus(session);
+  if (status.retry) return `your drill, ${status.done} of ${status.total} done`;
+  return `your drill, hand ${Math.min(status.done + 1, status.total)} of ${status.total}`;
+}
+
+/** The struggle offer on show: the number of answers when it came up, and the misses it counts. */
+interface OfferOnShow {
+  at: number;
+  misses: number;
+}
+
 /**
  * Practise: setup, then one card at a time, then a summary. Session state is the plain data
  * from lib/drill.ts; `reveal` holds the answer being shown until the player moves on.
  */
 export function PractiseScreen() {
-  const [storedSetup, setSetup] = useState<Setup>(loadSetup);
+  // A drill set aside for a lesson is read once, when the screen opens.
+  const [pause] = useState<DrillPause | null>(loadDrillPause);
+  const [resuming, setResuming] = useState(pause !== null);
+  const [storedSetup, setSetup] = useState<Setup>(() => pause?.setup ?? loadSetup());
   const format = setupFormat(storedSetup);
   const dataset = useOpeningDataset(format);
   useReportShownFormat(format);
@@ -74,31 +115,52 @@ export function PractiseScreen() {
   const [canSave, setCanSave] = useState(storageAvailable);
   const [notice, setNotice] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
+  const [origin, setOrigin] = useState<DrillOrigin | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
+  const [offerShown, setOfferShown] = useState(false);
+  const [offer, setOffer] = useState<OfferOnShow | null>(null);
   const allCharts = useMemo(() => (dataset ? drillChartsFromDataset(dataset) : []), [dataset]);
   const setup = withUsableSize(storedSetup, allCharts);
 
-  const startSession = (next: Session) => {
+  // Back from a lesson: rebuild the paused drill once the charts are loaded.
+  useEffect(() => {
+    if (!resuming || dataset === null) return;
+    clearDrillPause();
+    const resumed = pause && canDrillOn(dataset) ? rebuildSession(pause, allCharts) : null;
+    if (pause && resumed) {
+      setSession(resumed);
+      setOrigin(pause);
+      setOfferShown(pause.offerShown);
+    }
+    setResuming(false);
+  }, [resuming, dataset, allCharts, pause]);
+
+  const startSession = (next: Session, from: DrillOrigin) => {
     if (next.cards.length === 0) {
       setNotice('None of those hands are in the charts that are loaded, so there is nothing to practise.');
       return;
     }
     setNotice(null);
     setReveal(null);
+    setOfferShown(false);
+    setOffer(null);
+    setOrigin(from);
     setSession(next);
     // The setup page is longer than a question, so start each session from the top.
     window.scrollTo({ top: 0 });
   };
   const handleStart = () => {
     saveSetup(setup);
-    startSession(buildSession(chartsFor(allCharts, setup.seat, setup.openSizeBb), freshSeed()));
+    const seed = freshSeed();
+    startSession(buildSession(chartsFor(allCharts, setup.seat, setup.openSizeBb), seed), { kind: 'normal', setup, seed });
   };
-  const handleReview = () =>
-    startSession(buildReviewSession(reviewForFormat(progress, format), allCharts, freshSeed()));
-  const handleReviewMissed = (session: Session) => {
-    const missed = summarise(session).missed.map((m) => m.card);
-    startSession(buildReviewSession(missed, allCharts, freshSeed()));
+  const startReview = (hands: readonly ReviewTarget[]) => {
+    const seed = freshSeed();
+    const targets = toTargets(hands, format);
+    startSession(buildReviewSession(targets, allCharts, seed), { kind: 'review', setup, seed, targets });
   };
+  const handleReview = () => startReview(reviewForFormat(progress, format));
+  const handleReviewMissed = (finished: Session) => startReview(summarise(finished).missed.map((m) => m.card));
   const handleChange = (next: Setup) => {
     setSetup(next);
     saveSetup(next);
@@ -128,8 +190,37 @@ export function PractiseScreen() {
     progressRef.current = result.progress;
     setProgress(result.progress);
     if (!result.saved) setCanSave(false);
-    setSession(answer(session, card.id, choice));
+    const next = answer(session, card.id, choice);
+    setSession(next);
     setReveal({ card, answer: choice, grade });
+    if (firstAttempt) considerOffer(next);
+  };
+
+  // At most once per drill session: showing it uses it up, whether or not it is taken.
+  const considerOffer = (next: Session) => {
+    const firstAttempts = firstAttemptGrades(next);
+    const ready = canShowStruggleOffer({
+      progress: loadBasicsProgress(),
+      ladder: ladderIds(),
+      dependsOn: DRILL_DEPENDS,
+      offerShown,
+      firstAttempts,
+      now: Date.now(),
+    });
+    if (!ready) return;
+    setOfferShown(true);
+    setOffer({ at: next.attempts.length, misses: missesInWindow(firstAttempts) });
+  };
+
+  const handleDismissOffer = () => {
+    updateBasicsProgress((current) => withOfferDismissed(current));
+    setOffer(null);
+  };
+
+  // A lesson link was followed: set the drill aside and leave a ticket that leads back here.
+  const handleOpenBasics = (target: EntryTarget) => {
+    if (session && origin) saveDrillPause(pauseOf(origin, session, offerShown));
+    rememberReturn(target, '/practise', returnLabel(session));
   };
 
   const body = () => {
@@ -142,6 +233,7 @@ export function PractiseScreen() {
         </p>
       );
     }
+    if (resuming) return <p className="text-base text-[var(--ink-muted)]">Loading charts.</p>;
     if (session === null) {
       return (
         <DrillSetup
@@ -151,6 +243,7 @@ export function PractiseScreen() {
           onChange={handleChange}
           onStart={handleStart}
           onStartReview={handleReview}
+          onOpenBasics={handleOpenBasics}
           onReset={() => {
             progressRef.current = resetProgress();
             setProgress(progressRef.current);
@@ -167,6 +260,7 @@ export function PractiseScreen() {
           onReview={() => handleReviewMissed(session)}
           onNewSession={handleStart}
           onChangeSetup={leaveSession}
+          onOpenBasics={handleOpenBasics}
         />
       );
     }
@@ -181,6 +275,9 @@ export function PractiseScreen() {
         onNext={() => setReveal(null)}
         onLeave={leaveSession}
         notice={<PlaceholderBanner dataset={dataset} className="practise-notice" />}
+        offerMisses={reveal && offer?.at === session.attempts.length ? offer.misses : null}
+        onOpenBasics={handleOpenBasics}
+        onDismissOffer={handleDismissOffer}
       />
     );
   };

@@ -10,10 +10,12 @@ import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
+import { BasicsEntry } from '../components/basics/BasicsEntry';
 import { PreflopMatrix } from '../components/PreflopMatrix';
 import { SeatSelector } from '../components/SeatSelector';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import { findOpenChart, listOpenSizes } from '../lib/charts';
+import { returnTo } from '../lib/basics-entry';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
 import { explainSeat } from '../lib/explain';
 import {
@@ -113,6 +115,13 @@ export function LearnScreen() {
             Which hands to raise when everyone before you has folded, in a {tableSizeWord(format)}{' '}
             cash game with 100 big blinds each.
           </p>
+          <BasicsEntry
+            screen="learn"
+            variant="button"
+            fill
+            helper="Seats, and how to read this chart."
+            onOpen={returnTo('/learn', 'the charts')}
+          />
           <div className="learn-section">
             <TableSizeSwitch
               name="learn-table-size"

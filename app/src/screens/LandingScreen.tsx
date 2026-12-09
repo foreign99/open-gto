@@ -1,9 +1,11 @@
-import { ArrowRight, BookOpen, Infinity as InfinityIcon, Monitor, UserRoundX, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, Infinity as InfinityIcon, Monitor, UserRoundX, type LucideIcon } from 'lucide-react';
+import { ENTRY_LABEL, useEntryTarget } from '../components/basics/BasicsEntry';
 import { FeatureGrid } from '../components/landing/FeatureGrid';
 import { SeatBoard } from '../components/landing/SeatBoard';
 import { TAGLINE } from '../lib/brand';
 import { LogoMark } from '../shell/BrandMark';
 import { routeHref } from '../shell/routes';
+import '../styles/basics-entry.css';
 import '../styles/landing.css';
 
 interface LandingScreenProps {
@@ -41,6 +43,7 @@ function PracticeLink({ label }: { label: string }) {
 }
 
 function HeroCopy({ onOpenGuide }: LandingScreenProps) {
+  const basics = useEntryTarget('landing');
   return (
     <div className="landing-hero-copy">
       <p className="landing-tagline">{TAGLINE}</p>
@@ -56,7 +59,18 @@ function HeroCopy({ onOpenGuide }: LandingScreenProps) {
         <a href={routeHref('/learn')} className="focus-ring btn-quiet landing-btn">
           See the charts
         </a>
+        {basics && (
+          <a href={basics.href} aria-describedby="landing-basics-help" className="focus-ring btn-quiet landing-btn">
+            <GraduationCap aria-hidden="true" />
+            {ENTRY_LABEL}
+          </a>
+        )}
       </div>
+      {basics && (
+        <p id="landing-basics-help" className="landing-basics-help">
+          New to seat names and charts? Five minutes.
+        </p>
+      )}
       <ul className="landing-promises" aria-label="What you get">
         {PROMISES.map(({ icon: Icon, text }) => (
           <li key={text}>

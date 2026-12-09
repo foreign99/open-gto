@@ -4,6 +4,7 @@ import type { OpenState } from '../lib/charts';
 import { OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
 import { routeHref } from '../shell/routes';
 import { LINK_CLASS } from './about/AboutSection';
+import { BasicsEntry, useEntryTarget } from './basics/BasicsEntry';
 import { GRADE_LABEL, GRADE_MEANING, GRADES } from './drill/grade-text';
 import '../styles/guide.css';
 
@@ -92,6 +93,18 @@ function StateSwatch({ state }: { state: OpenState }) {
   );
 }
 
+/** The first block of the guide: a way into the short lessons. Absent while there are none. */
+function BasicsBlock({ onClose }: { onClose: () => void }) {
+  const target = useEntryTarget('quick-guide');
+  if (!target) return null;
+  return (
+    <GuideSection id="guide-basics" title="Start from the basics">
+      <p>Prefer to learn by doing? The same ideas as short lessons.</p>
+      <BasicsEntry screen="quick-guide" variant="button" label="Open the lessons" onOpen={onClose} />
+    </GuideSection>
+  );
+}
+
 export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -166,6 +179,7 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
         </div>
 
         <div className="flex-1 overflow-y-auto border-t border-[rgb(243_239_230/0.08)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-6">
+          <BasicsBlock onClose={onClose} />
           <GuideSection id="guide-layout" title="How the chart is laid out">
             <p>
               Every starting hand has one square in a 13 by 13 grid. Pairs run down the diagonal

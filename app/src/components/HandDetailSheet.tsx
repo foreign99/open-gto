@@ -14,8 +14,10 @@ import {
   TOTAL_COMBOS,
   type AnyOpeningSeat,
 } from '../lib/preflop';
+import { returnTo } from '../lib/basics-entry';
 import { saveSetup } from '../lib/progress';
 import { routeHref } from '../shell/routes';
+import { BasicsEntry } from './basics/BasicsEntry';
 import { exampleFaces, PlayingCard, SUIT_SYMBOL, SuitText } from './drill/PlayingCard';
 import { CloseSwatch, StateSwatch } from './learn/ChartLegend';
 import '../styles/learn.css';
@@ -186,6 +188,12 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
       </div>
 
       <PractiseLink spot={spot} />
+      <BasicsEntry
+        screen="hand-detail"
+        variant="text"
+        label="What do these words mean? Start from the basics"
+        onOpen={returnTo('/learn', 'the charts')}
+      />
     </div>
   );
 }
