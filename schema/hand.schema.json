@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/foreign99/open-gto/schema/hand.schema.json",
   "title": "GTO Libre hand record",
-  "description": "One hand recorded in the hand builder, schema version 1. The reader is app/src/lib/hands/parse.ts (parseHand), which also checks what a schema cannot: the hand replays legally, cards do not repeat, the status is honest. Unknown fields from newer versions are allowed and kept. Keep this file, schema/hand.types.ts and the parser in step; app/tests/hands/schema.test.ts checks the names and limits.",
+  "description": "One hand recorded in the hand builder, schema version 1. The reader is app/src/lib/hands/parse.ts (parseHand), which also checks what a schema cannot: the hand replays legally, cards do not repeat, the status is honest. Unknown fields from newer versions are allowed and kept. Keep this file, schema/hand.types.ts and the parser in step; app/tests/hands/format.test.ts checks the names and limits.",
   "type": "object",
   "required": ["format", "schemaVersion", "minReaderVersion", "id", "rev", "createdAt", "updatedAt", "status", "kind", "playedOn", "game", "button", "seats", "streets"],
   "properties": {
