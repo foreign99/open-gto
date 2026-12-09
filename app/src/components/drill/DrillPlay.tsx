@@ -24,7 +24,7 @@ import { ChartDialog } from './ChartDialog';
 import { GradeBadge } from './GradeKey';
 import { ANSWER_LABEL, GRADE_LABEL } from './grade-text';
 import { GradingDisclosure } from './GradingDisclosure';
-import { OfferCard, offerTitle } from './OfferCard';
+import { OfferCard, offerAnnouncement } from './OfferCard';
 import { cardName, HandCards, SUIT_SYMBOL, SuitText } from './PlayingCard';
 import { raiseSizeText, SEAT_INFO, toActText } from './seat-info';
 import { SessionHud } from './SessionHud';
@@ -342,7 +342,7 @@ export function DrillPlay({
   const label = isSecondLook
     ? `Second look at a missed hand (${status.done} of ${status.total} done)`
     : `${Math.min(Math.max(position, 1), status.total)} of ${status.total}`;
-  const offerNote = reveal && offerMisses !== null ? ` ${offerTitle(offerMisses)} Start from the basics is below.` : '';
+  const offerNote = reveal && offerMisses !== null ? ` ${offerAnnouncement(offerMisses)}` : '';
   const announcement = reveal
     ? `${GRADE_LABEL[reveal.grade]}. ${describeRaiseFrequency(reveal.card.raisePct)}${offerNote}`
     : `${SEAT_INFO[shown.seat].name}. ${cardName(card.faces[0])} and ${cardName(card.faces[1])}. Raise or fold?`;
