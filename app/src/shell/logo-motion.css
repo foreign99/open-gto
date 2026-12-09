@@ -1,0 +1,104 @@
+/* The motion logo. Ported from the approved sample (motion-logo.css). The resting logo is the logo
+   file in an <img>; a run lays this animated suit tile over the file's own tile, so the name is never
+   redrawn. Animation only touches opacity, transform and a glow, never size or position, so nothing
+   shifts. Timeline: 1.7 s in five 340 ms slots (spade, heart, club, then the diamond lands). */
+
+/* The header logo: 40 px tall on desktop, 36 px on phones. */
+.gl-brand {
+  --logo-h: 40px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  color: var(--ink-primary);
+}
+
+@media (max-width: 767px) {
+  .gl-brand {
+    --logo-h: 36px;
+  }
+}
+
+.gl-rest { height: var(--logo-h); width: auto; }
+
+/* GTO Libre motion logo. Pair with motion-logo.js (usage notes are at the top of that file).
+   Resting state = the supplied champagne diamond logo. Every style ends there, and the rules below
+   only apply while the logo carries data-state="playing". No layout change at any point: animation
+   only touches opacity, transform and a glow on the tile, never size or position of the box.
+   Timeline: 1.7 s in five 340 ms slots: spade, heart, club, then the diamond lands and settles.
+   Three changes per second at most. Set --gl-t to change the length. */
+
+.gl-logo { display: block; overflow: visible; max-width: none; }
+.gl-suit { opacity: 0; transform-origin: 16px 16px; }
+.gl-suit.gl-diamond { opacity: 1; }
+.gl-clip { overflow: hidden; }
+
+.gl-logo[data-state="playing"] { --gl-t: 1.7s; }
+.gl-logo[data-state="playing"] .gl-suit,
+.gl-logo[data-state="playing"] .gl-tile { animation-duration: var(--gl-t); animation-timing-function: linear; animation-fill-mode: none; }
+
+/* The diamond's landing: a small scale settle and a soft glow on the tile that fades out. */
+.gl-logo[data-state="playing"] .gl-tile { animation-name: gl-glow; }
+@keyframes gl-glow {
+  0%, 59.9% { filter: drop-shadow(0 0 0 rgb(234 217 181 / 0)); }
+  62% { filter: drop-shadow(0 0 2.5px rgb(234 217 181 / 0.9)); }
+  100% { filter: drop-shadow(0 0 0 rgb(234 217 181 / 0)); }
+}
+
+/* ---- Cut: each suit replaces the last ---- */
+.gl-logo[data-motion="cut"][data-state="playing"] .gl-spade { animation-name: gl-cut-spade; }
+.gl-logo[data-motion="cut"][data-state="playing"] .gl-heart { animation-name: gl-cut-heart; }
+.gl-logo[data-motion="cut"][data-state="playing"] .gl-club { animation-name: gl-cut-club; }
+.gl-logo[data-motion="cut"][data-state="playing"] .gl-diamond,
+.gl-logo[data-motion="fade"][data-state="playing"] .gl-diamond { animation-name: gl-land; }
+@keyframes gl-cut-spade { 0%, 19.9% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes gl-cut-heart { 0%, 19.9% { opacity: 0; } 20%, 39.9% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes gl-cut-club { 0%, 39.9% { opacity: 0; } 40%, 59.9% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes gl-land {
+  0%, 59.9% { opacity: 0; transform: scale(1.16); animation-timing-function: ease-out; }
+  60% { opacity: 1; transform: scale(1.16); animation-timing-function: ease-out; }
+  76% { opacity: 1; transform: scale(0.97); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ---- Fade: a short crossfade between suits ---- */
+.gl-logo[data-motion="fade"][data-state="playing"] .gl-spade { animation-name: gl-fade-spade; }
+.gl-logo[data-motion="fade"][data-state="playing"] .gl-heart { animation-name: gl-fade-heart; }
+.gl-logo[data-motion="fade"][data-state="playing"] .gl-club { animation-name: gl-fade-club; }
+@keyframes gl-fade-spade { 0%, 13% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes gl-fade-heart { 0%, 13% { opacity: 0; } 20%, 33% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes gl-fade-club { 0%, 33% { opacity: 0; } 40%, 53% { opacity: 1; } 60%, 100% { opacity: 0; } }
+.gl-logo[data-motion="fade"][data-state="playing"] .gl-diamond { animation-name: gl-fade-diamond; }
+@keyframes gl-fade-diamond {
+  0%, 53% { opacity: 0; transform: scale(1); animation-timing-function: ease-in-out; }
+  60% { opacity: 1; transform: scale(1.1); animation-timing-function: ease-out; }
+  76% { opacity: 1; transform: scale(0.98); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ---- Roll: the suits roll up through the tile like a slot reel; the tile clips them ---- */
+/* Suits sit 28 units apart. Each suit is up to 19.2 units tall, so the next one is fully outside the 32 unit tile
+   until it rolls in. The nested svg (.gl-clip) cuts everything at the tile edge. */
+.gl-logo[data-motion="roll"][data-state="playing"] .gl-spade { animation-name: gl-roll-spade; }
+.gl-logo[data-motion="roll"][data-state="playing"] .gl-heart { animation-name: gl-roll-heart; }
+.gl-logo[data-motion="roll"][data-state="playing"] .gl-club { animation-name: gl-roll-club; }
+.gl-logo[data-motion="roll"][data-state="playing"] .gl-diamond { animation-name: gl-roll-diamond; }
+@keyframes gl-roll-spade { 0% { opacity: 1; transform: translateY(0); } 20%, 100% { opacity: 1; transform: translateY(-28px); } }
+@keyframes gl-roll-heart { 0% { opacity: 1; transform: translateY(28px); } 20% { transform: translateY(0); } 40%, 100% { opacity: 1; transform: translateY(-28px); } }
+@keyframes gl-roll-club { 0% { opacity: 1; transform: translateY(56px); } 20% { transform: translateY(28px); } 40% { transform: translateY(0); } 60%, 100% { opacity: 1; transform: translateY(-28px); } }
+@keyframes gl-roll-diamond {
+  0% { opacity: 1; transform: translateY(84px); }
+  40% { opacity: 1; transform: translateY(28px); animation-timing-function: cubic-bezier(0.25, 0.9, 0.35, 1); }
+  60% { opacity: 1; transform: translateY(-1.6px); animation-timing-function: ease-in-out; }
+  72% { opacity: 1; transform: translateY(0.5px); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* With restSrc the static logo file stays on screen and only the tile is animated, laid over the file's own tile. */
+.gl-wrap { position: relative; display: block; line-height: 0; }
+.gl-wrap > img { display: block; }
+.gl-wrap > .gl-logo { position: absolute; left: 0; top: 0; height: 100%; width: auto; pointer-events: none; }
+
+/* Reduced motion: no animation at all. The diamond is there from the first frame. */
+@media (prefers-reduced-motion: reduce) {
+  .gl-logo .gl-suit, .gl-logo .gl-tile { animation: none !important; }
+}
