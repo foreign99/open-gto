@@ -25,14 +25,17 @@ export function cardName(face: CardFace): string {
 }
 
 /**
- * One playing card. Four-colour deck (see cards.css), and the suit is always also a
- * symbol and in the accessible name, so nothing depends on telling colours apart.
+ * One playing card: the rank and a small suit in the top corner, and a large suit filling the
+ * lower half so it reads from across the table. Four-colour deck (see cards.css), and the
+ * suit is always also a symbol and in the accessible name, so nothing depends on telling
+ * colours apart.
  */
 export function PlayingCard({ face }: { face: CardFace }) {
   return (
     <span role="img" aria-label={cardName(face)} className="drill-card" data-suit={face.suit}>
-      <span className="drill-card-rank font-mono-num" aria-hidden="true">
-        {face.rank === 'T' ? '10' : face.rank}
+      <span className="drill-card-index" aria-hidden="true">
+        <span className="drill-card-rank">{face.rank === 'T' ? '10' : face.rank}</span>
+        <span className="drill-card-corner">{SUIT_SYMBOL[face.suit]}</span>
       </span>
       <span className="drill-card-suit" aria-hidden="true">
         {SUIT_SYMBOL[face.suit]}
