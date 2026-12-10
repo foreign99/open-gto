@@ -641,6 +641,15 @@ describe('the validate:content script', () => {
     expect(result.stderr).toContain('step 2 "The button" > answer.seat: must be a seat name');
   });
 
+  it('counts chart hands on the shipped six-player and nine-player charts, skipping neither', () => {
+    for (const gate of [[], ['--ready-only']]) {
+      const result = spawnSync(process.execPath, [SCRIPT, ...gate], { encoding: 'utf8' });
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toMatch(/\[OK\]\s+src\/content\/basics: \d+ lesson file/);
+      expect(result.stdout).not.toMatch(/skipped for placeholder charts/);
+    }
+  });
+
   it('fails when the lesson folder is missing', () => {
     const result = spawnSync(process.execPath, [SCRIPT, join(tmpdir(), 'no-such-basics-folder')], { encoding: 'utf8' });
     expect(result.status).toBe(1);

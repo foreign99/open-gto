@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/AboutSection';
 import { ChartsSection } from '../components/about/ChartsSection';
 import { LibraryFigures } from '../components/about/LibraryFigures';
-import { ENGINE_REPO_URL, forkCommitUrl, solvedProvenance } from '../components/about/format';
+import { EngineCredit } from '../components/about/EngineCredit';
 import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
@@ -15,7 +15,7 @@ const TRUST_CHECKS = [
   'Repeated runs, and runs with different numbers of rounds, give the same answer.',
   'When the game is cut down to two players, the result is compared with a known two-player answer. Our two-player engine matches it in 18 of 19 tests; the one miss is a rule difference.',
   'Postflop values are spot-checked against real postflop solves.',
-  'Each seat’s opening percentage is to be compared with commonly published figures. This has not been done for the six-player charts, because we found no verified free source. It is a warning light only: we never adjust charts to hit a target.',
+  'Each seat’s opening percentage is to be compared with commonly published figures. This has not been done for the six-player or nine-player charts, because we found no verified free source. It is a warning light only: we never adjust charts to hit a target.',
 ] as const;
 
 const SECTIONS = [
@@ -146,8 +146,6 @@ function EngineBenchmark() {
 /** About the solver: what it is, how the charts were made, where the model is weak. */
 export function AboutScreen() {
   const datasets = [useOpeningDataset('6max'), useOpeningDataset('9max')];
-  const hasPlaceholders = datasets.some((dataset) => dataset !== null && solvedProvenance(dataset) === null);
-  const forkCommit = datasets.map((dataset) => dataset && solvedProvenance(dataset)?.forkCommit).find(Boolean);
   useOpenAtRequestedSection();
 
   return (
@@ -250,19 +248,7 @@ export function AboutScreen() {
               <strong className="font-semibold text-[var(--ink-primary)]">postflop-solver</strong> by
               Wataru Inariba.
             </p>
-            <p>
-              The {forkCommit ? 'six-player ' : ''}opening charts {forkCommit ? 'were' : 'are'} computed
-              with <ExternalLink href={ENGINE_REPO_URL}>cfr-poker-lab</ExternalLink> by Morten Victor
-              Nordbye
-              {forkCommit && (
-                <>
-                  , using{' '}
-                  <ExternalLink href={forkCommitUrl(forkCommit)}>our public fork at commit {forkCommit}</ExternalLink>
-                </>
-              )}
-              .{forkCommit && hasPlaceholders && ' The nine-player charts will be computed the same way.'} Both
-              projects are also AGPL.
-            </p>
+            <EngineCredit datasets={datasets} />
             <p>
               The code is on <ExternalLink href={SOURCE_URL}>GitHub</ExternalLink>. To report a
               mistake or suggest a change, use the{' '}

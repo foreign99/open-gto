@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { DEV_URL } from './dev-url';
 import { enterHandA, expectNoSidewaysScroll, SEAT, sizeOf, Taps } from './hands';
 
 /** The development hook that draws a table with a bet at every seat. */
@@ -165,6 +166,9 @@ test.describe('the action panel', () => {
 });
 
 test.describe('the table', () => {
+  // Two of these tests draw the table through window.__handTable, which only a development build has.
+  test.use({ baseURL: DEV_URL });
+
   test('is large enough, and shows one pot figure, stacks in the seats and no Fold words', async ({ page, isMobile }) => {
     await page.goto('/#/hands/new');
     const taps = new Taps(page, isMobile);

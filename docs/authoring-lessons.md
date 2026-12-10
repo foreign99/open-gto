@@ -167,7 +167,7 @@ Wherever a rule exists, the answer is computed and never typed.
 
 The checker also counts hands on the real charts of every seat and table size a question can be asked at. A raise-or-fold question needs at least 5 clear raises and 5 clear folds on its chart. A `mixed` or `close` pick needs 1 hand of that kind. A chart with fewer fails the check, so the app can never run out of hands.
 
-A nine-seat chart that is still a placeholder is skipped by the count, and the check says so. A production build will not teach from a placeholder chart: the widget shows a skip instead.
+The six-seat and nine-seat charts are both solved, so both are counted. A chart set that lands as a placeholder later is skipped by the count, and the check says so. A production build will not teach from a placeholder chart: the widget shows a skip instead.
 
 ## Checking a lesson
 

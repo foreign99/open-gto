@@ -2,7 +2,7 @@ import type { PreflopDataset } from '@schema/preflop.types';
 import { ALL_CANONICAL_HANDS } from '@schema/preflop.types';
 import { afterEach, describe, expect, it } from 'vitest';
 import cash6Max from '../src/data/preflop/cash-6max-100bb.json';
-import cash9Max from '../src/data/preflop/cash-9max-100bb.json';
+import mtt9Max40 from '../src/data/preflop/mtt-9max-40bb.json';
 import { validatePreflopDataset } from '../../schema/validate-preflop';
 import { classifyOpen } from '../src/lib/charts';
 import {
@@ -31,7 +31,8 @@ import {
 } from '../src/lib/progress';
 
 const placeholder = cash6Max as unknown as PreflopDataset;
-const nineSeatCharts = cash9Max as unknown as PreflopDataset;
+/** A chart set that still holds facing-a-raise charts, where a call share is allowed. */
+const withFacingCharts = mtt9Max40 as unknown as PreflopDataset;
 const SAMPLE_HANDS = ['AA', '22', 'AKs', 'T9s', '72s', 'AQo', 'KJo', '84o', 'A5s'];
 const EDGES = [5, 25, 50, 75, 95];
 /** Value each plain-word phrase stands for, to check they are honest. */
@@ -151,7 +152,7 @@ describe('all-in and call shares', () => {
     const result = validatePreflopDataset(broken);
     expect(result.valid).toBe(false);
     expect(result.errors.some((e) => e.path.includes('AKs') && /call/i.test(e.message))).toBe(true);
-    const notOpen = structuredClone(nineSeatCharts);
+    const notOpen = structuredClone(withFacingCharts);
     const facing = notOpen.charts.find((c) => c.situation === 'facing-open')!;
     facing.hands.AKs = { raise: 40, call: 20, fold: 40 };
     expect(validatePreflopDataset(notOpen).valid).toBe(true);

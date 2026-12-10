@@ -1,6 +1,6 @@
 # Preflop chart source and rake
 
-> **Status: six-player charts solved, the rest placeholders.** `app/src/data/preflop/cash-6max-100bb.json` holds the solved six-player opening charts (see "Six-player charts, solved" below). The other chart files in `app/src/data/preflop/` are marked `"isDevPlaceholder": true`. They are rough stand-ins made by `app/scripts/generate-dev-preflop.mjs`, and exist to build and test the screens. A production build refuses to run the drill on them, and the app labels them wherever they are shown. The nine-player charts replace theirs when the nine-player solve is finished.
+> **Status: six-player and nine-player cash charts solved.** `app/src/data/preflop/cash-6max-100bb.json` and `cash-9max-100bb.json` hold the solved opening charts (see "Six-player charts, solved" and "Nine-player charts, solved" below). The tournament files in `app/src/data/preflop/` are still marked `"isDevPlaceholder": true`: rough stand-ins made by `app/scripts/generate-dev-preflop.mjs` that nothing in the interface reads. A production build refuses to run the drill on any placeholder set, and the app labels one wherever it is shown.
 
 ## Decision
 
@@ -10,7 +10,7 @@
 - Raise sizes: 2, 2.5 and 3 big blinds for UTG to BTN (default 2.5). The small blind raises half a big blind more (2.5, 3, 3.5). The small blind raises or folds; limping is switched off.
 - Rake: online profile, 5% of the pot capped at 3 big blinds, taken only when a flop is seen.
 - Tournament (ChipEV) charts are not part of this release. Their placeholder files remain in the repository but nothing in the interface uses them.
-- Changed on 8 December 2026: nine-player (9-max) 100 big blind cash opening charts are now part of this release, and the release waits for them. The interface already reads `app/src/data/preflop/cash-9max-100bb.json`, which is still a placeholder. Seats: UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB. The export should use the same wording as the six-player file for `raiseLabel` ("Raise to 2.5bb"), because the drill prints it on the Raise button.
+- Changed on 8 December 2026: nine-player (9-max) 100 big blind cash opening charts are now part of this release, and the release waits for them. The interface reads `app/src/data/preflop/cash-9max-100bb.json`, solved since 10 December 2026. Seats: UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB. The export should use the same wording as the six-player file for `raiseLabel` ("Raise to 2.5bb"), because the drill prints it on the Raise button.
 
 ## A chart is publishable when
 
@@ -69,3 +69,13 @@ The steps, the checks and the order are in [`docs/plans/v1-beginner-release-plan
 | Format | Stack | Rake | Ante |
 | --- | --- | --- | --- |
 | 6-max cash | 100 big blinds | 5% of the pot, capped at 3 big blinds, taken only when a flop is seen | None |
+
+## Nine-player charts, solved
+
+The 8 nine-player opening charts (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN and SB at a table raise size of 2.5 big blinds; the small blind raises to 3) are in `app/src/data/preflop/cash-9max-100bb.json`.
+
+- **Engine:** the same fork at commit [`8b4ff34`](https://github.com/foreign99/cfr-poker-lab/commit/8b4ff34) (branch `nine-seats`), with the seats parameter set to 9 and the calibrated postflop estimate. The table and rake are the same as for six players, and so is the rake label.
+- **Source of the file:** the solver run's reviewed export (sha256 `e17c9de9d4ea2107d4b8bcfc9b71cc4732c1e10fa04e5d58ea7e3e1f11995c72`) with only its note texts, the branch named in `source.label` and the notes status edited, as the N9 review asked. The edited file has sha256 `23d512699e92d90d23b0f1c5ae2a127383abdf25d5883e1656c588f8eca989ba`; all 1,352 hand cells are the same as in the reviewed export.
+- **What was measured at nine players:** only the pots UTG, UTG+1 and UTG+2 open. LJ, HJ, CO, BTN and SB copy the six-player 2.5 big blind numbers where the six-player tables measured the same pot, and use a standard estimate for the rest. Those five charts have `isReusedApproximation` set and a note that says so.
+- **Notes:** every chart has the same `limitsNote`; UTG and UTG+1 have a `namedNote` on T9s and JTs and on coverage, LJ to SB the late-seat note (CO, BTN and SB add their near-ties). UTG+2 has no named note.
+- **Not compared:** like the six-player charts, these have not been compared with published charts.

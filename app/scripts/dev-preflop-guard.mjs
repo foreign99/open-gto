@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * The placeholder files the dev generator may write. The six-player cash file holds solved
- * charts and is not here on purpose: it comes from the solver export, never from the generator.
+ * The placeholder files the dev generator may write. The six-player and nine-player cash files
+ * hold solved charts and are not here on purpose: they come from the solver export, never from
+ * the generator.
  */
 export const DEV_PLACEHOLDER_TARGETS = [
-  ['cash', '9max', 100],
   ['mtt', '6max', 40],
   ['mtt', '9max', 40],
   ['mtt', '6max', 20],
@@ -14,7 +14,7 @@ export const DEV_PLACEHOLDER_TARGETS = [
 ];
 
 /** Files that must never be overwritten by generated placeholder data. */
-export const SOLVED_FILE_NAMES = ['cash-6max-100bb.json'];
+export const SOLVED_FILE_NAMES = ['cash-6max-100bb.json', 'cash-9max-100bb.json'];
 
 /** Throws when writing `fileName` into `outDir` would replace solved charts. */
 export function assertNotSolved(outDir, fileName) {
