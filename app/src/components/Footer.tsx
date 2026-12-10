@@ -2,7 +2,7 @@ import { ISSUES_URL, SOURCE_URL } from '../lib/brand';
 import { routeHref } from '../shell/routes';
 
 /**
- * Page footer: one quiet line. The study-only note on the left; About, feedback and the source
+ * Page footer: one quiet line. The study-only note on the left; About, what's next, feedback and the source
  * link on the right. The source link stays on every page because the app is AGPL-3.0.
  */
 export function Footer() {
@@ -14,6 +14,11 @@ export function Footer() {
           <li>
             <a href={routeHref('/about')} className="focus-ring inline-flex min-h-10 items-center rounded">
               How the answers are computed
+            </a>
+          </li>
+          <li>
+            <a href={routeHref('/next')} className="focus-ring inline-flex min-h-10 items-center rounded">
+              What's next
             </a>
           </li>
           <li>

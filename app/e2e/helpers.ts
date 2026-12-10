@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from './fixtures';
 
-export type RouteName = 'landing' | 'learn' | 'practise' | 'explore' | 'about' | 'basics' | 'spots';
+export type RouteName = 'landing' | 'learn' | 'practise' | 'explore' | 'about' | 'next' | 'basics' | 'spots';
 
 export const ROUTE_HASH: Record<RouteName, string> = {
   landing: '#/',
@@ -9,6 +9,7 @@ export const ROUTE_HASH: Record<RouteName, string> = {
   practise: '#/practise',
   explore: '#/explore',
   about: '#/about',
+  next: '#/next',
   basics: '#/basics',
   spots: '#/spots',
 };
@@ -20,6 +21,7 @@ export const ROUTE_HEADING: Record<RouteName, string> = {
   practise: 'Practise',
   explore: 'Explore the flop, turn and river',
   about: 'About the solver',
+  next: "What's next",
   basics: 'Start from the basics',
   spots: 'Common spots',
 };

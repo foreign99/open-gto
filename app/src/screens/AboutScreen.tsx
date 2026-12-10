@@ -263,6 +263,9 @@ export function AboutScreen() {
               will be added.
             </p>
             <p>
+              {PRODUCT_NAME} is still being worked on. <a href={routeHref('/next')} className={LINK_CLASS}>See what's next</a>.
+            </p>
+            <p>
               <a href={routeHref('/learn')} className={LINK_CLASS}>
                 Back to Learn
               </a>

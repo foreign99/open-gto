@@ -5,6 +5,7 @@ import {
   GraduationCap,
   Grid3x3,
   Layers,
+  Milestone,
   HelpCircle,
   History,
   PlusCircle,
@@ -50,6 +51,7 @@ const PAGES: ReadonlyArray<PageEntry> = [
   ['/hands', 'new', 'Record a hand', 'Hands', PlusCircle],
   ['/hands', undefined, 'Your hands', 'Hands', History],
   ['/about', undefined, 'About the solver', 'About', Info],
+  ['/next', undefined, "What's next: what is being worked on", 'Page', Milestone],
 ];
 
 const FORMAT_WORDS: Record<TableFormat, string> = { '6max': '6 players', '9max': '9 players' };
