@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { actionKind } from '../../lib/action-kind';
 import type { WalkAction, WalkOption } from '../../lib/preflop-walk';
 import { seatSubject } from '../../lib/vs-raise-labels';
@@ -11,10 +11,10 @@ interface SeatBoxesProps {
   /** Take `action` at the decision that sits at `actionIndex`. The screen drops what came after. */
   onPick: (actionIndex: number, action: WalkAction) => void;
   onStartOver: () => void;
+  /** One line of how to use the list, under its heading. */
+  intro?: ReactNode;
 }
 
-/** The side padding of the row (0.75rem), so the first box keeps its edge. */
-const ROW_PADDING_PX = 12;
 const GREYED_HELP = 'Greyed actions are not solved yet. Select one to see why.';
 
 const STATUS_WORD: Record<BoxStatus, string> = {
@@ -27,28 +27,14 @@ const STATUS_WORD: Record<BoxStatus, string> = {
 
 const hasGreyed = (boxes: readonly SeatBox[]) => boxes.some((box) => box.steps.some((step) => step.options.some((o) => !o.enabled)));
 
-/** The seats in the order they act, each in its own box with its actions as buttons. */
-export function SeatBoxes({ boxes, onPick, onStartOver }: SeatBoxesProps) {
+/** The seats in the order they act, one compact row each, with the seat's actions as small buttons. */
+export function SeatBoxes({ boxes, onPick, onStartOver, intro }: SeatBoxesProps) {
   const baseId = useId();
-  const scrollRef = useRef<HTMLDivElement | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   // Said aloud when a greyed button is pressed; focus alone reads the reason as its description.
   const [pressed, setPressed] = useState('');
   // The earlier step of a seat that acts twice is folded to one line; this one is reopened.
   const [reopened, setReopened] = useState<string | null>(null);
-  const actingSeat = boxes.find((box) => box.status === 'acting')?.seat ?? null;
-
-  // The row scrolls inside its own box. Keep the seat to act in view, with the seat before it
-  // when both fit, so a box is never cut to a sliver at the edge.
-  useEffect(() => {
-    const scroller = scrollRef.current;
-    const acting = scroller?.querySelector<HTMLElement>('[data-acting]');
-    if (!scroller || !acting || scroller.scrollWidth <= scroller.clientWidth) return;
-    const before = acting.previousElementSibling as HTMLElement | null;
-    const fitsBoth = before && acting.offsetLeft + acting.offsetWidth - before.offsetLeft <= scroller.clientWidth;
-    const target = fitsBoth ? before : acting;
-    scroller.scrollLeft += target.getBoundingClientRect().left - scroller.getBoundingClientRect().left - ROW_PADDING_PX;
-  }, [actingSeat, boxes.length]);
 
   const press = (option: WalkOption, actionIndex: number) => {
     if (option.enabled) {
@@ -69,22 +55,21 @@ export function SeatBoxes({ boxes, onPick, onStartOver }: SeatBoxesProps) {
           Start over
         </button>
       </div>
-      <div ref={scrollRef} className="pw-scroll">
-        <ol className="pw-boxes">
-          {boxes.map((box) => (
-            <li key={box.seat} className="pw-box" data-status={box.status} data-acting={box.status === 'acting' ? '' : undefined}>
-              <SeatBoxBody
-                box={box}
-                baseId={`${baseId}-${box.seat}`}
-                reopened={reopened}
-                onReopen={setReopened}
-                onPress={press}
-                onHint={setHint}
-              />
-            </li>
-          ))}
-        </ol>
-      </div>
+      {intro && <p className="pw-intro">{intro}</p>}
+      <ol className="pw-boxes">
+        {boxes.map((box) => (
+          <li key={box.seat} className="pw-box" data-status={box.status} data-acting={box.status === 'acting' ? '' : undefined}>
+            <SeatBoxBody
+              box={box}
+              baseId={`${baseId}-${box.seat}`}
+              reopened={reopened}
+              onReopen={setReopened}
+              onPress={press}
+              onHint={setHint}
+            />
+          </li>
+        ))}
+      </ol>
       <p className="pw-hint">{hint ?? (hasGreyed(boxes) ? GREYED_HELP : '')}</p>
       <p role="status" className="sr-only">
         {pressed}
@@ -110,19 +95,23 @@ function SeatBoxBody({ box, baseId, reopened, onReopen, onPress, onHint }: BodyP
         <span className="pw-box-name">{seatSubject(box.seat)}</span>
         {word && <span className="pw-box-status">{word}</span>}
       </div>
-      {box.steps.map((step) => (
-        <Step
-          key={step.actionIndex}
-          box={box}
-          step={step}
-          baseId={baseId}
-          folded={box.steps.length > 1 && !step.acting}
-          reopened={reopened}
-          onReopen={onReopen}
-          onPress={onPress}
-          onHint={onHint}
-        />
-      ))}
+      {box.steps.length > 0 && (
+        <div className="pw-box-steps">
+          {box.steps.map((step) => (
+            <Step
+              key={step.actionIndex}
+              box={box}
+              step={step}
+              baseId={baseId}
+              folded={box.steps.length > 1 && !step.acting}
+              reopened={reopened}
+              onReopen={onReopen}
+              onPress={onPress}
+              onHint={onHint}
+            />
+          ))}
+        </div>
+      )}
     </>
   );
 }

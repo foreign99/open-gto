@@ -6,10 +6,10 @@ import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
+import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { SeatBoxes } from '../components/walk/SeatBoxes';
 import { WalkTable } from '../components/walk/WalkTable';
 import { useWalkSource } from '../components/walk/useWalkSource';
-import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
 import { VsRaiseHandDetail, VsRaiseLegend, VsRaiseNotes, VsRaiseTotals } from '../components/vsraise/VsRaiseParts';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
@@ -38,11 +38,10 @@ import '../styles/learn.css';
 import '../styles/vs-raise.css';
 import '../styles/walk.css';
 
-/** From this width the hand detail sits beside the chart, as on the other chart screens. */
-const PANEL_QUERY = '(min-width: 1281px)';
 /** Below this width the layout is one column, so the table settings fold away under one line. */
 const ONE_COLUMN_QUERY = '(max-width: 860px)';
 const TITLE = 'Preflop library';
+const SEATS_INTRO = "Pick each seat's action in turn, starting with the first seat. You can change any earlier seat.";
 
 function readQuery(): WalkQuery {
   const hash = window.location.hash;
@@ -107,7 +106,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
   const state = useMemo(() => walkLine(source, actionsFromCodes(query.codes)), [source, query.codes]);
   const [announcement, setAnnouncement] = useState('');
   const [picked, setPicked] = useState<{ chartKey: string; hand: string } | null>(null);
-  const hasPanel = useMediaQuery(PANEL_QUERY);
+  const [showExact, setShowExact] = useState(false);
   const rowRef = useRef<HTMLDivElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const focusPending = useRef(false);
@@ -153,43 +152,61 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
   const selectHand = (hand: string) => setPicked({ chartKey, hand });
 
   return (
-    <main className="page learn-page">
-      <div className="learn-layout pw-layout">
+    <PreflopShell
+      title={TITLE}
+      current="library"
+      sideLabel="Preflop library settings"
+      chartLabel="Hand and chart"
+      settings={
         <Settings
           source={source}
           onFormat={(next) => setLine({ format: next, actions: [] })}
           onSize={(next) => setLine({ openSizeBb: next, actions: state.actions })}
         />
-        <div ref={rowRef} className="pw-row-area">
-          <SeatBoxes boxes={boxes} onPick={onPick} onStartOver={onStartOver} />
+      }
+      controls={
+        <div ref={rowRef} className="learn-section pw-row-area">
+          <SeatBoxes boxes={boxes} onPick={onPick} onStartOver={onStartOver} intro={SEATS_INTRO} />
         </div>
-        <div className="pw-table-area">
-          <WalkTable view={table} />
-        </div>
-        <section aria-label="Hand and chart" className="learn-chart pw-chart">
-          <h2 ref={headingRef} tabIndex={-1} className="pw-heading">
-            {state.heading}
-          </h2>
-          <p role="status" aria-live="polite" className="sr-only">
-            {announcement}
-          </p>
+      }
+      chart={
+        <>
+          <ChartHeader
+            heading={
+              <>
+                <h2 ref={headingRef} tabIndex={-1} className="pf-heading pw-heading">
+                  {state.heading}
+                </h2>
+                <p role="status" aria-live="polite" className="sr-only">
+                  {announcement}
+                </p>
+              </>
+            }
+            legend={<HeaderLegend state={state} showExact={showExact} />}
+          />
           <ChartArea
-            source={source}
             state={state}
+            showExact={showExact}
+            onShowExact={setShowExact}
             selectedHand={selectedHand}
             onSelectHand={selectHand}
-            showDetail={!hasPanel}
           />
+        </>
+      }
+      detail={
+        <>
+          <WalkTable view={table} />
+          <HandDetailFor state={state} hand={selectedHand} source={source} />
+        </>
+      }
+      notes={
+        <>
+          <ChartNotesFor source={source} state={state} />
           <CoverageNote source={source} />
           <PlaceholderBanner dataset={dataset} className="learn-notice" />
-        </section>
-        {hasPanel && state.chart && (
-          <div className="learn-detail pw-detail-area">
-            <HandDetailFor state={state} hand={selectedHand} source={source} />
-          </div>
-        )}
-      </div>
-    </main>
+        </>
+      }
+    />
   );
 }
 
@@ -199,33 +216,22 @@ interface SettingsProps {
   onSize: (bb: number) => void;
 }
 
+/** Table size and raise size. On a phone they fold under one line so the seat list stays in view. */
 function Settings({ source, onFormat, onSize }: SettingsProps) {
   const { format, openSizeBb } = source;
   const narrow = useMediaQuery(ONE_COLUMN_QUERY);
   const players = tableSizeWord(format) === 'six-player' ? 'Six' : 'Nine';
+  if (!narrow) return <TableSettings source={source} onFormat={onFormat} onSize={onSize} />;
   return (
-    <section aria-label="Preflop library settings" className="pw-bar">
-      <div className="pw-bar-top">
-        <h1 className="learn-title pw-title">{TITLE}</h1>
-        <SpotTypeLinks base="/learn" current="library" />
-        {narrow ? (
-          <details className="pw-settings">
-            <summary className="focus-ring">
-              <span>
-                {players} players, {openSizeBb}bb raises, 100 big blinds
-              </span>
-              <span className="pw-settings-change">Change</span>
-            </summary>
-            <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
-          </details>
-        ) : (
-          <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
-        )}
-      </div>
-      <p className="learn-lede pw-lede">
-        Pick each seat's action in turn, starting with the first seat. You can change any earlier seat.
-      </p>
-    </section>
+    <details className="pw-settings">
+      <summary className="focus-ring">
+        <span>
+          {players} players, {openSizeBb}bb raises, 100 big blinds
+        </span>
+        <span className="pw-settings-change">Change</span>
+      </summary>
+      <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
+    </details>
   );
 }
 
@@ -233,7 +239,7 @@ function TableSettings({ source, onFormat, onSize }: SettingsProps) {
   const { format, openSizeBb } = source;
   const sizes = walkSizes(format);
   return (
-    <div className="pw-controls">
+    <div className="pf-settings-row">
       <TableSizeSwitch name="walk-table-size" format={format} onChange={onFormat} />
       {sizes.length > 1 && <RaiseSizeControl seat="CO" sizes={sizes} openSizeBb={openSizeBb} onChange={onSize} />}
     </div>
@@ -249,78 +255,42 @@ function CoverageNote({ source }: { source: WalkSource }) {
   return <p className="learn-seat-aside pw-coverage">{text}</p>;
 }
 
-interface ChartAreaProps {
-  source: WalkSource;
+interface HeaderLegendProps {
   state: WalkState;
-  selectedHand: string | null;
-  onSelectHand: (hand: string) => void;
-  showDetail: boolean;
+  showExact: boolean;
 }
 
-function ChartArea({ source, state, selectedHand, onSelectHand, showDetail }: ChartAreaProps) {
-  const [showExact, setShowExact] = useState(false);
+/** Under the heading: the legend of an opening chart, or the totals and legend of a facing-a-raise chart. */
+function HeaderLegend({ state, showExact }: HeaderLegendProps) {
   const ref = state.chart;
-  if (!ref) return <NoChartMessage state={state} />;
+  if (!ref) return null;
+  if (ref.kind === 'open') return <ChartLegend showExact={showExact} />;
   return (
     <>
-      {ref.kind === 'open' ? (
-        <OpenChart
-          chart={ref.chart}
-          showExact={showExact}
-          onShowExact={setShowExact}
-          selectedHand={selectedHand}
-          onSelectHand={onSelectHand}
-        />
-      ) : (
-        <>
-          <div className="vr-grid-wrap">
-            <VsRaiseGrid chart={ref.chart} selectedHand={selectedHand} onSelectHand={onSelectHand} />
-          </div>
-          <div className="vr-legend-wrap">
-            <VsRaiseLegend chart={ref.chart} />
-          </div>
-          <div className="vr-totals-wrap">
-            <VsRaiseTotals chart={ref.chart} />
-          </div>
-          <div className="vr-notes-wrap">
-            <VsRaiseNotes notes={source.vsRaise ? vsRaiseNotes(source.vsRaise, ref.chart.id) : []} />
-          </div>
-        </>
-      )}
-      {showDetail && <HandDetailFor state={state} hand={selectedHand} source={source} />}
+      <VsRaiseTotals chart={ref.chart} />
+      <VsRaiseLegend chart={ref.chart} />
     </>
   );
 }
 
-function NoChartMessage({ state }: { state: WalkState }) {
-  const back = 'Change an earlier seat action above to go back, or start over to try another line.';
-  return (
-    <div className="learn-unavailable panel pw-message">
-      {state.status === 'held' && <p className="learn-unavailable-title">{state.message}</p>}
-      {state.status === 'held' && state.detail && <p className="learn-hint">{state.detail}</p>}
-      {state.status === 'no-chart' && <p className="learn-hint">{state.message}</p>}
-      {(state.status === 'ended' || state.status === 'not-solved') && <p className="learn-hint">{back}</p>}
-    </div>
-  );
-}
-
-type OpenChartRef = Extract<NonNullable<WalkState['chart']>, { kind: 'open' }>['chart'];
-
-interface OpenChartProps {
-  chart: OpenChartRef;
+interface ChartAreaProps {
+  state: WalkState;
   showExact: boolean;
   onShowExact: (value: boolean) => void;
   selectedHand: string | null;
   onSelectHand: (hand: string) => void;
 }
 
-function OpenChart({ chart, showExact, onShowExact, selectedHand, onSelectHand }: OpenChartProps) {
+function ChartArea({ state, showExact, onShowExact, selectedHand, onSelectHand }: ChartAreaProps) {
+  const ref = state.chart;
+  if (!ref) return <NoChartMessage state={state} />;
+  if (ref.kind === 'vs-raise') {
+    return <VsRaiseGrid chart={ref.chart} selectedHand={selectedHand} onSelectHand={onSelectHand} />;
+  }
+  const { chart } = ref;
   const hasClose = hasCloseHands(chart.hands);
   return (
     <>
-      <div className="learn-chart-head">
-        <ChartLegend showExact={showExact} />
-      </div>
       <PreflopMatrix
         hands={chart.hands}
         showExact={showExact}
@@ -343,12 +313,38 @@ function OpenChart({ chart, showExact, onShowExact, selectedHand, onSelectHand }
         </label>
         {hasClose && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
       </div>
+    </>
+  );
+}
+
+/** The notes that come with the chart on screen, under it. */
+function ChartNotesFor({ source, state }: { source: WalkSource; state: WalkState }) {
+  const ref = state.chart;
+  if (!ref) return null;
+  if (ref.kind === 'vs-raise') {
+    return <VsRaiseNotes notes={source.vsRaise ? vsRaiseNotes(source.vsRaise, ref.chart.id) : []} />;
+  }
+  const hasClose = hasCloseHands(ref.chart.hands);
+  return (
+    <>
       <p className="learn-notes-text">
         {CHART_STATE_HELP}
         {hasClose && ` ${CLOSE_MARK_HELP}`}
       </p>
-      <ChartNotes chart={chart} />
+      <ChartNotes chart={ref.chart} />
     </>
+  );
+}
+
+function NoChartMessage({ state }: { state: WalkState }) {
+  const back = 'Change an earlier seat action above to go back, or start over to try another line.';
+  return (
+    <div className="learn-unavailable panel pw-message">
+      {state.status === 'held' && <p className="learn-unavailable-title">{state.message}</p>}
+      {state.status === 'held' && state.detail && <p className="learn-hint">{state.detail}</p>}
+      {state.status === 'no-chart' && <p className="learn-hint">{state.message}</p>}
+      {(state.status === 'ended' || state.status === 'not-solved') && <p className="learn-hint">{back}</p>}
+    </div>
   );
 }
 
