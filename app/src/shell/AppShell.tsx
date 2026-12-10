@@ -24,6 +24,11 @@ const MODE_NAV: readonly ModeNavItem[] = [
 
 const CONTENT_ID = 'content';
 
+/** The common spots sit under Learn, so Learn is the current item on them. */
+function isCurrent(route: Route, path: RoutePath): boolean {
+  return route.path === path || (path === '/learn' && route.path === '/spots');
+}
+
 interface AppShellProps {
   route: Route;
   onOpenGuide: () => void;
@@ -106,7 +111,7 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
               <a
                 key={path}
                 href={routeHref(path)}
-                aria-current={route.path === path ? 'page' : undefined}
+                aria-current={isCurrent(route, path) ? 'page' : undefined}
                 className="shell-nav-link focus-ring max-md:hidden"
               >
                 {label}
@@ -161,7 +166,7 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
           <a
             key={path}
             href={routeHref(path)}
-            aria-current={route.path === path ? 'page' : undefined}
+            aria-current={isCurrent(route, path) ? 'page' : undefined}
             className="shell-dock-link focus-ring"
           >
             <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />

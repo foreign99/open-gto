@@ -4,6 +4,7 @@ import {
   Compass,
   GraduationCap,
   Grid3x3,
+  Layers,
   HelpCircle,
   History,
   PlusCircle,
@@ -20,7 +21,7 @@ import { openingSeats, type AnyOpeningSeat } from '../lib/preflop';
 import { routeHref, vsRaiseParam, type RoutePath } from './routes';
 
 export interface PaletteAction {
-  group: 'Go to' | 'Basics' | 'Opening charts' | 'Charts after a raise' | 'Help';
+  group: 'Go to' | 'Basics' | 'Common spots' | 'Opening charts' | 'Charts after a raise' | 'Help';
   label: string;
   hint: string;
   Icon: LucideIcon;
@@ -44,6 +45,7 @@ const PAGES: ReadonlyArray<PageEntry> = [
   ['/learn', vsRaiseParam(), 'Charts after a raise: facing a raise, raised and re-raised', 'Learn', BookOpen],
   ['/practise', undefined, 'Practise: start a drill', 'Practise', Target],
   ['/practise', vsRaiseParam(), 'Practise: after a raise', 'Practise', Target],
+  ['/spots', undefined, 'Common spots: situations after the flop', 'Learn', Layers],
   ['/explore', undefined, 'Explore the flop, turn and river', 'Explore', Compass],
   ['/hands', 'new', 'Record a hand', 'Hands', PlusCircle],
   ['/hands', undefined, 'Your hands', 'Hands', History],
@@ -81,7 +83,7 @@ const goTo = (path: RoutePath, param?: string) => {
   window.location.hash = routeHref(path, param);
 };
 
-function buildActions(props: CommandPaletteProps, chartsAfterRaise: readonly PaletteAction[]): PaletteAction[] {
+function buildActions(props: CommandPaletteProps, chartsAfterRaise: readonly PaletteAction[], spotActions: readonly PaletteAction[]): PaletteAction[] {
   const pages = PAGES.map(([path, param, label, hint, Icon]): PaletteAction => ({
     group: 'Go to',
     label,
@@ -108,7 +110,7 @@ function buildActions(props: CommandPaletteProps, chartsAfterRaise: readonly Pal
     Icon: HelpCircle,
     run: props.onOpenGuide,
   };
-  return [...pages, ...basics, ...charts, ...chartsAfterRaise, help];
+  return [...pages, ...basics, ...spotActions, ...charts, ...chartsAfterRaise, help];
 }
 
 /** Every word of the query appears in the label, the hint or the group. */
@@ -142,6 +144,26 @@ function useChartsAfterRaise(wanted: boolean): readonly PaletteAction[] {
 }
 
 /**
+ * One entry for each common spot, by its setup (the title tells the answer). The spots come with
+ * their content file, so they load the first time someone types in the palette.
+ */
+function useSpotActions(wanted: boolean): readonly PaletteAction[] {
+  const [actions, setActions] = useState<readonly PaletteAction[]>([]);
+  const started = useRef(false);
+  useEffect(() => {
+    if (!wanted || started.current) return;
+    started.current = true;
+    import('./spots-palette')
+      .then((module) => module.spotActions(goTo))
+      .then(setActions)
+      .catch(() => {
+        started.current = false;
+      });
+  }, [wanted]);
+  return actions;
+}
+
+/**
  * The search palette (Ctrl K or Cmd K): jump to a page, a seat's chart or the guide. A modal
  * dialog holding one combobox; arrow keys move through the list, Enter opens, Escape closes
  * and focus goes back to where it was.
@@ -153,7 +175,8 @@ export function CommandPalette(props: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const chartsAfterRaise = useChartsAfterRaise(isOpen && query.trim() !== '');
-  const shown = buildActions(props, chartsAfterRaise).filter((action) => matchesQuery(action, query));
+  const spotActions = useSpotActions(isOpen && query.trim() !== '');
+  const shown = buildActions(props, chartsAfterRaise, spotActions).filter((action) => matchesQuery(action, query));
   const activeIndex = Math.min(active, Math.max(0, shown.length - 1));
 
   useEffect(() => {

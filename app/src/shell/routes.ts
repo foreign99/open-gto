@@ -1,4 +1,5 @@
 import { isLessonIdSyntax } from '@schema/lesson.types';
+import { isSpotIdSyntax } from '@schema/spots.types';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isLessonId } from '../lib/basics';
 import { loadLastMode, saveLastMode } from '../lib/storage';
@@ -9,9 +10,10 @@ export type ModeRoute = '/learn' | '/practise' | '/explore';
 /**
  * Every page the app has. '/' is the landing page. '/basics' is the lessons: the list at
  * `#/basics` and one lesson at `#/basics/<lessonId>`. It is not a mode, so a returning
- * visitor never lands in a lesson.
+ * visitor never lands in a lesson. '/spots' is the common spots, built the same way: the list at
+ * `#/spots` and one spot at `#/spots/<spotId>`. It sits under Learn and is not a mode.
  */
-export type RoutePath = '/' | ModeRoute | '/about' | '/basics' | '/hands';
+export type RoutePath = '/' | ModeRoute | '/about' | '/basics' | '/hands' | '/spots';
 
 /**
  * A page plus its parameter: the lesson id on a lesson page, and on the hands page either
@@ -23,10 +25,11 @@ export interface Route {
 }
 
 export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practise', '/explore'];
-export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics', '/hands'];
+export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics', '/hands', '/spots'];
 
 const LESSON_PREFIX = '/basics/';
 const HANDS_PREFIX = '/hands/';
+const SPOTS_PREFIX = '/spots/';
 /** The parameter of `#/hands/new`. */
 export const NEW_HAND_PARAM = 'new';
 /** What a saved hand's id may look like (the record's own rule). */
@@ -97,6 +100,7 @@ export function resolveHash(
   }
   if (trimmed.startsWith(LESSON_PREFIX)) return resolveLesson(cleaned, trimmed, isLesson);
   if (trimmed.startsWith(HANDS_PREFIX)) return resolveHands(cleaned, trimmed);
+  if (trimmed.startsWith(SPOTS_PREFIX)) return resolveSpot(cleaned, trimmed);
   const vsRaise = resolveVsRaise(cleaned, trimmed);
   if (vsRaise) return vsRaise;
 
@@ -113,6 +117,17 @@ function resolveLesson(cleaned: string, trimmed: string, isLesson: (id: string) 
   if (!isLessonIdSyntax(id) || !isLesson(id)) return { path: '/basics', redirectTo: '/basics' };
   if (trimmed === cleaned) return { path: '/basics', param: id };
   return { path: '/basics', param: id, redirectTo: '/basics', redirectParam: id };
+}
+
+/**
+ * `#/spots/<spotId>` is a spot when the id could be one. Whether the spot exists is the
+ * screen's question, so this file does not have to load the spots to answer.
+ */
+function resolveSpot(cleaned: string, trimmed: string): ResolvedRoute {
+  const id = trimmed.slice(SPOTS_PREFIX.length);
+  if (!isSpotIdSyntax(id)) return { path: '/spots', redirectTo: '/spots' };
+  if (trimmed === cleaned) return { path: '/spots', param: id };
+  return { path: '/spots', param: id, redirectTo: '/spots', redirectParam: id };
 }
 
 /** `#/hands/new` and `#/hands/<id>` are pages; any other address under `#/hands/` goes to the list. */

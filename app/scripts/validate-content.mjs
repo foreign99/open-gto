@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_OPEN_SIZE_BB } from '../../schema/preflop.types.ts';
 import { checkBasicsFiles, listKeyAnswers } from '../../schema/validate-lesson.ts';
+import { validateSpots } from '../../schema/validate-spots.ts';
 import { validateVsRaiseDataset, validateVsRaiseRelease, validateVsRaiseStatus } from '../../schema/validate-vs-raise.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -17,6 +18,7 @@ const basicsDir = folderArg ? path.resolve(folderArg) : path.resolve(__dirname, 
 const label = folderArg ? basicsDir : 'src/content/basics';
 const dataDir = path.resolve(__dirname, '../src/data/preflop');
 const vsRaiseDir = path.resolve(__dirname, '../src/data/vs-raise');
+const spotsFile = path.resolve(__dirname, '../src/content/spots/common-spots.json');
 
 function readFolder(dir) {
   const files = {};
@@ -87,6 +89,20 @@ function checkVsRaise() {
   return { problems, passed };
 }
 
+/** The common spots file: every problem as a line, plus a summary when it passes. */
+function checkSpots() {
+  if (!fs.existsSync(spotsFile)) return { problems: ['src/content/spots/common-spots.json is missing'], passed: [] };
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(spotsFile, 'utf8'));
+  } catch (error) {
+    return { problems: [`common-spots.json is not valid JSON: ${error.message}`], passed: [] };
+  }
+  const problems = validateSpots(data, { readyOnly }).map((issue) => `${issue.path}: ${issue.message}`);
+  const spotCount = Array.isArray(data.spots) ? data.spots.length : 0;
+  return { problems, passed: [`common-spots.json: ${spotCount} spots verified${readyOnly ? ' (release gate)' : ''}`] };
+}
+
 if (!fs.existsSync(basicsDir)) {
   console.error(`Lesson folder not found: ${basicsDir}`);
   process.exit(1);
@@ -109,9 +125,16 @@ if (vsRaise.problems.length > 0) {
   for (const line of vsRaise.problems.slice(0, 40)) console.error(`  - ${line}`);
 }
 
+const spots = checkSpots();
+if (spots.problems.length > 0) {
+  console.error(`[FAIL] src/content/spots: ${spots.problems.length} problem(s)`);
+  for (const line of spots.problems.slice(0, 60)) console.error(`  - ${line}`);
+}
+
 const lessonCount = Object.keys(files).filter((name) => name !== 'index.json').length;
 if (showKeys) printKeys(files);
-if (failing.length > 0 || vsRaise.problems.length > 0) process.exit(1);
+if (failing.length > 0 || vsRaise.problems.length > 0 || spots.problems.length > 0) process.exit(1);
+for (const line of spots.passed) console.log(`[OK]   src/content/spots/${line}`);
 for (const line of vsRaise.passed) console.log(`[OK]   src/data/vs-raise/${line}`);
 const note = charts.skipped.length > 0 ? ` (chart hand counts skipped for placeholder charts: ${charts.skipped.join(', ')})` : '';
 console.log(`[OK]   ${label}: ${lessonCount} lesson file(s) and index.json verified${readyOnly ? ' (release gate: every kind is ready)' : ''}${note}`);

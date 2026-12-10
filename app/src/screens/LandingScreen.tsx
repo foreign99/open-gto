@@ -1,5 +1,6 @@
-import { ArrowRight, BookOpen, GraduationCap, Infinity as InfinityIcon, Monitor, UserRoundX, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, Infinity as InfinityIcon, Layers, Monitor, UserRoundX, type LucideIcon } from 'lucide-react';
 import { ENTRY_LABEL, useEntryTarget } from '../components/basics/BasicsEntry';
+import { SPOTS_ENTRY_LABEL } from '../components/spots/SpotsEntry';
 import { FeatureGrid } from '../components/landing/FeatureGrid';
 import { SeatBoard } from '../components/landing/SeatBoard';
 import { TAGLINE } from '../lib/brand';
@@ -65,6 +66,10 @@ function HeroCopy({ onOpenGuide }: LandingScreenProps) {
             {ENTRY_LABEL}
           </a>
         )}
+        <a href={routeHref('/spots')} className="focus-ring btn-quiet landing-btn">
+          <Layers aria-hidden="true" />
+          {SPOTS_ENTRY_LABEL}
+        </a>
       </div>
       {basics && (
         <p id="landing-basics-help" className="landing-basics-help">
