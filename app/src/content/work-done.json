@@ -1,0 +1,165 @@
+{
+  "asOf": "2026-12-10",
+  "intro": [
+    "A poker hand is a tree of decisions. Each seat at the table can fold, call or raise, and each choice opens new branches.",
+    "The solver walks the whole tree again and again, adjusting every hand at every decision point, until no player can gain by changing. This page counts that work with plain multiplication."
+  ],
+  "legend": "Measured figures are counts taken from the solver runs. Calculated figures are arithmetic on those counts.",
+  "blocks": [
+    {
+      "id": "six-player-tree",
+      "heading": "One six-player tree",
+      "summary": "A decision point is a spot where one seat has to fold, call or raise. This is the count for one six-player tree.",
+      "figures": [
+        {
+          "value": "8,927",
+          "label": "decision points in the tree",
+          "text": "Each one is a moment where a seat picks fold, call or raise.",
+          "kind": "measured"
+        },
+        {
+          "operator": "times",
+          "value": "169",
+          "label": "starting hands",
+          "text": "A hand is two cards. Suits that play the same are grouped, which leaves 169 different starting hands.",
+          "kind": "measured"
+        },
+        {
+          "operator": "equals",
+          "value": "1,508,663",
+          "label": "separate fold, call or raise answers",
+          "text": "One answer for every starting hand at every decision point.",
+          "kind": "measured"
+        },
+        {
+          "value": "10,000 to 20,000",
+          "label": "adjustments to each answer in a final solve",
+          "text": "The raise to 2.5 big blinds used 20,000. A big blind is the larger of the two forced bets that start every hand.",
+          "kind": "measured"
+        }
+      ]
+    },
+    {
+      "id": "nine-player-tree",
+      "heading": "The nine-player tree",
+      "summary": "A nine-seat table has many more branches, so the same steps give a much larger number.",
+      "figures": [
+        {
+          "value": "150,684",
+          "label": "decision points in the tree",
+          "text": "Each one is a moment where a seat picks fold, call or raise.",
+          "kind": "measured"
+        },
+        {
+          "operator": "times",
+          "value": "169",
+          "label": "starting hands",
+          "text": "The same 169 starting hands as at the six-player table.",
+          "kind": "measured"
+        },
+        {
+          "operator": "equals",
+          "value": "25,465,596",
+          "label": "separate fold, call or raise answers",
+          "text": "One answer for every starting hand at every decision point.",
+          "kind": "measured"
+        },
+        {
+          "value": "10,000",
+          "label": "adjustments to each answer",
+          "text": "Every one of those answers was reworked 10,000 times in the final solve.",
+          "kind": "measured"
+        },
+        {
+          "value": "8,610 seconds",
+          "spoken": "8,610 seconds, about 2 hours 24 minutes",
+          "label": "for that final solve on one PC",
+          "text": "That is about 2 hours 24 minutes.",
+          "kind": "measured"
+        }
+      ]
+    },
+    {
+      "id": "four-final-solves",
+      "heading": "All four final solves together",
+      "summary": "Adding up the adjustments across the four final solves.",
+      "figures": [
+        {
+          "value": "About 315 billion",
+          "spoken": "About 315 billion, exactly 315,002,480,000",
+          "label": "single adjustments in total",
+          "text": "The exact figure is 315,002,480,000. This is arithmetic from the measured figures above.",
+          "kind": "calculated"
+        }
+      ]
+    },
+    {
+      "id": "after-the-flop",
+      "heading": "After the first three cards",
+      "summary": "The first round of betting happens before any shared cards are dealt. What a hand is worth there depends on how the later rounds play out, so those rounds are solved too and the results are fed back in over repeated cycles. The first three shared cards are called the flop.",
+      "figures": [
+        {
+          "value": "9,623",
+          "label": "flop solves run for measurement",
+          "text": "Each cycle re-solves the same 20 flops with that cycle's ranges. A range is the set of hands a player would take an action with.",
+          "kind": "measured"
+        },
+        {
+          "value": "400",
+          "label": "flop trees solved for the library in the app",
+          "text": "These are the flop situations stored in the app.",
+          "kind": "measured"
+        },
+        {
+          "value": "214.8 hours",
+          "label": "of cloud machine time",
+          "text": "Spread over 34 runs, with 20 machines working in parallel.",
+          "kind": "measured"
+        },
+        {
+          "value": "157+",
+          "spoken": "at least 157",
+          "label": "full solves of the first betting round",
+          "text": "Counted across all the cycles. The first betting round is called preflop.",
+          "kind": "measured"
+        }
+      ]
+    },
+    {
+      "id": "what-you-see",
+      "heading": "What you see",
+      "summary": "Every chart in the app gives one answer for each starting hand.",
+      "figures": [
+        {
+          "value": "67",
+          "label": "charts in the app",
+          "text": "They come from 4 final solves.",
+          "kind": "measured"
+        },
+        {
+          "operator": "times",
+          "value": "169",
+          "label": "starting hands",
+          "text": "One answer per starting hand on each chart.",
+          "kind": "measured"
+        },
+        {
+          "operator": "equals",
+          "value": "11,323",
+          "label": "hand answers shown",
+          "text": "The part of all that work you can look at in the app.",
+          "kind": "measured"
+        }
+      ]
+    }
+  ],
+  "includes": {
+    "heading": "What these numbers include",
+    "paragraphs": [
+      "The totals count every solve run so far, including rounds that were repeated after a fault was found and results that were later replaced. Many solves re-run the same tree with updated inputs.",
+      "Some charts are still held back with a note.",
+      "GTO Libre solves the first betting round and separate flop situations. It is not a full solver that plays a whole hand in one tree.",
+      "Figures as of 10 December 2026."
+    ]
+  }
+}

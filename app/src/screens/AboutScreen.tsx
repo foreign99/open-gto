@@ -266,6 +266,10 @@ export function AboutScreen() {
               {PRODUCT_NAME} is still being worked on. <a href={routeHref('/next')} className={LINK_CLASS}>See what's next</a>.
             </p>
             <p>
+              See how much computing stands behind each chart in{' '}
+              <a href={routeHref('/work')} className={LINK_CLASS}>The work behind a chart</a>.
+            </p>
+            <p>
               <a href={routeHref('/learn')} className={LINK_CLASS}>
                 Back to Learn
               </a>
