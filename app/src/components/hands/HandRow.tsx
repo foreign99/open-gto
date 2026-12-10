@@ -24,29 +24,31 @@ export function HandRow({ summary, onRename, onDelete }: HandRowProps) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const keep = useRef<HTMLButtonElement>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
+  const renameButton = useRef<HTMLButtonElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  // The tool buttons leave the page while the row is open, so focus goes back once they return.
+  const returnTo = useRef<Mode | null>(null);
 
-  const close = () => {
-    setMode('idle');
-    opener.current?.focus();
-  };
+  const close = () => setMode('idle');
 
   useEffect(() => {
     if (mode === 'rename') input.current?.focus();
     if (mode === 'delete') keep.current?.focus();
-    if (mode === 'idle') return;
+    if (mode === 'idle') {
+      const back = returnTo.current === 'rename' ? renameButton.current : returnTo.current === 'delete' ? deleteButton.current : null;
+      returnTo.current = null;
+      back?.focus();
+      return;
+    }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMode('idle');
-        opener.current?.focus();
-      }
+      if (event.key === 'Escape') setMode('idle');
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [mode]);
 
-  const open = (next: Mode, button: HTMLButtonElement) => {
-    opener.current = button;
+  const open = (next: Mode) => {
+    returnTo.current = next;
     setMode(next);
   };
 
@@ -61,10 +63,10 @@ export function HandRow({ summary, onRename, onDelete }: HandRowProps) {
         </div>
         {mode === 'idle' && (
           <div className="hb-hrow-tools">
-            <button type="button" className="hb-iconbtn focus-ring" aria-label={`Rename ${summary.title}`} onClick={(event) => open('rename', event.currentTarget)}>
+            <button ref={renameButton} type="button" className="hb-iconbtn focus-ring" aria-label={`Rename ${summary.title}`} onClick={() => open('rename')}>
               <Pencil aria-hidden="true" strokeWidth={1.6} />
             </button>
-            <button type="button" className="hb-iconbtn focus-ring" aria-label={`Delete ${summary.title}`} onClick={(event) => open('delete', event.currentTarget)}>
+            <button ref={deleteButton} type="button" className="hb-iconbtn focus-ring" aria-label={`Delete ${summary.title}`} onClick={() => open('delete')}>
               <Trash2 aria-hidden="true" strokeWidth={1.6} />
             </button>
           </div>

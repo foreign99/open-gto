@@ -57,8 +57,13 @@ function Replay({ hand }: { hand: Hand }) {
   const motionRef = useRef<TableMotion>({ motion: 'none' });
   const last = replay.steps.length;
 
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
   useEffect(() => {
     if (confirming) keep.current?.focus();
+    // "Keep it" leaves the page with the question, so focus goes back to Delete.
+    else if (wasConfirming.current) deleteButton.current?.focus();
+    wasConfirming.current = confirming;
   }, [confirming]);
 
   /** Moves to a step. One step forward plays its motion; anything else cross-fades. */
@@ -302,7 +307,7 @@ function Replay({ hand }: { hand: Hand }) {
               Your hands
             </a>
             {!confirming && (
-              <button type="button" className="hb-btn hb-danger focus-ring" onClick={() => setConfirming(true)}>
+              <button ref={deleteButton} type="button" className="hb-btn hb-danger focus-ring" onClick={() => setConfirming(true)}>
                 Delete
               </button>
             )}
