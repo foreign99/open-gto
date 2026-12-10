@@ -1,26 +1,72 @@
-/* The preflop library: the line of chips, the action buttons and the heading above the chart.
+/* The preflop library: the seat boxes, the table and the heading above the chart.
    Colours are the app's own tokens; nothing new is defined here. */
 
 .pw-chart {
   align-content: start;
 }
 
-.pw-line {
-  display: grid;
-  gap: 0.75rem;
+/* ---- Layout. The seat row spans the centre and right columns; the table sits at the top of the
+   right column, and the hand detail under it. Below 1281px the table goes under the row. ---- */
+.pw-layout > .pw-row-area,
+.pw-layout > .pw-table-area {
   min-width: 0;
-  padding: 1rem 1.125rem;
 }
 
-.pw-line-head {
+@media (min-width: 861px) {
+  .pw-layout {
+    grid-template-areas:
+      'settings row'
+      'settings table'
+      'settings chart';
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .pw-layout > .learn-inspector {
+    grid-area: settings;
+  }
+
+  .pw-layout > .pw-row-area {
+    grid-area: row;
+  }
+
+  .pw-layout > .pw-table-area {
+    grid-area: table;
+  }
+
+  .pw-layout > .pw-chart {
+    grid-area: chart;
+  }
+}
+
+@media (min-width: 1281px) {
+  .pw-layout {
+    grid-template-areas:
+      'settings row row'
+      'settings chart table'
+      'settings chart detail';
+  }
+
+  .pw-layout > .pw-detail-area {
+    grid-area: detail;
+  }
+}
+
+/* ---- Seat row ---- */
+.pw-row {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.pw-row-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.pw-start-over {
-  min-height: 2.75rem;
+.pw-row .pw-row-head button.pw-start-over {
+  min-height: max(2.75rem, 44px);
   padding: 0 1rem;
   border: 1px solid var(--control-edge);
   border-radius: 0.5rem;
@@ -34,97 +80,119 @@
   background: var(--bg-raised);
 }
 
-/* The strip scrolls sideways inside its own box, so the page never does. */
-.pw-strip-scroll {
-  max-width: 100%;
+/* The row scrolls sideways inside its own box, so the page never does. The side padding fades
+   a box that is cut at the edge, so it does not show as a sliver. */
+.pw-scroll {
+  --pw-edge: 0.75rem;
+  position: relative;
+  max-width: calc(100% + 2 * var(--pw-edge));
+  margin: -0.25rem calc(-1 * var(--pw-edge));
+  padding-block: 0.25rem;
   overflow-x: auto;
-  padding-bottom: 0.25rem;
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--pw-edge), #000 calc(100% - var(--pw-edge)), transparent 100%);
 }
 
-.pw-strip {
+.pw-boxes {
   display: flex;
   flex-wrap: nowrap;
-  gap: 0.5rem;
+  align-items: stretch;
+  gap: 0.625rem;
   margin: 0;
-  padding: 0;
+  padding: 0 var(--pw-edge);
   list-style: none;
 }
 
-.pw-strip > li {
-  flex: 0 0 auto;
-}
-
-.pw-strip-empty {
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-}
-
-.pw-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
+.pw-box {
+  display: grid;
+  flex: 1 0 9.75rem;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 9.75rem;
+  max-width: 15rem;
+  padding: 0.75rem;
   border: 1px solid var(--control-edge);
-  border-radius: 999px;
+  border-radius: 0.75rem;
   background: var(--bg-raised);
-  color: var(--ink-primary);
-  font-size: 0.875rem;
-  white-space: nowrap;
 }
 
-.pw-chip b {
+.pw-box[data-status='acting'] {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 3px rgb(214 188 139 / 0.18);
+}
+
+/* Seats still to come, and seats the charts fold for you, are quiet: no buttons. */
+.pw-box[data-status='waiting'],
+.pw-box[data-status='not-reached'],
+.pw-box[data-status='assumed'] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.pw-box-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 0.5rem;
+}
+
+.pw-box-name {
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.pw-box[data-status='acting'] .pw-box-status {
+  color: var(--brand-primary);
   font-weight: 600;
 }
 
-button.pw-chip-back {
-  cursor: pointer;
-}
-
-button.pw-chip-back:hover {
-  border-color: var(--brand-primary);
-}
-
-.pw-chip-assumed {
-  border-style: dashed;
-  background: transparent;
-  color: var(--ink-muted);
-}
-
-.pw-act {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.pw-act-label {
+.pw-box-status,
+.pw-box-note,
+.pw-step-label {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
-.pw-act-label b {
-  color: var(--ink-primary);
+.pw-step {
+  display: grid;
+  gap: 0.375rem;
 }
 
-.pw-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.pw-step-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.pw-option {
+  display: grid;
 }
 
 .pw-action {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.625rem;
-  min-height: 2.75rem;
-  padding: 0 1rem;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  min-height: max(2.75rem, 44px);
+  padding: 0.25rem 0.625rem;
   border: 1px solid var(--brand-primary);
   border-radius: 0.5rem;
-  background: var(--brand-soft);
+  background: transparent;
   color: var(--ink-primary);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
   cursor: pointer;
+}
+
+/* The touch rule in index.css sets 40px on every button; a seat button is 44px. */
+.pw-row .pw-box button.pw-action {
+  min-height: 44px;
 }
 
 .pw-action:hover {
@@ -134,6 +202,23 @@ button.pw-chip-back:hover {
 .pw-action-pct {
   color: var(--ink-muted);
   font-weight: 400;
+}
+
+/* A seat that has acted: its choice is filled, the other actions are quiet but still work. */
+.pw-step:not([data-acting]) .pw-action {
+  border-color: var(--control-edge);
+  color: var(--ink-muted);
+}
+
+.pw-step:not([data-acting]) .pw-action[data-chosen] {
+  border-color: var(--brand-lo);
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+.pw-step:not([data-acting]) .pw-action[data-chosen] .pw-action-pct {
+  color: var(--brand-ink);
 }
 
 /* A greyed action stays in the tab order so its reason can be read on focus. */
@@ -154,6 +239,73 @@ button.pw-chip-back:hover {
   margin: 0;
   color: var(--ink-muted);
   font-size: 0.8125rem;
+}
+
+/* ---- Table ---- */
+.walk-table-wrap {
+  --seat-table-max: 22rem;
+}
+
+.walk-table {
+  max-width: var(--seat-table-max);
+}
+
+@media (min-width: 1281px) {
+  .walk-table-wrap {
+    --seat-table-max: 100%;
+  }
+}
+
+.walk-table .seat-table-felt {
+  gap: 0.0625rem;
+}
+
+.walk-pot-label {
+  color: var(--ink-muted);
+  font-size: clamp(0.625rem, 2.4cqw, 0.75rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.walk-pot {
+  font-size: clamp(1rem, 5.5cqw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* The seat to act is ringed. A folded seat is faded back by the shared table style. */
+.walk-seat[data-acting] {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgb(214 188 139 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.7);
+}
+
+.walk-seat[data-acting] .seat-table-name {
+  color: var(--brand-primary);
+}
+
+/* Chips in front of a seat: a small pill that sits toward the middle of the felt. */
+.walk-bet {
+  position: absolute;
+  left: var(--seat-x);
+  top: var(--seat-y);
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 0.125rem 0.4375rem;
+  border: 1px solid var(--brand-lo);
+  border-radius: 9999px;
+  background: var(--bg-canvas);
+  color: var(--brand-primary);
+  font-size: clamp(0.625rem, 2.3cqw, 0.8125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.walk-bet[data-folded] {
+  border-color: var(--control-edge);
+  color: var(--ink-muted);
 }
 
 .pw-heading {
@@ -180,7 +332,7 @@ button.pw-chip-back:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 2.75rem;
+  min-height: max(2.75rem, 44px);
   border-radius: 0.5rem;
   color: var(--ink-muted);
   font-size: 0.875rem;
