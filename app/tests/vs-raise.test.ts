@@ -22,24 +22,34 @@ const dataset = data as unknown as VsRaiseDataset;
 const status = statusFile as unknown as VsRaiseStatusFile;
 const library = createVsRaiseLibrary(dataset, status);
 const id = (rest: string) => `cash-100bb-6max-${rest}-2.5`;
+/** The three-bet charts the review cleared, in table order. */
+const READY_3BET = [
+  'UTG-vs-BTN-facing-3bet',
+  'UTG-vs-BB-facing-3bet',
+  'HJ-vs-CO-facing-3bet',
+  'HJ-vs-BTN-facing-3bet',
+  'CO-vs-BTN-facing-3bet',
+  'CO-vs-SB-facing-3bet',
+  'CO-vs-BB-facing-3bet',
+  'BTN-vs-BB-facing-3bet',
+  'SB-vs-BB-facing-3bet',
+];
 
 describe('listing charts', () => {
-  it('lists the 16 ready charts: 14 facing an open and the button and small blind facing a big blind three-bet', () => {
-    expect(listVsRaiseCharts(library)).toHaveLength(16);
+  it('lists the 23 ready charts: 14 facing an open and 9 facing a three-bet', () => {
+    expect(listVsRaiseCharts(library)).toHaveLength(23);
     expect(listVsRaiseCharts(library, { situation: 'facing-open' })).toHaveLength(14);
-    expect(listVsRaiseCharts(library, { situation: 'facing-3bet' }).map((c) => c.id)).toEqual([
-      id('BTN-vs-BB-facing-3bet'),
-      id('SB-vs-BB-facing-3bet'),
-    ]);
+    expect(listVsRaiseCharts(library, { situation: 'facing-3bet' }).map((c) => c.id)).toEqual(READY_3BET.map(id));
     expect(situationsWithCharts(library)).toEqual(['facing-open', 'facing-3bet']);
   });
 
   it('filters by seat and villain seat, in table order', () => {
     expect(heroSeatsFor(library, 'facing-open')).toEqual(['HJ', 'CO', 'BTN', 'SB', 'BB']);
     expect(villainSeatsFor(library, 'facing-open', 'BB')).toEqual(['UTG', 'HJ', 'CO', 'BTN']);
-    expect(heroSeatsFor(library, 'facing-3bet')).toEqual(['BTN', 'SB']);
+    expect(heroSeatsFor(library, 'facing-3bet')).toEqual(['UTG', 'HJ', 'CO', 'BTN', 'SB']);
     expect(villainSeatsFor(library, 'facing-3bet', 'BTN')).toEqual(['BB']);
-    expect(villainSeatsFor(library, 'facing-3bet', 'UTG')).toEqual([]);
+    expect(villainSeatsFor(library, 'facing-3bet', 'UTG')).toEqual(['BTN', 'BB']);
+    expect(villainSeatsFor(library, 'facing-3bet', 'BB')).toEqual([]);
     expect(findVsRaiseChart(library, 'facing-open', 'BTN', 'CO')?.id).toBe(id('BTN-vs-CO-facing-open'));
     expect(findVsRaiseChart(library, 'facing-open', 'BB', 'SB')).toBeUndefined();
   });
@@ -55,10 +65,10 @@ describe('cells', () => {
   const btnVsBb = getVsRaiseChart(library, id('BTN-vs-BB-facing-3bet'))!;
 
   it('give shares, weight, gap, close flag and the most frequent action', () => {
-    const cell = getVsRaiseCell(btn, '55')!;
-    expect(cell).toMatchObject({ hand: '55', combos: 6, weight: 1, inRange: true, isClose: true, best: 'call', mostFrequent: 'raise' });
-    expect(cell.shares).toEqual({ fold: 0, call: 39.9, raise: 60.1, allin: 0 });
-    expect(cell.gapBb).toBe(0.0011);
+    const cell = getVsRaiseCell(btn, '66')!;
+    expect(cell).toMatchObject({ hand: '66', combos: 6, weight: 1, inRange: true, isClose: true, best: 'raise', mostFrequent: 'call' });
+    expect(cell.shares).toEqual({ fold: 0, call: 55.4, raise: 44.6, allin: 0 });
+    expect(cell.gapBb).toBe(0.0004);
   });
 
   it('tell a hand the opener never opened from a hand that folds', () => {
@@ -70,7 +80,7 @@ describe('cells', () => {
   });
 
   it('treats a stored hand under 0.05 weight as out of range', () => {
-    const rare = getVsRaiseCell(btnVsBb, 'Q3s')!;
+    const rare = getVsRaiseCell(btnVsBb, 'J5s')!;
     expect(rare.weight).toBeLessThan(0.05);
     expect(rare.inRange).toBe(false);
     expect(rare.shares).not.toBeNull();
@@ -95,17 +105,22 @@ describe('notes come from the status file', () => {
   it('resolves note keys to text, in order', () => {
     expect(vsRaiseNotes(library, id('BTN-vs-UTG-facing-open'))).toEqual([
       status.noteTexts.general,
+      status.noteTexts.measured,
       status.noteTexts.facingOpenSplit,
-      status.noteTexts.kkQq,
+      status.noteTexts.nearEqual,
     ]);
     expect(vsRaiseNotes(library, id('SB-vs-HJ-facing-open'))).toEqual([
       status.noteTexts.general,
+      status.noteTexts.measured,
       status.noteTexts.facingOpenSplit,
       status.noteTexts.smallBlind,
+      status.noteTexts.nearEqual,
     ]);
-    expect(vsRaiseNotes(library, id('SB-vs-BB-facing-3bet'))).toEqual([
+    expect(vsRaiseNotes(library, id('UTG-vs-BB-facing-3bet'))).toEqual([
       status.noteTexts.general,
+      status.noteTexts.measured,
       status.noteTexts.allinFourBet,
+      status.noteTexts.wheelAces,
       status.noteTexts.nearEqual,
     ]);
   });
@@ -140,26 +155,25 @@ describe('not-ready guard', () => {
     expect(vsRaiseNotes(library, allin)).toEqual([]);
   });
 
-  const held3bet = dataset.charts.filter(
-    (c) => c.situation === 'facing-3bet' && c.id !== id('BTN-vs-BB-facing-3bet') && c.id !== id('SB-vs-BB-facing-3bet'),
-  );
+  const held3bet = dataset.charts.filter((c) => c.situation === 'facing-3bet' && !READY_3BET.map(id).includes(c.id));
 
-  it('keeps the 13 held three-bet charts out of every way in', () => {
-    expect(held3bet).toHaveLength(13);
+  it('keeps the 6 held three-bet charts out of every way in', () => {
+    expect(held3bet).toHaveLength(6);
     for (const chart of held3bet) {
       expect(isVsRaiseChartReady(status, chart.id)).toBe(false);
       expect(getVsRaiseChart(library, chart.id)).toBeUndefined();
       expect(findVsRaiseChart(library, 'facing-3bet', chart.heroSeat, chart.villainSeat)).toBeUndefined();
       expect(listVsRaiseCharts(library, { heroSeat: chart.heroSeat, villainSeat: chart.villainSeat, situation: 'facing-3bet' })).toEqual([]);
     }
-    expect(heroSeatsFor(library, 'facing-3bet')).toEqual(['BTN', 'SB']);
+    expect(villainSeatsFor(library, 'facing-3bet', 'UTG')).toEqual(['BTN', 'BB']);
+    expect(villainSeatsFor(library, 'facing-3bet', 'HJ')).toEqual(['CO', 'BTN']);
   });
 
   it('never deals a chart that is not ready', () => {
     const session = buildVsRaiseSession(library.charts, 7, 200);
     expect(session.questions.length).toBeGreaterThan(20);
     expect(session.questions.some((q) => !status.charts[q.chartId].ready)).toBe(false);
-    expect(new Set(session.questions.map((q) => q.chartId)).size).toBe(16);
+    expect(new Set(session.questions.map((q) => q.chartId)).size).toBe(23);
   });
 
   it('holds back a single chart when the review flips its flag', () => {
@@ -167,7 +181,7 @@ describe('not-ready guard', () => {
     held.charts[id('BTN-vs-CO-facing-open')].ready = false;
     const lib = createVsRaiseLibrary(dataset, held);
     expect(getVsRaiseChart(lib, id('BTN-vs-CO-facing-open'))).toBeUndefined();
-    expect(listVsRaiseCharts(lib)).toHaveLength(15);
+    expect(listVsRaiseCharts(lib)).toHaveLength(22);
   });
 
   it('shows the all-in charts once the status file says they are ready', () => {
