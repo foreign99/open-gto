@@ -10,9 +10,11 @@ import {
   listOpenSizes,
   raiseFrequency,
 } from '../src/lib/charts';
+import { asPlaceholder } from './fixtures/placeholder-dataset';
 
 const sixPlayer = cash6Max as unknown as PreflopDataset;
-const placeholder = cash9Max as unknown as PreflopDataset;
+const ninePlayer = cash9Max as unknown as PreflopDataset;
+const placeholder = asPlaceholder(ninePlayer);
 const solved = {
   ...placeholder,
   isDevPlaceholder: false,
@@ -60,17 +62,17 @@ describe('open chart lookups', () => {
 });
 
 describe('placeholder guard', () => {
-  it('refuses placeholder data in production and allows it in development', () => {
+  it('refuses a placeholder fixture in production and allows it in development', () => {
     expect(isPlaceholderDataset(placeholder)).toBe(true);
     expect(canDrillOn(placeholder, true)).toBe(false);
     expect(canDrillOn(placeholder, false)).toBe(true);
   });
 
-  it('lets the solved six-player charts be drilled in production, and not the nine-player placeholders', () => {
+  it('lets the solved six-player and nine-player charts be drilled in production', () => {
     expect(isPlaceholderDataset(sixPlayer)).toBe(false);
     expect(canDrillOn(sixPlayer, true)).toBe(true);
-    expect(isPlaceholderDataset(placeholder)).toBe(true);
-    expect(canDrillOn(placeholder, true)).toBe(false);
+    expect(isPlaceholderDataset(ninePlayer)).toBe(false);
+    expect(canDrillOn(ninePlayer, true)).toBe(true);
   });
 
   it('allows solved data everywhere', () => {
