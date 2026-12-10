@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { DEFAULT_OPEN_SIZE_BB } from '../../schema/preflop.types.ts';
 import { checkBasicsFiles, listKeyAnswers } from '../../schema/validate-lesson.ts';
 import { validateWhatsNext } from '../../schema/validate-whats-next.ts';
+import { validateWorkDone } from '../../schema/validate-work-done.ts';
 import { validateSpots } from '../../schema/validate-spots.ts';
 import { validateVsRaiseDataset, validateVsRaiseRelease, validateVsRaiseStatus } from '../../schema/validate-vs-raise.ts';
 
@@ -119,6 +120,21 @@ function checkWhatsNext() {
   return { problems, passed: [`whats-next.json: ${itemCount} items verified`] };
 }
 
+/** The work-done page: every problem as a line, plus a summary when it passes. */
+function checkWorkDone() {
+  const file = path.resolve(__dirname, '../src/content/work-done.json');
+  if (!fs.existsSync(file)) return { problems: ['src/content/work-done.json is missing'], passed: [] };
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    return { problems: [`work-done.json is not valid JSON: ${error.message}`], passed: [] };
+  }
+  const problems = validateWorkDone(data).map((issue) => `${issue.path}: ${issue.message}`);
+  const figureCount = Array.isArray(data.blocks) ? data.blocks.reduce((sum, block) => sum + (block?.figures?.length ?? 0), 0) : 0;
+  return { problems, passed: [`work-done.json: ${figureCount} figures verified`] };
+}
+
 if (!fs.existsSync(basicsDir)) {
   console.error(`Lesson folder not found: ${basicsDir}`);
   process.exit(1);
@@ -153,10 +169,17 @@ if (whatsNext.problems.length > 0) {
   for (const line of whatsNext.problems) console.error(`  - ${line}`);
 }
 
+const workDone = checkWorkDone();
+if (workDone.problems.length > 0) {
+  console.error(`[FAIL] src/content/work-done.json: ${workDone.problems.length} problem(s)`);
+  for (const line of workDone.problems) console.error(`  - ${line}`);
+}
+
 const lessonCount = Object.keys(files).filter((name) => name !== 'index.json').length;
 if (showKeys) printKeys(files);
-if (failing.length > 0 || vsRaise.problems.length > 0 || spots.problems.length > 0 || whatsNext.problems.length > 0) process.exit(1);
+if (failing.length > 0 || vsRaise.problems.length > 0 || spots.problems.length > 0 || whatsNext.problems.length > 0 || workDone.problems.length > 0) process.exit(1);
 for (const line of whatsNext.passed) console.log(`[OK]   src/content/${line}`);
+for (const line of workDone.passed) console.log(`[OK]   src/content/${line}`);
 for (const line of spots.passed) console.log(`[OK]   src/content/spots/${line}`);
 for (const line of vsRaise.passed) console.log(`[OK]   src/data/vs-raise/${line}`);
 const note = charts.skipped.length > 0 ? ` (chart hand counts skipped for placeholder charts: ${charts.skipped.join(', ')})` : '';

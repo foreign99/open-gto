@@ -4,7 +4,7 @@ import { ALL_ROUTES, isModeRoute, resolveHash, routeHref } from '../src/shell/ro
 
 describe('resolveHash', () => {
   it('shows each known route as it is', () => {
-    for (const path of ['/learn', '/practise', '/explore', '/about', '/next'] as const) {
+    for (const path of ['/learn', '/practise', '/explore', '/about', '/next', '/work'] as const) {
       expect(resolveHash(`#${path}`, null)).toEqual({ path });
       expect(resolveHash(`#${path}`, '/explore')).toEqual({ path });
     }
