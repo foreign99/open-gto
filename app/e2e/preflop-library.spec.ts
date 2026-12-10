@@ -4,6 +4,9 @@ import { expect, test } from './fixtures';
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 2, name });
 const pick = (page: Page, name: RegExp | string) => page.getByRole('group', { name: /to act$/ }).getByRole('button', { name }).click();
+/** Chart rows (the column header counts as one) that end above `viewHeight`. */
+const visibleChartRows = (page: Page, viewHeight: number) =>
+  page.evaluate((limit) => [...document.querySelectorAll('[role=grid] [role=row]')].filter((r) => r.getBoundingClientRect().bottom <= limit).length, viewHeight);
 const THREE_BET_LINE = '#/learn/library?t=6&s=2.5&a=f,f,r,r';
 const CO_OPEN_3BET = 'Cutoff raised to 2.5bb and the button re-raised to 7.5bb. Cutoff to act.';
 
@@ -26,11 +29,17 @@ test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Legend' })).toContainText('All-in 100bb');
   await expect(page).toHaveURL(/#\/learn\/library\?t=6&s=2\.5&a=f,f,r,r$/);
 
-  await page.getByRole('button', { name: 'Cutoff: raised to 2.5 big blinds. Go back to this point.' }).click();
-  await expect(heading(page, 'Folded to the cutoff. Cutoff to act.')).toBeVisible();
-  await expect(page).toHaveURL(/a=f,f$/);
-  await pick(page, /^Fold /);
+  // The opener's first step is folded to what it chose; opening it shows the other actions.
+  const toggle = page.getByRole('button', { name: /^Raised to 2.5bb/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  const opening = page.getByRole('group', { name: 'Cutoff, opening' });
+  await expect(opening.getByRole('button', { name: /^Raise to 2\.5bb/ })).toHaveAttribute('aria-pressed', 'true');
+  await opening.getByRole('button', { name: /^Fold / }).click();
   await expect(heading(page, 'Folded to the button. Button to act.')).toBeVisible();
+  await expect(page).toHaveURL(/a=f,f,f$/);
+  await expect(page.getByRole('group', { name: 'Cutoff' }).getByRole('button', { name: /^Fold / })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Button to act' }).getByRole('button').first()).toBeFocused();
 
   await page.getByRole('button', { name: 'Start over' }).click();
   await expect(heading(page, 'Under the gun to act.')).toBeVisible();
@@ -42,7 +51,96 @@ test('a linked line opens and survives a reload', async ({ page }) => {
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
   await page.reload();
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Cutoff: raised to 2\.5 big blinds/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Raised to 2\.5bb/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Cutoff to act' })).toBeVisible();
+});
+
+test('changing an earlier seat drops the rest of the line and moves on to the next seat', async ({ page }) => {
+  await page.goto(`/${THREE_BET_LINE}`);
+  await page.getByRole('group', { name: 'Hijack' }).getByRole('button', { name: /^Raise to 2\.5bb/ }).click();
+  await expect(heading(page, 'Hijack raised to 2.5bb. Cutoff to act.')).toBeVisible();
+  await expect(page).toHaveURL(/a=f,r$/);
+  await expect(page.getByRole('group', { name: 'Cutoff to act' }).getByRole('button').first()).toBeFocused();
+});
+
+test('seat boxes show seats still to come as waiting and folded blinds as folds', async ({ page }) => {
+  await page.goto(`/${THREE_BET_LINE}`);
+  const boxes = page.locator('.pw-box');
+  await expect(boxes).toHaveCount(6);
+  await expect(boxes.nth(5)).toContainText('Folds');
+  await expect(boxes.nth(5).getByRole('button')).toHaveCount(0);
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f');
+  await expect(boxes.nth(2)).toContainText('Waiting');
+  await expect(boxes.nth(2).getByRole('button')).toHaveCount(0);
+  await expect(boxes.nth(1)).toHaveAttribute('data-status', 'acting');
+});
+
+test('the table mirrors the line in words and in the picture', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
+  const table = page.getByRole('img', { name: /^6 players/ });
+  await expect(table).toHaveAccessibleName(/Cutoff: raised to 2\.5 big blinds, 2\.5 big blinds in front, 97\.5 big blinds behind\./);
+  await expect(table).toHaveAccessibleName(/Pot 4 big blinds\. Button is to act\.$/);
+  await expect(table.locator('.walk-pot')).toHaveText('4bb');
+  await expect(table.locator('.walk-bet')).toHaveText(['2.5bb', '0.5bb', '1bb']);
+  await expect(table.locator('.seat-table-dealer')).toHaveCount(1);
+  await expect(table.locator('.walk-seat[data-acting]')).toHaveCount(1);
+  await expect(table.locator('.walk-seat[data-state="folded"]')).toHaveCount(2);
+});
+
+test('nine players show nine seat boxes and the fourth seat to act', async ({ page }) => {
+  await page.goto('/#/learn/library?t=9&s=2.5&a=f,f,f');
+  await expect(page.locator('.pw-box')).toHaveCount(9);
+  await expect(page.locator('.pw-box').nth(3)).toHaveAttribute('data-status', 'acting');
+  await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
+});
+
+test('on a wide screen the table is beside the seat boxes and the chart starts above the fold', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/${THREE_BET_LINE}`);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  const table = (await page.locator('.walk-table').boundingBox())!;
+  const row = (await page.locator('.pw-row').boundingBox())!;
+  const chart = (await grid(page).boundingBox())!;
+  expect(table.x).toBeGreaterThanOrEqual(row.x + row.width);
+  expect(Math.abs(table.y - row.y)).toBeLessThan(80);
+  expect(chart.y).toBeGreaterThanOrEqual(table.y + table.height);
+  expect(table.width).toBeGreaterThanOrEqual(400);
+  expect(await visibleChartRows(page, 900)).toBeGreaterThanOrEqual(7);
+});
+
+test('at 1280 the table is still beside the seat boxes and three chart rows show', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.goto(`/${THREE_BET_LINE}`);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  const table = (await page.locator('.walk-table').boundingBox())!;
+  const row = (await page.locator('.pw-row').boundingBox())!;
+  expect(table.x).toBeGreaterThanOrEqual(row.x + row.width);
+  expect(await page.evaluate(() => document.querySelector('.pw-scroll')!.scrollWidth - document.querySelector('.pw-scroll')!.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await visibleChartRows(page, 800)).toBeGreaterThanOrEqual(4);
+});
+
+test('on a narrower screen the table sits under the seat boxes, above the chart', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto(`/${THREE_BET_LINE}`);
+  const row = (await page.locator('.pw-row').boundingBox())!;
+  const table = (await page.locator('.walk-table').boundingBox())!;
+  const chart = (await grid(page).boundingBox())!;
+  expect(table.y).toBeGreaterThanOrEqual(row.y + row.height);
+  expect(chart.y).toBeGreaterThanOrEqual(table.y + table.height);
+});
+
+test('seat boxes are as tall as their content, and every action is one line on a wide screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
+  await expect(page.locator('.pw-box')).toHaveCount(6);
+  const heights = await page.locator('.pw-box').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+  expect(Math.max(...heights)).toBeGreaterThan(Math.min(...heights));
+  expect(Math.min(...heights)).toBeLessThan(80);
+  const open = page.getByRole('group', { name: 'Under the gun' }).getByRole('button');
+  for (const button of await open.all()) expect((await button.boundingBox())!.height).toBeLessThanOrEqual(40);
 });
 
 test('a line the data cannot follow falls back to its longest valid prefix', async ({ page }) => {
@@ -59,7 +157,8 @@ test('a held chart shows why in place of the grid', async ({ page }) => {
   await expect(page.getByText('This chart is held back and is not shown yet.')).toBeVisible();
   await expect(page.getByText(/^Held because the solve folds A9s, A8s and A6s here/)).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
-  await expect(page.getByRole('group', { name: /to act$/ })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: /to act$/ }).getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Under the gun to act' })).toContainText('Chart held back.');
 });
 
 test('the small blind raise leads through a big blind step with no chart to the re-raise chart', async ({ page }) => {
@@ -83,7 +182,7 @@ test('pressing a greyed action shows and announces why', async ({ page }) => {
   // A tap without focus, as on iOS Safari. Playwright will not click an aria-disabled button.
   await page.getByRole('button', { name: /^Call 2\.5bb / }).dispatchEvent('click');
   await expect(page.locator('.pw-hint')).toHaveText(/^Not solved yet\. The data has no chart for a call/);
-  await expect(page.locator('.pw-act p[role="status"]')).toHaveText(/^Not solved yet\. The data has no chart for a call/);
+  await expect(page.locator('.pw-row p[role="status"]')).toHaveText(/^Not solved yet\. The data has no chart for a call/);
   await expect(heading(page, 'Under the gun raised to 2.5bb. Hijack to act.')).toBeVisible();
 });
 
@@ -109,7 +208,7 @@ test('a whole line works from the keyboard and announces each step', async ({ pa
   await page.keyboard.press('Enter');
   await expect(live).toHaveText('Folded to the button. Button to act.');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: /^Raise to 2\.5bb / })).toBeFocused();
+  await expect(page.getByRole('group', { name: /to act$/ }).getByRole('button', { name: /^Raise to 2\.5bb / })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(live).toHaveText('Button raised to 2.5bb. Small blind to act.');
   await expect(first).toBeFocused();
@@ -124,8 +223,18 @@ test('the line fits at phone width', async ({ page, isMobile }) => {
     innerWidth: window.innerWidth,
   }));
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
-  const strip = page.locator('.pw-strip-scroll');
-  expect((await strip.boundingBox())!.width).toBeLessThanOrEqual(innerWidth);
+  const scroll = page.locator('.pw-scroll');
+  expect((await scroll.boundingBox())!.width).toBeLessThanOrEqual(innerWidth);
+  const buttons = page.getByRole('group', { name: 'Cutoff to act' }).getByRole('button');
+  await expect(buttons.first()).toBeVisible();
+  for (const button of await buttons.all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  const acting = (await page.locator('.pw-box[data-acting]').boundingBox())!;
+  const bounds = (await scroll.boundingBox())!;
+  expect(acting.x).toBeGreaterThanOrEqual(bounds.x - 1);
+  expect(acting.x + acting.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+  const small = (await page.locator('.walk-table').boundingBox())!;
+  expect(small.width).toBeLessThanOrEqual(innerWidth);
+
 });
 
 test('the learn page links to the library', async ({ page }) => {
