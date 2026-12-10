@@ -5,24 +5,86 @@
   align-content: start;
 }
 
-/* ---- Layout. The seat row spans the centre and right columns; the table sits at the top of the
-   right column, and the hand detail under it. Below 1281px the table goes under the row. ---- */
-.pw-layout > .pw-row-area,
-.pw-layout > .pw-table-area {
+/* ---- Settings bar: title, kind of spot and the table controls on one row ---- */
+.pw-bar {
+  display: grid;
+  gap: 0.25rem;
   min-width: 0;
 }
 
-@media (min-width: 861px) {
-  .pw-layout {
+.pw-bar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.25rem;
+}
+
+.pw-title {
+  margin: 0 0.5rem 0 0;
+  font-size: 1.5rem;
+}
+
+.pw-bar .vr-spot-links {
+  width: auto;
+}
+
+.pw-bar .vr-spot-link {
+  min-height: 2.25rem;
+}
+
+.pw-bar .segment {
+  min-height: 2.25rem;
+}
+
+.pw-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.25rem;
+}
+
+/* The group names stay for screen readers; the options say what they are. */
+.pw-bar legend.eyebrow {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pw-lede {
+  margin: 0;
+}
+
+/* ---- Layout. Below 1281px one column: bar, seat row, table, chart, detail. From 1281px the
+   seat row and the table share the top band, and the chart sits beside the hand detail. ---- */
+.learn-layout.pw-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+.pw-table-area {
+  justify-self: center;
+  width: 100%;
+  max-width: 21rem;
+}
+
+/* From 1100px the seat row and the table share the top band; from 1281px the chart also has the
+   hand detail beside it. */
+@media (min-width: 1100px) {
+  .learn-layout.pw-layout {
+    grid-template-columns: minmax(0, 1fr) 21rem;
     grid-template-areas:
-      'settings row'
-      'settings table'
-      'settings chart';
-    grid-template-rows: auto auto 1fr;
+      'bar bar'
+      'row table'
+      'chart chart';
+    column-gap: 1.75rem;
   }
 
-  .pw-layout > .learn-inspector {
-    grid-area: settings;
+  .pw-layout > .pw-bar {
+    grid-area: bar;
   }
 
   .pw-layout > .pw-row-area {
@@ -31,30 +93,42 @@
 
   .pw-layout > .pw-table-area {
     grid-area: table;
+    max-width: none;
   }
 
   .pw-layout > .pw-chart {
     grid-area: chart;
+    justify-items: start;
   }
 }
 
 @media (min-width: 1281px) {
-  .pw-layout {
+  .learn-layout.pw-layout {
+    grid-template-columns: minmax(0, 1fr) 26rem;
     grid-template-areas:
-      'settings row row'
-      'settings chart table'
-      'settings chart detail';
+      'bar bar'
+      'row table'
+      'chart detail';
   }
 
   .pw-layout > .pw-detail-area {
     grid-area: detail;
+    align-self: start;
   }
+}
+
+.pw-layout > .pw-row-area {
+  min-width: 0;
+}
+
+.pw-coverage {
+  margin: 0;
 }
 
 /* ---- Seat row ---- */
 .pw-row {
   display: grid;
-  gap: 0.625rem;
+  gap: 0.375rem;
   min-width: 0;
 }
 
@@ -66,8 +140,8 @@
 }
 
 .pw-row .pw-row-head button.pw-start-over {
-  min-height: max(2.75rem, 44px);
-  padding: 0 1rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
   border: 1px solid var(--control-edge);
   border-radius: 0.5rem;
   background: transparent;
@@ -92,11 +166,12 @@
   mask-image: linear-gradient(to right, transparent 0, #000 var(--pw-edge), #000 calc(100% - var(--pw-edge)), transparent 100%);
 }
 
+/* Each box is as tall as its own content. */
 .pw-boxes {
   display: flex;
   flex-wrap: nowrap;
-  align-items: stretch;
-  gap: 0.625rem;
+  align-items: flex-start;
+  gap: 0.5rem;
   margin: 0;
   padding: 0 var(--pw-edge);
   list-style: none;
@@ -104,14 +179,14 @@
 
 .pw-box {
   display: grid;
-  flex: 1 0 9.75rem;
+  flex: 1 1 8.75rem;
   align-content: start;
-  gap: 0.5rem;
-  min-width: 9.75rem;
-  max-width: 15rem;
-  padding: 0.75rem;
+  gap: 0.25rem;
+  min-width: 8.5rem;
+  max-width: 14rem;
+  padding: 0.4375rem;
   border: 1px solid var(--control-edge);
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
   background: var(--bg-raised);
 }
 
@@ -121,10 +196,12 @@
   box-shadow: 0 0 0 3px rgb(214 188 139 / 0.18);
 }
 
-/* Seats still to come, and seats the charts fold for you, are quiet: no buttons. */
+/* Seats still to come, and seats the charts fold for you, are one short quiet box: no buttons. */
 .pw-box[data-status='waiting'],
 .pw-box[data-status='not-reached'],
 .pw-box[data-status='assumed'] {
+  flex: 0 1 6rem;
+  min-width: 5.5rem;
   border-style: dashed;
   background: transparent;
 }
@@ -134,14 +211,21 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.125rem 0.5rem;
+  gap: 0 0.5rem;
+}
+
+.pw-box[data-status='waiting'] .pw-box-head,
+.pw-box[data-status='not-reached'] .pw-box-head,
+.pw-box[data-status='assumed'] .pw-box-head {
+  display: grid;
+  gap: 0;
 }
 
 .pw-box-name {
   color: var(--ink-primary);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .pw-box[data-status='acting'] .pw-box-status {
@@ -150,58 +234,78 @@
 }
 
 .pw-box-status,
-.pw-box-note,
-.pw-step-label {
+.pw-box-note {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .pw-step {
   display: grid;
-  gap: 0.375rem;
+  gap: 0.25rem;
 }
 
-.pw-step-label {
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
+.pw-step[hidden] {
+  display: none;
 }
 
 .pw-option {
   display: grid;
 }
 
+/* One line: the label on the left, the share on the right. A label too long for the box wraps
+   and the share drops to the right of the second line. */
 .pw-action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 0.5rem;
-  min-height: max(2.75rem, 44px);
-  padding: 0.25rem 0.625rem;
+  gap: 0 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.1875rem 0.4375rem;
   border: 1px solid var(--brand-primary);
   border-radius: 0.5rem;
   background: transparent;
   color: var(--ink-primary);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
 }
 
-/* The touch rule in index.css sets 40px on every button; a seat button is 44px. */
-.pw-row .pw-box button.pw-action {
-  min-height: 44px;
+.pw-action-pct {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+/* On a phone a box is wide enough for one line per action. */
+@media (max-width: 860px) {
+  .pw-box {
+    flex-basis: 10.75rem;
+    min-width: 10.75rem;
+  }
+
+  .pw-box[data-status='waiting'],
+  .pw-box[data-status='not-reached'],
+  .pw-box[data-status='assumed'] {
+    flex-basis: 7rem;
+    min-width: 7rem;
+  }
+}
+
+/* The touch rule in index.css sets 40px on every button; a seat button is 44px on a phone. */
+@media (max-width: 860px), (pointer: coarse) {
+  .pw-row .pw-box button.pw-action,
+  .pw-row .pw-box button.pw-fold-toggle,
+  .pw-row .pw-row-head button.pw-start-over {
+    min-height: 44px;
+  }
 }
 
 .pw-action:hover {
   background: var(--bg-overlay);
-}
-
-.pw-action-pct {
-  color: var(--ink-muted);
-  font-weight: 400;
 }
 
 /* A seat that has acted: its choice is filled, the other actions are quiet but still work. */
@@ -234,11 +338,33 @@
   color: var(--ink-faint);
 }
 
+/* The first step of a seat that acts twice, folded to what it chose. */
+.pw-fold-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--brand-lo);
+  border-radius: 0.5rem;
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-fold-toggle[aria-expanded='true'] .pw-fold-chevron {
+  rotate: 180deg;
+}
+
 .pw-hint {
-  min-height: 1.25rem;
+  min-height: 1.125rem;
   margin: 0;
   color: var(--ink-muted);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 /* ---- Table ---- */
