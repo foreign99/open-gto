@@ -135,6 +135,7 @@ export function aggregateMatrixCells(
   board: readonly number[],
 ): Record<string, MatrixCellSummary> {
   const numActions = node.actions.length;
+  const step = node.strategyStepPct ?? 5;
   const buckets = new Map<
     string,
     { weightSum: number; actionSums: number[]; combos: ComboDetail[] }
@@ -151,7 +152,7 @@ export function aggregateMatrixCells(
     const comboFreqs: number[] = [];
     const base = i * numActions;
     for (let a = 0; a < numActions; a++) {
-      comboFreqs.push((node.strategies[base + a] ?? 0) * 5);
+      comboFreqs.push((node.strategies[base + a] ?? 0) * step);
     }
 
     let entry = buckets.get(hand);
@@ -227,6 +228,7 @@ export function aggregateHandGroups(
   board: readonly number[],
 ): HandGroupSummary[] {
   const numActions = node.actions.length;
+  const step = node.strategyStepPct ?? 5;
   const totals = new Map<HandGroupId, { weight: number; actionSums: number[] }>();
   for (const def of HAND_GROUPS) {
     totals.set(def.id, { weight: 0, actionSums: new Array(numActions).fill(0) });
@@ -245,7 +247,7 @@ export function aggregateHandGroups(
 
     const base = i * numActions;
     for (let a = 0; a < numActions; a++) {
-      bucket.actionSums[a] += (node.strategies[base + a] ?? 0) * 5 * weight;
+      bucket.actionSums[a] += (node.strategies[base + a] ?? 0) * step * weight;
     }
   }
 

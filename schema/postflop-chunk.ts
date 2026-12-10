@@ -74,10 +74,12 @@ export function decodePostflopChunk(buffer: ArrayBuffer | Uint8Array): DecodedPo
     throw new Error(`Invalid OGTO magic "${magic}"`);
   }
 
+  // Version 1 stores strategies in 5% steps (rows sum to 20), version 2 in 1% steps (rows sum to 100).
   const version = view.getUint8(4);
-  if (version !== 1) {
+  if (version !== 1 && version !== 2) {
     throw new Error(`Unsupported OGTO version ${version}`);
   }
+  const strategyStepPct = version === 1 ? 5 : 1;
 
   const streetByte = view.getUint8(5);
   const street: 'flop' | 'turn' = streetByte === 0 ? 'flop' : 'turn';
@@ -170,6 +172,7 @@ export function decodePostflopChunk(buffer: ArrayBuffer | Uint8Array): DecodedPo
         actions,
         strategies,
         actingWeights,
+        strategyStepPct,
       });
     } else if (nodeType === 1) {
       const lineIdLen = readU8();
@@ -265,6 +268,33 @@ export function remapChunkSuits(
     oopCombos: remapCombos(chunk.oopCombos),
     ipCombos: remapCombos(chunk.ipCombos),
   };
+}
+
+/**
+ * Shows a whole flop chunk under a suit relabelling, for a flop that is the same as a stored
+ * one up to suits. `displayToStoredSuit[s]` is the stored suit for displayed suit `s`.
+ * Board and combos move to the displayed suits. The turn tables are rewritten so that
+ * `turnIsoCard[displayedCard]` still names the stored canonical turn card and
+ * `turnSuitPerm` maps displayed suits straight to that card's canonical suits; a turn chunk
+ * remapped with it (remapChunkSuits) comes out in the displayed suits.
+ */
+export function remapFlopChunkSuits(
+  chunk: DecodedPostflopChunk,
+  displayToStoredSuit: Uint8Array,
+): DecodedPostflopChunk {
+  const moved = remapChunkSuits(chunk, displayToStoredSuit);
+  if (moved === chunk || !chunk.turnIsoCard || !chunk.turnSuitPerm) return moved;
+  const storedCard = (card: number) => ((card >> 2) << 2) | displayToStoredSuit[card & 3];
+  const iso = new Uint8Array(52);
+  const perm = new Uint8Array(52 * 4);
+  for (let card = 0; card < 52; card++) {
+    const stored = storedCard(card);
+    iso[card] = chunk.turnIsoCard[stored];
+    for (let s = 0; s < 4; s++) {
+      perm[card * 4 + s] = chunk.turnSuitPerm[stored * 4 + displayToStoredSuit[s]];
+    }
+  }
+  return { ...moved, turnIsoCard: iso, turnSuitPerm: perm };
 }
 
 /**
