@@ -108,15 +108,15 @@ describe('titles and summaries', () => {
     const entry = setWinners(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 0, [2]);
     const hand = buildHand(entry, meta);
     if (!hand.ok) throw new Error(hand.reason);
-    expect(madeTitle(hand.hand)).toBe('A♥ K♦, button against big blind');
+    expect(madeTitle(hand.hand)).toBe('Button against big blind · single raised pot');
     const summary = summarise(hand.hand);
-    expect(summary).toMatchObject({ resultText: 'Lost 11.1 BB', seatLine: 'Button against big blind', board: ['Qs', '7d', '2c', '5h', '2d'] });
+    expect(summary).toMatchObject({ resultText: 'Lost 11.1 BB', seatLine: 'Button against big blind', pot: 'Single raised', reached: 'Showdown', flopPlayers: 'Two', board: ['Qs', '7d', '2c', '5h', '2d'] });
   });
 
   it('uses the player title when there is one', () => {
     const built = buildHand(play(setupAt(6, ['As', 'Qs']), HAND_B), { ...meta, title: 'My three-bet' });
     if (!built.ok) throw new Error(built.reason);
-    expect(summarise(built.hand)).toMatchObject({ title: 'My three-bet', hasOwnTitle: true, resultText: 'Won 9 BB', seatLine: 'Button against cutoff' });
+    expect(summarise(built.hand)).toMatchObject({ title: 'My three-bet', hasOwnTitle: true, resultText: 'Won 9 BB', seatLine: 'Button against cutoff', pot: 'Three-bet', reached: 'Flop' });
   });
 });
 

@@ -1,6 +1,5 @@
 import type { Hand, HandAction } from '@schema/hand.types';
 import { computeResults, formatHundredths, liveSeats, positionsFor, potTotal, replayHand, type HandState } from '../hands';
-import { cardsLabel } from './cards';
 import { longName } from './layout';
 
 /** Position name of every seat in a hand, or an empty map when the seats are not a valid table. */
@@ -57,6 +56,14 @@ export interface HandSummary {
   heroPosition: string | null;
   /** "Button against big blind". */
   seatLine: string;
+  /** How much preflop raising there was: "Limped", "Single raised", "Three-bet" or "Four-bet or more". */
+  pot: PotKind;
+  /** The furthest street the hand reached. */
+  reached: ReachedKind;
+  /** Players who saw the flop, or null when there was no flop. */
+  flopPlayers: 'Two' | 'Three or more' | null;
+  /** The title made from the seats and the pot: "Button against big blind · single raised pot". */
+  autoTitle: string;
   heroCards: readonly string[];
   board: readonly string[];
   /** The hero's result in hundredths of a big blind, or null when there is none. */
@@ -76,10 +83,25 @@ export function resultText(hand: Hand, net: number | null): string {
   return 'Broke even';
 }
 
-function seatLineOf(hand: Hand, names: Record<number, string>, hero: number | null): string {
+export type PotKind = 'Limped' | 'Single raised' | 'Three-bet' | 'Four-bet or more';
+export type ReachedKind = 'Preflop' | 'Flop' | 'Turn' | 'River' | 'Showdown';
+
+function potKindOf(hand: Hand): PotKind {
+  const raises = (hand.streets.find((street) => street.street === 'preflop')?.actions ?? []).filter((action) => action.act === 'raise').length;
+  return raises === 0 ? 'Limped' : raises === 1 ? 'Single raised' : raises === 2 ? 'Three-bet' : 'Four-bet or more';
+}
+
+function reachedOf(hand: Hand, replay: ReturnType<typeof replayHand>): ReachedKind {
+  const end = replay.states[replay.states.length - 1];
+  if (end && end.phase === 'showdown' && liveSeats(end).length > 1) return 'Showdown';
+  const streets = hand.streets.map((street) => street.street);
+  const last = streets[streets.length - 1] ?? 'preflop';
+  return last === 'preflop' ? 'Preflop' : last === 'flop' ? 'Flop' : last === 'turn' ? 'Turn' : 'River';
+}
+
+function seatLineOf(replay: ReturnType<typeof replayHand>, names: Record<number, string>, hero: number | null): string {
   if (hero === null) return '';
   const heroName = longName(names[hero] ?? `Seat ${hero}`);
-  const replay = replayHand(hand);
   const atFlop = replay.states.find((state) => state.board.length >= 3);
   const reference = atFlop ?? replay.states[replay.states.length - 1];
   if (!reference) return heroName;
@@ -87,7 +109,7 @@ function seatLineOf(hand: Hand, names: Record<number, string>, hero: number | nu
   if (!live.includes(hero)) return heroName;
   const others = live.filter((seat) => seat !== hero);
   if (others.length === 1) return `${heroName} against ${lower(longName(names[others[0]] ?? `Seat ${others[0]}`))}`;
-  if (others.length > 1) return `${heroName} against ${others.length} players`;
+  if (others.length > 1) return `${heroName} in a multiway pot`;
   return heroName;
 }
 
@@ -97,13 +119,17 @@ export function summarise(hand: Hand): HandSummary {
   const heroSeat = hand.seats.find((seat) => seat.hero) ?? null;
   const hero = heroSeat?.seat ?? null;
   const heroCards = heroSeat?.cards ?? [];
-  const seatLine = seatLineOf(hand, names, hero);
+  const replay = replayHand(hand);
+  const seatLine = seatLineOf(replay, names, hero);
+  const pot = potKindOf(hand);
+  const flop = replay.states.find((state) => state.board.length >= 3);
+  const flopCount = flop ? liveSeats(flop).length : 0;
+  const autoTitle = [seatLine, (pot === 'Four-bet or more' ? 'four-bet pot' : `${lower(pot)} pot`)].filter(Boolean).join(' · ');
   const results = computeResults(hand);
   const net = hero !== null && results?.resolved ? (results.players.find((player) => player.seat === hero)?.net ?? null) : null;
-  const made = heroCards.length ? `${cardsLabel(heroCards)}, ${lower(seatLine)}` : lower(seatLine) || 'Hand';
   return {
     id: hand.id,
-    title: hand.title || made,
+    title: hand.title || autoTitle || 'Hand',
     hasOwnTitle: hand.title !== '',
     playedOn: hand.playedOn,
     status: hand.status,
@@ -111,6 +137,10 @@ export function summarise(hand: Hand): HandSummary {
     heroSeat: hero,
     heroPosition: hero === null ? null : (names[hero] ?? null),
     seatLine,
+    pot,
+    reached: reachedOf(hand, replay),
+    flopPlayers: flopCount === 0 ? null : flopCount === 2 ? 'Two' : 'Three or more',
+    autoTitle: autoTitle || 'Hand',
     heroCards,
     board: hand.streets.flatMap((street) => street.cards ?? []),
     net,
