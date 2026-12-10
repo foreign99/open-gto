@@ -93,7 +93,7 @@ export function FlopSheet({
               </button>
             );
           })}
-          <button type="button" className={`${BUTTON_BASE} btn-metal`} onClick={() => onApply(draft)}>
+          <button type="button" className={BUTTON_BASE.replace('btn-quiet', 'btn-metal')} onClick={() => onApply(draft)}>
             Show this flop
           </button>
         </div>

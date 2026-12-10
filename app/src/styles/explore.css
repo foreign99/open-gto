@@ -193,6 +193,11 @@
   font-size: 1rem;
 }
 
+.explore-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
 .explore-input[aria-invalid='true'] {
   border-color: var(--action-raise-big);
 }

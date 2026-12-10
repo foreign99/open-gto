@@ -111,7 +111,7 @@ export function LibraryPicker({
           <button type="button" className={`${BUTTON_BASE} explore-wide-only`} onClick={onRandom}>
             Random solved flop
           </button>
-          <button type="button" className={`${BUTTON_BASE} btn-metal explore-narrow-only`} onClick={() => setSheet({ slot: null })}>
+          <button type="button" className={`${BUTTON_BASE} explore-narrow-only`} onClick={() => setSheet({ slot: null })}>
             Change flop
           </button>
         </div>
