@@ -6,6 +6,7 @@ import {
   Grid3x3,
   Layers,
   Milestone,
+  Calculator,
   HelpCircle,
   History,
   PlusCircle,
@@ -52,6 +53,7 @@ const PAGES: ReadonlyArray<PageEntry> = [
   ['/hands', undefined, 'Your hands', 'Hands', History],
   ['/about', undefined, 'About the solver', 'About', Info],
   ['/next', undefined, "What's next: what is being worked on", 'Page', Milestone],
+  ['/work', undefined, 'The work behind a chart: how much computing', 'Page', Calculator],
 ];
 
 const FORMAT_WORDS: Record<TableFormat, string> = { '6max': '6 players', '9max': '9 players' };

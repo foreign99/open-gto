@@ -14,6 +14,7 @@ import { LearnScreen } from './screens/LearnScreen';
 import { LessonScreen } from './screens/LessonScreen';
 import { PractiseScreen } from './screens/PractiseScreen';
 import { WhatsNextScreen } from './screens/WhatsNextScreen';
+import { WorkDoneScreen } from './screens/WorkDoneScreen';
 import { AppShell } from './shell/AppShell';
 import { ScreenChunk } from './shell/ScreenChunk';
 import { LIBRARY_PARAM, NEW_HAND_PARAM, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
@@ -78,6 +79,7 @@ export function App() {
         {route.path === '/explore' && <ExploreScreen />}
         {route.path === '/about' && <AboutScreen />}
         {route.path === '/next' && <WhatsNextScreen />}
+        {route.path === '/work' && <WorkDoneScreen />}
         {route.path === '/basics' && !route.param && <BasicsScreen />}
         {route.path === '/basics' && route.param && <LessonScreen key={route.param} lessonId={route.param} />}
         {route.path === '/spots' && (
