@@ -1,0 +1,124 @@
+import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test } from './fixtures';
+
+const dataset = JSON.parse(
+  readFileSync(new URL('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.json', import.meta.url), 'utf8'),
+);
+const status = JSON.parse(
+  readFileSync(new URL('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.status.json', import.meta.url), 'utf8'),
+);
+type Cell = { inRange: boolean; heroWeight: number; fold: number; call: number; raise?: number; allin?: number };
+const chartOf = (id: string) => dataset.charts.find((c: { id: string }) => c.id === id);
+const OPEN_ID = 'cash-100bb-6max-BTN-vs-CO-facing-open-2.5';
+const REREAISE_ID = 'cash-100bb-6max-BTN-vs-BB-facing-3bet-2.5';
+const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
+
+test('a facing-an-open chart: pickers work and a cell name matches the data', async ({ page }) => {
+  await page.goto('/#/learn/raise');
+  await expect(page.getByRole('heading', { level: 1, name: 'Charts after a raise' })).toBeVisible();
+  await page.getByRole('group', { name: 'Your seat' }).locator('label').filter({ hasText: 'BTN' }).click();
+  await page.getByRole('group', { name: 'Their seat' }).locator('label').filter({ hasText: 'CO' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Button facing a raise from the cutoff' })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(OPEN_ID));
+
+  const hands = chartOf(OPEN_ID).hands as Record<string, Cell>;
+  const hand = Object.keys(hands).find((h) => (hands[h].raise ?? 0) > 20 && hands[h].call > 20) ?? 'AKs';
+  const cell = hands[hand];
+  const label = await grid(page).locator(`[data-hand="${hand}"]`).getAttribute('aria-label');
+  expect(label).toContain(`three-bet ${Math.round(cell.raise ?? 0)}%`);
+  expect(label).toContain(`call ${Math.round(cell.call)}%`);
+});
+
+test('a split cell has fills as wide as the frequencies', async ({ page }) => {
+  await page.goto(`/#/learn/raise/${OPEN_ID}`);
+  const hands = chartOf(OPEN_ID).hands as Record<string, Cell>;
+  const hand = Object.keys(hands).find((h) => (hands[h].raise ?? 0) > 25 && hands[h].call > 25)!;
+  const cell = grid(page).locator(`[data-hand="${hand}"]`);
+  await expect(cell.locator('.vr-fill')).toHaveCount(
+    ['fold', 'call', 'raise', 'allin'].filter((a) => ((hands[hand] as unknown as Record<string, number>)[a] ?? 0) > 0).length,
+  );
+  const box = (await cell.boundingBox())!;
+  for (const action of ['call', 'raise'] as const) {
+    const fill = (await cell.locator(`.vr-fill[data-action="${action}"]`).boundingBox())!;
+    const share = (hands[hand][action] as number) / 100;
+    expect(Math.abs(fill.width - share * box.width)).toBeLessThanOrEqual(2);
+  }
+});
+
+test('a hand outside your range is marked, and the detail and legend say so', async ({ page }) => {
+  await page.goto(`/#/learn/raise/${REREAISE_ID}`);
+  const hands = chartOf(REREAISE_ID).hands as Record<string, Cell>;
+  const hand = Object.keys(hands).find((h) => !hands[h].inRange || hands[h].heroWeight < 0.05)!;
+  const cell = grid(page).locator(`[data-hand="${hand}"]`);
+  await expect(cell).toHaveAttribute('aria-label', /not in your range here$/);
+  await expect(cell).toHaveClass(/vr-cell-grey/);
+  await expect(cell.locator('.vr-fill')).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Legend' }).getByText('Not in your range here')).toBeVisible();
+  await cell.click();
+  await expect(page.getByRole('region', { name: 'Selected hand' })).toContainText('Not in your range here');
+});
+
+test('tapping a cell shows its frequencies and the notes are on the page', async ({ page }) => {
+  await page.goto(`/#/learn/raise/${OPEN_ID}`);
+  await grid(page).locator('[data-hand="AA"]').click();
+  const detail = page.getByRole('region', { name: 'Selected hand' });
+  await expect(detail).toContainText('Pair of Aces');
+  await expect(detail).toContainText('Three-bet to 7.5bb');
+  const first = status.noteTexts[status.charts[OPEN_ID].notes[0]] as string;
+  await expect(page.getByRole('region', { name: 'Notes on this chart' })).toContainText(first.slice(0, 60));
+  await expect(page.getByRole('region', { name: 'Notes on this chart' }).getByRole('listitem').first()).toBeVisible();
+});
+
+test('a chart that is not ready cannot be opened', async ({ page }) => {
+  await page.goto('/#/learn/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
+  await expect(page.getByText('Not available yet')).toBeVisible();
+  await expect(grid(page)).toHaveCount(0);
+  await page.goto('/#/practise/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
+  await expect(page.getByText('That chart is not available yet')).toBeVisible();
+});
+
+test('a practice session can be answered by keyboard and by tap', async ({ page }) => {
+  await page.goto('/#/practise/raise');
+  await page.getByRole('button', { name: /Start a 20 hand session/ }).click();
+  const result = page.getByRole('region', { name: 'Result' });
+  for (let i = 0; i < 5; i++) {
+    await expect(page.getByRole('heading', { level: 2 }).filter({ hasText: /What do you do\?/ })).toBeVisible();
+    if (i < 3) {
+      await expect(page.locator('.vr-answer kbd').first()).toBeAttached();
+      await page.keyboard.press('f');
+    } else {
+      await page.locator('.vr-answer').first().click();
+    }
+    await expect(result).toBeVisible();
+    await expect(result).toContainText(/Right\.|Wrong\./);
+    await expect(result).toContainText('The solve');
+    if (i < 3) await page.keyboard.press('Space');
+    else await page.getByRole('button', { name: /Next hand/ }).click();
+  }
+  // A missed hand comes back for a second look, so the sixth card may be one of those.
+  await expect(page.locator('.practise-hud-label')).toHaveText(/^(6 of 20|Second look at a missed hand \(\d+ of 20 done\))$/);
+});
+
+for (const width of [390, 360]) {
+  test(`no sideways scroll at ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const hash of [`#/learn/raise/${REREAISE_ID}`, '#/practise/raise']) {
+      await page.goto(`/${hash}`);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      await page.waitForTimeout(300);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, hash).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('no dash punctuation in the visible text of the raise screens', async ({ page }) => {
+  for (const hash of [`#/learn/raise/${OPEN_ID}`, `#/learn/raise/${REREAISE_ID}`, '#/practise/raise']) {
+    await page.goto(`/${hash}`);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await page.waitForTimeout(300);
+    const text = await page.locator('main').innerText();
+    expect(text.split('\n').filter((line) => /—|–| -- /.test(line)), hash).toEqual([]);
+  }
+});

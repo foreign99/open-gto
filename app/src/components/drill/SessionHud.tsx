@@ -1,6 +1,9 @@
 import { ArrowLeft, Flame } from 'lucide-react';
 import { isCorrect, type Attempt, type Grade, type SessionStatus } from '../../lib/drill';
 
+/** The part of an answer the bar reads, so a drill with its own answer type can use it too. */
+type HudAttempt = Pick<Attempt, 'attemptNo' | 'grade'>;
+
 interface SessionHudProps {
   /** "3 of 20", or the second-look line. */
   label: string;
@@ -8,7 +11,7 @@ interface SessionHudProps {
   isCount: boolean;
   status: SessionStatus;
   /** Every answer given so far in this session, in order. */
-  attempts: readonly Attempt[];
+  attempts: readonly HudAttempt[];
   /** True while a fresh hand (not a second look) waits for an answer: its segment is outlined. */
   isAsking: boolean;
   onLeave: () => void;
@@ -20,7 +23,7 @@ interface HudStats {
 }
 
 /** First-attempt accuracy and the run of right answers at the end, or null before any answer. */
-function hudStats(attempts: readonly Attempt[]): HudStats | null {
+function hudStats(attempts: readonly HudAttempt[]): HudStats | null {
   const first = attempts.filter((attempt) => attempt.attemptNo === 1);
   if (first.length === 0) return null;
   const right = first.filter((attempt) => isCorrect(attempt.grade)).length;

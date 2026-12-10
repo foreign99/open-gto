@@ -61,7 +61,10 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   usePaletteShortcut(setIsPaletteOpen);
 
-  const routeKey = `${route.path}/${route.param ?? ''}`;
+  // On Learn and Practise the chart id after "raise" changes as the pickers move; only the
+  // screen itself counts as a new page.
+  const keyParam = route.path === '/learn' || route.path === '/practise' ? route.param?.split('/')[0] : route.param;
+  const routeKey = `${route.path}/${keyParam ?? ''}`;
   useEffect(() => {
     // Keyed on the route, not on a first-render flag: React runs effects twice in development.
     const previous = shownRoute.current;
