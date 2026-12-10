@@ -123,7 +123,10 @@ export interface VsRaiseCellView {
   weight: number;
   /** False when the weight is under VS_RAISE_MIN_WEIGHT or the solver did not store the class: draw it grey, never ask it. */
   inRange: boolean;
-  /** Share of each of the chart's actions, 0 to 100. Null when the solver did not store the class. */
+  /**
+   * Share of each of the chart's actions, 0 to 100. Null when the solver did not store the class.
+   * Still set for a stored hand under 0.05 weight, so check `inRange` before drawing or asking it.
+   */
   shares: Partial<Record<VsRaiseAction, number>> | null;
   /** Value of each action in big blinds from this decision on. Null when not stored. */
   ev: Partial<Record<VsRaiseAction, number>> | null;
