@@ -26,6 +26,7 @@ import { DecisionPanel } from './DecisionPanel';
 import { GridLegend } from './GridLegend';
 import { LineBreadcrumb, type BreadcrumbStep } from './LineBreadcrumb';
 import { RunoutIntro } from './RunoutIntro';
+import { useWide } from './useWide';
 import { SelectedHandLine } from './SelectedHandLine';
 import { ViewControls, type ViewTab } from './ViewControls';
 import '../../styles/explore.css';
@@ -128,7 +129,10 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
   const [nodeIdx, setNodeIdx] = useState<number>(0);
   const [trail, setTrail] = useState<BreadcrumbStep[]>([]);
 
-  const [viewTab, setViewTab] = useState<ViewTab>('groups');
+  const wide = useWide();
+  const [pickedTab, setViewTab] = useState<ViewTab>('groups');
+  // Side by side there is no tab: the grid is the main view and the groups sit beside it.
+  const viewTab: ViewTab = wide ? 'grid' : pickedTab;
   const [isSimplifiedView, setIsSimplifiedView] = useState<boolean>(() => loadSimplifiedView());
   const [showGuides, setShowGuides] = useState<boolean>(true);
   const [selectedHand, setSelectedHand] = useState<string | null>(null);
@@ -302,11 +306,29 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
     if (street === 'river' && activeRiverCard !== null) cards.push(activeRiverCard);
     return cards;
   }, [flopChunk, street, activeTurnCard, activeRiverCard]);
+  const viewControls =
+    spot && decisionNode ? (
+      <ViewControls
+        viewTab={viewTab}
+        onViewTab={setViewTab}
+        isSimplified={isSimplifiedView}
+        onToggleSimplified={toggleSimplified}
+        showGuides={showGuides}
+        onShowGuides={setShowGuides}
+        showTabs={!wide}
+      />
+    ) : null;
   const boardMoves = trail.filter((step) => !step.cards).map((step) => step.label);
 
   return (
     <main className="page py-5 sm:py-8">
-      <div className="explore-layout" data-view={viewTab} aria-busy={dimmed || undefined}>
+      <div
+        className="explore-layout"
+        data-view={viewTab}
+        data-wide={wide}
+        data-side={wide && Boolean(spot && showDecision)}
+        aria-busy={dimmed || undefined}
+      >
         {flopChunk && boardCards.length > 0 && (
           <div className="explore-board" data-dimmed={dimmed || undefined} inert={dimmed}>
             <BoardBand
@@ -338,16 +360,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
 
         <section aria-label="Strategy explorer" className="explore-main" data-dimmed={dimmed || undefined} inert={dimmed}>
           {status}
-          {spot && decisionNode && (
-            <ViewControls
-              viewTab={viewTab}
-              onViewTab={setViewTab}
-              isSimplified={isSimplifiedView}
-              onToggleSimplified={toggleSimplified}
-              showGuides={showGuides}
-              onShowGuides={setShowGuides}
-            />
-          )}
+          {!wide && viewControls}
 
           {walkError && <Alert message={walkError} />}
 
@@ -370,7 +383,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
 
           {riverSolver.error && <Alert message={riverSolver.error} />}
 
-          {spot && showDecision && viewTab === 'groups' && (
+          {spot && showDecision && !wide && viewTab === 'groups' && (
             <HandGroupsPanel groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
           )}
 
@@ -387,6 +400,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
                   onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
                 />
               </div>
+              {wide && viewControls}
               <SelectedHandLine cell={selectedCell} actions={decisionNode.actions} />
               <GridLegend actions={decisionNode.actions} isSimplified={isSimplifiedView} showGuides={showGuides} />
             </>
@@ -432,7 +446,16 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
           )}
         </section>
 
-        {spot && showDecision && viewTab === 'grid' && (
+        {wide && spot && showDecision && (
+          <div className="explore-side" data-dimmed={dimmed || undefined} inert={dimmed}>
+            <HandGroupsPanel groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
+            <div className="explore-detail" data-empty={selectedHand === null}>
+              <ComboInspector cell={selectedCell} actions={decisionNode.actions} onClose={() => setSelectedHand(null)} />
+            </div>
+          </div>
+        )}
+
+        {!wide && spot && showDecision && viewTab === 'grid' && (
           // Under the rail once a hand is picked; from 1280px a column of its own, always shown.
           <div className="explore-detail" data-empty={selectedHand === null} data-dimmed={dimmed || undefined} inert={dimmed}>
             <ComboInspector cell={selectedCell} actions={decisionNode.actions} onClose={() => setSelectedHand(null)} />

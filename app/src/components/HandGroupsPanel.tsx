@@ -22,48 +22,44 @@ export function HandGroupsPanel({ groups, actions, player = 'the player' }: Hand
   }
 
   return (
-    <section aria-label="Strategy by hand strength" className="panel">
-      <header className="flex flex-col gap-4 px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
-        <div>
-          <h2 className="display text-[1.375rem] text-[var(--ink-primary)]">
-            Strategy by hand strength
-          </h2>
-          <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
-            What {player} does with each kind of hand, and how many of their hands fall in each
-            kind.
-          </p>
-        </div>
+    <section aria-label="Strategy by hand strength" className="panel hg-panel">
+      <header className="hg-head">
+        <h2 className="display hg-title">Strategy by hand strength</h2>
+        <p className="hg-lede">
+          What {player} does with each kind of hand, and how many of their hands fall in each kind.
+        </p>
         <ActionKey swatches={swatches} label="Colour key" />
       </header>
 
-      <ul className="border-t border-[var(--border-hairline)] px-5 sm:px-6">
+      <ul className="hg-list">
         {groups.map((group) => (
-          <li
-            key={group.id}
-            className="grid gap-x-6 gap-y-2.5 border-b border-[var(--border-hairline)] py-4 last:border-b-0 md:grid-cols-[minmax(9rem,13rem)_minmax(0,1fr)]"
-          >
-            <div className="flex items-baseline justify-between gap-3 md:block">
-              <div>
-                <h3 className="text-sm font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
-                  {group.label}
-                </h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-muted)]">{group.hint}</p>
-              </div>
-              <p className="shrink-0 text-xs text-[var(--ink-muted)] md:mt-1.5">
-                <span className="font-num text-[0.8125rem] font-semibold text-[var(--ink-primary)]">
-                  {group.rangeSharePct.toFixed(0)}%
-                </span>{' '}
-                of their hands
-              </p>
+          <li key={group.id} className="hg-row">
+            <h3 className="hg-name">{group.label}</h3>
+            <p className="hg-share">
+              <span className="font-num">{group.rangeSharePct.toFixed(0)}%</span>
+              <span className="sr-only"> of their hands</span>
+            </p>
+            <div className="hg-bar">
+              <StrategyBar swatches={swatches} freqs={group.freqs} size="sm" />
             </div>
-
-            <div className="flex min-w-0 flex-col justify-center gap-2.5">
-              <StrategyBar swatches={swatches} freqs={group.freqs} />
-              <StrategyFigures swatches={swatches} freqs={group.freqs} />
+            <div className="hg-figures">
+              <StrategyFigures swatches={swatches} freqs={group.freqs} compact />
             </div>
           </li>
         ))}
       </ul>
+
+      <details className="hg-means">
+        <summary className="focus-ring">What the groups mean</summary>
+        <dl>
+          {groups.map((group) => (
+            <div key={group.id}>
+              <dt>{group.label}</dt>
+              <dd>{group.hint}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     </section>
   );
 }

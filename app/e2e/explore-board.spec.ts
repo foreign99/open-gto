@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { notice, typeFlop } from './explore-helpers';
+import { notice, showGrid, typeFlop } from './explore-helpers';
 import { openRoute } from './helpers';
 import { DEFAULT_FLOP, DEFAULT_MATCHUP, boardWords, expectedView, unsolvedFlop } from './library-data';
 
@@ -15,8 +15,7 @@ const decision = (page: Page) => page.getByRole('region', { name: 'Current decis
 async function openGridView(page: Page): Promise<void> {
   await openRoute(page, 'explore');
   await expect(decision(page)).toBeVisible();
-  await page.getByRole('button', { name: '13 by 13 grid' }).click();
-  await expect(page.getByRole('grid')).toBeVisible();
+  await showGrid(page);
 }
 
 for (const { width, height, minCard } of SIZES) {
