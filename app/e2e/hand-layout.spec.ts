@@ -293,8 +293,9 @@ test.describe('the phone layout', () => {
     test.skip(!isMobile, 'phone only');
   });
 
-  for (const size of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
-    test(`nothing scrolls sideways and the log strip clears the panel at ${size.width} px`, async ({ page }) => {
+  // 640 tall: a small phone, where the table is at its lower limit and the panel must still fit.
+  for (const size of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 390, height: 640 }, { width: 360, height: 640 }]) {
+    test(`nothing scrolls sideways and the log strip clears the panel at ${size.width} by ${size.height}`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/#/hands');
       await expectNoSidewaysScroll(page, 'empty list');
@@ -316,6 +317,9 @@ test.describe('the phone layout', () => {
       expect(panel!.y + panel!.h, 'panel ends inside the window').toBeLessThanOrEqual(size.height + 1);
       const table = await sizeOf(page, '.hb-tablewrap');
       expect(table!.y + table!.h, 'table ends above the strip').toBeLessThanOrEqual(strip!.y + 1);
+      expect(table!.h, 'table keeps its lower limit').toBeGreaterThanOrEqual(259);
+      await expect(page.locator('[data-act="main"]')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('[data-other]')).toBeInViewport({ ratio: 1 });
       await page.getByRole('button', { name: 'Other amount' }).tap();
       await expect(page.getByRole('dialog', { name: 'Other amount' })).toBeVisible();
       await expectNoSidewaysScroll(page, 'keypad');
