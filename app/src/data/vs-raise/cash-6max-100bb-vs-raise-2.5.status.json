@@ -9,7 +9,10 @@
     "allinFourBet": "Four-bet pots are simplified. In this solve the opener's four-bet is almost always all-in for 100 big blinds. The model could also four-bet to 2.5 times the three-bet, but when that smaller four-bet is called it stops the hand at the flop and never plays the 75 to 81 big blinds still behind, so a strong hand cannot win them. Real games mostly four-bet to about 20 to 25 big blinds. Read the all-in hands as the hands that four-bet, not as the right size. An all-in plays out to showdown while a call stops at the flop, so the model also leans toward all-in with hands that are close between the two.",
     "nearEqual": "Some hands in this chart came out differently in two runs of the same solve because two actions are worth almost the same for them. They are marked close. Learn the hands that stay the same first; for the marked ones, either choice is fine.",
     "smallBlind": "In this solve the small blind calls here at least half as often as it three-bets. Learn its three-bets and folds first. Its calls are the least certain part of this chart.",
-    "wheelAces": "Here the model folds some middle suited aces such as A6s but continues with A5s and A4s, and sometimes calls with A3s. The small aces can make a five-high straight and are used for all-in four-bets. Calling with A3s is optional."
+    "wheelAces": "Here the model folds some middle suited aces such as A6s but continues with A5s and A4s, and sometimes calls with A3s. The small aces can make a five-high straight and are used for all-in four-bets. Calling with A3s is optional.",
+    "rangeEdge": "Hands near the edge of this range are close. The model estimates how well each hand plays after the flop from 20 sample flops, and that estimate is weakest for hands that are usually folded here. Some of those hands kept an older estimate, so the edge of the range looks sharper in this chart than it really is.",
+    "bigBlindWeakAces": "The chart calls A7o and folds A6o to A2o. That gap comes from the older estimates. Calling A6o to A2o here is about as good as folding them.",
+    "bigBlindUtgThreeBets": "The three-bets with KTo, K7s, A7s and 88 are close to calls, so calling them is fine."
   },
   "charts": {
     "cash-100bb-6max-HJ-vs-UTG-facing-open-2.5": {
@@ -109,7 +112,10 @@
         "general",
         "measured",
         "facingOpenSplit",
-        "nearEqual"
+        "nearEqual",
+        "rangeEdge",
+        "bigBlindWeakAces",
+        "bigBlindUtgThreeBets"
       ]
     },
     "cash-100bb-6max-BB-vs-HJ-facing-open-2.5": {
@@ -117,7 +123,9 @@
       "notes": [
         "general",
         "measured",
-        "facingOpenSplit"
+        "facingOpenSplit",
+        "rangeEdge",
+        "bigBlindWeakAces"
       ]
     },
     "cash-100bb-6max-BB-vs-CO-facing-open-2.5": {
@@ -126,7 +134,8 @@
         "general",
         "measured",
         "facingOpenSplit",
-        "nearEqual"
+        "nearEqual",
+        "rangeEdge"
       ]
     },
     "cash-100bb-6max-BB-vs-BTN-facing-open-2.5": {
@@ -135,7 +144,8 @@
         "general",
         "measured",
         "facingOpenSplit",
-        "nearEqual"
+        "nearEqual",
+        "rangeEdge"
       ]
     },
     "cash-100bb-6max-UTG-vs-HJ-facing-3bet-2.5": {
