@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_OPEN_SIZE_BB } from '../../schema/preflop.types.ts';
 import { checkBasicsFiles, listKeyAnswers } from '../../schema/validate-lesson.ts';
+import { validateVsRaiseDataset, validateVsRaiseRelease, validateVsRaiseStatus } from '../../schema/validate-vs-raise.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // `--ready-only` is the release gate: it also refuses lessons that use a step or question kind
@@ -15,6 +16,7 @@ const folderArg = args.find((arg) => !arg.startsWith('--'));
 const basicsDir = folderArg ? path.resolve(folderArg) : path.resolve(__dirname, '../src/content/basics');
 const label = folderArg ? basicsDir : 'src/content/basics';
 const dataDir = path.resolve(__dirname, '../src/data/preflop');
+const vsRaiseDir = path.resolve(__dirname, '../src/data/vs-raise');
 
 function readFolder(dir) {
   const files = {};
@@ -54,6 +56,37 @@ function printKeys(files) {
   }
 }
 
+/**
+ * The facing-a-raise charts: each status file and the data file it names. Both are checked in
+ * every mode; the release gate also needs at least one ready chart and a note on each ready one.
+ * Returns the problems as lines, plus a summary for each passing set.
+ */
+function checkVsRaise() {
+  const problems = [];
+  const passed = [];
+  if (!fs.existsSync(vsRaiseDir)) return { problems: ['src/data/vs-raise is missing'], passed };
+  for (const name of fs.readdirSync(vsRaiseDir).filter((file) => file.endsWith('.status.json'))) {
+    const status = JSON.parse(fs.readFileSync(path.join(vsRaiseDir, name), 'utf8'));
+    const dataPath = path.join(vsRaiseDir, String(status.dataFile));
+    if (!fs.existsSync(dataPath)) {
+      problems.push(`${name}: data file ${status.dataFile} not found`);
+      continue;
+    }
+    const dataset = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+    const results = [
+      [status.dataFile, validateVsRaiseDataset(dataset)],
+      [name, validateVsRaiseStatus(status, dataset)],
+      ...(readyOnly ? [[`${name} (release)`, validateVsRaiseRelease(status)]] : []),
+    ];
+    const failed = results.flatMap(([file, result]) => result.errors.map((issue) => `${file} ${issue.path}: ${issue.message}`));
+    problems.push(...failed);
+    if (failed.length > 0) continue;
+    const ready = Object.values(status.charts).filter((entry) => entry.ready).length;
+    passed.push(`${status.dataFile}: ${dataset.charts.length} charts, ${ready} ready`);
+  }
+  return { problems, passed };
+}
+
 if (!fs.existsSync(basicsDir)) {
   console.error(`Lesson folder not found: ${basicsDir}`);
   process.exit(1);
@@ -70,8 +103,15 @@ for (const file of failing) {
   for (const issue of own) console.error(`  - ${issue.path}: ${issue.message}`);
 }
 
+const vsRaise = checkVsRaise();
+if (vsRaise.problems.length > 0) {
+  console.error(`[FAIL] src/data/vs-raise: ${vsRaise.problems.length} problem(s)`);
+  for (const line of vsRaise.problems.slice(0, 40)) console.error(`  - ${line}`);
+}
+
 const lessonCount = Object.keys(files).filter((name) => name !== 'index.json').length;
 if (showKeys) printKeys(files);
-if (failing.length > 0) process.exit(1);
+if (failing.length > 0 || vsRaise.problems.length > 0) process.exit(1);
+for (const line of vsRaise.passed) console.log(`[OK]   src/data/vs-raise/${line}`);
 const note = charts.skipped.length > 0 ? ` (chart hand counts skipped for placeholder charts: ${charts.skipped.join(', ')})` : '';
 console.log(`[OK]   ${label}: ${lessonCount} lesson file(s) and index.json verified${readyOnly ? ' (release gate: every kind is ready)' : ''}${note}`);

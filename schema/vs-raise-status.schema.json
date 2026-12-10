@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/foreign99/open-gto/schema/vs-raise-status.schema.json",
+  "title": "GTO Libre facing-a-raise chart status (v1)",
+  "description": "Hand-edited. The note texts and the ready flag of every chart in one facing-a-raise data file. validate-vs-raise.ts checks that every chart has an entry and every note key exists.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["statusVersion", "dataFile", "reviewState", "noteTexts", "charts"],
+  "properties": {
+    "statusVersion": { "const": 1 },
+    "dataFile": { "type": "string", "minLength": 1 },
+    "reviewState": { "type": "string" },
+    "noteTexts": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "charts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ready", "notes"],
+        "properties": {
+          "ready": { "type": "boolean" },
+          "notes": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

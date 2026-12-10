@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/foreign99/open-gto/schema/vs-raise.schema.json",
+  "title": "GTO Libre facing-a-raise charts (v1)",
+  "description": "Charts after someone has raised: facing an open, the opener facing a three-bet, the three-bettor facing an all-in four-bet. validate-vs-raise.ts adds the rules a schema cannot say (sums, totals, seat order, ids).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "gameType", "format", "stackBb", "anteBb", "openSizeBb", "rakeProfile", "source", "charts"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "vs-raise" },
+    "gameType": { "enum": ["cash", "mtt"] },
+    "format": { "enum": ["6max", "9max"] },
+    "stackBb": { "enum": [20, 40, 60, 100] },
+    "anteBb": { "type": "number", "minimum": 0 },
+    "openSizeBb": { "type": "number", "exclusiveMinimum": 0 },
+    "rakeProfile": { "type": "object", "required": ["label", "percentage", "capBb", "environment"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "label", "provenance"],
+      "properties": {
+        "status": { "const": "solved" },
+        "label": { "type": "string", "minLength": 1 },
+        "provenance": {
+          "type": "object",
+          "required": ["engine", "engineCommit", "iterations", "exploitabilityPctPot", "dampedTable", "closeMark", "exportFile"],
+          "properties": {
+            "engine": { "type": "string", "minLength": 1 },
+            "engineCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "iterations": { "type": "number", "exclusiveMinimum": 0 },
+            "exploitabilityPctPot": { "type": "number", "minimum": 0 },
+            "dampedTable": { "type": "object", "required": ["version"], "properties": { "version": { "type": "string", "minLength": 1 } } },
+            "closeMark": { "type": "object", "required": ["thresholdBb"], "properties": { "thresholdBb": { "const": 0.05 } } },
+            "exportFile": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "sha256", "exportVersion"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "exportVersion": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/chart" } }
+  },
+  "$defs": {
+    "action": { "enum": ["fold", "call", "raise", "allin"] },
+    "share": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "format", "heroSeat", "villainSeat", "situation", "openSizeBb", "sizes", "actions", "callLabel",
+        "summaryNote", "reach", "heroRange", "totals", "closeHandClasses", "engineNode", "hands"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "format": { "enum": ["6max", "9max"] },
+        "heroSeat": { "type": "string" },
+        "villainSeat": { "type": "string" },
+        "situation": { "enum": ["facing-open", "facing-3bet", "facing-4bet-allin"] },
+        "openSizeBb": { "type": "number", "exclusiveMinimum": 0 },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "openerSeat", "openToBb", "threeBetToBb", "fourBetToBb", "fourBetIsAllin", "facingToBb", "heroInvestedBb",
+            "toCallBb", "potBb", "stackBb", "raiseToBb", "allinToBb"
+          ],
+          "properties": {
+            "openerSeat": { "type": "string" },
+            "openToBb": { "type": "number" },
+            "threeBetToBb": { "type": ["number", "null"] },
+            "fourBetToBb": { "type": ["number", "null"] },
+            "fourBetIsAllin": { "type": ["boolean", "null"] },
+            "facingToBb": { "type": "number" },
+            "heroInvestedBb": { "type": "number" },
+            "toCallBb": { "type": "number" },
+            "potBb": { "type": "number" },
+            "stackBb": { "type": "number" },
+            "raiseToBb": { "type": ["number", "null"] },
+            "allinToBb": { "type": ["number", "null"] }
+          }
+        },
+        "actions": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "$ref": "#/$defs/action" } },
+        "callLabel": { "type": "string", "minLength": 1 },
+        "raiseLabel": { "type": "string", "minLength": 1 },
+        "allinLabel": { "type": "string", "minLength": 1 },
+        "summaryNote": { "type": "string", "minLength": 1 },
+        "reach": { "type": "object", "required": ["shareOfDeals", "percentOfDeals"] },
+        "heroRange": {
+          "type": "object",
+          "required": ["combos", "pctOf1326", "classesStored"],
+          "properties": { "classesStored": { "type": "integer", "minimum": 0, "maximum": 169 } }
+        },
+        "totals": { "type": "object", "propertyNames": { "$ref": "#/$defs/action" } },
+        "closeHandClasses": { "type": "integer", "minimum": 0, "maximum": 169 },
+        "engineNode": { "type": "string" },
+        "hands": {
+          "type": "object",
+          "minProperties": 169,
+          "maxProperties": 169,
+          "additionalProperties": { "$ref": "#/$defs/cell" }
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inRange", "heroWeight", "fold", "call", "ev", "gapBb", "best", "close"],
+      "properties": {
+        "inRange": { "type": "boolean" },
+        "heroWeight": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fold": { "$ref": "#/$defs/share" },
+        "call": { "$ref": "#/$defs/share" },
+        "raise": { "$ref": "#/$defs/share" },
+        "allin": { "$ref": "#/$defs/share" },
+        "ev": { "type": ["object", "null"], "propertyNames": { "$ref": "#/$defs/action" } },
+        "gapBb": { "type": ["number", "null"], "minimum": 0 },
+        "best": { "oneOf": [{ "$ref": "#/$defs/action" }, { "type": "null" }] },
+        "close": { "type": "boolean" }
+      }
+    }
+  }
+}
