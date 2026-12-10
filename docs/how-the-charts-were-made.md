@@ -31,11 +31,13 @@ The big blind gets no opening chart, because if everyone folds to it the hand is
 
 | Seat | Raise to 2bb | Raise to 2.5bb | Raise to 3bb |
 | --- | --- | --- | --- |
-| UTG | 22% | 22% | 21% |
-| HJ | 26% | 26% | 25% |
-| CO | 33% | 33% | 29% |
-| BTN | 47% | 44% | 43% |
+| UTG | 22% | 18% | 21% |
+| HJ | 26% | 21% | 25% |
+| CO | 33% | 27% | 29% |
+| BTN | 47% | 42% | 43% |
 | SB | 47% | 44% | 43% |
+
+The 2.5 big blind column comes from a later solve, described in "Three-bet pots measured" below. That is why it opens fewer hands than the 3 big blind column in the first three seats.
 
 ## What GTO means and what a solver does
 
@@ -45,7 +47,7 @@ This cannot be worked out by hand. Each player's best play depends on everyone e
 
 A solver finds such a strategy by playing the game against itself. On each pass, called an iteration, it measures at every decision how much better each other action would have done, called regret, and shifts its play a little toward those actions. Over many iterations the average strategy settles toward the point where nobody gains by changing. The method is called counterfactual regret minimisation, or CFR.
 
-How close a solve got is measured as exploitability: how much a player could gain by switching to the best possible reply while everyone else keeps the solver's strategy, as a share of the pot. The final solves behind these charts reach 0.0028% to 0.0029% of the pot, for the game as the solver models it. For two players CFR is proven to get there. For three or more there is no proof, as the solver's own documentation says. Here the exploitability fell steadily and the results behaved sensibly, which is encouraging but does not prove they are right.
+How close a solve got is measured as exploitability: how much a player could gain by switching to the best possible reply while everyone else keeps the solver's strategy, as a share of the pot. The final solves behind the 2 and 3 big blind charts reach 0.0028% and 0.0029% of the pot, and the later 2.5 big blind solve 0.0011%, for the game as the solver models it. For two players CFR is proven to get there. For three or more there is no proof, as the solver's own documentation says. Here the exploitability fell steadily and the results behaved sensibly, which is encouraging but does not prove they are right.
 
 ## Estimating play after the flop
 
@@ -123,6 +125,12 @@ As first written, the automated checks failed on 13 distinct points, and the rec
 
 Under the corrected rules four points still fail: the two-player test, the missing comparison, and two checks on the 3 big blind button chart that both point at one problem. That chart folds 65s while raising 54s and 76s. The review traces it to noise in the flop sample, which more rounds cannot fix because the flops never change, so both hands are marked close. The 2 big blind button chart also folds 54s by about 0.08 big blinds per hand, outside the close limit, and its note says so.
 
+## Three-bet pots measured
+
+The sections above describe the first solve. The six-player 2.5 big blind charts in the app now come from a later solve. It also measures what hands win after a three-bet is called and after a raise is cold-called, on the same 20 sample flops. The rounds repeated until no chart share moved 2 points or more in two rounds in a row. These rounds are not in the totals above. With those pots measured, the opening ranges got tighter. The share of hands each seat raises went from 22.11% to 18.15% at UTG, 25.96% to 21.34% at HJ, 32.95% to 26.78% at CO, 44.15% to 42.42% at BTN and 44.43% to 44.42% at SB. The same solve gives the app's charts for facing a raise at 2.5 big blinds: 14 charts facing an open and 9 facing a three-bet are shown. The other 6 three-bet charts, every chart facing an all-in four-bet, and the big blind against a small blind open are held back. The 2 and 3 big blind charts and the nine-player charts have not been measured this way yet. At 2 and 3 big blinds, UTG, HJ and CO probably open a few points too wide, and those charts say so. Four-bet pots are still simplified: the model four-bets all-in.
+
+<!-- RFI 22.11/25.96/32.95/44.15/44.43 to 18.15/21.34/26.78/42.42/44.42, 20,000 iterations, 0.0011% pot, engine 5d31ac5: results/threebet-cal2/STATUS.md task 4. Stop rule: same file, task 3. Holds: results/threebet-cal2/final (review/REVIEW.md sections 3 and 6). -->
+
 ## Limits
 
 This is the reviewer's limits note for the charts, as written. "We" means the project.
@@ -181,11 +189,11 @@ These are the shares of all hands each nine-player chart raises, rounded.
 
 <!-- 13.06, 14.72, 16.62, 22.09, 25.97, 32.93, 44.14, 44.40: nine-final/review/N9-REVIEW.md section 1. -->
 
-LJ, HJ, CO, BTN and SB open within 0.03 points of the matching six-player charts. The export's 10 built-in checks pass. A review, again done with an AI coding assistant, recomputed the numbers from the raw solver files and passed all eight charts for publication, each with notes. These are the oddities the notes name:
+LJ, HJ, CO, BTN and SB open within 0.03 points of the six-player 2.5 big blind charts as they were before the six-player three-bet pots were measured. The export's 10 built-in checks pass. A review, again done with an AI coding assistant, recomputed the numbers from the raw solver files and passed all eight charts for publication, each with notes. These are the oddities the notes name:
 
 - On the UTG and UTG+1 charts, T9s is raised part of the time (19% and 56%) while JTs, a stronger hand, is folded. Both hands are near-ties, within about 0.02 big blinds of break even, and both carry the close mark. The review traces the order to the model's limited sample of flops. T9s is also raised more often from UTG+1 than from UTG+2.
 - The measured pots cover 72.0% of the two-player flops UTG plays and 74.3% for UTG+1, under the 75% the plan asked for. The rest are pots after a three-bet, which use the standard estimate. How wide these two seats open may move by about one percent of hands.
-- The button raises 76s and folds 65s and 54s, the small blind raises J5s and mixes J6s, and A2o, Q9o and Q7s are near-ties for the cutoff. All are close, and the six-player charts show the same.
+- The button raises 76s and folds 65s and 54s, the small blind raises J5s and mixes J6s, and A2o, Q9o and Q7s are near-ties for the cutoff. All are close. The six-player 2.5 big blind charts showed the same before their three-bet pots were measured.
 
 Two of the run's checks failed at UTG and UTG+1: a shape check that catches the T9s and JTs order, and the 75% coverage check. Neither changed a chart. The repeat with a different number of threads was not run, and the nine-player charts have not been compared with published charts.
 
@@ -204,7 +212,7 @@ Two of the run's checks failed at UTG and UTG+1: a shape check that catches the 
 
 ## Reproducing the charts
 
-The six-player charts were made at commit `ac48c9f` of `foreign99/cfr-poker-lab`, on its `open-gto-actions` branch. The nine-player charts were made at commit `8b4ff34` of the same fork, on its `nine-seats` branch, from one 10,000 iteration export on the PC. Rounds run from the Precompute workflow in `.github/workflows/precompute.yml`, and `CONTRACT.md` in that repository describes the data format. The final charts come from a 10,000 iteration export on a PC, about 9 minutes per raise size. The solves are deterministic, so the same table and settings give the same chart. When uploading data by hand, back up the fork's `data` release first and always pass the repository flag.
+The six-player charts were made at commit `ac48c9f` of `foreign99/cfr-poker-lab`, on its `open-gto-actions` branch. The nine-player charts were made at commit `8b4ff34` of the same fork, on its `nine-seats` branch, from one 10,000 iteration export on the PC. Rounds run from the Precompute workflow in `.github/workflows/precompute.yml`, and `CONTRACT.md` in that repository describes the data format. The final charts come from a 10,000 iteration export on a PC, about 9 minutes per raise size. The six-player 2.5 big blind charts were made later at commit `5d31ac5` of the same fork, on its `threebet-cal` branch, from a 20,000 iteration export. The solves are deterministic, so the same table and settings give the same chart. When uploading data by hand, back up the fork's `data` release first and always pass the repository flag.
 
 Step-by-step instructions: TO FILL.
 
