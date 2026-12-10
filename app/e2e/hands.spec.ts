@@ -81,11 +81,13 @@ test.describe('hand builder', () => {
     await page.getByLabel('Title').fill('Three-bet pot, flop');
     await page.getByRole('button', { name: 'Save title' }).click();
     await expect(rows.first().getByRole('link', { name: /Three-bet pot, flop/ })).toBeVisible();
+    await expect(rows.first().getByRole('button', { name: /^Rename/ })).toBeFocused();
 
     await rows.nth(1).getByRole('button', { name: /^Delete/ }).click();
     await expect(page.getByText('Delete this hand from this browser? This cannot be undone.')).toBeVisible();
     await page.getByRole('button', { name: 'Keep it' }).click();
     await expect(page.getByTestId('hand-count')).toHaveText('2 hands');
+    await expect(rows.nth(1).getByRole('button', { name: /^Delete/ })).toBeFocused();
     await rows.nth(1).getByRole('button', { name: /^Delete/ }).click();
     await page.getByRole('button', { name: 'Delete hand' }).click();
     await expect(page.getByTestId('hand-count')).toHaveText('1 hand');
