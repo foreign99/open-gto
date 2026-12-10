@@ -46,13 +46,13 @@ describe('the committed facing-a-raise charts', () => {
 
   it('keep the solver provenance: engine commit, table version, iterations and the export file hash', () => {
     const p = dataset.source.provenance;
-    expect(p.engineCommit).toBe('ac48c9f01f49ef261428e43c3da8d87d0fe3660d');
-    expect(p.dampedTable.version).toBe('damped-r09-1dadb5813e20');
-    expect(p.iterations).toBe(10000);
+    expect(p.engineCommit).toBe('5d31ac5a92a69ed8d915d57af3569a4e2b20e8b1');
+    expect(p.dampedTable.version).toBe('damped-r10-51b41ad6da04');
+    expect(p.iterations).toBe(20000);
     expect(p.exportFile).toEqual({
       name: 'cash-6max-100bb-vs-raise-2.5.json',
-      sha256: 'dd6684c4bfa3eec6e18c89f879aa6984fd5fee1762404e4f6a93402fd307ab5b',
-      exportVersion: 'v1-vs-raise-1',
+      sha256: '39ede3d436a22d6e5e9f2492c25f100bfe157587747b6736d66b158457fd42be',
+      exportVersion: 'v1-vs-raise-refined-1',
     });
   });
 
@@ -147,30 +147,30 @@ describe('the validator refuses broken charts', () => {
 });
 
 describe('the status file', () => {
-  it('passes, with the 16 charts the review cleared ready and the rest held back', () => {
+  it('passes, with the 23 charts the review cleared ready and the rest held back', () => {
     expect(messages(validateVsRaiseStatus(status, dataset))).toBe('');
     expect(validateVsRaiseRelease(status).valid).toBe(true);
     const ready = dataset.charts.filter((c) => status.charts[c.id].ready);
-    expect(ready).toHaveLength(16);
+    expect(ready).toHaveLength(23);
     expect(ready.filter((c) => c.situation === 'facing-open')).toHaveLength(14);
-    expect(ready.filter((c) => c.situation === 'facing-3bet').map((c) => c.id)).toEqual([
-      'cash-100bb-6max-BTN-vs-BB-facing-3bet-2.5',
-      'cash-100bb-6max-SB-vs-BB-facing-3bet-2.5',
-    ]);
+    const held3bet = dataset.charts.filter((c) => c.situation === 'facing-3bet' && !status.charts[c.id].ready).map((c) => c.id);
+    expect(held3bet).toEqual(
+      ['UTG-vs-HJ', 'UTG-vs-CO', 'UTG-vs-SB', 'HJ-vs-SB', 'HJ-vs-BB', 'BTN-vs-SB'].map((pair) => `cash-100bb-6max-${pair}-facing-3bet-2.5`),
+    );
     expect(ready.some((c) => c.situation === 'facing-4bet-allin')).toBe(false);
   });
 
   it('attaches the review notes to the charts the review names', () => {
     const notesOf = (rest: string) => status.charts[`cash-100bb-6max-${rest}-2.5`].notes;
     for (const c of dataset.charts.filter((chart) => chart.situation === 'facing-open')) {
-      expect(status.charts[c.id].notes.slice(0, 2)).toEqual(['general', 'facingOpenSplit']);
+      expect(status.charts[c.id].notes.slice(0, 3)).toEqual(['general', 'measured', 'facingOpenSplit']);
     }
-    for (const pair of ['HJ-vs-UTG', 'CO-vs-UTG', 'CO-vs-HJ', 'BTN-vs-UTG', 'BTN-vs-HJ']) expect(notesOf(`${pair}-facing-open`)).toContain('kkQq');
-    for (const pair of ['SB-vs-UTG', 'SB-vs-HJ', 'SB-vs-CO', 'SB-vs-BTN']) expect(notesOf(`${pair}-facing-open`)).toContain('smallBlind');
+    for (const pair of ['SB-vs-UTG', 'SB-vs-HJ', 'SB-vs-BTN']) expect(notesOf(`${pair}-facing-open`)).toContain('smallBlind');
+    expect(notesOf('SB-vs-CO-facing-open')).not.toContain('smallBlind');
     expect(notesOf('BTN-vs-BB-facing-3bet')).toContain('allinFourBet');
-    expect(notesOf('BTN-vs-BB-facing-3bet')).not.toContain('uncalibratedCalls');
-    expect(notesOf('UTG-vs-HJ-facing-3bet')).toContain('uncalibratedCalls');
+    expect(notesOf('UTG-vs-BB-facing-3bet')).toContain('wheelAces');
     expect(status.noteTexts.allinFourBet).toContain('75 to 81 big blinds');
+    expect(status.noteTexts.measured).toContain('a called open or a called three-bet');
   });
 
   it('refuses a missing entry, an unknown note key and a dash used as punctuation', () => {

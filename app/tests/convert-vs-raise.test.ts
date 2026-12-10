@@ -19,7 +19,7 @@ function solverExport(): Record<string, unknown> {
   const provenance = raw.source.provenance as Record<string, unknown>;
   delete provenance.exportFile;
   const out: Record<string, unknown> = {
-    exportVersion: 'v1-vs-raise-1',
+    exportVersion: committed.source.provenance.exportFile.exportVersion,
     gameType: raw.gameType,
     format: raw.format,
     stackBb: raw.stackBb,

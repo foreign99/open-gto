@@ -241,10 +241,10 @@ test('the last step shows each seat raise share from the real chart, and no char
       .locator('.lesson-table .lesson-seat')
       .filter({ has: page.locator('.seat-table-name', { hasText: new RegExp(`^${name}$`) }) })
       .locator('.seat-table-detail');
-  await expect(detail('UTG')).toHaveText('22%');
-  await expect(detail('HJ')).toHaveText('26%');
-  await expect(detail('CO')).toHaveText('33%');
-  await expect(detail('BTN')).toHaveText('44%');
+  await expect(detail('UTG')).toHaveText('18%');
+  await expect(detail('HJ')).toHaveText('21%');
+  await expect(detail('CO')).toHaveText('27%');
+  await expect(detail('BTN')).toHaveText('42%');
   await expect(detail('SB')).toHaveText('44%');
   await expect(detail('BB')).toHaveText('no chart');
   await expect(continueButton(page)).toHaveText('Go to the questions');

@@ -71,10 +71,10 @@ test('tapping a cell shows its frequencies and the notes are on the page', async
 });
 
 test('a chart that is not ready cannot be opened', async ({ page }) => {
-  await page.goto('/#/learn/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
+  await page.goto('/#/learn/raise/cash-100bb-6max-UTG-vs-SB-facing-3bet-2.5');
   await expect(page.getByText('Not available yet')).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
-  await page.goto('/#/practise/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
+  await page.goto('/#/practise/raise/cash-100bb-6max-UTG-vs-SB-facing-3bet-2.5');
   await expect(page.getByText('That chart is not available yet')).toBeVisible();
 });
 

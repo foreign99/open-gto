@@ -9,7 +9,8 @@
  * - repeat moved no seat more than 0.06 points, 0 main-action flips; RFI 13.06 (UTG) and 44.14 (BTN);
  *   six-player share of the late seats' flops 50.8 / 65.5 / 68.3 / 92.1 / 100%; measured share of
  *   UTG, UTG+1, UTG+2 72.0 / 74.3 / 79.6%: nine-final/review/N9-REVIEW.md sections 1, 3 and 5.
- * - late seats within 0.03 points of six players; the failed hole and coverage checks; the thread
+ * - late seats within 0.03 points of six players (the six-player 2.5bb charts before threebet-cal2);
+ *   the failed hole and coverage checks; the thread
  *   repeat not run: nine-final/N8-REPORT.md, "Checks" and "Late seats".
  */
 function Subhead({ children }: { children: string }) {
@@ -43,7 +44,9 @@ export function NineChartsExplainer() {
         for LJ. Counted by how often each pot comes up, the copied numbers cover 50.8% of the
         two-player flops LJ plays, 65.5% for HJ, 68.3% for CO, 92.1% for the button and all of them
         for the small blind. The other pots use a standard estimate. These five
-        charts open within 0.03 points of the matching six-player charts.
+        charts open within 0.03 points of the six-player 2.5 big blind charts as they were before
+        the six-player three-bet pots were measured. The six-player HJ, CO and BTN now open fewer
+        hands, and the nine-player charts have not been measured again.
       </p>
 
       <Subhead>How long it took</Subhead>
@@ -69,8 +72,8 @@ export function NineChartsExplainer() {
         </li>
         <li>
           The button raises 76s and folds 65s and 54s, the small blind raises J5s and mixes J6s, and
-          A2o, Q9o and Q7s are near-ties for the cutoff. The six-player charts show the same, and the
-          notes on those charts name them.
+          A2o, Q9o and Q7s are near-ties for the cutoff. The notes on those charts name them. The
+          six-player 2.5 big blind charts showed the same before their three-bet pots were measured.
         </li>
         <li>
           The final solve was not repeated with a different number of processor threads, and the
