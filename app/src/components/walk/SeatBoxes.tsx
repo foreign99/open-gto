@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { actionKind } from '../../lib/action-kind';
 import type { WalkAction, WalkOption } from '../../lib/preflop-walk';
 import { seatSubject } from '../../lib/vs-raise-labels';
 import type { BoxStatus, BoxStep, SeatBox } from '../../lib/walk-view';
@@ -147,6 +148,7 @@ function Step({ box, step, baseId, folded, reopened, onReopen, onPress, onHint }
         <button
           type="button"
           className="pw-fold-toggle focus-ring"
+          data-kind={step.chosen ? actionKind(step.chosen, step.summary) : undefined}
           aria-expanded={open}
           aria-controls={groupId}
           onClick={() => onReopen(open ? null : groupId)}
@@ -190,6 +192,7 @@ function ActionButton({ option, step, reasonBase, onPress, onHint }: ActionProps
       <button
         type="button"
         data-walk-action={option.action}
+        data-kind={actionKind(option.action, option.label)}
         data-chosen={chosen ? '' : undefined}
         aria-pressed={step.acting ? undefined : chosen}
         aria-disabled={option.enabled ? undefined : true}

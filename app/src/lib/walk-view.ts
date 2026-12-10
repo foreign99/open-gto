@@ -3,6 +3,7 @@
  * actions, and the table with each seat's chips, stack and the pot. No React in here.
  */
 import { getSeatsForFormat, type Seat } from '@schema/preflop.types';
+import { chipKind, type ActionKind } from './action-kind';
 import { spellOutBigBlinds } from './preflop';
 import { walkLine, type WalkAction, type WalkOption, type WalkSource, type WalkState } from './preflop-walk';
 import { seatSubject } from './vs-raise-labels';
@@ -109,6 +110,8 @@ export interface TableSeat {
   dealer: boolean;
   /** What the seat last did, in words: "raised to 2.5bb", "folded", "has not acted". */
   doing: string;
+  /** The colour of what put chips in front of the seat. Null when none did (a blind, a fold). */
+  chipKind: ActionKind | null;
 }
 
 export interface TableView {
@@ -182,6 +185,7 @@ export function tableView(source: WalkSource, state: WalkState): TableView {
       acting: state.seat === seat,
       dealer: seat === 'BTN',
       doing: doingOf(said?.text, said?.assumed ?? false),
+      chipKind: chipKind(said?.text),
     };
   });
   const pot = seats.reduce((sum, s) => sum + s.put, 0);

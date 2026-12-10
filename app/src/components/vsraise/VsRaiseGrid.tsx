@@ -35,7 +35,7 @@ export function VsRaiseGrid({ chart, selectedHand, onSelectHand }: VsRaiseGridPr
     return {
       label: cellAccessibleName(chart, cell),
       style: {},
-      className: `vr-cell ${only === 'fold' ? 'vr-cell-fold' : ''}`,
+      className: `vr-cell ${only === 'fold' ? 'vr-cell-fold' : ''} ${only ? `vr-cell-only-${only}` : ''}`,
       marks: (
         <>
           <span className="vr-fills" aria-hidden="true">

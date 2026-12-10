@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('../src/styles/index.css', import.meta.url), 'utf8');
-const token = (name: string) => new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css)![1];
+// A token that points at another (`--vr-fold: var(--act-fold-fill)`) takes that token's colour.
+const token = (name: string): string => {
+  const value = new RegExp(`${name}:\\s*([^;]+);`).exec(css)![1].trim();
+  const alias = /^var\((--[a-z0-9-]+)\)$/.exec(value);
+  return alias ? token(alias[1]) : value;
+};
 const lum = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
@@ -18,6 +23,8 @@ const ratio = (a: string, b: string) => {
 
 const fills = { fold: '--vr-fold', call: '--vr-call', raise: '--vr-raise', allin: '--vr-allin' } as const;
 const divider = token('--vr-divider');
+// The all-in is dark, so it has a light line of its own where it meets a neighbour.
+const allinDivider = token('--act-allin-divider');
 
 describe('facing-a-raise fills', () => {
   const names = Object.keys(fills) as (keyof typeof fills)[];
@@ -27,7 +34,8 @@ describe('facing-a-raise fills', () => {
         const fa = token(fills[a]);
         const fb = token(fills[b]);
         const direct = ratio(fa, fb) >= 3;
-        const viaDivider = ratio(fa, divider) >= 3 && ratio(fb, divider) >= 3;
+        const line = a === 'allin' || b === 'allin' ? allinDivider : divider;
+        const viaDivider = ratio(fa, line) >= 3 && ratio(fb, line) >= 3;
         expect(direct || viaDivider).toBe(true);
       });
     }
@@ -36,7 +44,7 @@ describe('facing-a-raise fills', () => {
   it('answer ink reads at 4.5:1 on its button', () => {
     expect(ratio(token('--vr-call-ink'), token('--vr-call'))).toBeGreaterThanOrEqual(4.5);
     expect(ratio(token('--vr-allin-ink'), token('--vr-allin'))).toBeGreaterThanOrEqual(4.5);
-    expect(ratio('#FFFFFF', token('--vr-raise'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token('--act-raise-ink'), token('--vr-raise'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('the dashed edge of an out-of-range cell is 3:1 against the tray', () => {
@@ -55,6 +63,6 @@ describe('facing-a-raise fills', () => {
     };
     expect(ratio(token('--vr-call-ink'), dim(token('--vr-call')))).toBeGreaterThanOrEqual(4.5);
     expect(ratio(token('--vr-allin-ink'), dim(token('--vr-allin')))).toBeGreaterThanOrEqual(4.5);
-    expect(ratio('#FFFFFF', dim(token('--vr-raise')))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token('--act-raise-ink'), dim(token('--vr-raise')))).toBeGreaterThanOrEqual(4.5);
   });
 });

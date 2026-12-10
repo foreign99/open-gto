@@ -16,7 +16,7 @@
     },
     {
       "kind": "text",
-      "heading": "Red and dark",
+      "heading": "Red and blue",
       "text": "The colour says what the chart does with a hand when everyone before you has folded. Red is raise and dark is fold. Tap any hand to read it.",
       "grid": { "seat": "player" }
     },
