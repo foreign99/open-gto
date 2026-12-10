@@ -1,0 +1,203 @@
+import { describe, expect, it } from 'vitest';
+import { buildHand, draftHand, heroNet, phaseOf, playOf, setShown, setWinners, settlementOf, skip, act, newEntry, setupReady, newSetup, handSetupOf } from '../../src/lib/hand-builder/entry';
+import { madeTitle, summarise } from '../../src/lib/hand-builder/describe';
+import { potTotal, validateHand } from '../../src/lib/hands';
+import { HAND_A, HAND_B, play, setupAt, type Move } from './helpers';
+
+const meta = { id: 'hand1', title: '', notes: '', tags: [] as string[], now: '2026-12-09T20:00:00.000Z' };
+
+describe('entering a hand through the engine', () => {
+  it('hand A reaches the showdown with the plan pot', () => {
+    const entry = play(setupAt(6, ['Ah', 'Kd']), HAND_A);
+    const run = playOf(entry);
+    expect(run?.state.phase).toBe('showdown');
+    expect(potTotal(run!.state)).toBe(2270);
+    expect(phaseOf(entry, run!.state)).toBe('showdown');
+  });
+
+  it('hand A needs the winner, and then saves as complete with the hero down 11.1', () => {
+    const entry = play(setupAt(6, ['Ah', 'Kd']), HAND_A);
+    const state = playOf(entry)!.state;
+    expect(settlementOf(entry, state)?.resolved).toBe(false);
+    expect(buildHand(entry, meta).ok && draftHand(entry, meta)?.status).toBe('draft');
+
+    const won = setWinners(entry, 0, [2]);
+    const built = buildHand(won, meta);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.hand.status).toBe('complete');
+    expect(heroNet(built.hand)).toBe(-1110);
+    expect(validateHand(built.hand).ok).toBe(true);
+  });
+
+  it('hand B ends on a fold and the hero wins 9', () => {
+    const entry = play(setupAt(6, ['As', 'Qs']), HAND_B);
+    const run = playOf(entry)!;
+    expect(run.state.phase).toBe('ended');
+    expect(potTotal(run.state)).toBe(1650);
+    const built = buildHand(entry, meta);
+    expect(built.ok && built.hand.status).toBe('complete');
+    expect(built.ok && heroNet(built.hand)).toBe(900);
+  });
+
+  it('works out the winner from the cards when the opponent shows', () => {
+    const shown = setShown(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 2, { cards: ['Qd', 'Jd'] });
+    const state = playOf(shown)!.state;
+    const settlement = settlementOf(shown, state);
+    expect(settlement?.resolved).toBe(true);
+    expect(settlement?.pots[0].derived).toEqual([2]);
+  });
+
+  it('forgets a named winner when the cards change who wins', () => {
+    const named = setWinners(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 0, [6]);
+    const shown = setShown(named, 2, { cards: ['Qd', 'Jd'] });
+    expect(shown.winners).toEqual([]);
+  });
+
+  it('a mucked opponent cannot win', () => {
+    const mucked = setShown(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 2, 'muck');
+    const settlement = settlementOf(mucked, playOf(mucked)!.state);
+    expect(settlement?.pots[0].derived).toEqual([6]);
+    expect(buildHand(mucked, meta).ok).toBe(true);
+  });
+
+  it('refuses an illegal action with the engine reason and keeps the entry', () => {
+    const entry = newEntry(setupAt(6, ['Ah', 'Kd']));
+    const bad = act(entry, { seat: 3, act: 'raise', to: 1.5 });
+    expect(bad.ok).toBe(false);
+    const wrongSeat = act(entry, { seat: 4, act: 'fold' });
+    expect(wrongSeat.ok).toBe(false);
+  });
+
+  it('skip folds the seats in between and refuses a seat that already acted', () => {
+    const entry = newEntry(setupAt(6, ['Ah', 'Kd']));
+    const skipped = skip(entry, 5);
+    expect(skipped.ok && skipped.entry.steps).toHaveLength(2);
+    expect(skip(entry, 3).ok).toBe(false);
+  });
+
+  it('a hand left early is saved as ends-early without winners', () => {
+    const entry = { ...play(setupAt(6, ['Ah', 'Kd']), HAND_A.slice(0, 3)), stoppedEarly: true };
+    const built = buildHand(entry, meta);
+    expect(built.ok && built.hand.status).toBe('ends-early');
+    expect(built.ok && built.hand.showdown).toEqual({ shown: [], winners: [] });
+  });
+
+  it('writes the straddle, ante and stakes label into the record', () => {
+    const entry = newEntry(setupAt(6, ['Ah', 'Kd'], { straddle: { amount: 2 }, ante: { type: 'every', amount: 0.25 }, stakesLabel: '1/2 live' }));
+    const hand = draftHand(entry, meta)!;
+    expect(hand.game).toMatchObject({ straddle: { amount: 2 }, ante: { type: 'every', amount: 0.25 }, stakesLabel: '1/2 live', unit: 'bb' });
+    expect(validateHand(hand).ok).toBe(true);
+  });
+
+  it('a straddle is the bet faced before the flop, so opening sizes count from it', () => {
+    const state = playOf(newEntry(setupAt(6, ['Ah', 'Kd'], { straddle: { amount: 2 } })))!.state;
+    expect(state.currentBet).toBe(200);
+    expect(state.bigBlind).toBe(100);
+  });
+
+  it('is ready only with a seat and both cards', () => {
+    expect(setupReady(newSetup())).toBe(false);
+    expect(setupReady({ ...newSetup(), heroSeat: 3, heroCards: ['Ah', null] })).toBe(false);
+    expect(setupReady({ ...newSetup(), heroSeat: 3, heroCards: ['Ah', 'Kd'] })).toBe(true);
+  });
+
+  it('gives a nine-player table nine seats with the button last', () => {
+    const setup = handSetupOf(setupAt(9, ['Ah', 'Kd'], { tableSize: 9 }));
+    expect(setup.seats).toHaveLength(9);
+    expect(setup.button).toBe(9);
+  });
+});
+
+describe('titles and summaries', () => {
+  it('makes the title from the cards and the seats at the flop', () => {
+    const entry = setWinners(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 0, [2]);
+    const hand = buildHand(entry, meta);
+    if (!hand.ok) throw new Error(hand.reason);
+    expect(madeTitle(hand.hand)).toBe('Button against big blind · single raised pot');
+    const summary = summarise(hand.hand);
+    expect(summary).toMatchObject({ resultText: 'Lost 11.1 BB', seatLine: 'Button against big blind', pot: 'Single raised', reached: 'Showdown', flopPlayers: 'Two', board: ['Qs', '7d', '2c', '5h', '2d'] });
+  });
+
+  it('uses the player title when there is one', () => {
+    const built = buildHand(play(setupAt(6, ['As', 'Qs']), HAND_B), { ...meta, title: 'My three-bet' });
+    if (!built.ok) throw new Error(built.reason);
+    expect(summarise(built.hand)).toMatchObject({ title: 'My three-bet', hasOwnTitle: true, resultText: 'Won 9 BB', seatLine: 'Button against cutoff', pot: 'Three-bet', reached: 'Flop' });
+  });
+
+  it('does not call a walk a limped pot', () => {
+    const folds = [3, 4, 5, 6, 1].map((seat) => ({ seat, act: 'fold' as const }));
+    const built = buildHand(play(setupAt(2, ['7h', '2d']), folds), meta);
+    if (!built.ok) throw new Error(built.reason);
+    expect(summarise(built.hand)).toMatchObject({ pot: 'Unopened', title: 'Big blind' });
+  });
+
+  it('names four-bet and five-bet pots for what they are', () => {
+    const raises = [
+      { skip: 5 },
+      { seat: 5, act: 'raise' as const, to: 2.5 },
+      { seat: 6, act: 'raise' as const, to: 7.5 },
+      { seat: 1, act: 'fold' as const },
+      { seat: 2, act: 'fold' as const },
+      { seat: 5, act: 'raise' as const, to: 20 },
+    ];
+    const titleAfter = (moves: Move[]) => {
+      const built = buildHand({ ...play(setupAt(6, ['Ah', 'Ad']), moves), stoppedEarly: true }, meta);
+      if (!built.ok) throw new Error(built.reason);
+      return summarise(built.hand);
+    };
+    expect(titleAfter([...raises, { seat: 6, act: 'call' }])).toMatchObject({ pot: 'Four-bet or more', title: 'Button against cutoff · four-bet pot' });
+    expect(titleAfter([...raises, { seat: 6, act: 'raise', to: 50 }, { seat: 5, act: 'call' }])).toMatchObject({ pot: 'Four-bet or more', title: 'Button against cutoff · five-bet pot' });
+  });
+
+  it('calls a pot limped only when someone limped', () => {
+    const moves = [{ skip: 6 }, { seat: 6, act: 'call' as const }, { seat: 1, act: 'fold' as const }, { seat: 2, act: 'check' as const }];
+    const entry = { ...play(setupAt(6, ['9h', '8h']), moves), stoppedEarly: true };
+    const built = buildHand(entry, meta);
+    if (!built.ok) throw new Error(built.reason);
+    expect(summarise(built.hand)).toMatchObject({ pot: 'Limped', title: 'Button against big blind · limped pot' });
+  });
+});
+
+describe('an all-in before the flop', () => {
+  const shove = play(setupAt(6, ['Ah', 'Ad']), [
+    { skip: 6 },
+    { seat: 6, act: 'raise', to: 100, allIn: true },
+    { seat: 1, act: 'fold' },
+    { seat: 2, act: 'call', allIn: true },
+  ]);
+
+  it('asks for the board with nobody left to bet, and may leave it empty', () => {
+    const state = playOf(shove)!.state;
+    expect(state.runout).toBe(true);
+    expect(phaseOf(shove, state)).toBe('runout');
+    expect(phaseOf({ ...shove, boardLeft: true }, state)).toBe('showdown');
+  });
+
+  it('saves with an unfinished board once the winner is named, and counts the dead small blind', () => {
+    const left = setWinners({ ...shove, boardLeft: true }, 0, [6]);
+    const built = buildHand(left, meta);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.hand.status).toBe('complete');
+    expect(built.hand.streets.some((street) => street.cards)).toBe(false);
+    expect(heroNet(built.hand)).toBe(10050);
+  });
+
+  it('works out the winner when the board is dealt and the opponent shows', () => {
+    const dealt = play(setupAt(6, ['Ah', 'Ad']), [
+      { skip: 6 },
+      { seat: 6, act: 'raise', to: 100, allIn: true },
+      { seat: 1, act: 'fold' },
+      { seat: 2, act: 'call', allIn: true },
+      { deal: ['2c', '7d', '9h'] },
+      { deal: ['Jc'] },
+      { deal: ['3s'] },
+    ]);
+    const shown = setShown(dealt, 2, { cards: ['Kc', 'Kd'] });
+    const settlement = settlementOf(shown, playOf(shown)!.state);
+    expect(settlement?.resolved).toBe(true);
+    expect(settlement?.pots[0].derived).toEqual([6]);
+    expect(buildHand(shown, meta).ok).toBe(true);
+  });
+});
