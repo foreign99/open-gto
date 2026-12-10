@@ -28,6 +28,7 @@ import {
 } from '../lib/postflop';
 import { loadSimplifiedView, saveSimplifiedView } from '../lib/storage';
 import { useRiverSolver } from '../wasm/useRiverSolver';
+import { BoardBand } from './explore/BoardBand';
 import { ComboInspector } from './ComboInspector';
 import { ALERT_CLASS, BUTTON_BASE, PANEL } from './explore/cardStyle';
 import { DecisionPanel } from './explore/DecisionPanel';
@@ -379,10 +380,29 @@ export function PostflopScreen({
 
   const selectedCell = selectedHand ? (matrixCells[selectedHand] ?? null) : null;
   const showDecision = !chunkLoading && decisionNode && activeChunk;
+  const boardCards = useMemo(() => {
+    if (!flopChunk) return [];
+    const cards = sortedFlop(flopChunk.board);
+    if (street !== 'flop' && activeTurnCard !== null) cards.push(activeTurnCard);
+    if (street === 'river' && activeRiverCard !== null) cards.push(activeRiverCard);
+    return cards;
+  }, [flopChunk, street, activeTurnCard, activeRiverCard]);
+  const boardMoves = trail.filter((step) => !step.cards).map((step) => step.label);
 
   return (
     <main className="page py-5 sm:py-8">
       <div className="explore-layout" data-view={viewTab}>
+        {flopChunk && boardCards.length > 0 && (
+          <div className="explore-board">
+            <BoardBand
+              cards={boardCards}
+              street={street}
+              pot={currentNode && 'pot' in currentNode ? currentNode.pot : null}
+              moves={boardMoves}
+              dealKey={selectedSpotKey ?? ''}
+            />
+          </div>
+        )}
         <div className="explore-rail">
           <div className="panel">
             <PreviewNotice />
