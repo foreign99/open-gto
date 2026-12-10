@@ -13,25 +13,33 @@ const chartById = (id: string): PreflopChart => {
 const LIMITS_NOTE =
   'These ranges come from our own computer solve with simplified rules (see About these charts). Hands marked "close" are near-ties: raising and folding are worth almost the same, less than 0.05 big blinds per hand, which is smaller than the error of the model. For those hands either choice is fine, and a future update may flip them. Learn the clear raises and clear folds first.';
 
+/** The 2.5bb charts come from the solve with measured three-bet pots and carry its own limits note. */
+const LIMITS_NOTE_2_5 =
+  'These ranges come from our own computer solve with simplified rules (see About these charts). The model estimates what each hand wins after the flop from solves of sample flops, including pots where someone three-bets and the opener calls. Four-bet pots are simplified: the model four-bets all-in. Hands marked "close" are near-ties: raising and folding are less than 0.05 big blinds per hand apart, so either choice is fine. Learn the clear raises and clear folds first.';
+
+/** Every 2bb and 3bb chart says that its three-bet pots are not measured yet. */
+const NOT_REMEASURED =
+  'Three-bet pots are not yet measured for this raise size. The UTG, HJ and CO ranges at this size are probably a few points too wide: measuring those pots at 2.5 big blinds made these seats open 4 to 6 percent fewer hands.';
+
 const NAMED_NOTES: Record<string, string> = {
-  'cash-100bb-6max-BTN-open-2':
-    '65s and 54s are at the edge of this range. 65s is close: the solve raises it about three times in four. 54s is a fold by a small margin, about 0.08 big blinds per hand, so it is not marked close.',
-  'cash-100bb-6max-SB-open-2':
-    '96s shows as a fold between 86s and T6s, which are raised. All three are close to break even; treat 96s as a close call.',
-  'cash-100bb-6max-CO-open-2.5':
-    'How wide this seat opens is less certain than for the other seats, by about one percent of hands. A2o, Q9o and Q7s are near-ties.',
+  'cash-100bb-6max-UTG-open-2': NOT_REMEASURED,
+  'cash-100bb-6max-HJ-open-2': NOT_REMEASURED,
+  'cash-100bb-6max-CO-open-2': NOT_REMEASURED,
+  'cash-100bb-6max-BTN-open-2': `65s and 54s are at the edge of this range. 65s is close: the solve raises it about three times in four. 54s is a fold by a small margin, about 0.08 big blinds per hand, so it is not marked close. ${NOT_REMEASURED}`,
+  'cash-100bb-6max-SB-open-2': `96s shows as a fold between 86s and T6s, which are raised. All three are close to break even; treat 96s as a close call. ${NOT_REMEASURED}`,
   'cash-100bb-6max-BTN-open-2.5':
-    '76s is raised, 65s and 54s are folded. All three are close; the model cannot reliably separate them.',
-  'cash-100bb-6max-SB-open-2.5':
-    'J5s shows as a raise and J6s as a mix. Both are near-ties; longer solves move J6s.',
-  'cash-100bb-6max-BTN-open-3':
-    "65s shows as a fold while 54s and 76s are raised. This comes from the model's limited sample of flops, not from poker logic: 65s is not worse than 54s. Treat 65s and 54s as close calls.",
+    'This solve folds 65s on the button (raising loses about 0.08 big blinds per hand) but raises 54s, which is a near-tie. You can fold 54s at no cost. Treat 65s as a marginal hand.',
+  'cash-100bb-6max-UTG-open-3': NOT_REMEASURED,
+  'cash-100bb-6max-HJ-open-3': NOT_REMEASURED,
+  'cash-100bb-6max-CO-open-3': NOT_REMEASURED,
+  'cash-100bb-6max-BTN-open-3': `65s shows as a fold while 54s and 76s are raised. This comes from the model's limited sample of flops, not from poker logic: 65s is not worse than 54s. Treat 65s and 54s as close calls. ${NOT_REMEASURED}`,
+  'cash-100bb-6max-SB-open-3': NOT_REMEASURED,
 };
 
-/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run). */
+/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run; 2.5bb from threebet-cal2). */
 const CLOSE_COUNTS: Record<string, [number, number]> = {
   'UTG@2': [20, 146], 'HJ@2': [18, 122], 'CO@2': [21, 148], 'BTN@2': [19, 148], 'SB@2': [15, 108],
-  'UTG@2.5': [25, 176], 'HJ@2.5': [17, 124], 'CO@2.5': [16, 120], 'BTN@2.5': [20, 136], 'SB@2.5': [11, 84],
+  'UTG@2.5': [27, 170], 'HJ@2.5': [24, 164], 'CO@2.5': [25, 158], 'BTN@2.5': [24, 168], 'SB@2.5': [11, 84],
   'UTG@3': [29, 208], 'HJ@3': [25, 184], 'CO@3': [23, 166], 'BTN@3': [27, 188], 'SB@3': [11, 84],
 };
 
@@ -43,10 +51,12 @@ describe('the shipped six-player charts', () => {
   });
 
   it('carry the exact limits note on every chart', () => {
-    for (const chart of dataset.charts) expect(chart.limitsNote, chart.id).toBe(LIMITS_NOTE);
+    for (const chart of dataset.charts) {
+      expect(chart.limitsNote, chart.id).toBe(chart.openSizeBb === 2.5 ? LIMITS_NOTE_2_5 : LIMITS_NOTE);
+    }
   });
 
-  it('carry the named notes on six charts only, word for word', () => {
+  it('carry the named notes on eleven charts only, word for word', () => {
     const named = dataset.charts.filter((c) => c.namedNote !== undefined).map((c) => c.id);
     expect(named.sort()).toEqual(Object.keys(NAMED_NOTES).sort());
     for (const [id, text] of Object.entries(NAMED_NOTES)) expect(chartById(id).namedNote, id).toBe(text);
@@ -65,9 +75,8 @@ describe('the shipped six-player charts', () => {
     const closeAt = (id: string, hand: string) => chartById(id).hands[hand].close;
     expect(closeAt('cash-100bb-6max-BTN-open-3', '65s')).toBe(true);
     expect(closeAt('cash-100bb-6max-BTN-open-3', '54s')).toBe(true);
-    expect(closeAt('cash-100bb-6max-BTN-open-2.5', '76s')).toBe(true);
-    expect(closeAt('cash-100bb-6max-SB-open-2.5', 'J5s')).toBe(true);
-    expect(closeAt('cash-100bb-6max-SB-open-2.5', 'J6s')).toBe(true);
+    expect(closeAt('cash-100bb-6max-BTN-open-2.5', '54s')).toBe(true);
+    expect(closeAt('cash-100bb-6max-BTN-open-2.5', '65s')).toBe(false);
     expect(closeAt('cash-100bb-6max-UTG-open-2', 'T9s')).toBe(true);
     expect(closeAt('cash-100bb-6max-BTN-open-2', '54s')).toBe(false);
     expect(chartById('cash-100bb-6max-BTN-open-3').hands['65s']).toMatchObject({ raise: 0, fold: 100, evGapBb: -0.047 });

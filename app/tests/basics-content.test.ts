@@ -184,14 +184,14 @@ describe('lesson 1, the raise shares it describes, on the real six-player charts
     }
   });
 
-  it('has the button raise about twice as many hands as under the gun', () => {
+  it('has the button raise more than twice as many hands as under the gun', () => {
     const ratio = shares.get('BTN')! / shares.get('UTG')!;
-    expect(ratio).toBeGreaterThan(1.8);
-    expect(ratio).toBeLessThan(2.2);
+    expect(ratio).toBeGreaterThan(2);
+    expect(ratio).toBeLessThan(2.6);
     // What the table prints for the two seats.
     const printed = seatOpeningShares(SIX, DEFAULT_OPEN_SIZE_BB);
-    expect(printed.get('UTG')).toBe('22%');
-    expect(printed.get('BTN')).toBe('44%');
+    expect(printed.get('UTG')).toBe('18%');
+    expect(printed.get('BTN')).toBe('42%');
   });
 
   it('types no share into the lesson text', () => {
@@ -199,8 +199,8 @@ describe('lesson 1, the raise shares it describes, on the real six-player charts
   });
 
   it('prints the six-player shares its text names, whatever table size the player uses', () => {
-    // At nine seats the player's own table would show nine-seat shares, and "about twice as
-    // many" would not hold there (UTG 13%, BTN 44%).
+    // At nine seats the player's own table would show nine-seat shares, and "more than twice
+    // as many" would understate the gap there (UTG 13%, BTN 44%).
     const step = stepNamed('seats', 'Why it matters');
     expect(step.text).toContain('six-player charts');
     expect(step.kind === 'text' ? step.table?.format : step.kind).toBe('6max');
@@ -266,7 +266,7 @@ describe('lesson 2, how to read a chart, against the grid and the shipped charts
     const hands = openChart(SIX, 'CO').hands;
     expect(mixedHands(hands).length).toBeGreaterThanOrEqual(1);
     // "Look closely, because mixed cells are rare."
-    for (const seat of openingSeats('6max')) expect(mixedHands(openChart(SIX, seat).hands).length).toBeLessThanOrEqual(3);
+    for (const seat of openingSeats('6max')) expect(mixedHands(openChart(SIX, seat).hands).length).toBeLessThanOrEqual(5);
     const close = closeHands(hands);
     expect(close.some((hand) => raisePercent(hands[hand]) >= 95)).toBe(true);
     expect(close.some((hand) => raisePercent(hands[hand]) <= 5)).toBe(true);

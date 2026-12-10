@@ -973,13 +973,13 @@ describe('counting the hands a chart question draws from', () => {
     expect(messages(fixture(), lookup)).toEqual([]);
   });
 
-  it('shows why a part red pick needs a seat with such a hand: the button has none on the real chart', () => {
+  it('shows why a part red pick needs a seat with such a hand: the small blind has none on the real 2bb chart', () => {
     const lesson = fixture();
     lesson.steps[4].answer = { pick: 'mixed' };
-    lesson.steps[4].grid = { seat: 'BTN' };
+    lesson.steps[4].grid = { seat: 'SB' };
     const lookup = (format: string, seat: string) =>
-      format === '6max' ? REAL_SIX.charts.find((c) => c.situation === 'open' && c.heroSeat === seat && c.openSizeBb === 2.5)?.hands : undefined;
-    expect(messages(lesson, lookup).join(' ')).toMatch(/six-seat chart for BTN has only 0 of the mixed hands/);
+      format === '6max' ? REAL_SIX.charts.find((c) => c.situation === 'open' && c.heroSeat === seat && c.openSizeBb === 2)?.hands : undefined;
+    expect(messages(lesson, lookup).join(' ')).toMatch(/six-seat chart for SB has only 0 of the mixed hands/);
   });
 });
 
