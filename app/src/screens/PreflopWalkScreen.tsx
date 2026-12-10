@@ -6,7 +6,8 @@ import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
-import { ActionStrip } from '../components/walk/ActionStrip';
+import { SeatBoxes } from '../components/walk/SeatBoxes';
+import { WalkTable } from '../components/walk/WalkTable';
 import { useWalkSource } from '../components/walk/useWalkSource';
 import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
@@ -22,12 +23,12 @@ import {
   walkLine,
   walkSizes,
   type WalkAction,
-  type WalkOption,
   type WalkQuery,
   type WalkSource,
   type WalkState,
 } from '../lib/preflop-walk';
 import { vsRaiseNotes } from '../lib/vs-raise';
+import { seatBoxes, tableView } from '../lib/walk-view';
 import { LIBRARY_PARAM, routeHref } from '../shell/routes';
 import { PlaceholderBanner } from '../shell/PlaceholderBanner';
 import { usePageTitle } from '../shell/usePageTitle';
@@ -107,7 +108,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
   const [announcement, setAnnouncement] = useState('');
   const [picked, setPicked] = useState<{ chartKey: string; hand: string } | null>(null);
   const hasPanel = useMediaQuery(PANEL_QUERY);
-  const groupRef = useRef<HTMLDivElement | null>(null);
+  const rowRef = useRef<HTMLDivElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const focusPending = useRef(false);
 
@@ -121,7 +122,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
     if (!focusPending.current) return;
     focusPending.current = false;
     setAnnouncement(state.message && state.status !== 'ended' && state.status !== 'not-solved' ? `${state.heading} ${state.message}` : state.heading);
-    const first = groupRef.current?.querySelector<HTMLButtonElement>('[data-walk-action]');
+    const first = rowRef.current?.querySelector<HTMLButtonElement>('.pw-step[data-acting] [data-walk-action]');
     (first ?? headingRef.current)?.focus();
   }, [state]);
 
@@ -137,8 +138,14 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
     [format, openSizeBb, onQuery],
   );
 
-  const onPick = (option: WalkOption) => setLine({ actions: [...state.actions, option.action] });
-  const onBack = (actionIndex: number) => setLine({ actions: state.actions.slice(0, actionIndex) });
+  const boxes = useMemo(() => seatBoxes(source, state), [source, state]);
+  const table = useMemo(() => tableView(source, state), [source, state]);
+
+  // A pick at an earlier seat changes that seat's action and drops everything after it.
+  const onPick = (actionIndex: number, action: WalkAction) => {
+    if (state.actions[actionIndex] === action) return;
+    setLine({ actions: [...state.actions.slice(0, actionIndex), action] });
+  };
   const onStartOver = () => setLine({ actions: [] });
 
   const chartKey = state.chart ? state.chart.chart.id : '';
@@ -147,17 +154,22 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
 
   return (
     <main className="page learn-page">
-      <div className="learn-layout">
+      <div className="learn-layout pw-layout">
         <Settings
           source={source}
           onFormat={(next) => setLine({ format: next, actions: [] })}
           onSize={(next) => setLine({ openSizeBb: next, actions: state.actions })}
         />
+        <div ref={rowRef} className="pw-row-area">
+          <SeatBoxes boxes={boxes} onPick={onPick} onStartOver={onStartOver} />
+        </div>
+        <div className="pw-table-area">
+          <WalkTable view={table} />
+        </div>
         <section aria-label="Hand and chart" className="learn-chart pw-chart">
           <h2 ref={headingRef} tabIndex={-1} className="pw-heading">
             {state.heading}
           </h2>
-          <ActionStrip state={state} onPick={onPick} onBack={onBack} onStartOver={onStartOver} groupRef={groupRef} />
           <p role="status" aria-live="polite" className="sr-only">
             {announcement}
           </p>
@@ -171,7 +183,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
           <PlaceholderBanner dataset={dataset} className="learn-notice" />
         </section>
         {hasPanel && state.chart && (
-          <div className="learn-detail">
+          <div className="learn-detail pw-detail-area">
             <HandDetailFor state={state} hand={selectedHand} source={source} />
           </div>
         )}
@@ -194,8 +206,8 @@ function Settings({ source, onFormat, onSize }: SettingsProps) {
     <section aria-label="Preflop library settings" className="learn-inspector panel">
       <h1 className="learn-title">{TITLE}</h1>
       <p className="learn-lede">
-        Pick each seat's action in turn, starting with the first button under the line. The next
-        seat's chart appears, until you reach a chart for facing a raise or a re-raise.
+        Pick each seat's action in turn, starting with the first seat. The next seat's chart appears,
+        until you reach a chart for facing a raise or a re-raise. You can change any earlier seat.
       </p>
       <div className="learn-section">
         <SpotTypeLinks base="/learn" current="library" />
@@ -289,7 +301,7 @@ function ChartArea({ source, state, selectedHand, onSelectHand, showDetail }: Ch
 }
 
 function NoChartMessage({ state }: { state: WalkState }) {
-  const back = 'Choose a chip above to go back, or start over to try another line.';
+  const back = 'Change an earlier seat action above to go back, or start over to try another line.';
   return (
     <div className="learn-unavailable panel pw-message">
       {state.status === 'held' && <p className="learn-unavailable-title">{state.message}</p>}
