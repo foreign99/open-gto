@@ -3,9 +3,9 @@ import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
 import {
   RadioGroup,
   VsRaiseHandDetail,
-  VsRaiseLegend,
+  VsRaiseKey,
+  VsRaiseLegendNotes,
   VsRaiseNotes,
-  VsRaiseTotals,
 } from '../components/vsraise/VsRaiseParts';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
@@ -149,21 +149,18 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
           {library.openSizeBb} big blinds.
         </p>
       }
-      chart={
+      header={
         chart ? (
-          <>
-            <ChartHeader
-              heading={<h2 className="vr-title">{vsRaiseTitle(chart)}</h2>}
-              summary={<p className="vr-desc">{vsRaiseDescription(chart)}</p>}
-              legend={
-                <>
-                  <VsRaiseTotals chart={chart} />
-                  <VsRaiseLegend chart={chart} />
-                </>
-              }
-            />
-            <VsRaiseGrid chart={chart} selectedHand={selectedHand} onSelectHand={(hand) => setSelectedHand(hand)} />
-          </>
+          <ChartHeader
+            heading={<h2 className="vr-title">{vsRaiseTitle(chart)}</h2>}
+            summary={<p className="vr-desc">{vsRaiseDescription(chart)}</p>}
+            legend={<VsRaiseKey chart={chart} />}
+          />
+        ) : null
+      }
+      grid={
+        chart ? (
+          <VsRaiseGrid chart={chart} selectedHand={selectedHand} onSelectHand={(hand) => setSelectedHand(hand)} />
         ) : (
           <div className="learn-unavailable panel">
             <p className="learn-unavailable-title">Not available yet</p>
@@ -171,6 +168,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
           </div>
         )
       }
+      foot={chart ? <VsRaiseLegendNotes chart={chart} /> : null}
       detail={chart ? <VsRaiseHandDetail chart={chart} hand={selectedHand} /> : null}
       notes={chart ? <VsRaiseNotes notes={vsRaiseNotes(library, chart.id)} /> : null}
     />

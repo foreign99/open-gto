@@ -155,23 +155,21 @@ export function LearnScreen() {
           <SpotsEntry variant="button" fill helper="Eight situations after the flop, with the answer." />
         </>
       }
-      chart={
-        <ChartSection
-          isLoading={dataset === null}
-          chart={chart}
-          seat={seat}
-          openSizeBb={openSizeBb}
-          showExact={showExact}
-          onShowExact={setShowExact}
-          selectedHand={selectedHand}
-          opensDialog={!hasPanel}
-          onSelectHand={(hand, cell) => {
-            returnFocusTo.current = cell;
-            setSelection({ hand, shownIn: hasPanel ? 'panel' : 'dialog' });
-          }}
-          notice={<PlaceholderBanner dataset={dataset} className="learn-notice" />}
-        />
-      }
+      {...chartParts({
+        isLoading: dataset === null,
+        chart,
+        seat,
+        openSizeBb,
+        showExact,
+        onShowExact: setShowExact,
+        selectedHand,
+        opensDialog: !hasPanel,
+        onSelectHand: (hand, cell) => {
+          returnFocusTo.current = cell;
+          setSelection({ hand, shownIn: hasPanel ? 'panel' : 'dialog' });
+        },
+        notice: <PlaceholderBanner dataset={dataset} className="learn-notice" />,
+      })}
       detail={hasPanel ? <HandDetailPanel hand={selectedHand} frequencies={frequencies} spot={spot} /> : null}
       notes={
         <>
@@ -234,7 +232,8 @@ function RaiseShare({ seat, chart }: { seat: AnyOpeningSeat; chart: PreflopChart
   );
 }
 
-function ChartSection({
+/** The three parts of the centre column: the heading block, the grid, and what sits under the grid. */
+function chartParts({
   isLoading,
   chart,
   seat,
@@ -245,40 +244,53 @@ function ChartSection({
   opensDialog,
   onSelectHand,
   notice,
-}: ChartSectionProps) {
+}: ChartSectionProps): { header: ReactNode; grid: ReactNode; foot: ReactNode } {
   if (isLoading) {
-    return (
-      <p role="status" className="learn-hint">
-        Loading charts
-      </p>
-    );
+    return {
+      header: null,
+      grid: (
+        <p role="status" className="learn-hint">
+          Loading charts
+        </p>
+      ),
+      foot: null,
+    };
   }
   if (!chart) {
-    return (
-      <div className="learn-unavailable panel">
-        <p className="learn-unavailable-title">Not available yet</p>
-        <p className="learn-hint">
-          The chart for {seatPhrase(seat)} at {openSizeBb} big blinds is not ready. Try another seat
-          or raise size.
-        </p>
-      </div>
-    );
+    return {
+      header: null,
+      grid: (
+        <div className="learn-unavailable panel">
+          <p className="learn-unavailable-title">Not available yet</p>
+          <p className="learn-hint">
+            The chart for {seatPhrase(seat)} at {openSizeBb} big blinds is not ready. Try another seat
+            or raise size.
+          </p>
+        </div>
+      ),
+      foot: null,
+    };
   }
-  return (
-    <>
+  const hasClose = hasCloseHands(chart.hands);
+  return {
+    header: (
       <ChartHeader
         heading={<RaiseShare seat={seat} chart={chart} />}
         summary={<p className="pf-summary">{sizeSummary(seat, openSizeBb, chart.raiseLabel)}</p>}
         legend={<ChartLegend showExact={showExact} />}
       />
+    ),
+    grid: (
       <PreflopMatrix
         hands={chart.hands}
         showExact={showExact}
         selectedHand={selectedHand}
         opensDialog={opensDialog}
         onSelectHand={onSelectHand}
-        closeThresholdBb={hasCloseHands(chart.hands) ? closeThresholdOf(chart) : undefined}
+        closeThresholdBb={hasClose ? closeThresholdOf(chart) : undefined}
       />
+    ),
+    foot: (
       <div className="learn-chart-foot">
         <label className="learn-switch">
           <input
@@ -290,11 +302,11 @@ function ChartSection({
           />
           Show exact percentages
         </label>
-        {hasCloseHands(chart.hands) && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
+        {hasClose && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
         {notice}
       </div>
-    </>
-  );
+    ),
+  };
 }
 
 interface SeatNotesProps {

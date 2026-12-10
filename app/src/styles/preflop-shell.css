@@ -6,7 +6,6 @@
    learn.css whichever file loads first. */
 
 .learn-layout.pf-layout {
-  --pf-head-h: 10rem;
   --hand-grid-size: min(100%, 44rem);
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -24,6 +23,16 @@
 
 .pf-chart {
   grid-area: chart;
+}
+
+.pf-fit {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.pf-grid-slot {
+  min-width: 0;
 }
 
 .pf-detail {
@@ -146,17 +155,39 @@
   font-size: 0.8125rem;
 }
 
-/* ---- Wide: left column, grid, and below 1281px the detail under the grid ---- */
+/* The shares and the key share a line where they fit and wrap where they do not. */
+.vr-totals-rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+}
+
+.pf-head .vr-totals-rows .learn-legend {
+  gap: 0.25rem 1rem;
+  font-size: 0.8125rem;
+}
+
+/* The long explanations under the grid. */
+.vr-legend-notes {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* ---- Wide: left column, grid, and below 1281px the detail under the grid ----
+   The heading block and the grid share a column as tall as the window. The heading takes the
+   height it needs (never less than --pf-head-min, so the grid sits in the same place in all
+   three modes for the usual case) and the grid is the largest square in what is left, limited by
+   the column width too. Nothing here assumes how tall the heading is. */
 @media (min-width: 1100px) {
   .learn-layout.pf-layout {
     --pf-side-w: clamp(23.5rem, 25vw, 26rem);
     --pf-detail-w: clamp(21rem, 24vw, 28rem);
-    /* The top bar, the page padding, the heading block, the gap under it and a little air. */
-    --hand-grid-size: clamp(
-      21rem,
-      calc(100dvh - var(--shell-top-h) - 1.75rem - var(--pf-head-h) - 0.875rem - 0.75rem),
-      64rem
-    );
+    --pf-head-min: 8.5rem;
+    /* The window less the top bar, the page padding and a little air under the grid. */
+    --pf-fit-h: calc(100dvh - var(--shell-top-h) - 1.75rem - 0.75rem);
+    /* The column's width: the grid that fits under a heading block of the minimum height. */
+    --hand-grid-size: clamp(21rem, calc(var(--pf-fit-h) - var(--pf-head-min) - 0.875rem), 64rem);
     grid-template-columns: var(--pf-side-w) minmax(0, 1fr);
     grid-template-areas:
       'side chart'
@@ -167,15 +198,32 @@
     row-gap: 1.125rem;
   }
 
+  .pf-fit {
+    display: flex;
+    flex-direction: column;
+    height: max(var(--pf-fit-h), calc(21rem + var(--pf-head-min) + 0.875rem));
+  }
+
   .pf-head {
-    min-height: var(--pf-head-h);
+    flex: none;
+    min-height: var(--pf-head-min);
+  }
+
+  .pf-grid-slot {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 21rem;
+    container-type: size;
+    --hand-grid-size: min(100cqw, 100cqh);
   }
 
   .pf-side {
     position: sticky;
-    top: calc(var(--shell-top-h) + 1rem);
+    top: calc(var(--shell-top-h) + 1.75rem);
     align-self: start;
-    max-height: calc(100dvh - var(--shell-top-h) - 2rem);
+    max-height: calc(100dvh - var(--shell-top-h) - 1.75rem - 1rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -192,9 +240,9 @@
 
   .pf-detail {
     position: sticky;
-    top: calc(var(--shell-top-h) + 1rem);
+    top: calc(var(--shell-top-h) + 1.75rem);
     align-self: start;
-    max-height: calc(100dvh - var(--shell-top-h) - 2rem);
+    max-height: calc(100dvh - var(--shell-top-h) - 1.75rem - 1rem);
     overflow-y: auto;
     display: grid;
     gap: 1rem;
