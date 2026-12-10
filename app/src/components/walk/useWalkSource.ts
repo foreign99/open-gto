@@ -10,6 +10,7 @@ export type WalkSourceState =
   | { status: 'ready'; source: WalkSource; dataset: PreflopDataset };
 
 let cached: Promise<VsRaiseWalkData> | null = null;
+const NONE_HELD: ReadonlyMap<string, string | null> = new Map();
 
 /** One load of the facing-a-raise data. A failed load is forgotten so a retry starts over. */
 function loadOnce(): Promise<VsRaiseWalkData> {
@@ -52,7 +53,7 @@ export function useWalkSource(format: TableFormat, openSizeBb: number): WalkSour
   const source = useMemo<WalkSource | null>(
     () =>
       opening
-        ? { format, openSizeBb, opening, vsRaise: data?.library ?? null, heldIds: data?.heldIds ?? new Set<string>() }
+        ? { format, openSizeBb, opening, vsRaise: data?.library ?? null, held: data?.held ?? NONE_HELD }
         : null,
     [format, openSizeBb, opening, data],
   );

@@ -172,3 +172,27 @@ button.pw-chip-back:hover {
 .pw-message {
   padding: 1.25rem;
 }
+
+/* One column: the table settings fold away under one summary line, so the line and its first
+   button show without scrolling on a phone. */
+.pw-settings > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.pw-settings-change {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.pw-settings[open] .pw-settings-change {
+  visibility: hidden;
+}

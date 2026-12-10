@@ -338,6 +338,10 @@ function validateChartStatus(id: string, entry: unknown, texts: Record<string, u
     if (typeof key !== 'string' || !(key in texts)) errors.push({ path: `${path}.notes`, message: `unknown note key "${String(key)}"` });
   }
   if (new Set(notes).size !== notes.length) errors.push({ path: `${path}.notes`, message: 'a note key is listed twice' });
+  const held = (entry as { heldNote?: unknown }).heldNote;
+  if (held === undefined) return;
+  if (typeof held !== 'string' || !(held in texts)) errors.push({ path: `${path}.heldNote`, message: `unknown note key "${String(held)}"` });
+  else if (entry.ready) errors.push({ path: `${path}.heldNote`, message: 'a ready chart cannot have a held note' });
 }
 
 /** Checks the hand-edited status file against the chart file: one entry per chart, known note keys. */
@@ -367,6 +371,7 @@ export function validateVsRaiseRelease(status: VsRaiseStatusFile): ValidationRes
   if (!entries.some(([, entry]) => entry.ready)) errors.push({ path: 'charts', message: 'no chart is ready' });
   for (const [id, entry] of entries) {
     if (entry.ready && entry.notes.length === 0) errors.push({ path: `charts.${id}.notes`, message: 'a ready chart needs at least the general note' });
+    if (!entry.ready && !entry.heldNote) errors.push({ path: `charts.${id}.heldNote`, message: 'a held chart needs a held note that says why' });
   }
   return { valid: errors.length === 0, errors };
 }

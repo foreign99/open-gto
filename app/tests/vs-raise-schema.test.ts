@@ -184,6 +184,21 @@ describe('the status file', () => {
     expect(text).toMatch(/copy rule/);
   });
 
+  it('gives every held chart a held note and checks the key', () => {
+    for (const [id, entry] of Object.entries(status.charts)) {
+      if (entry.ready) expect(entry.heldNote, id).toBeUndefined();
+      else expect(status.noteTexts[entry.heldNote ?? ''], id).toMatch(/^Held because /);
+    }
+    const s = structuredClone(status);
+    s.charts[UTG_VS_HJ_3BET].heldNote = 'nope';
+    s.charts[BTN_VS_CO].heldNote = 'general';
+    const text = messages(validateVsRaiseStatus(s, dataset));
+    expect(text).toMatch(/unknown note key "nope"/);
+    expect(text).toMatch(/a ready chart cannot have a held note/);
+    delete s.charts[UTG_VS_HJ_3BET].heldNote;
+    expect(messages(validateVsRaiseRelease(s))).toMatch(/a held chart needs a held note/);
+  });
+
   it('fails the release gate when no chart is ready', () => {
     const s = structuredClone(status);
     for (const entry of Object.values(s.charts)) entry.ready = false;
