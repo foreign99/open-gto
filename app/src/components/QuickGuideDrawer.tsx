@@ -5,6 +5,7 @@ import { OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
 import { routeHref } from '../shell/routes';
 import { LINK_CLASS } from './about/AboutSection';
 import { BasicsEntry, useEntryTarget } from './basics/BasicsEntry';
+import { SpotsEntry } from './spots/SpotsEntry';
 import { GRADE_LABEL, GRADE_MEANING, GRADES } from './drill/grade-text';
 import '../styles/guide.css';
 
@@ -180,6 +181,10 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
 
         <div className="flex-1 overflow-y-auto border-t border-[rgb(243_239_230/0.08)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-6">
           <BasicsBlock onClose={onClose} />
+          <GuideSection id="guide-spots" title="Common spots">
+            <p>Situations after the flop, one at a time. Pick an action, then see what our solve does.</p>
+            <SpotsEntry variant="button" label="Open the common spots" onOpen={onClose} />
+          </GuideSection>
           <GuideSection id="guide-layout" title="How the chart is laid out">
             <p>
               Every starting hand has one square in a 13 by 13 grid. Pairs run down the diagonal

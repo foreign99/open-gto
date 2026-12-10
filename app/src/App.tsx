@@ -21,12 +21,15 @@ const VsRaiseLearnScreen = lazy(() => import('./screens/VsRaiseLearnScreen').the
 const VsRaisePractiseScreen = lazy(() =>
   import('./screens/VsRaisePractiseScreen').then((m) => ({ default: m.VsRaisePractiseScreen })),
 );
+// The common spots bring their content file with them, so they load only when opened.
+const SpotsScreen = lazy(() => import('./screens/SpotsScreen').then((m) => ({ default: m.SpotsScreen })));
+const SpotScreen = lazy(() => import('./screens/SpotScreen').then((m) => ({ default: m.SpotScreen })));
 
-function ScreenLoading() {
+function ScreenLoading({ text = 'Loading charts' }: { text?: string }) {
   return (
     <main className="page">
       <p role="status" className="mt-6 text-base text-[var(--ink-muted)]">
-        Loading charts
+        {text}
       </p>
     </main>
   );
@@ -66,6 +69,11 @@ export function App() {
         {route.path === '/about' && <AboutScreen />}
         {route.path === '/basics' && !route.param && <BasicsScreen />}
         {route.path === '/basics' && route.param && <LessonScreen key={route.param} lessonId={route.param} />}
+        {route.path === '/spots' && (
+          <Suspense fallback={<ScreenLoading text="Loading the spots" />}>
+            {route.param ? <SpotScreen spotId={route.param} /> : <SpotsScreen />}
+          </Suspense>
+        )}
         {route.path === '/hands' && !route.param && <HandsScreen />}
         {route.path === '/hands' && route.param === NEW_HAND_PARAM && <HandEntryScreen />}
         {route.path === '/hands' && route.param && route.param !== NEW_HAND_PARAM && <HandReplayScreen key={route.param} handId={route.param} />}

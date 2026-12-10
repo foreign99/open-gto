@@ -12,6 +12,7 @@ import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
 import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
 import { BasicsEntry } from '../components/basics/BasicsEntry';
+import { SpotsEntry } from '../components/spots/SpotsEntry';
 import { PreflopMatrix } from '../components/PreflopMatrix';
 import { SeatSelector } from '../components/SeatSelector';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
@@ -123,6 +124,7 @@ export function LearnScreen() {
             helper="Seats, and how to read this chart."
             onOpen={returnTo('/learn', 'the charts')}
           />
+          <SpotsEntry variant="button" fill helper="Eight situations after the flop, with the answer." />
           <div className="learn-section">
             <SpotTypeLinks base="/learn" current="opening" />
           </div>
