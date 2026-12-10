@@ -147,12 +147,30 @@ describe('the validator refuses broken charts', () => {
 });
 
 describe('the status file', () => {
-  it('passes, with 29 ready charts and every facing-the-all-in chart held back', () => {
+  it('passes, with the 16 charts the review cleared ready and the rest held back', () => {
     expect(messages(validateVsRaiseStatus(status, dataset))).toBe('');
     expect(validateVsRaiseRelease(status).valid).toBe(true);
     const ready = dataset.charts.filter((c) => status.charts[c.id].ready);
-    expect(ready).toHaveLength(29);
+    expect(ready).toHaveLength(16);
+    expect(ready.filter((c) => c.situation === 'facing-open')).toHaveLength(14);
+    expect(ready.filter((c) => c.situation === 'facing-3bet').map((c) => c.id)).toEqual([
+      'cash-100bb-6max-BTN-vs-BB-facing-3bet-2.5',
+      'cash-100bb-6max-SB-vs-BB-facing-3bet-2.5',
+    ]);
     expect(ready.some((c) => c.situation === 'facing-4bet-allin')).toBe(false);
+  });
+
+  it('attaches the review notes to the charts the review names', () => {
+    const notesOf = (rest: string) => status.charts[`cash-100bb-6max-${rest}-2.5`].notes;
+    for (const c of dataset.charts.filter((chart) => chart.situation === 'facing-open')) {
+      expect(status.charts[c.id].notes.slice(0, 2)).toEqual(['general', 'facingOpenSplit']);
+    }
+    for (const pair of ['HJ-vs-UTG', 'CO-vs-UTG', 'CO-vs-HJ', 'BTN-vs-UTG', 'BTN-vs-HJ']) expect(notesOf(`${pair}-facing-open`)).toContain('kkQq');
+    for (const pair of ['SB-vs-UTG', 'SB-vs-HJ', 'SB-vs-CO', 'SB-vs-BTN']) expect(notesOf(`${pair}-facing-open`)).toContain('smallBlind');
+    expect(notesOf('BTN-vs-BB-facing-3bet')).toContain('allinFourBet');
+    expect(notesOf('BTN-vs-BB-facing-3bet')).not.toContain('uncalibratedCalls');
+    expect(notesOf('UTG-vs-HJ-facing-3bet')).toContain('uncalibratedCalls');
+    expect(status.noteTexts.allinFourBet).toContain('75 to 81 big blinds');
   });
 
   it('refuses a missing entry, an unknown note key and a dash used as punctuation', () => {
