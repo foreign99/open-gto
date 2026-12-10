@@ -6,31 +6,99 @@ A free poker study tool that runs in your browser. It is for people who know the
 
 > **Study tool notice:** GTO Libre is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
 
+## Screenshots
+
+<img alt="GTO Libre home page. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat, next to a 13 by 13 chart of starting hands with the ones the small blind raises in red." src="./docs/screenshots/home.webp" width="100%" />
+
+| | |
+| --- | --- |
+| <img alt="Opening chart for the cutoff at a six-player table: 27% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Chart for the hijack facing a raise from under the gun: fold 90%, call 3%, three-bet 6%, with each hand coloured by action." src="./docs/screenshots/after-a-raise.webp" /> |
+| Learn: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn: a chart after a raise, with fold, call and three-bet shares. |
+| <img alt="Explore screen on a queen, nine, three flop, showing how often the button checks, bets a third of the pot or bets three quarters of the pot with each kind of hand." src="./docs/screenshots/explore.webp" /> | <img alt="Hand builder: a six-player table with the button seat selected and a grid of all 52 cards to pick from." src="./docs/screenshots/hands.webp" /> |
+| Explore: a solved flop, grouped by hand strength. | Hands: recording a hand you played. |
+
+The screenshots were taken from the development build on 10 December 2026 at 1600 by 1000.
+
 ## What is in this release
 
-Three modes, designed for phones first, plus a page about how the answers are made.
+Designed for phones first. The menu has Learn, Practise, Explore, Hands and About.
 
-| Mode | What it does |
+| Screen | What it does |
 | --- | --- |
-| Learn | Opening charts for six-player and nine-player cash games with 100 big blind stacks. Pick a table size, a seat on the table and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. |
-| Practise | A raise-or-fold drill on those charts, at either table size. Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, three kinds of grade (best, fine, mistake, with "rarely right" between fine and mistake), a list of hands to review, and accuracy per seat, kept apart for each table size. Progress is stored in your browser only. |
-| Explore | The postflop explorer, shown as a preview. It walks through a few solved spots on the flop, turn and river. Its starting hands were rough estimates, so treat it as a demonstration. |
-| About the solver | How the answers are computed, what the model assumes, where it is weak, and the engine benchmark. |
+| Learn: opening charts | Which hands to raise when everyone before you has folded, in six-player and nine-player cash games with 100 big blind stacks. Pick a table size, a seat on the table and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. |
+| Learn: charts after a raise | Fold, call or re-raise when someone raised before you, and when you raised and got re-raised. Six-player tables, first raise to 2.5 big blinds. |
+| Learn: preflop library | Choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. |
+| Start from the basics | Two short interactive lessons, "Seats" and "How to read a chart". About five minutes together. |
+| Common spots | Eight situations after the flop that come up again and again, such as top pair on a dry board or a flush draw facing a bet. You pick an action, then see what the solve does. |
+| Practise | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise. Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. |
+| Explore | The solved flop library, shown as a preview. Pick who raised, type a flop, and see the strategy for the raiser against the big blind by hand strength or on the 13 by 13 grid, then follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
+| Hands | Record a hand you played on a table, card by card and bet by bet, then save it and replay it. Hands are saved in your browser. |
+| About | How the answers are computed, what the model assumes, where it is weak, and the engine benchmark. |
 
-Included: 100 big blind cash opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds), and for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds. The small blind raises half a big blind more. The big blind has no opening chart. The app shows whichever raise sizes the data holds for a seat.
+Included chart data:
 
-Both table sizes are solved. The charts carry a "close" mark on hands where raising and folding are worth almost the same, and a note under each chart on how far to trust it.
+- Opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds), and for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds. The small blind raises half a big blind more. The big blind has no opening chart.
+- Charts after a raise for six-player tables at 2.5 big blinds: 14 for facing a raise and 9 for facing a three-bet. The other 6 three-bet charts, the charts for facing an all-in four-bet and the big blind against a small blind raise are held back until they pass review.
+- A flop library of 400 solves: 100 flops for each of four match-ups (under the gun, hijack, cutoff or button raises and the big blind calls).
 
-Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters.
+The charts carry a "close" mark, a small dot, on hands where the two best actions are worth almost the same, and a note under each chart on how far to trust it.
+
+Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts and no streak counters. Progress and saved hands are stored in your browser only.
+
+## How the charts are calculated
+
+This is the short version. [`docs/how-the-charts-were-made.md`](./docs/how-the-charts-were-made.md) has the full account, with every number, the mistakes and the failed checks.
+
+### What a chart is
+
+An opening chart answers one question for one seat: with each of the 169 kinds of starting hand, how often should you raise when everyone before you has folded? The answer we look for is a strategy for every seat where no player can do better by changing only their own play. That is what "GTO" (game theory optimal) means.
+
+### How a solver finds it
+
+Nobody can work this out by hand, because the best play for one seat depends on what every other seat does. A solver is a program that plays the game against itself. On each pass it looks at every decision, measures how much better each other action would have done, and shifts its play a little toward the actions that would have done better. After thousands of passes the strategy stops moving. The final solves behind these charts ran 10,000 or 20,000 passes.
+
+### The shortcut after the flop
+
+Solving all four betting rounds for six players is far more than one computer can do. So the solve covers the betting before the flop exactly, with a few fixed bet sizes, and uses an estimate for everything after the flop.
+
+The estimate works like this. Every hand has some chance of winning if the rest of the cards were dealt with no more betting. In real play a hand rarely collects exactly that share of the pot. A hand that has to act first usually collects less, and a hand that acts last usually collects more. In our first round of measuring, the big blind's hands kept about 68% of their share after calling a button raise, and the button's hands kept about 108%.
+
+We measure those numbers ourselves. A second solver, built for play after the flop, solves 20 sample flops for each common match-up, such as "the button raised and the big blind called". From those solves we read how much each hand really keeps.
+
+### Why it runs in rounds
+
+The two parts depend on each other. Which hands a seat raises changes what happens on the flop, and what happens on the flop changes which hands are worth raising. So the work goes in rounds: solve before the flop, measure the flops with the hands that solve chose, feed the new numbers back in, and solve again.
+
+At first the answers swung back and forth from round to round. To stop that, each round's new numbers are blended half and half with the previous round's. A chart is finished when every seat's share of hands raised moves less than 1 percentage point from one round to the next.
+
+### How much computing it took
+
+| Charts | Work |
+| --- | --- |
+| Six-player opening charts | 22 rounds and 3,518 flop solves, about 118 hours of machine time over 7 to 9 December 2026. Some ran on one home PC and most on up to 20 free GitHub machines at once. |
+| Six-player 2.5 big blind charts and the charts after a raise | A later solve that also measures pots where a raise was re-raised and called. With those measured, most seats raise fewer hands: under the gun went from 22% of hands to 18%. |
+| Nine-player opening charts | Another 2,160 flop solves. Only the first three seats (UTG, UTG+1, UTG+2) were measured at nine players. The five later seats reuse numbers from the six-player solve, and their notes say so. |
+
+### The flop library in Explore
+
+Explore uses a different kind of solve. With only two players left, one flop can be solved in full: every hand, through the turn and the river. Each solve starts from the hands our own six-player solve gives the raiser and the big blind, and allows a few bet sizes (a third or three quarters of the pot on the flop, two thirds on the turn, three quarters on the river). The app shows these results as they were solved, or the nearest solved flop when yours is not in the library.
+
+### How far to trust them
+
+- The charts come from a simplified game: a few fixed bet sizes, the small blind cannot just call, at most three players see a flop, and the card room takes 5% of the pot up to 3 big blinds.
+- Play after the flop is estimated from 20 sample flops, so hands at the edge of a range carry some error. Hands where the two best actions are within 0.05 big blinds of each other are marked "close". Either choice with a close hand costs very little.
+- The solve assumes everyone at the table plays the same balanced strategy. Real opponents do not.
+- Running a solve twice gives the same chart, and a solve twice as long changes almost nothing. How wide each seat opens is accurate to about one percent of hands.
+- The charts have not been compared with charts from commercial solvers or training sites, and no professional player has checked them. The solver scripts were written and the results reviewed with AI coding assistants. Use the charts to study, not as a guarantee of the best play.
 
 ## Where the charts come from
 
-The opening charts are computed on the owner's computer, with calibration rounds also on GitHub-hosted machines, with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
+The charts are computed on the owner's computer and on GitHub-hosted machines with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
 
-- **Six-player charts: solved.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The 2.5 big blind charts and the charts for facing a raise come from a later solve at commit [`5d31ac5`](https://github.com/foreign99/cfr-poker-lab/commit/5d31ac5) that also measures three-bet pots. The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
-- **Nine-player charts: solved.** They were solved with the same fork at commit [`8b4ff34`](https://github.com/foreign99/cfr-poker-lab/commit/8b4ff34) (branch `nine-seats`). Only UTG, UTG+1 and UTG+2 were measured at nine players; the other seats reuse part of the six-player model, and their notes say so. [`docs/how-the-charts-were-made.md`](./docs/how-the-charts-were-made.md) tells the whole story for readers who do not play poker.
+- **Six-player charts.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The 2.5 big blind charts and the charts after a raise come from a later solve at commit [`5d31ac5`](https://github.com/foreign99/cfr-poker-lab/commit/5d31ac5) that also measures three-bet pots. The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
+- **Nine-player charts.** They were solved with the same fork at commit [`8b4ff34`](https://github.com/foreign99/cfr-poker-lab/commit/8b4ff34) (branch `nine-seats`).
 
-The details are in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md) and [`docs/plans/v1-beginner-release-plan.md`](./docs/plans/v1-beginner-release-plan.md).
+More detail is in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md) and [`docs/plans/v1-beginner-release-plan.md`](./docs/plans/v1-beginner-release-plan.md).
 
 ### Updating the charts from a solver export
 
@@ -81,7 +149,7 @@ The old `app/public/chunks` folder is no longer used. If a copy is still on your
 | `solver-wasm/` | The Rust code that builds the solver for the browser, on `postflop-solver`. |
 | `batch/` | A command line tool that solves postflop spots ahead of time and writes the data files Explore loads. |
 | `schema/` | Shared types and checks for chart data and postflop data files. |
-| `docs/` | Engine notes, benchmarks, the preflop source and rake decision, and the release plan. |
+| `docs/` | Engine notes, benchmarks, how the charts were made, the preflop source and rake decision, the release plan, and the screenshots above. |
 
 ## Renaming the product
 
