@@ -11,7 +11,7 @@ const STATES: readonly { state: OpenState; detail?: string }[] = [
 
 /** The three cell looks in words, for the notes under the chart. */
 export const CHART_STATE_HELP =
-  'Red cells are raised every time or very nearly and dark cells are folded. A cell that is part red is a mix: the red part shows how often you raise it.';
+  'Red cells are raised every time or very nearly and blue cells are folded. A cell that is part red is a mix: the red part shows how often you raise it.';
 
 /** What the dot in a corner of a cell means, for the notes under the chart. */
 export const CLOSE_MARK_HELP =

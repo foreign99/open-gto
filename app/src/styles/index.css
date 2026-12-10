@@ -87,78 +87,81 @@
   --matrix-oor-edge: #38342D;
 
   /* Action colours. One set for every chart and control that shows a poker action: the opening
-     chart, the facing-a-raise charts, the library seat boxes and the table chips. Each action has
-     five tokens:
+     chart, the facing-a-raise charts, the library seat boxes and the table chips. Raise is a
+     soft red, call a soft green, fold a muted slate blue that sits back, all-in a deep crimson
+     with a light stripe. Each action has five tokens:
        -fill   the cell or button fill
        -ink    the label on that fill (4.5:1 or better)
-       -edge   an outline that holds 3:1 against the page where the fill alone would not
+       -edge   an outline that holds 3:1 against a seat box
        -muted  the fill as drawn in summary bars and legend swatches
        -text   the action as text on the dark page (chip amounts), 4.5:1 or better
-     "raise" is the first raise of a hand (open); "reraise" is every raise after it (three-bet and
-     up). The names --open-*, --vr-* and --close-mark below are kept for the code that already uses
-     them and point here. styles/action-schemes.css overrides this set for the colour samples;
-     the values below are the default scheme A. Checked in tests/contrast.test.ts,
-     tests/vs-raise-colours.test.ts and tests/action-schemes.test.ts. */
-  --act-fold-fill: #1B1A17;
-  --act-fold-hi: #24221F;
-  --act-fold-ink: #B4AD9F;
-  --act-fold-edge: #6F6758;
-  --act-fold-muted: #1B1A17;
-  --act-fold-text: #B4AD9F;
+     "raise" is the first raise of a hand (open); "reraise" is every raise after it (three-bet
+     and up), and has the same colours. The names --open-*, --vr-* and --close-mark below are
+     kept for the code that already uses them and point here. Checked in tests/contrast.test.ts,
+     tests/vs-raise-colours.test.ts and tests/action-colours.test.ts. */
+  --act-fold-fill: #4C6283;
+  --act-fold-hi: #536B8D;
+  --act-fold-ink: #E0E6F0;
+  --act-fold-edge: #7F96B5;
+  --act-fold-muted: #4C6283;
+  --act-fold-text: #9DB3D1;
 
-  --act-call-fill: #8FE0CC;
-  --act-call-ink: #06201A;
-  --act-call-edge: #8FE0CC;
-  --act-call-muted: #8FE0CC;
-  --act-call-text: #8FE0CC;
+  --act-call-fill: #5A9C7C;
+  --act-call-ink: #030705;
+  --act-call-edge: #5A9C7C;
+  --act-call-muted: #5A9C7C;
+  --act-call-text: #5A9C7C;
 
   /* A full raise cell is lit top to bottom, --act-raise-hi to --act-raise-lo. The raise ink also
-     sits on the fold fill, over the dark part of a mixed opening cell. */
-  --act-raise-fill: #C8433A;
-  --act-raise-hi: #CE493E;
-  --act-raise-lo: #B9392F;
-  --act-raise-ink: #FFFFFF;
-  --act-raise-edge: #C8433A;
-  --act-raise-muted: #C8433A;
-  --act-raise-text: #F08A80;
+     sits on the fold fill, over the blue part of a mixed opening cell. */
+  --act-raise-fill: #AE524B;
+  --act-raise-hi: #B0544D;
+  --act-raise-lo: #A64D46;
+  --act-raise-ink: #F7F4EC;
+  --act-raise-edge: #AE524B;
+  --act-raise-muted: #AE524B;
+  --act-raise-text: #DE8C85;
 
-  --act-reraise-fill: #C8433A;
-  --act-reraise-hi: #CE493E;
-  --act-reraise-lo: #B9392F;
-  --act-reraise-ink: #FFFFFF;
-  --act-reraise-edge: #C8433A;
-  --act-reraise-muted: #C8433A;
-  --act-reraise-text: #F08A80;
+  --act-reraise-fill: var(--act-raise-fill);
+  --act-reraise-hi: var(--act-raise-hi);
+  --act-reraise-lo: var(--act-raise-lo);
+  --act-reraise-ink: var(--act-raise-ink);
+  --act-reraise-edge: var(--act-raise-edge);
+  --act-reraise-muted: var(--act-raise-muted);
+  --act-reraise-text: var(--act-raise-text);
 
   /* The all-in is patterned as well as coloured, so it never depends on colour alone.
-     --act-allin-pattern is drawn over the fill; --act-allin-divider is the line where it meets
-     the fill on its left. */
-  --act-allin-fill: #F2B15A;
-  --act-allin-ink: #2A1704;
-  --act-allin-edge: #F2B15A;
-  --act-allin-muted: #F2B15A;
-  --act-allin-text: #F2B15A;
-  --act-allin-stripe: rgb(42 23 4 / 0.38);
+     --act-allin-pattern is drawn over the fill. It is darker than the cells beside it, so a
+     light line (--act-allin-divider) parts it from them. */
+  --act-allin-fill: #4F1B28;
+  --act-allin-ink: #F7F4EC;
+  --act-allin-edge: #DE8794;
+  --act-allin-muted: #4F1B28;
+  --act-allin-text: #E39AA5;
+  --act-allin-stripe: #A9606E;
   --act-allin-pattern: repeating-linear-gradient(135deg, var(--act-allin-stripe) 0 2px, transparent 2px 5px);
-  --act-allin-divider: #0E0E0D;
-  /* The hand name in a cell that is all-in and nothing else: white with a dark outline, as it is
-     in every cell that mixes actions. */
-  --act-allin-cell-ink: #FFFFFF;
-  --act-allin-cell-stroke: 3px rgb(14 14 13 / 0.92);
+  --act-allin-divider: #E9D3D7;
 
   /* Between two fills of a mixed cell: a thin line that parts neighbours close in lightness.
-     --act-open-seam is its width in a mixed opening cell, 0 where raise and fold are already
-     3:1 apart. */
+     --act-open-seam is its width in a mixed opening cell. */
   --act-divider: #0E0E0D;
-  --act-open-seam: 0px;
+  --act-open-seam: 1px;
+
+  /* The hairline round a cell, so the grid reads as one surface. */
+  --act-cell-ring: rgb(255 255 255 / 0.06);
+
+  /* The hand name in a cell that mixes actions: a soft off-white with a light dark halo, so it
+     holds on green, blue and red alike. Single-action cells use that action's own ink. */
+  --act-cell-ink: #F4F1EA;
+  --act-cell-halo: 2px rgb(14 14 13 / 0.55);
 
   /* A hand outside your range: a dashed edge (3:1 against the tray) and a faint stripe on the
      tray, so it reads as empty and never as a fold. */
-  --act-oor-edge: #7A7262;
-  --act-oor-stripe: #2A2823;
+  --act-oor-edge: #6C6558;
+  --act-oor-stripe: #211F1B;
 
-  /* The close-decision mark: a dot with a ring, drawn over the cell. */
-  --act-close-fill: #FFFFFF;
+  /* The close-decision mark: a small dot with a ring, drawn over the cell. */
+  --act-close-fill: #F4F1EA;
   --act-close-edge: #0E0E0D;
 
   /* Names used by the code that existed before the set above. */
@@ -426,7 +429,7 @@
       var(--act-divider) calc(var(--cell-raise) - var(--cell-seam) / 2) calc(var(--cell-raise) + var(--cell-seam) / 2),
       var(--open-fold) calc(var(--cell-raise) + var(--cell-seam) / 2)
     );
-  box-shadow: inset 0 0 0 1px var(--open-fold-edge);
+  box-shadow: inset 0 0 0 1px var(--act-cell-ring);
   transition:
     --cell-raise 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 200ms ease,

@@ -80,7 +80,7 @@ test('the chart lesson never teaches from a nine-player placeholder chart', asyn
   await page.goto('/#/basics/chart');
   for (const hand of ['AKs', '77', 'T9o']) await page.locator(`.hand-grid [data-hand="${hand}"]`).click();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: /Red and dark/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /Red and blue/ })).toBeVisible();
   await expect(page.getByText('The chart for this table size is not ready yet.')).toBeVisible();
   await expect(page.locator('.hand-grid')).toHaveCount(0);
   await page.getByRole('button', { name: 'Continue' }).click();

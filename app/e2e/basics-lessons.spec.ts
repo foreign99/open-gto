@@ -146,7 +146,7 @@ test('lesson 1 uses the nine-seat table when that is the table the player uses',
 async function walkChartSteps(page: Page): Promise<void> {
   for (const hand of ['AKs', '77', 'T9o']) await cell(page, hand).click();
   await expect(feedback(page)).toContainText('That is all three.');
-  await continueTo(page, /Red and dark/);
+  await continueTo(page, /Red and blue/);
   await cell(page, 'AA').click();
   await expect(page.locator('.lesson-grid-readout')).toHaveText('Pair of Aces: Always raise.');
   await cell(page, '72o').click();

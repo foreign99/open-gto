@@ -229,7 +229,7 @@ describe('lesson 2, how to read a chart, against the grid and the shipped charts
 
   it('reuses the Learn legend sentences word for word', () => {
     const [redAndDark, partRed] = CHART_STATE_HELP.split('. ').map((part, index, all) => (index < all.length - 1 ? `${part}.` : part));
-    expect(stepNamed('chart', 'Red and dark').text).toContain(redAndDark);
+    expect(stepNamed('chart', 'Red and blue').text).toContain(redAndDark);
     expect(stepNamed('chart', 'Part red').text).toContain(partRed);
     expect(stepNamed('chart', 'The white dot').text).toContain(CLOSE_MARK_HELP);
   });
