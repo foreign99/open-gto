@@ -9,6 +9,12 @@
  * the best). With up to four actions, "close" covers the actions inside the gap, not every
  * button: an all-in worth three big blinds less is still wrong on a close hand.
  *
+ * Facing an open, the review found the call versus three-bet split near-tied for many hands, so
+ * two extra rules apply there. Call and three-bet are both right when the solve plays each at
+ * least 25% of the time, or when the hand is close and its best action is call or three-bet;
+ * the result then carries both shares (`callRaiseSplit`). A fold is wrong when the solve
+ * continues with the hand at least 75% of the time, even on a close hand.
+ *
  * Hands outside the hero's range at the decision (weight under 0.05) are never asked. Charts
  * come from a `VsRaiseLibrary`, which holds ready charts only, so a chart that is not ready is
  * never dealt.
@@ -77,8 +83,10 @@ export interface VsRaiseResult {
   correct: boolean;
   /** How often the solve takes the chosen action, 0 to 100. */
   chosenPct: number;
-  /** True when the answer was counted right because the hand is close. */
+  /** True when the answer was counted right because the hand is close (or, facing an open, a near-tied call and three-bet). */
   rightBecauseClose: boolean;
+  /** Facing an open, when call and three-bet are both right: the solve's share of each, to show together. */
+  callRaiseSplit: { call: number; raise: number } | null;
   /** The solve's shares, to show after any answer. */
   shares: Partial<Record<VsRaiseAction, number>>;
   /** "The solve calls 60% and three-bets 40% of the time with this hand." */
@@ -125,18 +133,42 @@ export function gradeVsRaise(
   action: VsRaiseAction,
 ): VsRaiseResult {
   const chosenPct = question.shares[action] ?? 0;
-  const nearBest = question.isClose && isWithinCloseGap(question, action);
-  const grade = gradeFrequency(chosenPct, nearBest);
+  const split = callRaiseSplitOf(question);
+  const nearBest = (question.isClose && isWithinCloseGap(question, action)) || (split !== null && isContinue(action));
+  const foldsAStrongContinue = question.situation === 'facing-open' && action === 'fold' && continuePct(question) >= 75;
+  const grade = gradeFrequency(chosenPct, nearBest && !foldsAStrongContinue);
   const actions = question.options.map((option) => option.action);
   return {
     grade,
     correct: isCorrect(grade),
     chosenPct,
-    rightBecauseClose: nearBest && chosenPct < 25,
+    rightBecauseClose: nearBest && !foldsAStrongContinue && chosenPct < 25,
+    callRaiseSplit: split,
     shares: question.shares,
     sharesText: describeShares({ actions, situation: question.situation }, question.shares),
     mostFrequent: question.mostFrequent,
   };
+}
+
+type GradedQuestion = Pick<VsRaiseQuestion, 'shares' | 'best' | 'isClose' | 'situation'>;
+
+function isContinue(action: VsRaiseAction): boolean {
+  return action === 'call' || action === 'raise';
+}
+
+/** How often the solve plays on (anything but fold), 0 to 100. */
+function continuePct(question: Pick<VsRaiseQuestion, 'shares'>): number {
+  return 100 - (question.shares.fold ?? 0);
+}
+
+/** Facing an open: the call and three-bet shares when both count as right, else null. */
+export function callRaiseSplitOf(question: GradedQuestion): { call: number; raise: number } | null {
+  if (question.situation !== 'facing-open') return null;
+  const call = question.shares.call ?? 0;
+  const raise = question.shares.raise ?? 0;
+  const bothPlayed = call >= 25 && raise >= 25;
+  const closeContinue = question.isClose && isContinue(question.best);
+  return bothPlayed || closeContinue ? { call, raise } : null;
 }
 
 // ---------------------------------------------------------------------------

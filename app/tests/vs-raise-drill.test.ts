@@ -16,7 +16,7 @@ import {
 const library = createVsRaiseLibrary(data as unknown as VsRaiseDataset, statusFile as unknown as VsRaiseStatusFile);
 const chart = (rest: string) => getVsRaiseChart(library, `cash-100bb-6max-${rest}-2.5`)!;
 const btnVsCo = chart('BTN-vs-CO-facing-open');
-const utgVsHj = chart('UTG-vs-HJ-facing-3bet');
+const btnVsBb = chart('BTN-vs-BB-facing-3bet');
 
 /** The button chart with one hand changed to a clear 60/40 call and three-bet mix (not close). */
 function withMix(): VsRaiseChart {
@@ -46,9 +46,10 @@ describe('the question', () => {
   });
 
   it('asks the opener facing a re-raise', () => {
-    const q = questionFor(utgVsHj, 'AKs')!;
-    expect(q.prompt).toBe('You raised to 2.5 big blinds from under the gun. The hijack re-raised to 7.5 big blinds. What do you do?');
-    expect(q.options.map((o) => o.action)).toEqual(['fold', 'call', 'raise', 'allin']);
+    const q = questionFor(btnVsBb, 'AKs')!;
+    expect(q.prompt).toBe('You raised to 2.5 big blinds from the button. The big blind re-raised to 10 big blinds. What do you do?');
+    expect(q.options.map((o) => o.label)).toEqual(['Fold', 'Call 10bb', 'Four-bet to 25bb', 'All-in 100bb']);
+    expect(gradeVsRaise(q, 'allin').grade).toBe('best');
   });
 });
 
@@ -60,11 +61,12 @@ describe('grading', () => {
     const fold = gradeVsRaise(q, 'fold');
     expect(fold).toMatchObject({ grade: 'mistake', correct: false, mostFrequent: 'call' });
     expect(fold.sharesText).toBe('The solve calls 60% and three-bets 40% of the time with this hand.');
+    expect(gradeVsRaise(q, 'raise').callRaiseSplit).toEqual({ call: 60, raise: 40 });
     expect(gradeVsRaise(q, 'allin').correct).toBe(false);
   });
 
   it('a pure fold: only fold is right, and a wrong answer shows the shares', () => {
-    const q = questionFor(utgVsHj, 'KQo')!;
+    const q = questionFor(btnVsBb, 'K2s')!;
     expect(q.isClose).toBe(false);
     expect(gradeVsRaise(q, 'fold')).toMatchObject({ grade: 'best', correct: true });
     const call = gradeVsRaise(q, 'call');
@@ -87,6 +89,27 @@ describe('grading', () => {
     expect(gradeVsRaise(q, 'call').grade).toBe('fine');
   });
 
+  it('facing an open, a close hand whose best action is a call: call and three-bet are both right, with both shares', () => {
+    const q = questionFor(btnVsCo, 'QJs')!;
+    expect(q.shares).toEqual({ fold: 1.4, call: 93.4, raise: 5.2, allin: 0 });
+    const raise = gradeVsRaise(q, 'raise');
+    expect(raise).toMatchObject({ grade: 'fine', correct: true, rightBecauseClose: true });
+    expect(raise.callRaiseSplit).toEqual({ call: 93.4, raise: 5.2 });
+  });
+
+  it('facing an open, a fold stays wrong when the solve continues 75% or more, even on a close hand', () => {
+    const q = questionFor(btnVsCo, 'QJs')!;
+    expect(q.ev.call! - q.ev.fold!).toBeLessThan(0.05);
+    expect(gradeVsRaise(q, 'fold')).toMatchObject({ grade: 'mistake', correct: false, rightBecauseClose: false });
+  });
+
+  it('facing an open, a call and three-bet split under 25% that is not close keeps the usual grade', () => {
+    const copy = structuredClone(btnVsCo);
+    Object.assign(copy.hands.A9s, { inRange: true, heroWeight: 1, fold: 0, call: 85, raise: 15, allin: 0, ev: { fold: 0, call: 0.5, raise: 0.3, allin: -1 }, gapBb: 0.2, best: 'call', close: false });
+    const q = questionFor(copy, 'A9s')!;
+    expect(gradeVsRaise(q, 'raise')).toMatchObject({ grade: 'rarely', correct: false, callRaiseSplit: null });
+  });
+
   it('follows the opening drill thresholds: 5% to under 25% is rarely right and counts as wrong', () => {
     const q = questionFor(btnVsCo, 'A4s')!;
     const copy = { ...q, isClose: false };
@@ -96,23 +119,23 @@ describe('grading', () => {
 
 describe('hands outside the range', () => {
   it('are never made into a question: not stored, or stored under 0.05 weight', () => {
-    expect(questionFor(utgVsHj, '22')).toBeNull();
-    expect(getVsRaiseCell(utgVsHj, 'K6s')!.weight).toBeGreaterThan(0);
-    expect(questionFor(utgVsHj, 'K6s')).toBeNull();
+    expect(questionFor(btnVsBb, 'Q2s')).toBeNull();
+    expect(getVsRaiseCell(btnVsBb, 'Q3s')!.weight).toBeGreaterThan(0);
+    expect(questionFor(btnVsBb, 'Q3s')).toBeNull();
   });
 
   it('are never in the dealing pool and never dealt', () => {
-    const pool = dealingPool(utgVsHj).map((c) => c.hand);
-    expect(pool).not.toContain('22');
-    expect(pool).not.toContain('K6s');
-    const session = buildVsRaiseSession([utgVsHj], 3, 200);
+    const pool = dealingPool(btnVsBb).map((c) => c.hand);
+    expect(pool).not.toContain('Q2s');
+    expect(pool).not.toContain('Q3s');
+    const session = buildVsRaiseSession([btnVsBb], 3, 200);
     for (const q of session.questions) expect(q.weight).toBeGreaterThanOrEqual(0.05);
   });
 });
 
 describe('a session', () => {
   it('is set by the seed, has no hand twice, and mixes situations', () => {
-    const charts = [btnVsCo, utgVsHj];
+    const charts = [btnVsCo, btnVsBb];
     const a = buildVsRaiseSession(charts, 11);
     expect(buildVsRaiseSession(charts, 11)).toEqual(a);
     expect(a.questions).toHaveLength(20);
