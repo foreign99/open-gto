@@ -95,6 +95,26 @@ export function checkAmount(spot: SizeSpot, hundredths: Hundredths | null): Amou
   const verb = spot.kind === 'bet' ? 'bet' : 'raise';
   if (hundredths === null) return { ok: false, message: 'Type an amount in big blinds, with at most two decimals.' };
   if (hundredths >= spot.maxTo) return { ok: true, to: spot.maxTo, allIn: true };
-  if (hundredths < spot.minTo) return { ok: false, message: `A ${verb} must be to at least ${formatHundredths(spot.minTo)} BB.` };
+  if (hundredths < spot.minTo) return { ok: false, message: `The smallest ${verb} here is ${spot.kind === 'bet' ? '' : 'to '}${formatHundredths(spot.minTo)} BB.` };
   return { ok: true, to: hundredths, allIn: false };
 }
+
+export type AmountUnit = 'bb' | 'pct';
+
+/** Reads a typed share of the pot ("66", "33.5") as a "to" amount, rounded to a tenth of a big blind. Null when it is not one. */
+export function parsePercentOfPot(text: string, pot: Hundredths): Hundredths | null {
+  const clean = text.trim().replace(',', '.');
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(clean)) return null;
+  const to = tenth((pot * Number(clean)) / 100);
+  return to > 0 ? to : null;
+}
+
+/** A typed amount in big blinds or as a share of the pot, checked against the spot. */
+export function checkTyped(spot: SizeSpot, text: string, unit: AmountUnit): AmountCheck {
+  const to = unit === 'pct' ? parsePercentOfPot(text, spot.pot) : parseAmount(text);
+  if (to === null) return { ok: false, message: unit === 'pct' ? 'Type a share of the pot, such as 66.' : 'Type an amount in big blinds, with at most two decimals.' };
+  return checkAmount(spot, to);
+}
+
+/** The size that is outlined before the player has used any: the common choice in each spot. */
+export const DEFAULT_PRESETS: Readonly<Record<SizeSituation, string>> = { open: 'p2.5', 'three-bet': 'x3', 'four-bet': 'x2.2', bet: 'b33', raise: 'x3' };

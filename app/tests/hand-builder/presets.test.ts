@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAmount, parseAmount, presetsFor, situationOf, type SizeSpot } from '../../src/lib/hand-builder/presets';
+import { checkAmount, checkTyped, DEFAULT_PRESETS, parseAmount, parsePercentOfPot, presetsFor, situationOf, type SizeSpot } from '../../src/lib/hand-builder/presets';
 
 const base: SizeSpot = { kind: 'raise', street: 'preflop', minTo: 200, maxTo: 10000, currentBet: 100, pot: 150, bigBlind: 100, limpers: 0, raises: 0 };
 const tos = (spot: SizeSpot) => presetsFor(spot).map((p) => p.to / 100);
@@ -76,7 +76,7 @@ describe('typed amounts', () => {
 
   it('facing a raise to 2.5 the smallest re-raise is to 4', () => {
     const spot = { ...base, minTo: 400, currentBet: 250, raises: 1 };
-    expect(checkAmount(spot, 300)).toEqual({ ok: false, message: 'A raise must be to at least 4 BB.' });
+    expect(checkAmount(spot, 300)).toEqual({ ok: false, message: 'The smallest raise here is to 4 BB.' });
     expect(checkAmount(spot, 400)).toEqual({ ok: true, to: 400, allIn: false });
   });
 
@@ -87,5 +87,25 @@ describe('typed amounts', () => {
 
   it('asks for a number when there is none', () => {
     expect(checkAmount(base, null).ok).toBe(false);
+  });
+});
+
+describe('typed amounts', () => {
+  it('reads big blinds as typed and checks them against the spot', () => {
+    expect(checkTyped(base, '12', 'bb')).toMatchObject({ ok: true });
+    expect(checkTyped(base, '1', 'bb')).toMatchObject({ ok: false, message: 'The smallest raise here is to 2 BB.' });
+    expect(checkTyped(base, 'abc', 'bb')).toMatchObject({ ok: false });
+  });
+
+  it('reads a share of the pot', () => {
+    const bet: SizeSpot = { ...base, kind: 'bet', street: 'flop', currentBet: 0, minTo: 100, pot: 550 };
+    expect(parsePercentOfPot('50', 550)).toBe(280);
+    expect(checkTyped(bet, '50', 'pct')).toMatchObject({ ok: true });
+    expect(checkTyped(bet, 'x', 'pct')).toMatchObject({ ok: false });
+  });
+
+  it('outlines the common size in each spot', () => {
+    expect(DEFAULT_PRESETS.open).toBe('p2.5');
+    expect(DEFAULT_PRESETS.bet).toBe('b33');
   });
 });
