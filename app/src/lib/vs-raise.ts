@@ -53,6 +53,27 @@ export async function loadVsRaiseLibrary(): Promise<VsRaiseLibrary> {
   return createVsRaiseLibrary(data.default as unknown as VsRaiseDataset, status.default as unknown as VsRaiseStatusFile);
 }
 
+/** Ids of charts that are in the data file but not ready. Only their ids leave this function, never the charts. */
+export function heldVsRaiseChartIds(dataset: VsRaiseDataset, status: VsRaiseStatusFile): Set<string> {
+  return new Set(dataset.charts.filter((chart) => !isVsRaiseChartReady(status, chart.id)).map((chart) => chart.id));
+}
+
+/** The ready charts plus the ids of the held ones, for the preflop library, which says "held" where a chart would be. */
+export interface VsRaiseWalkData {
+  library: VsRaiseLibrary;
+  heldIds: ReadonlySet<string>;
+}
+
+export async function loadVsRaiseWalkData(): Promise<VsRaiseWalkData> {
+  const [data, status] = await Promise.all([
+    import('../data/vs-raise/cash-6max-100bb-vs-raise-2.5.json'),
+    import('../data/vs-raise/cash-6max-100bb-vs-raise-2.5.status.json'),
+  ]);
+  const dataset = data.default as unknown as VsRaiseDataset;
+  const statusFile = status.default as unknown as VsRaiseStatusFile;
+  return { library: createVsRaiseLibrary(dataset, statusFile), heldIds: heldVsRaiseChartIds(dataset, statusFile) };
+}
+
 export interface VsRaiseFilter {
   situation?: VsRaiseSituation;
   heroSeat?: Seat;
