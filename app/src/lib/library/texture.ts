@@ -102,3 +102,24 @@ export function strongNoticeText(differences: readonly Difference[]): string {
   const body = clauses.length === 1 ? clauses[0] : clauses.join(', and ');
   return `${body.charAt(0).toUpperCase()}${body.slice(1)}. Treat it as a rough guide.`;
 }
+
+const RANK_CHARS = '23456789tjqka';
+
+/**
+ * Whether a flop fits what the player typed in the filter: part of a group heading ("king",
+ * "paired"), or ranks such as "k9" or "kk" (suit letters are ignored).
+ */
+export function flopMatchesFilter(flop: string, groupTitle: string, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (q === '') return true;
+  if (groupTitle.toLowerCase().includes(q)) return true;
+  const typed = q.replace(/10/g, 't').replace(/[\s,cdhs\u2660\u2665\u2666\u2663]/g, '');
+  if (typed === '' || [...typed].some((ch) => !RANK_CHARS.includes(ch))) return false;
+  const have = flopCards(flop).map((c) => RANK_CHARS[rankOf(c)]);
+  for (const ch of typed) {
+    const at = have.indexOf(ch);
+    if (at < 0) return false;
+    have.splice(at, 1);
+  }
+  return true;
+}

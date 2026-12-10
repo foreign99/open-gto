@@ -54,8 +54,12 @@ interface ExploreWalkProps {
   header: ReactNode;
   /** Bottom of the rail panel, under the decision: notes on the open spot. */
   footer?: ReactNode;
-  /** Main column, above the walk: loading and error lines for the spot itself. */
+  /** Main column, above the walk: loading and error lines for the manifest. */
   status?: ReactNode;
+  /** Under the board band, full width: what picks the spot, and its notices. */
+  controls?: ReactNode;
+  /** A new flop is on its way: the one on screen stays, dimmed and out of reach. */
+  dimmed?: boolean;
 }
 
 /** The flop high to low. */
@@ -112,7 +116,7 @@ function buildOpeningTrail(spot: WalkSpot): { nodeIdx: number; trail: Breadcrumb
  * The Explore walk for one opened flop: breadcrumb, decision panel, hand groups or grid, the
  * turn picker over stored turns, and the river solved live in the browser.
  */
-export function ExploreWalk({ spot, header, footer, status }: ExploreWalkProps) {
+export function ExploreWalk({ spot, header, footer, status, controls, dimmed = false }: ExploreWalkProps) {
   const flopChunk = spot?.flop ?? null;
   const [turnChunk, setTurnChunk] = useState<DecodedPostflopChunk | null>(null);
   const [activeTurnCard, setActiveTurnCard] = useState<number | null>(null);
@@ -302,9 +306,9 @@ export function ExploreWalk({ spot, header, footer, status }: ExploreWalkProps) 
 
   return (
     <main className="page py-5 sm:py-8">
-      <div className="explore-layout" data-view={viewTab}>
+      <div className="explore-layout" data-view={viewTab} aria-busy={dimmed || undefined}>
         {flopChunk && boardCards.length > 0 && (
-          <div className="explore-board">
+          <div className="explore-board" data-dimmed={dimmed || undefined} inert={dimmed}>
             <BoardBand
               cards={boardCards}
               street={street}
@@ -314,7 +318,8 @@ export function ExploreWalk({ spot, header, footer, status }: ExploreWalkProps) 
             />
           </div>
         )}
-        <div className="explore-rail">
+        {controls && <div className="explore-controls-area">{controls}</div>}
+        <div className="explore-rail" data-dimmed={dimmed || undefined} inert={dimmed}>
           <div className="panel">
             {header}
             {spot && trail.length > 0 && <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />}
@@ -331,7 +336,7 @@ export function ExploreWalk({ spot, header, footer, status }: ExploreWalkProps) 
           </div>
         </div>
 
-        <section aria-label="Strategy explorer" className="explore-main">
+        <section aria-label="Strategy explorer" className="explore-main" data-dimmed={dimmed || undefined} inert={dimmed}>
           {status}
           {spot && decisionNode && (
             <ViewControls
@@ -429,7 +434,7 @@ export function ExploreWalk({ spot, header, footer, status }: ExploreWalkProps) 
 
         {spot && showDecision && viewTab === 'grid' && (
           // Under the rail once a hand is picked; from 1280px a column of its own, always shown.
-          <div className="explore-detail" data-empty={selectedHand === null}>
+          <div className="explore-detail" data-empty={selectedHand === null} data-dimmed={dimmed || undefined} inert={dimmed}>
             <ComboInspector cell={selectedCell} actions={decisionNode.actions} onClose={() => setSelectedHand(null)} />
           </div>
         )}

@@ -1,96 +1,158 @@
-import { useId, useState, type FormEvent } from 'react';
-import { parseFlopInput } from '../../lib/library/flops';
-import { seatTitle } from '../../lib/postflop';
+import { TriangleAlert } from 'lucide-react';
+import { useRef, useState, type ReactNode } from 'react';
+import { matchupLine, raiserTitle } from '../../lib/library/matchup';
 import { BUTTON_BASE } from './cardStyle';
+import { FlopSheet } from './FlopSheet';
+import { FlopTextField } from './FlopTextField';
+import { Modal } from './Modal';
+import { cardParts, cardWords } from './pickerCards';
+
+export interface FlopNotice {
+  text: string;
+  level: 'mild' | 'strong';
+  /** What differs and how to read it: the second line of a strong notice. */
+  detail?: string;
+}
 
 interface LibraryPickerProps {
   matchups: string[];
   matchup: string;
   onMatchup: (id: string) => void;
-  /** The flop as last opened, for the field's starting text. */
+  /** The flop asked for, high to low. */
+  cards: readonly number[];
   flopText: string;
-  onFlop: (cards: number[], text: string) => void;
-  /** Shown under the field: which flop is on screen when it is not the one typed. */
-  notice: string | null;
+  onFlop: (cards: number[]) => void;
+  solved: readonly string[];
+  /** The solved flop on screen, as its stored name. */
+  shownFlop: string | null;
+  onSolved: (flop: string) => void;
+  onRandom: () => void;
+  notice: FlopNotice | null;
+  /** Under the controls: the progress of a flop that is loading, or an error. */
+  children?: ReactNode;
 }
 
 /**
- * A minimal spot picker for the solved library: who raised, and a flop typed as text.
- * The screen builder replaces it with the full match-up and card picker.
+ * Match-up and flop controls, one compact row under the board. On a phone the flop controls
+ * are one button that opens the picker as a sheet.
  */
-export function LibraryPicker({ matchups, matchup, onMatchup, flopText, onFlop, notice }: LibraryPickerProps) {
-  const inputId = useId();
-  const hintId = useId();
-  const [text, setText] = useState(flopText);
-  const [error, setError] = useState<string | null>(null);
-  const [lastOpened, setLastOpened] = useState(flopText);
-  if (flopText !== lastOpened) {
-    setLastOpened(flopText);
-    setText(flopText);
-  }
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const parsed = parseFlopInput(text);
-    if (!parsed.ok) {
-      setError(parsed.message);
-      return;
-    }
-    setError(null);
-    onFlop(parsed.cards, text.trim());
+export function LibraryPicker({
+  matchups,
+  matchup,
+  onMatchup,
+  cards,
+  flopText,
+  onFlop,
+  solved,
+  shownFlop,
+  onSolved,
+  onRandom,
+  notice,
+  children,
+}: LibraryPickerProps) {
+  const [sheet, setSheet] = useState<{ slot: number | null } | null>(null);
+  const escape = useRef<() => boolean>(() => false);
+  const close = () => setSheet(null);
+  /** Opening a flop from the sheet closes the sheet. */
+  const andClose = <A extends unknown[]>(action: (...args: A) => void) => (...args: A) => {
+    close();
+    action(...args);
   };
 
   return (
-    <section aria-label="Choose a spot" className="explore-group">
-      <h2 className="eyebrow">Who raised</h2>
-      <div role="group" aria-label="Who raised" className="explore-segments explore-segments-wrap mt-2.5">
-        {matchups.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === matchup}
-            onClick={() => onMatchup(id)}
-            className="explore-segment focus-ring"
-          >
-            {seatTitle(id.split('-vs-')[0])}
-          </button>
-        ))}
-      </div>
-      <p className="mt-2 text-[0.8125rem] text-[var(--ink-muted)]">The big blind called.</p>
-
-      <form onSubmit={submit} className="mt-4 flex flex-wrap items-end gap-2" noValidate>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <label htmlFor={inputId} className="eyebrow">
-            Flop
-          </label>
-          <input
-            id={inputId}
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            aria-describedby={hintId}
-            aria-invalid={error !== null}
-            autoComplete="off"
-            spellCheck={false}
-            className="explore-input focus-ring font-num"
-          />
+    <section aria-label="Choose a spot" className="explore-controls">
+      <div className="explore-bar panel">
+        <div className="explore-bar-group">
+          <h2 className="eyebrow">Who raised</h2>
+          <div role="group" aria-label="Who raised" className="explore-segments explore-segments-wrap">
+            {matchups.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={id === matchup}
+                onClick={() => onMatchup(id)}
+                className="explore-segment focus-ring"
+              >
+                {raiserTitle(id)}
+              </button>
+            ))}
+          </div>
+          <p className="text-[0.8125rem] text-[var(--ink-muted)]">{matchupLine(matchup)}</p>
         </div>
-        <button type="submit" className={BUTTON_BASE}>
-          Show
-        </button>
-      </form>
-      <p id={hintId} className="mt-1.5 text-xs text-[var(--ink-muted)]">
-        Three cards, like Ks9d3h or K♠ 9♦ 3♥.
-      </p>
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-[var(--ink-primary)]">
-          {error}
-        </p>
-      )}
+
+        <div className="explore-bar-group explore-wide-only">
+          <h2 className="eyebrow">Flop</h2>
+          <div className="flex items-center gap-2">
+            {cards.map((card, i) => {
+              const { rank, symbol, suit } = cardParts(card);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className="pick-slot focus-ring"
+                  data-suit={suit}
+                  aria-label={`${['First', 'Second', 'Third'][i]} card: ${cardWords(card)}. Change it`}
+                  onClick={() => setSheet({ slot: i })}
+                >
+                  <span aria-hidden="true">{rank}</span>
+                  <span aria-hidden="true">{symbol}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <FlopTextField value={flopText} onSubmit={onFlop} className="explore-bar-group explore-wide-only explore-field" />
+
+        <div className="explore-bar-actions">
+          <button type="button" className={`${BUTTON_BASE} explore-wide-only`} onClick={() => setSheet({ slot: null })}>
+            Solved flops
+          </button>
+          <button type="button" className={`${BUTTON_BASE} explore-wide-only`} onClick={onRandom}>
+            Random solved flop
+          </button>
+          <button type="button" className={`${BUTTON_BASE} btn-metal explore-narrow-only`} onClick={() => setSheet({ slot: null })}>
+            Change flop
+          </button>
+        </div>
+      </div>
+
       {/* Always mounted, so a screen reader hears the notice when it appears. */}
-      <p role="status" className={notice ? 'mt-2 text-sm text-[var(--ink-primary)]' : 'sr-only'}>
-        {notice ?? ''}
-      </p>
+      <div role="status" className={notice ? 'flop-notice' : 'sr-only'} data-level={notice?.level}>
+        {notice?.level === 'strong' && (
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn-ink)]" strokeWidth={1.75} aria-hidden="true" />
+        )}
+        <span>
+          {notice?.text}
+          {notice?.detail && (
+            <>
+              {' '}
+              <strong className="font-semibold">{notice.detail}</strong>
+            </>
+          )}
+        </span>
+      </div>
+
+      {children}
+
+      <Modal open={sheet !== null} onClose={close} title="Pick a flop" onEscape={() => escape.current()}>
+        {sheet && (
+          <FlopSheet
+            cards={cards}
+            initialSlot={sheet.slot}
+            flopText={flopText}
+            solved={solved}
+            shownFlop={shownFlop}
+            caption={matchupLine(matchup)}
+            onApply={andClose(onFlop)}
+            onSolved={andClose(onSolved)}
+            onRandom={andClose(onRandom)}
+            registerEscape={(handler) => {
+              escape.current = handler;
+            }}
+          />
+        )}
+      </Modal>
     </section>
   );
 }
