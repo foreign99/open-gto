@@ -14,7 +14,6 @@ import type {
   DecodedDecisionNode,
   DecodedNodeAction,
   PostflopActionKind,
-  PostflopManifest,
 } from '@schema/postflop.types';
 
 export interface ActionColorToken {
@@ -548,24 +547,4 @@ export function buildPlainEnglishPostflopSummary(
     return `${subject} bets most hands (${pct(aggTotal)}%), ${sizingNote}.`;
   }
   return `${subject} checks ${pct(checkOrCall?.aggFreqPct ?? 0)}% of the time and bets ${pct(aggTotal)}%, ${sizingNote}.`;
-}
-
-/** Where the pre-solved postflop chunks are served from. */
-export const CHUNKS_BASE: string =
-  (import.meta.env?.VITE_CHUNKS_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
-  '/chunks/v1';
-
-/** The spots Explore lists: cash, 100bb, 6-max. Tournament spots stay in the data but are hidden. */
-export function isCashSixMaxFormation(formation: PostflopManifest['formations'][number]): boolean {
-  return (
-    formation.gameType === 'cash' &&
-    formation.stackBb === 100 &&
-    formation.formats.includes('6max')
-  );
-}
-
-export async function fetchPostflopManifest(): Promise<PostflopManifest> {
-  const res = await fetch(`${CHUNKS_BASE}/manifest.json`);
-  if (!res.ok) throw new Error(`Could not load the solved spots (HTTP ${res.status})`);
-  return (await res.json()) as PostflopManifest;
 }
