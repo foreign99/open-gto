@@ -411,16 +411,6 @@ export function describeCellStrategy(
   return `${describeHandKey(hand)}: ${parts.join(', ')}`;
 }
 
-const POT_TYPE_GLOSS: Record<string, string> = {
-  SRP: 'Single raised pot: one raise before the flop.',
-  '3BP': '3-bet pot: a raise and a re-raise before the flop.',
-};
-
-/** One sentence that explains the pot type, or an empty string for an unknown one. */
-export function describePotType(potType: string): string {
-  return POT_TYPE_GLOSS[potType] ?? '';
-}
-
 /** "As7d2c" becomes "A♠ 7♦ 2♣". */
 export function formatFlopString(flop: string): string {
   const cards: string[] = [];
