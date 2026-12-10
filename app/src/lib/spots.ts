@@ -221,6 +221,15 @@ export function wholePercent(share: number): number {
   return Math.round(share * 100);
 }
 
+/** The note shown under a frequency list whose shown whole numbers do not add up to 100. */
+export const ROUNDING_NOTE = 'Rounded figures may not add up to 100.';
+
+/** True when the whole-number percentages shown for these actions do not add up to 100. */
+export function roundedFiguresMissHundred(options: readonly { action: string }[], freq: ActionFrequencies): boolean {
+  const total = options.reduce((sum, option) => sum + wholePercent(freq[option.action] ?? 0), 0);
+  return total !== 100;
+}
+
 // ---------------------------------------------------------------------------
 // Action names: bets by their share of the pot, amounts second
 // ---------------------------------------------------------------------------

@@ -584,6 +584,13 @@
   list-style: none;
 }
 
+.fkey-note {
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .fkey-row {
   display: flex;
   flex-wrap: wrap;
