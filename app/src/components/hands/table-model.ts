@@ -1,4 +1,5 @@
-import { formatHundredths, potTotal, type HandState } from '../../lib/hands';
+import { createHand, formatHundredths, potTotal, type HandState } from '../../lib/hands';
+import { handSetupOf, type EntrySetup } from '../../lib/hand-builder/entry';
 import { longName } from '../../lib/hand-builder/layout';
 import type { SeatModel, TableModel } from './table-engine';
 
@@ -90,28 +91,35 @@ export function tableModel(input: ModelInput): TableModel {
   };
 }
 
-/** A table before the first action: the blinds are posted, nothing else is in front of anyone. For the screen before the hand starts. */
-export function idleState(seatCount: number, button: number, stackHundredths: number): HandState {
-  const seats = Array.from({ length: seatCount }, (_, i) => i + 1);
+/**
+ * A table before the first action, for the screen before the hand starts: the blinds, ante and
+ * straddle from the settings are posted by the engine itself, nothing else is in front of anyone.
+ */
+export function idleState(setup: EntrySetup): HandState {
+  const hand = handSetupOf({ ...setup, heroSeat: null });
+  const created = createHand(hand);
+  if (created.ok) return created.state;
+  // Settings the engine refuses (a stack smaller than the blinds) still need a table to draw.
+  const seats = hand.seats.map((seat) => seat.seat);
   const zero = Object.fromEntries(seats.map((seat) => [seat, 0]));
-  const posted: Record<number, number> = { ...zero, 1: 50, 2: 100 };
+  const stack = Math.round(setup.stack * 100);
   return {
     seats,
-    button,
-    bigBlind: 100,
+    button: hand.button,
+    bigBlind: Math.round(setup.bigBlind * 100),
     street: 'preflop',
     phase: 'betting',
     board: [],
-    stacks: Object.fromEntries(seats.map((seat) => [seat, stackHundredths - posted[seat]])),
-    bets: posted,
-    invested: posted,
+    stacks: Object.fromEntries(seats.map((seat) => [seat, stack])),
+    bets: zero,
+    invested: zero,
     dead: zero,
     folded: [],
     allIn: [],
     pending: [],
     toAct: null,
     currentBet: 0,
-    raiseIncrement: 100,
+    raiseIncrement: Math.round(setup.bigBlind * 100),
     canRaise: [],
     matched: {},
     runout: false,

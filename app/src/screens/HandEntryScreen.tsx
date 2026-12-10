@@ -524,7 +524,7 @@ export function HandEntryScreen() {
   });
 
   /* ---------- What the table and the panel show ---------- */
-  const shownState = state ?? idleState(layout.tableSize, layout.button, Math.round(setup.stack * 100));
+  const shownState = state ?? idleState(setup);
   const heroCardsNow: (string | null)[] = [setup.heroCards[0], setup.heroCards[1]];
   const faces = useMemo(() => {
     const result: Record<number, readonly string[]> = {};
