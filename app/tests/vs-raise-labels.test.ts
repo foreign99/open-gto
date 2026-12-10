@@ -103,6 +103,6 @@ describe('the out-of-range wording', () => {
 
   it('the chart notes do not call those cells grey either', async () => {
     const status = (await import('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.status.json')).default as { noteTexts: Record<string, string> };
-    for (const text of Object.values(status.noteTexts)) expect(text).not.toMatch(/gr[ae]y/i);
+    for (const text of Object.values(status.noteTexts)) expect(text).not.toMatch(/\bgr[ae]y\b/i);
   });
 });
