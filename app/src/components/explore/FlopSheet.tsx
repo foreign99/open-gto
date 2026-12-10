@@ -85,7 +85,7 @@ export function FlopSheet({
                 className="pick-slot focus-ring"
                 data-suit={suit}
                 aria-expanded={slot === i}
-                aria-label={`${SLOT_WORDS[i]}: ${cardWords(card)}. Change it`}
+                aria-label={`${SLOT_WORDS[i]}: ${cardWords(card).toLowerCase()}. Change it`}
                 onClick={() => (slot === i ? closeGrid() : setSlot(i))}
               >
                 <span aria-hidden="true">{rank}</span>
