@@ -105,16 +105,24 @@ export function HandsScreen() {
     setFilters((now) => ({ ...now, [key]: now[key].includes(value) ? now[key].filter((v) => v !== value) : [...now[key], value] }));
 
   const rename = async (id: string, title: string) => {
-    const result = await store.rename(id, title);
-    setMessage(result.ok ? 'Title changed.' : `The title could not be changed: ${result.reason}.`);
+    try {
+      const result = await store.rename(id, title);
+      setMessage(result.ok ? 'Title changed.' : `The title could not be changed: ${result.reason}.`);
+    } catch {
+      setMessage('The browser would not save the new title.');
+    }
   };
   const remove = async (id: string) => {
     const row = [...(rows.current?.children ?? [])].find((el) => el.querySelector(`a[href="${routeHref('/hands', id)}"]`));
     if (row && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       await row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.98)' }], { duration: 160, easing: 'cubic-bezier(0.4, 0, 1, 1)' }).finished.catch(() => undefined);
     }
-    await store.remove(id);
-    setMessage('Hand deleted.');
+    try {
+      await store.remove(id);
+      setMessage('Hand deleted.');
+    } catch {
+      setMessage('The browser would not delete this hand.');
+    }
     status.current?.focus();
   };
 
