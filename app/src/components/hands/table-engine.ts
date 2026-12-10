@@ -9,6 +9,7 @@
  * Every string put into the page is either fixed here, a card code from the engine, or set as text.
  */
 import { cardName, SUIT_SYMBOL } from '../drill/PlayingCard';
+import { isCardText } from '../../lib/cards';
 import { faceOf } from '../../lib/hand-builder/cards';
 
 const EASE = { move: 'cubic-bezier(0.2, 0.8, 0.2, 1)', pop: 'cubic-bezier(0.3, 1.4, 0.5, 1)', out: 'cubic-bezier(0.4, 0, 1, 1)', linear: 'linear' } as const;
@@ -325,8 +326,12 @@ const STACK_SVG = `<svg viewBox="0 0 28 22" aria-hidden="true"><g>${[14, 9, 4]
   .join('')}</g></svg>`;
 const backCard = (): string => '<span class="t2-back" role="img" aria-label="Face-down card"></span>';
 
-/** One face-up card, in the same markup as the playing card component. */
-function faceCard(code: string): string {
+/**
+ * One face-up card, in the same markup as the playing card component. The markup is parsed as
+ * HTML, so anything that is not a card code ("Ah") draws nothing.
+ */
+export function faceCard(code: string): string {
+  if (!isCardText(code)) return '';
   const face = faceOf(code);
   const sym = SUIT_SYMBOL[face.suit];
   const rank = face.rank === 'T' ? '10' : face.rank;
