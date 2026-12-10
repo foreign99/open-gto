@@ -130,6 +130,21 @@
   --action-raise-over: #7F1D3A;
   --action-raise-over-ink: #FFFFFF;
 
+  /* Facing-a-raise charts: one fill for each action, left to right in the order fold, call,
+     raise, all-in. Fold and raise are the opening chart's dark and red. Call is a light teal
+     and all-in a light amber, so no two neighbours rely on red against green; where two fills
+     are under 3:1 apart a thin dark divider (--vr-divider, 3:1 against every fill but fold)
+     separates them, and the all-in also carries a hatch. Checked in tests/vs-raise-colours.test.ts. */
+  --vr-fold: #1B1A17;
+  --vr-fold-edge: #6F6758;
+  --vr-call: #8FE0CC;
+  --vr-call-ink: #06201A;
+  --vr-raise: #C8433A;
+  --vr-allin: #F2B15A;
+  --vr-allin-ink: #2A1704;
+  --vr-divider: #0E0E0D;
+  --vr-oor-edge: #5A5448;
+
   /* Card suits in running text (four-colour deck), each 4.5:1 or better on every surface.
      The suit is always also a symbol and part of the accessible name. */
   --suit-spade: #F3EFE6;
