@@ -1,0 +1,793 @@
+/* Common spots: the list and the spot page. Tokens only; the bar colours are listed here so a
+   test can check them against their track. */
+
+.spots-page,
+.spot-page {
+  --spot-track: #121110;
+  --spot-fold: #6f6758;
+  --spot-passive: #8fe0cc;
+  --spot-small: #f4a261;
+  --spot-big: #c8433a;
+  --spot-allin: #f2b15a;
+  --spot-seg-ink-dark: #06201a;
+  --spot-seg-ink-light: #ffffff;
+}
+
+/* ---- The list ---- */
+
+.spots-lede {
+  max-width: 46ch;
+  margin-top: 1.25rem;
+  color: var(--ink-muted);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.spots-count {
+  margin-top: 0.75rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.spots-group {
+  margin-top: 2.5rem;
+}
+
+.spots-group h2 {
+  color: var(--ink-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.spots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.spot-card-item {
+  display: flex;
+  min-width: 0;
+}
+
+.spot-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--bg-surface);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong);
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.spot-card:hover {
+  background: var(--bg-raised);
+}
+
+.spot-card-top,
+.spot-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.spot-card-n {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.spot-card-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.spot-card-gap {
+  width: 1px;
+  height: 1.75rem;
+  background: var(--border-strong);
+}
+
+.spot-card-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.spot-card-setup {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.spot-card-foot {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.spot-card-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.spot-card-state svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.spot-card-done {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.spots-back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-top: 2rem;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---- The spot page ---- */
+
+.spot-page {
+  padding-block: 1.25rem 3rem;
+}
+
+.spot-col {
+  display: flex;
+  max-width: 46rem;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-inline: auto;
+}
+
+.spot-crumbs {
+  display: flex;
+  align-items: center;
+}
+
+.spot-back {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.5rem 0 0;
+  border-radius: 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.spot-back:hover {
+  color: var(--ink-primary);
+}
+
+.spot-back svg,
+.spot-pager-link svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.spot-h1 {
+  margin-top: -0.75rem;
+  color: var(--ink-primary);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.spot-col > .eyebrow {
+  margin-bottom: -0.75rem;
+}
+
+/* The board is as large as Explore's, and the five slots stay put. */
+.spot-col .board-band {
+  padding-block: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .spot-col .board-band {
+    --card-w: 6.25rem;
+  }
+}
+
+.spot-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin-top: -0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.spot-sub {
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.spot-line {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.spot-steps {
+  display: grid;
+  gap: 0.375rem;
+  padding-left: 1.5rem;
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  list-style: decimal;
+}
+
+.spot-steps li::marker {
+  color: var(--ink-muted);
+}
+
+.spot-steps-small {
+  font-size: 0.875rem;
+}
+
+.spot-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+}
+
+.spot-hero .drill-card {
+  --card-w: 4rem;
+}
+
+.spot-meta {
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ---- The question ---- */
+
+.spot-ask h2 {
+  color: var(--ink-primary);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.spot-options {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.875rem;
+}
+
+.spot-option {
+  position: relative;
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.875rem;
+  background: var(--bg-surface);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--control-edge);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.spot-option:hover {
+  background: var(--bg-raised);
+}
+
+.spot-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.spot-option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.spot-option[data-chosen] {
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+
+.spot-option-text {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.spot-confirm {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.spot-confirm-btn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+  border-radius: 0.875rem;
+  border: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.spot-confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.spot-keys {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.spot-asked {
+  color: var(--ink-muted);
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* ---- The answer ---- */
+
+.spot-reveal {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  outline: none;
+}
+
+.spot-reveal:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spot-reveal {
+    animation: spot-reveal-in 240ms ease-out backwards;
+  }
+}
+
+@keyframes spot-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.spot-reveal-title {
+  color: var(--ink-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.spot-grade {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.875rem;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.spot-grade > svg {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.0625rem;
+}
+
+.spot-grade[data-grade='most'] > svg {
+  color: var(--spot-passive);
+}
+
+.spot-grade[data-grade='also'] > svg {
+  color: var(--spot-allin);
+}
+
+.spot-grade[data-grade='rare'] > svg {
+  color: var(--spot-small);
+}
+
+.spot-grade strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+
+.spot-grade-text {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.spot-gap,
+.spot-second {
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.spot-second {
+  color: var(--ink-muted);
+}
+
+.spot-gap-label {
+  margin-right: 0.375rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.spot-explain {
+  color: var(--ink-primary);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.spot-caveat {
+  padding: 0.875rem 1rem;
+  border-radius: 0.875rem;
+  background: var(--warn-bg);
+  box-shadow: inset 0 0 0 1px var(--warn-border);
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.spot-caveat strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--warn-ink);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---- Frequency bar ---- */
+
+.spot-numbers {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fbar-wrap {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fbar {
+  display: flex;
+  min-height: 2.25rem;
+  gap: 2px;
+  padding: 2px;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  background: var(--spot-track);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.fbar-seg,
+.fkey-swatch {
+  background: var(--spot-passive);
+}
+
+.fbar-seg {
+  display: flex;
+  min-width: 3px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.4375rem;
+  color: var(--spot-seg-ink-dark);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.fbar-seg-text {
+  padding-inline: 0.25rem;
+}
+
+[data-tone='fold'] {
+  background: repeating-linear-gradient(135deg, var(--spot-fold) 0 4px, #4a443a 4px 8px);
+}
+
+.fbar-seg[data-tone='fold'] {
+  color: var(--spot-seg-ink-light);
+}
+
+[data-tone='passive'] {
+  background: var(--spot-passive);
+}
+
+[data-tone='small'] {
+  background: var(--spot-small);
+}
+
+[data-tone='big'] {
+  background: var(--spot-big);
+}
+
+.fbar-seg[data-tone='big'] {
+  color: var(--spot-seg-ink-light);
+}
+
+[data-tone='allin'] {
+  background: var(--spot-allin);
+}
+
+.fkey {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0;
+  list-style: none;
+}
+
+.fkey-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  min-height: 1.75rem;
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+}
+
+.fkey-swatch {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.25rem;
+}
+
+.fkey-name {
+  min-width: 0;
+}
+
+.fkey-pct {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.fkey-tag {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.fkey-tag-pick {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+/* ---- Sections below the answer ---- */
+
+.spot-section {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.spot-section > h2 {
+  color: var(--ink-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.spot-lede {
+  margin-top: -0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+.spot-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.spot-tab {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.spot-tab[aria-selected='true'] {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 2px var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.spot-variation {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.spot-variation .board-band {
+  --card-w: clamp(2.75rem, calc((100vw - 5.5rem) / 5), 4.25rem);
+}
+
+.spot-variation-hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.spot-contrast {
+  color: var(--ink-primary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.spot-hands {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.spot-hand {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.spot-hand-name {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.spot-hand-clause {
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.spot-hand-freq {
+  display: flex;
+  grid-column: 2;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.spot-hand-freq b {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.spot-related-list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.spot-related {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.spot-related h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.spot-related .board-band {
+  --card-w: clamp(2.25rem, calc((100vw - 6rem) / 5), 3.25rem);
+  align-items: flex-start;
+}
+
+.spot-related-link {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  align-self: start;
+  color: var(--brand-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.spot-general {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.spot-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.spot-pager-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
