@@ -112,3 +112,13 @@ for (const width of [390, 360]) {
     }
   });
 }
+
+test('no dash punctuation in the visible text of the raise screens', async ({ page }) => {
+  for (const hash of [`#/learn/raise/${OPEN_ID}`, `#/learn/raise/${REREAISE_ID}`, '#/practise/raise']) {
+    await page.goto(`/${hash}`);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await page.waitForTimeout(300);
+    const text = await page.locator('main').innerText();
+    expect(text.split('\n').filter((line) => /—|–| -- /.test(line)), hash).toEqual([]);
+  }
+});
