@@ -1,5 +1,5 @@
 import type { VsRaiseChart } from '@schema/vs-raise.types';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { getVsRaiseCell, vsRaiseLegend, type VsRaiseLegendKey } from '../../lib/vs-raise';
 import { handName } from '../../lib/preflop';
 import { NOT_IN_RANGE_DETAIL, NOT_IN_RANGE_LABEL, vsRaiseCloseText } from '../../lib/vs-raise-labels';
@@ -12,17 +12,36 @@ export function FillSwatch({ kind }: { kind: VsRaiseLegendKey }) {
   return <i className="vr-swatch" data-kind={kind} aria-hidden="true" />;
 }
 
-/** The chart's legend: one line for each action in use, the grey cell and the close dot, from `vsRaiseLegend`. */
+/** The legend names that fit in one row above the grid; the full explanations sit under it. */
+const SHORT_LEGEND_LABEL: Partial<Record<VsRaiseLegendKey, string>> = {
+  'not-in-range': 'Not in your range',
+  close: 'Close decision',
+};
+
+/** The chart's legend: one short label for each action in use, the grey cell and the close dot, from `vsRaiseLegend`. */
 export function VsRaiseLegend({ chart }: { chart: VsRaiseChart }) {
   return (
     <ul aria-label="Legend" className="learn-legend vr-legend">
       {vsRaiseLegend(chart).map((entry) => (
         <li key={entry.key}>
           {entry.key === 'close' ? <CloseSwatch /> : <FillSwatch kind={entry.key} />}
-          <span>
-            {entry.label}
-            {entry.key === 'not-in-range' && entry.detail ? <span className="vr-legend-detail"> {entry.detail}</span> : null}
-          </span>
+          <span>{SHORT_LEGEND_LABEL[entry.key] ?? entry.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The long explanations of the grey cell and the close dot, under the grid. */
+export function VsRaiseLegendNotes({ chart }: { chart: VsRaiseChart }) {
+  const entries = vsRaiseLegend(chart).filter((entry) => entry.key === 'not-in-range' || entry.key === 'close');
+  if (entries.length === 0) return null;
+  return (
+    <ul aria-label="Legend notes" className="learn-legend vr-legend-notes">
+      {entries.map((entry) => (
+        <li key={entry.key}>
+          {entry.key === 'close' ? <CloseSwatch /> : <FillSwatch kind={entry.key} />}
+          <span>{entry.detail ? `${entry.label}. ${entry.detail}` : entry.label}</span>
         </li>
       ))}
     </ul>
@@ -30,7 +49,7 @@ export function VsRaiseLegend({ chart }: { chart: VsRaiseChart }) {
 }
 
 /** The share of the hero's range that takes each action, as a bar and a row of figures. */
-export function VsRaiseTotals({ chart }: { chart: VsRaiseChart }) {
+export function VsRaiseTotals({ chart, children }: { chart: VsRaiseChart; children?: ReactNode }) {
   const rows = totalRows(chart);
   const sum = rows.reduce((total, row) => total + row.pct, 0) || 1;
   return (
@@ -41,16 +60,28 @@ export function VsRaiseTotals({ chart }: { chart: VsRaiseChart }) {
           <i key={row.action} className="vr-fill" data-action={row.action} style={{ flexBasis: `${(row.pct / sum) * 100}%` } as CSSProperties} />
         ))}
       </div>
-      <ul className="vr-totals-list">
-        {rows.map((row) => (
-          <li key={row.action}>
-            <FillSwatch kind={row.action} />
-            <span>{row.label}</span>
-            <b className="font-num">{row.text}</b>
-          </li>
-        ))}
-      </ul>
+      <div className="vr-totals-rows">
+        <ul className="vr-totals-list">
+          {rows.map((row) => (
+            <li key={row.action}>
+              <FillSwatch kind={row.action} />
+              <span>{row.label}</span>
+              <b className="font-num">{row.text}</b>
+            </li>
+          ))}
+        </ul>
+        {children}
+      </div>
     </section>
+  );
+}
+
+/** What sits above the grid on the charts after a raise: the totals, and the legend on the same line where it fits. */
+export function VsRaiseKey({ chart }: { chart: VsRaiseChart }) {
+  return (
+    <VsRaiseTotals chart={chart}>
+      <VsRaiseLegend chart={chart} />
+    </VsRaiseTotals>
   );
 }
 

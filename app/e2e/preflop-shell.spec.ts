@@ -7,8 +7,20 @@ const MODES = [
   { name: 'Preflop library', url: '/#/learn/library?t=6&s=2.5&a=f,f,r' },
 ] as const;
 const SCREENS = [
+  { width: 1600, height: 900 },
   { width: 1440, height: 900 },
   { width: 1366, height: 768 },
+] as const;
+/** Library lines that change the heading and the legend: a taller header must not push the grid out. */
+const LIBRARY_STATES = [
+  { name: 're-raise', url: '/#/learn/library?t=6&s=2.5&a=f,f,r,r' },
+  { name: 'small blind raised and big blind re-raised', url: '/#/learn/library?t=6&s=2.5&a=f,f,f,f,r,r' },
+] as const;
+/** Lines with no grid: the message that stands in for it must be in view too. */
+const MESSAGE_STATES = [
+  { name: 'four-bet all-in, chart held back', url: '/#/learn/library?t=6&s=2.5&a=f,f,r,r,a' },
+  { name: 'held chart', url: '/#/learn/library?t=6&s=2.5&a=r,r' },
+  { name: 'big blind with no chart', url: '/#/learn/library?t=6&s=2.5&a=f,f,f,f,r' },
 ] as const;
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
@@ -61,6 +73,25 @@ for (const screen of SCREENS) {
       });
     }
 
+    for (const state of LIBRARY_STATES) {
+      test(`library, ${state.name}: the whole grid is in view without scrolling`, async ({ page }) => {
+        await page.goto(state.url);
+        await expectWholeGridInView(page, screen.height);
+      });
+    }
+
+    for (const state of MESSAGE_STATES) {
+      test(`library, ${state.name}: the message is in view without scrolling`, async ({ page }) => {
+        await page.goto(state.url);
+        await expect(grid(page)).toHaveCount(0);
+        const message = page.locator('.pf-grid-slot .learn-unavailable');
+        await expect(message).toBeVisible();
+        const box = await rectOf(message);
+        expect(box.y + box.height).toBeLessThanOrEqual(screen.height);
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      });
+    }
+
     test('the three modes keep the mode switch and the grid in the same place', async ({ page }) => {
       const seen: { switch: Rect; grid: Rect }[] = [];
       for (const mode of MODES) {
@@ -86,10 +117,10 @@ for (const screen of SCREENS) {
   });
 }
 
-test('library with nine players at 1440x900: the seat to act and the whole grid are in view', async ({ page, isMobile }) => {
+test('library with nine players (the data has no re-raise lines at nine) at 1440x900: the seat to act and the whole grid are in view', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/#/learn/library?t=9&s=2.5&a=f,f,f,r');
+  await page.goto('/#/learn/library?t=9&s=2.5&a=f,f,f,f,f,f');
   await expect(page.locator('.pw-box')).toHaveCount(9);
   await expectWholeGridInView(page, 900);
   const buttons = page.getByRole('group', { name: /to act$/ }).getByRole('button');

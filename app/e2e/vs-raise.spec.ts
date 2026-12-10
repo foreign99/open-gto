@@ -54,7 +54,7 @@ test('a hand outside your range is marked, and the detail and legend say so', as
   await expect(cell).toHaveAttribute('aria-label', /not in your range here$/);
   await expect(cell).toHaveClass(/vr-cell-grey/);
   await expect(cell.locator('.vr-fill')).toHaveCount(0);
-  await expect(page.getByRole('list', { name: 'Legend' }).getByText('Not in your range here')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Legend', exact: true }).getByText('Not in your range', { exact: true })).toBeVisible();
   await cell.click();
   await expect(page.getByRole('region', { name: 'Selected hand' })).toContainText('Not in your range here');
 });

@@ -22,11 +22,11 @@ test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await expect(heading(page, 'Folded to the cutoff. Cutoff to act.')).toBeVisible();
   await pick(page, /^Raise to 2\.5bb \d+\.\d%$/);
   await expect(heading(page, 'Cutoff raised to 2.5bb. Button to act.')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Legend' })).toContainText('Three-bet to 7.5bb');
+  await expect(page.getByRole('list', { name: 'Legend', exact: true })).toContainText('Three-bet to 7.5bb');
 
   await pick(page, /^Three-bet to 7.5bb /);
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Legend' })).toContainText('All-in 100bb');
+  await expect(page.getByRole('list', { name: 'Legend', exact: true })).toContainText('All-in 100bb');
   await expect(page).toHaveURL(/#\/learn\/library\?t=6&s=2\.5&a=f,f,r,r$/);
 
   // The opener's first step is folded to what it chose; opening it shows the other actions.
