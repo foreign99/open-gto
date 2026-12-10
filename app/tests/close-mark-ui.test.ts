@@ -19,7 +19,7 @@ const six = cash6Max as unknown as PreflopDataset;
 const nine = cash9Max as unknown as PreflopDataset;
 const chart = (id: string): PreflopChart => six.charts.find((c) => c.id === id)!;
 const BTN_3 = chart('cash-100bb-6max-BTN-open-3');
-const UTG_2 = chart('cash-100bb-6max-UTG-open-2');
+const UTG_25 = chart('cash-100bb-6max-UTG-open-2.5');
 
 const CLOSE_NAME = 'close decision: raising and folding are within 0.05 big blinds of each other';
 
@@ -129,8 +129,8 @@ describe('the chart notes', () => {
   });
 
   it('shows only the limits note on a chart without a named note', () => {
-    const html = renderToStaticMarkup(createElement(ChartNotes, { chart: UTG_2 }));
-    expect(textOf(html)).toContain(UTG_2.limitsNote);
+    const html = renderToStaticMarkup(createElement(ChartNotes, { chart: UTG_25 }));
+    expect(textOf(html)).toContain(UTG_25.limitsNote);
     expect(html.match(/notice-dot-info/g)).toHaveLength(1);
   });
 
