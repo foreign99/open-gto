@@ -8,13 +8,17 @@
 // the whole build (Cloudflare Pages takes at most 20,000 files). Held-out flops are not copied:
 // they exist to test neighbours, and Explore does not offer them.
 // --prune removes other versions from app/public/library; without it they stay and are counted.
+// The copy goes to <version>.part and is renamed into place, retrying while Windows holds a folder.
+// A run that stopped half way leaves at most a .part or .old folder, which the next run clears.
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renameWithRetry } from './library-files.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PUBLIC = path.join(APP, 'public');
+// INSTALL_LIBRARY_PUBLIC points the install at another public folder (the tests use a temp one).
+const PUBLIC = process.env.INSTALL_LIBRARY_PUBLIC ? path.resolve(process.env.INSTALL_LIBRARY_PUBLIC) : path.join(APP, 'public');
 const TARGET = path.join(PUBLIC, 'library');
 const MAX_FILES = 20000;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -62,6 +66,28 @@ function countFiles(dir, skip = () => false) {
   return { files, largest, largestPath };
 }
 
+/** Moves the new copy into place; if that fails, puts the old version back so current.json still holds. */
+function swapIn(temp, dest, old) {
+  const hadOld = existsSync(dest);
+  try {
+    if (hadOld) renameWithRetry(dest, old);
+    renameWithRetry(temp, dest);
+  } catch (error) {
+    const stranded = hadOld && !existsSync(dest) && !restore(old, dest);
+    const left = stranded ? ` The installed version is at ${old}; the next run moves it back first.` : '';
+    fail(`${error.message}${left}`);
+  }
+}
+
+function restore(old, dest) {
+  try {
+    renameWithRetry(old, dest);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 function main() {
@@ -100,15 +126,20 @@ function main() {
   }
 
   const dest = path.join(TARGET, manifest.version);
-  const replaced = (p) => p === dest || p === path.join(TARGET, 'current.json') || (args.prune && path.dirname(p) === TARGET);
+  const temp = `${dest}.part`;
+  const old = `${dest}.old`;
+  const replaced = (p) => p === dest || p === temp || p === old || p === path.join(TARGET, 'current.json') || (args.prune && path.dirname(p) === TARGET);
   const others = countFiles(PUBLIC, replaced);
   const adding = library.length * 2 + 2; // the flop files, manifest.json, current.json
   const total = others.files + adding + APP_FILES_ALLOWANCE;
   if (total > MAX_FILES) fail(`the build would hold about ${total} files, over the ${MAX_FILES} limit`);
   if (others.largest > MAX_FILE_BYTES) fail(`${others.largestPath} is over 25 MiB`);
 
-  const temp = `${dest}.part`;
-  rmSync(temp, { recursive: true, force: true });
+  const clear = (p) => rmSync(p, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 });
+  // A run that failed between its two renames left the installed version at .old: put it back.
+  if (!existsSync(dest) && existsSync(old)) renameWithRetry(old, dest);
+  clear(temp);
+  clear(old);
   for (const e of library) {
     for (const kind of ['spot', 'turns']) {
       const out = path.join(temp, e.files[kind]);
@@ -117,8 +148,8 @@ function main() {
     }
   }
   copyFileSync(manifestPath, path.join(temp, 'manifest.json'));
-  rmSync(dest, { recursive: true, force: true });
-  renameSync(temp, dest);
+  swapIn(temp, dest, old);
+  clear(old);
   if (args.prune) {
     for (const name of readdirSync(TARGET)) {
       const p = path.join(TARGET, name);
