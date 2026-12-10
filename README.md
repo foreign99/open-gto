@@ -1,60 +1,176 @@
-# Open GTO
+# GTO Libre
 
-A free, open-source, browser-only GTO poker trainer for beginner No-Limit Hold'em **Cash (100bb)** and **Tournament / MTT ChipEV (40bb & 20bb, 1bb BBA, 0% rake)** games across both **6-max** and **9-max**.
+*Find the equilibrium. Take the edge.*
 
-> **Study Tool Notice:** Open GTO is strictly an off-table study and training tool. Never use solvers or charts during live or online play. Open GTO contains no hand importers, screen readers, or table overlays. Solutions represent heads-up baselines; MTT mode models ChipEV (no ICM bubble adjustment).
+A free poker study tool that runs in your browser. It is for people who know the rules of No-Limit Hold'em, play micro-stakes online or home games, and have never used a solver. A solver is a program that works out how often each action should be used in a spot. GTO Libre shows the results in plain words. (The repository and its storage keys still carry the earlier working name, Open GTO.)
 
-## Architecture
+> **Study tool notice:** GTO Libre is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
 
-- `/app` — Full-width static Vite + React + TypeScript web application deployed on Cloudflare Pages with `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` headers for WASM threads + automatic single-thread fallback.
-  - **Preflop Matrix** — 6-max & 9-max Cash (100bb) and MTT ChipEV (40bb & 20bb with All-In shove frequencies), interactive baize seat selector, dual seat labels (`LJ (UTG in 6-max)`), Simplified View default, and tap hand detail.
-  - **Postflop Explorer** — Line breadcrumb, plain-English summary card, `<3%` pruned action bar, shared 13x13 matrix with single-hue bet ramp, beginner Hand Groups tab, lazy Tier B turn chunks, and Tier C live in-browser WASM river solving.
-  - **WASM Spike** — Built-in river & turn benchmark runner verifying `crossOriginIsolated`, MT/ST speed, memory guard, and exploitability.
-- `/solver-wasm` — Rust WebAssembly wrapper built on `b-inary/postflop-solver` (`solver-st` single-threaded + `solver-mt` multi-threaded builds).
-- `/batch` — Offline native Rust batch solver CLI (`open-gto-batch`) exporting quantized, Brotli-compressible **OGTO v1** binary chunks (`flop.bin` + lazy suit-isomorphic `turn/<line>/<card>.bin`).
-- `/schema` — Preflop JSON schema v2 + build-time validator, `OGTO v1` binary chunk parser, and postflop hand-strength group classifier.
-- `/docs` — Engine pin notes, rake/ante assumptions, Phase 1 WASM benchmarks, and Phase 2 5-flop calibration measurements.
+> **Status:** this README describes version 1, which is built and in final review. The code on `main` is still the earlier version, so some screens, commands and files named below are not in the repository yet. They arrive with the release.
 
-## Prerequisites
+## Screenshots
 
-- **Node.js** 22+ LTS (with `npm`)
-- **Rust** via `rustup` (`stable` for `/batch`, plus pinned nightly toolchain in `solver-wasm/rust-toolchain.toml` for `/solver-wasm`)
-- **wasm-pack** (`v0.15+`)
+<img alt="GTO Libre home page. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat, next to a 13 by 13 chart of starting hands with the ones the small blind raises in red." src="./docs/screenshots/home.webp" width="100%" />
 
-## Local Development
+| | |
+| --- | --- |
+| <img alt="Opening chart for the cutoff at a six-player table: 27% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Chart for the hijack facing a raise from under the gun: fold 90%, call 3%, three-bet 6%, with each hand coloured by action." src="./docs/screenshots/after-a-raise.webp" /> |
+| Learn: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn: a chart after a raise, with fold, call and three-bet shares. |
+| <img alt="Explore screen on a queen, nine, three flop, showing how often the button checks, bets a third of the pot or bets three quarters of the pot with each kind of hand." src="./docs/screenshots/explore.webp" /> | <img alt="Hand builder: a six-player table with the button seat selected and a grid of all 52 cards to pick from." src="./docs/screenshots/hands.webp" /> |
+| Explore: a solved flop, grouped by hand strength. | Hands: recording a hand you played. |
+
+The screenshots were taken from the development build on 10 December 2026 at 1600 by 1000.
+
+## What is in this release
+
+Designed for phones first. The menu has Learn, Practise, Explore, Hands and About.
+
+| Screen | What it does |
+| --- | --- |
+| Learn: opening charts | Which hands to raise when everyone before you has folded, in six-player and nine-player cash games with 100 big blind stacks. Pick a table size, a seat on the table and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. |
+| Learn: charts after a raise | Fold, call or re-raise when someone raised before you, and when you raised and got re-raised. Six-player tables, first raise to 2.5 big blinds. |
+| Learn: preflop library | Choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. |
+| Start from the basics | Two short interactive lessons, "Seats" and "How to read a chart". About five minutes together. |
+| Common spots | Eight situations after the flop that come up again and again, such as top pair on a dry board or a flush draw facing a bet. You pick an action, then see what the solve does. |
+| Practise | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise. Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. |
+| Explore | The solved flop library, shown as a preview. Pick who raised, type a flop, and see the strategy for the raiser against the big blind by hand strength or on the 13 by 13 grid, then follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
+| Hands | Record a hand you played on a table, card by card and bet by bet, then save it and replay it. Hands are saved in your browser. |
+| About | How the answers are computed, what the model assumes, where it is weak, and the engine benchmark. |
+
+Included chart data:
+
+- Opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds), and for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds. The small blind raises half a big blind more. The big blind has no opening chart.
+- Charts after a raise for six-player tables at 2.5 big blinds: 14 for facing a raise and 9 for facing a three-bet. The other 6 three-bet charts, the charts for facing an all-in four-bet and the big blind against a small blind raise are held back until they pass review.
+- A flop library of 400 solves: 100 flops for each of four match-ups (under the gun, hijack, cutoff or button raises and the big blind calls).
+
+The charts carry a "close" mark, a small dot, on hands where the two best actions are worth almost the same, and a note under each chart on how far to trust it.
+
+Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts and no streak counters. Progress and saved hands are stored in your browser only.
+
+## How the charts are calculated
+
+This is the short version. The full account, with every number, the mistakes and the failed checks, is in `docs/how-the-charts-were-made.md`, which arrives with the release.
+
+### What a chart is
+
+An opening chart answers one question for one seat: with each of the 169 kinds of starting hand, how often should you raise when everyone before you has folded? The answer we look for is a strategy for every seat where no player can do better by changing only their own play. That is what "GTO" (game theory optimal) means.
+
+### How a solver finds it
+
+Nobody can work this out by hand, because the best play for one seat depends on what every other seat does. A solver is a program that plays the game against itself. On each pass it looks at every decision, measures how much better each other action would have done, and shifts its play a little toward the actions that would have done better. After thousands of passes the strategy stops moving. The final solves behind these charts ran 10,000 or 20,000 passes.
+
+### The shortcut after the flop
+
+Solving all four betting rounds for six players is far more than one computer can do. So the solve covers the betting before the flop exactly, with a few fixed bet sizes, and uses an estimate for everything after the flop.
+
+The estimate works like this. Every hand has some chance of winning if the rest of the cards were dealt with no more betting. In real play a hand rarely collects exactly that share of the pot. A hand that has to act first usually collects less, and a hand that acts last usually collects more. In our first round of measuring, the big blind's hands kept about 68% of their share after calling a button raise, and the button's hands kept about 108%.
+
+We measure those numbers ourselves. A second solver, built for play after the flop, solves 20 sample flops for each common match-up, such as "the button raised and the big blind called". From those solves we read how much each hand really keeps.
+
+### Why it runs in rounds
+
+The two parts depend on each other. Which hands a seat raises changes what happens on the flop, and what happens on the flop changes which hands are worth raising. So the work goes in rounds: solve before the flop, measure the flops with the hands that solve chose, feed the new numbers back in, and solve again.
+
+At first the answers swung back and forth from round to round. To stop that, each round's new numbers are blended half and half with the previous round's. A chart is finished when every seat's share of hands raised moves less than 1 percentage point from one round to the next.
+
+### How much computing it took
+
+| Charts | Work |
+| --- | --- |
+| Six-player opening charts | 22 rounds and 3,518 flop solves, about 118 hours of machine time over 7 to 9 December 2026. Some ran on one home PC and most on up to 20 free GitHub machines at once. |
+| Six-player 2.5 big blind charts and the charts after a raise | A later solve that also measures pots where a raise was re-raised and called. With those measured, most seats raise fewer hands: under the gun went from 22% of hands to 18%. |
+| Nine-player opening charts | Another 2,160 flop solves. Only the first three seats (UTG, UTG+1, UTG+2) were measured at nine players. The five later seats reuse numbers from the six-player solve, and their notes say so. |
+
+### The flop library in Explore
+
+Explore uses a different kind of solve. With only two players left, one flop can be solved in full: every hand, through the turn and the river. Each solve starts from the hands our own six-player solve gives the raiser and the big blind, and allows a few bet sizes (a third or three quarters of the pot on the flop, two thirds on the turn, three quarters on the river). The app shows these results as they were solved, or the nearest solved flop when yours is not in the library.
+
+### How far to trust them
+
+- The charts come from a simplified game: a few fixed bet sizes, the small blind cannot just call, at most three players see a flop, and the card room takes 5% of the pot up to 3 big blinds.
+- Play after the flop is estimated from 20 sample flops, so hands at the edge of a range carry some error. Hands where the two best actions are within 0.05 big blinds of each other are marked "close". Either choice with a close hand costs very little.
+- The solve assumes everyone at the table plays the same balanced strategy. Real opponents do not.
+- Running a solve twice gives the same chart, and a solve twice as long changes almost nothing. How wide each seat opens is accurate to about one percent of hands.
+- The charts have not been compared with charts from commercial solvers or training sites, and no professional player has checked them. The solver scripts were written and the results reviewed with AI coding assistants. Use the charts to study, not as a guarantee of the best play.
+
+## Where the charts come from
+
+The charts are computed on the owner's computer and on GitHub-hosted machines with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
+
+- **Six-player charts.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The 2.5 big blind charts and the charts after a raise come from a later solve at commit [`5d31ac5`](https://github.com/foreign99/cfr-poker-lab/commit/5d31ac5) that also measures three-bet pots. The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
+- **Nine-player charts.** They were solved with the same fork at commit [`8b4ff34`](https://github.com/foreign99/cfr-poker-lab/commit/8b4ff34) (branch `nine-seats`).
+
+More detail is in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md).
+
+### Updating the charts from a solver export
 
 ```bash
-# 1. Install frontend dependencies
+cd app
+npm run convert:solver -- --in <export.json> --out src/data/preflop/cash-6max-100bb.json --sha256 <hash of the export>
+npm run validate:ranges
+```
+
+The step checks the export file's hash, keeps every frequency as the solver wrote it, keeps the provenance, refuses local file paths and cut-off text, and runs the same validator as `validate:ranges`.
+
+## Run it
+
+You need Node.js 22 or later. All commands run from `app/`.
+
+```bash
 cd app
 npm install
-
-# 2. Build the WebAssembly solver packages (single-thread + multi-thread)
-npm run build:wasm
-
-# 3. (Optional) Solve & export local sample postflop chunks via native Rust CLI
-cd ../batch
-cargo build --release
-./target/release/open-gto-batch calibrate --out ../app/public/chunks/v1
-
-# 4. Validate preflop ranges and start the dev server (with COOP/COEP headers)
-cd ../app
-npm run dev
+npm run dev          # validates the chart data, then starts the dev server
 ```
 
-Run validation, typecheck, unit tests, and production build:
+Other commands:
 
-```bash
-cd app
-npm run validate:ranges
-npm run typecheck
-npm test
-npm run build
-```
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | ESLint over the app, tests, scripts and the shared schema. |
+| `npm run typecheck` | TypeScript, no output files. |
+| `npm test` | Unit tests (Vitest). |
+| `npm run test:e2e` | Browser tests (Playwright). Locally use the Edge that is already installed: `PW_CHANNEL=msedge npm run test:e2e` (in PowerShell: `$env:PW_CHANNEL='msedge'; npm run test:e2e`). On a build server, run `npx playwright install --with-deps chromium` first. |
+| `npm run validate:ranges` | Checks every chart file against the schema. Runs before `dev` and `build`. |
+| `npm run convert:solver` | Converts a solver export file into the app's chart data and validates it (see "Where the charts come from"). |
+| `npm run build` | Typecheck, validate the charts, then a production build. |
 
-## License & Third-Party Notices
+### Two inputs that are not in git
 
-Copyright (C) 2026 Open GTO Contributors
+Without them the build or the solver and Explore screens will fail. Both are ignored by git.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the **GNU Affero General Public License** as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+- `app/src/wasm/pkg`: the solver compiled to WebAssembly. Build it with `npm run build:wasm`. It needs [`rustup`](https://rustup.rs) (the pinned nightly toolchain in `solver-wasm/rust-toolchain.toml` installs itself) and [`wasm-pack`](https://rustwasm.github.io/wasm-pack/).
+- `app/public/library`: the solved flop library Explore reads. Install it with `node scripts/install-library.mjs --from <library folder>` from `app`. The build checks it with `npm run check:library`.
 
-See [LICENSE](./LICENSE) for the full license text and [NOTICE](./NOTICE) for upstream attributions (`postflop-solver` and `wasm-postflop` by Wataru Inariba, AGPL-3.0-or-later).
+The old `app/public/chunks` folder is no longer used. If a copy is still on your disk, the build leaves it out of `dist`.
+
+## Repository layout
+
+| Path | What is in it |
+| --- | --- |
+| `app/` | The web app (Vite, React, TypeScript, Tailwind). Screens are in `app/src/screens`, shared parts in `app/src/components`, logic in `app/src/lib`, unit tests in `app/tests`, browser tests in `app/e2e`. |
+| `solver-wasm/` | The Rust code that builds the solver for the browser, on `postflop-solver`. |
+| `batch/` | A command line tool that solves postflop spots ahead of time and writes the data files Explore loads. |
+| `schema/` | Shared types and checks for chart data and postflop data files. |
+| `docs/` | Engine notes, benchmarks, how the charts were made, the preflop source and rake decision, the release plan, and the screenshots above. |
+
+## Renaming the product
+
+The name is set in one place, so a rename is a short list of edits. Change these:
+
+1. `PRODUCT_NAME` (and, if the repository moves, `SOURCE_URL`) in `app/src/lib/brand.ts`. Every screen, the footer and the page header read from it. The tagline is `TAGLINE` in the same file. The logo is drawn in `app/src/shell/BrandMark.tsx` and again, with fixed colours, in `app/public/favicon.svg`.
+2. The title and description in `app/index.html`. A page head cannot import code, so the name is written out there. A unit test (`app/tests/brand.test.ts`) fails if the title or description no longer contains `PRODUCT_NAME`.
+3. The package names: `name` in `app/package.json` and `app/package-lock.json`.
+4. This README, `NOTICE`, and the files in `docs/`.
+
+Leave `STORAGE_PREFIX` alone unless you must change it. It starts every browser storage key (for example `opengto.progress.v1`). If it changes after a release, users lose their saved progress and settings, unless you add code that copies the old keys to the new ones first. A unit test pins the full list of keys.
+
+## Licence and credits
+
+GTO Libre is free software under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](./LICENSE) for the full text. Any changes to the solver, including over a network, must be published under the same licence.
+
+Built on, and thanks to:
+
+- [`postflop-solver`](https://github.com/b-inary/postflop-solver) and [`wasm-postflop`](https://github.com/b-inary/wasm-postflop) by Wataru Inariba (AGPL-3.0-or-later), pinned at the commits listed in [NOTICE](./NOTICE).
+- [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0), used to compute the opening charts, through our public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f).
+
+Copyright (C) 2026 Open GTO Contributors.
