@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type { DecodedChunkNode, DecodedNodeAction, PostflopActionKind } from '@schema/postflop.types';
 import { describeCellStrategy, findFirstMixedDecision } from '../src/lib/postflop';
 import { expect, test } from './fixtures';
+import { board, notice, picker, typeFlop } from './explore-helpers';
 import { openRoute, visibleText } from './helpers';
 
 // Runs on the pilot library installed with scripts/install-library.mjs (BTN vs BB, five flops).
@@ -10,17 +11,12 @@ const BANNED_TERMS = /\b(IP|OOP|SRP|3BP)\b|exploitability/i;
 const CHECK_BUTTON = /^Check, \d+% of the time$/;
 const CALL_BUTTON = /^Call, \d+% of the time$/;
 const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
-const picker = (page: Page) => page.getByRole('region', { name: 'Choose a spot' });
-const board = (page: Page, names: string) => page.getByRole('img', { name: `Board: ${names}` });
 
 async function expectPlainWords(page: Page): Promise<void> {
   expect(await visibleText(page)).not.toMatch(BANNED_TERMS);
 }
 
-async function openFlop(page: Page, text: string): Promise<void> {
-  await picker(page).getByLabel('Flop').fill(text);
-  await picker(page).getByRole('button', { name: 'Show' }).click();
-}
+const openFlop = typeFlop;
 
 async function actionNames(page: Page): Promise<string[]> {
   await expect(decision(page)).toBeVisible();
@@ -48,7 +44,7 @@ test('Explore opens a solved flop for the button against the big blind', async (
   await expect(board(page, 'king of clubs, nine of diamonds, three of hearts')).toBeVisible();
   await expect(picker(page).getByRole('button', { name: 'Button', pressed: true })).toBeVisible();
   await expect(decision(page).getByRole('heading', { name: /to act$/ })).toBeVisible();
-  await expect(picker(page).getByRole('status')).toHaveText('');
+  await expect(notice(page)).toHaveText('');
   await expect(page.getByRole('region', { name: 'About this solve' })).toContainText('a third of the pot or three quarters');
   await expectPlainWords(page);
 });
@@ -58,7 +54,7 @@ test('a suit-relabelled flop opens the same solve in the suits typed, with no no
   const exact = await actionNames(page);
   await openFlop(page, 'Ks9h3c');
   await expect(board(page, 'king of spades, nine of hearts, three of clubs')).toBeVisible();
-  await expect(picker(page).getByRole('status')).toHaveText('');
+  await expect(notice(page)).toHaveText('');
   expect(await actionNames(page)).toEqual(exact);
 
   // Turn and river on the relabelled flop: the stored turn comes back in the typed suits.
@@ -76,16 +72,29 @@ test('an unsolved flop opens the closest solved flop and says so', async ({ page
   await openRoute(page, 'explore');
   await expect(decision(page)).toBeVisible();
   await openFlop(page, 'Ks8d3h');
-  await expect(picker(page).getByRole('status')).toHaveText(
+  await expect(notice(page)).toHaveText(
     'Showing K♣ 9♦ 3♥, the closest solved flop to K♠ 8♦ 3♥.',
   );
   await expect(board(page, 'king of clubs, nine of diamonds, three of hearts')).toBeVisible();
   await expect(decision(page)).toBeVisible();
 
+  await expect(notice(page)).toHaveAttribute('data-level', 'mild');
+
   await openFlop(page, 'Kh9d3d');
-  await expect(picker(page).getByRole('status')).toHaveText(
+  await expect(notice(page)).toHaveText(
     'No solved flop for this match-up has the same suits and pairing as K♥ 9♦ 3♦ yet. Try another flop.',
   );
+});
+
+test('a flop with a different high card gets a stronger notice', async ({ page }) => {
+  await openRoute(page, 'explore');
+  await expect(decision(page)).toBeVisible();
+  await openFlop(page, 'Ac9d3h');
+  await expect(notice(page)).toHaveText(
+    'Showing K♣ 9♦ 3♥, the closest solved flop to A♣ 9♦ 3♥. It has a different high card. Treat it as a rough guide.',
+  );
+  await expect(notice(page)).toHaveAttribute('data-level', 'strong');
+  await expect(board(page, 'king of clubs, nine of diamonds, three of hearts')).toBeVisible();
 });
 
 test('a bad flop gets a plain message', async ({ page }) => {

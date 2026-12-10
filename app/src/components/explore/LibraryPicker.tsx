@@ -91,7 +91,7 @@ export function LibraryPicker({
                   type="button"
                   className="pick-slot focus-ring"
                   data-suit={suit}
-                  aria-label={`${['First', 'Second', 'Third'][i]} card: ${cardWords(card)}. Change it`}
+                  aria-label={`${['First', 'Second', 'Third'][i]} card: ${cardWords(card).toLowerCase()}. Change it`}
                   onClick={() => setSheet({ slot: i })}
                 >
                   <span aria-hidden="true">{rank}</span>
@@ -118,7 +118,7 @@ export function LibraryPicker({
       </div>
 
       {/* Always mounted, so a screen reader hears the notice when it appears. */}
-      <div role="status" className={notice ? 'flop-notice' : 'sr-only'} data-level={notice?.level}>
+      <div role="status" aria-label="Flop notice" className={notice ? 'flop-notice' : 'sr-only'} data-level={notice?.level}>
         {notice?.level === 'strong' && (
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn-ink)]" strokeWidth={1.75} aria-hidden="true" />
         )}

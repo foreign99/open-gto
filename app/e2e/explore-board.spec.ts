@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { notice, typeFlop } from './explore-helpers';
 import { openRoute } from './helpers';
 
 const SIZES = [
@@ -61,10 +62,8 @@ for (const width of [390, 360]) {
     await page.setViewportSize({ width, height: 800 });
     await openRoute(page, 'explore');
     await expect(decision(page)).toBeVisible();
-    const spot = page.getByRole('region', { name: 'Choose a spot' });
-    await spot.getByLabel('Flop').fill('Ks8d3h');
-    await spot.getByRole('button', { name: 'Show' }).click();
-    await expect(spot.getByRole('status')).toContainText('the closest solved flop');
+    await typeFlop(page, 'Ks8d3h');
+    await expect(notice(page)).toContainText('the closest solved flop');
     await expect(page.getByRole('img', { name: /^Board: king of clubs/ })).toBeVisible();
     await page.getByRole('button', { name: '13 by 13 grid' }).click();
     await expect(page.getByRole('grid')).toBeVisible();
