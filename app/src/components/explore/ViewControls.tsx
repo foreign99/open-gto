@@ -9,6 +9,8 @@ interface ViewControlsProps {
   onToggleSimplified: () => void;
   showGuides: boolean;
   onShowGuides: (show: boolean) => void;
+  /** False where the grid and the hand groups sit side by side and there is nothing to switch. */
+  showTabs?: boolean;
 }
 
 export function ViewControls({
@@ -18,9 +20,11 @@ export function ViewControls({
   onToggleSimplified,
   showGuides,
   onShowGuides,
+  showTabs = true,
 }: ViewControlsProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+      {showTabs && (
       <div role="group" aria-label="How to show the strategy" className="explore-segments">
         <button
           type="button"
@@ -41,9 +45,10 @@ export function ViewControls({
           <span>13 by 13 grid</span>
         </button>
       </div>
+      )}
 
       {viewTab === 'grid' && (
-        <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
+        <div className={`flex flex-wrap items-center gap-1 ${showTabs ? 'sm:ml-auto' : ''}`}>
           <label className="explore-toggle">
             <input
               type="checkbox"
