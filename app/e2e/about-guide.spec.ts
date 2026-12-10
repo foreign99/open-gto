@@ -13,9 +13,12 @@ test('About renders its sections under one h1 and opens the benchmark', async ({
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
   }
 
-  const table = page.getByRole('table', { name: 'Checking figures for each postflop spot' });
-  await expect(table).toBeVisible();
-  await expect(table.getByRole('row')).toHaveCount(3);
+  // The figures come from the solved flop library's manifest.
+  const section = page.getByRole('region', { name: 'The postflop explorer' });
+  for (const term of ['Match-ups', 'Flops', 'Accuracy target', 'What was solved']) {
+    await expect(section.getByText(term, { exact: true })).toBeVisible();
+  }
+  await expect(section).not.toContainText('Checking figures');
 
   const summary = page.getByText('Engine benchmark', { exact: true });
   const details = page.locator('details', { has: summary });
