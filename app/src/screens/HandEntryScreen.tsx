@@ -34,7 +34,7 @@ import {
 } from '../lib/hand-builder/entry';
 import { isTextEntry } from '../lib/hand-builder/keys';
 import { layoutFor, longName } from '../lib/hand-builder/layout';
-import { checkTyped, DEFAULT_PRESETS, presetsFor, situationOf, type AmountUnit, type Preset, type SizeSpot } from '../lib/hand-builder/presets';
+import { checkTyped, DEFAULT_PRESETS, percentOfPot, presetsFor, situationOf, type AmountUnit, type Preset, type SizeSpot } from '../lib/hand-builder/presets';
 import { applyPrefs, loadHandPrefs, prefsFrom, saveHandPrefs, type HandPrefs } from '../lib/hand-builder/prefs';
 import { handStore, newHandId } from '../lib/hand-builder/store';
 import { cardsDue, computeResults, formatHundredths, fromHundredths, legalActions, liveSeats, potTotal, skipToSeat } from '../lib/hands';
@@ -236,6 +236,7 @@ export function HandEntryScreen() {
       maxTo: range.maxTo,
       currentBet: state.currentBet,
       pot: potTotal(state),
+      toCall: Math.max(0, state.currentBet - state.bets[legal.seat]),
       bigBlind: state.bigBlind,
       limpers: state.street === 'preflop' ? limpers : 0,
       raises,
@@ -362,7 +363,7 @@ export function HandEntryScreen() {
   const setUnit = (unit: AmountUnit) => {
     if (!spot) return;
     const now = amount.text.trim() !== '' ? checkTyped(spot, amount.text, amount.unit) : null;
-    const text = now?.ok ? (unit === 'pct' ? String(Math.round((now.to / Math.max(1, spot.pot)) * 1000) / 10) : formatHundredths(now.to)) : amount.text;
+    const text = now?.ok ? (unit === 'pct' ? String(percentOfPot(spot, now.to)) : formatHundredths(now.to)) : amount.text;
     setAmount({ text, unit });
   };
   const keyAmount = (key: string) => {
