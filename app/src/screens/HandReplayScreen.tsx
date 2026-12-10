@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Hand, Street } from '@schema/hand.types';
 import { ActionLog, type LogItem } from '../components/hands/ActionLog';
-import { HandTable } from '../components/hands/HandTable';
-import { StepControl } from '../components/hands/StepControl';
-import { actionOrder, seatViews } from '../components/hands/table-view';
+import { HandTable, type TableMotion } from '../components/hands/HandTable';
+import { tableModel } from '../components/hands/table-model';
 import { cardsLabel } from '../lib/hand-builder/cards';
 import { actionLine, bb, dateLabel, namerFor, namesOf, resultText, summarise } from '../lib/hand-builder/describe';
+import { isTextEntry } from '../lib/hand-builder/keys';
 import { handStore } from '../lib/hand-builder/store';
 import { computeResults, potTotal, replayHand } from '../lib/hands';
 import { navigate } from '../shell/routes';
-import { isTextEntry } from '../lib/hand-builder/keys';
 import { usePageTitle } from '../shell/usePageTitle';
 import '../styles/hands.css';
 
-const STREET_WORD: Readonly<Record<Street, string>> = { preflop: 'Preflop', flop: 'Flop', turn: 'Turn', river: 'River' };
 const BOARD_WORD: Readonly<Record<Street, string>> = { preflop: '', flop: 'The flop', turn: 'The turn', river: 'The river' };
+/** One step of Play every 1.2 s. */
+const PLAY_MS = 1200;
 
 /** `#/hands/<id>`: one saved hand, stepped through. */
 export function HandReplayScreen({ handId }: { handId: string }) {
@@ -36,7 +36,7 @@ export function HandReplayScreen({ handId }: { handId: string }) {
     if (hand === null) navigate('/hands', { replace: true });
   }, [hand]);
 
-  if (!hand) return <main className="page hand-page">{hand === undefined && <p className="hand-muted">Opening the hand.</p>}</main>;
+  if (!hand) return <main className="page hand-page">{hand === undefined && <p className="hb-muted">Opening the hand.</p>}</main>;
   return <Replay hand={hand} />;
 }
 
@@ -48,38 +48,91 @@ function Replay({ hand }: { hand: Hand }) {
   const names = useMemo(() => namesOf(hand), [hand]);
   const namer = useMemo(() => namerFor(names), [names]);
   const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [gone, setGone] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const motionRef = useRef<TableMotion>({ motion: 'none' });
+  const last = replay.steps.length;
+
   useEffect(() => {
     if (confirming) keep.current?.focus();
   }, [confirming]);
-  const last = replay.steps.length;
-  const go = (next: number) => setStep(Math.max(0, Math.min(last, next)));
+
+  /** Moves to a step. One step forward plays its motion; anything else cross-fades. */
+  const go = (next: number, forward = false) => {
+    const to = Math.max(0, Math.min(last, next));
+    const action = to > 0 ? replay.steps[to - 1] : null;
+    motionRef.current =
+      forward && to === step + 1 && action ? { motion: 'replay', last: action.kind === 'action' ? { act: action.action.act, seat: action.action.seat } : undefined } : { motion: 'fade' };
+    setStep(to);
+  };
+  const stop = () => setPlaying(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      setStep((now) => {
+        if (now >= last) {
+          setPlaying(false);
+          return now;
+        }
+        const action = replay.steps[now];
+        motionRef.current = { motion: 'replay', last: action.kind === 'action' ? { act: action.action.act, seat: action.action.seat } : undefined };
+        return now + 1;
+      });
+    }, PLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [playing, last, replay.steps]);
+
+  useEffect(() => {
+    if (step >= last) setPlaying(false);
+  }, [step, last]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isTextEntry(event.target)) return;
+      if (isTextEntry(event.target) || (event.target as HTMLElement).tagName === 'INPUT') return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const moves: Record<string, number> = { ArrowRight: step + 1, ArrowLeft: step - 1, Home: 0, End: last };
+      const moves: Record<string, () => void> = {
+        ArrowRight: () => go(step + 1, true),
+        ArrowLeft: () => go(step - 1),
+        Home: () => go(0),
+        End: () => go(last),
+      };
       if (event.key in moves) {
         event.preventDefault();
-        go(moves[event.key]);
+        stop();
+        moves[event.key]();
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, last]);
+  }, [step, last, replay.steps]);
+
+  // A phone pads the page by the real height of the fixed step bar.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--bar-h', `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty('--bar-h');
+    };
+  }, []);
 
   if (replay.error || replay.states.length === 0) {
     return (
       <main className="page hand-page">
-        <h1 className="hand-title">Replay</h1>
-        <p className="hand-error" role="alert">
+        <h1 className="hb-title">Replay</h1>
+        <p className="hb-err is-bad" role="alert">
           This hand does not play through: {replay.error?.reason ?? 'it cannot be dealt'}.
         </p>
-        <a className="hand-chip focus-ring" href="#/hands">
+        <a className="hb-btn btn-quiet focus-ring" href="#/hands">
           Your hands
         </a>
       </main>
@@ -91,7 +144,22 @@ function Replay({ hand }: { hand: Hand }) {
   const heroSeat = summary.heroSeat ?? hand.seats[0].seat;
   const atEnd = step === last;
   const winners = atEnd && results?.resolved ? [...new Set(results.pots.flatMap((pot) => pot.winners ?? []))] : [];
-  const order = actionOrder(hand.seats.map((seat) => seat.seat), hand.button);
+  const faces: Record<number, readonly string[]> = {};
+  if (atEnd) hand.showdown.shown.forEach((shown) => shown.cards && (faces[shown.seat] = shown.cards));
+  const acting = current?.kind === 'action' ? current.action.seat : null;
+  const model = tableModel({
+    state,
+    names,
+    hero: heroSeat,
+    started: true,
+    acting,
+    heroCards: summary.heroCards,
+    heroShow: true,
+    boardTotal: state.board.length,
+    faces,
+    winners,
+    ariaFor: (seat, plain) => `${plain.replace('. Skip to this seat', '')}${acting === seat ? ', just acted' : ''}`,
+  });
 
   let says = 'Start. The blinds are posted.';
   if (current?.kind === 'action') says = `${actionLine(replay.states[step - 1], current.action, namer)}.`;
@@ -102,14 +170,7 @@ function Replay({ hand }: { hand: Hand }) {
       ? [{ step: index + 1, street: item.street, text: actionLine(replay.states[index], item.action, namer, true), long: actionLine(replay.states[index], item.action, namer) }]
       : [],
   );
-  const jumps = (['preflop', 'flop', 'turn', 'river'] as const).flatMap((street): { street: Street; step: number }[] => {
-    if (street === 'preflop') return [{ street, step: 0 }];
-    const index = replay.steps.findIndex((item) => item.kind === 'board' && item.street === street);
-    return index < 0 ? [] : [{ street, step: index + 1 }];
-  });
-  const streetNow = jumps.filter((jump) => jump.step <= step).pop()?.street ?? 'preflop';
-  const text = step === 0 ? 'Start' : current?.kind === 'board' ? BOARD_WORD[current.street] : `Step ${step} of ${last}`;
-  const acting = current?.kind === 'action' ? current.action.seat : null;
+  const count = step === 0 ? 'Start' : current?.kind === 'board' ? BOARD_WORD[current.street] : `Step ${step} of ${last}`;
   const noteText = hand.notes.trim();
 
   const remove = async () => {
@@ -121,69 +182,109 @@ function Replay({ hand }: { hand: Hand }) {
   if (gone) return <main className="page hand-page" />;
 
   return (
-    <main className="page hand-page">
-      <h1 className="hand-title">{summary.title}</h1>
-      <p className="hand-muted">{[summary.seatLine, dateLabel(hand.playedOn)].filter(Boolean).join('. ')}</p>
-      <div className="hand-stage" data-step="replay">
-        <div className="hand-stage-table">
-          <HandTable
-            order={order}
-            seats={seatViews(state, names, summary.heroSeat, { winners, acting })}
-            heroSeat={heroSeat}
-            pot={`Pot ${bb(potTotal(state))}`}
-            board={state.board}
-            heroCards={summary.heroCards}
-            label={`The table at step ${step} of ${last}. ${says}`}
-          />
-          <p className="hand-says" aria-live="polite" data-testid="says">
+    <main className="page hand-page hb-page hb-replay">
+      <div className="hb-grid">
+        <div className="hb-tablecol">
+          <h1 className="sr-only">{`Replay: ${summary.title}`}</h1>
+          <div className="hb-tablewrap">
+            <HandTable model={model} motionRef={motionRef} label={`The table at step ${step} of ${last}. ${says}`} />
+          </div>
+          <p className="hb-says" aria-live="polite" data-testid="says">
             {says}
           </p>
-          <StepControl step={step} last={last} text={text} onStep={go} />
-          <div className="hand-row hand-jumps" role="group" aria-label="Jump to a street">
-            {jumps.map((jump) => (
+          <div className="hb-steps" role="group" aria-label="Step through the hand" ref={bar}>
+            <div className="hb-slider">
+              <input
+                type="range"
+                className="hb-range focus-ring"
+                min={0}
+                max={last}
+                value={step}
+                aria-label="Step"
+                aria-valuetext={count}
+                onChange={(event) => {
+                  stop();
+                  go(Number(event.target.value));
+                }}
+              />
+              <output className="hb-count">{count}</output>
+            </div>
+            <div className="hb-btns">
               <button
-                key={jump.street}
                 type="button"
-                className="hand-chip focus-ring"
-                aria-pressed={streetNow === jump.street}
-                onClick={() => go(jump.step)}
+                className="hb-btn btn-quiet focus-ring"
+                aria-keyshortcuts="ArrowLeft"
+                disabled={step === 0}
+                onClick={() => {
+                  stop();
+                  go(step - 1);
+                }}
               >
-                {STREET_WORD[jump.street]}
+                Back
               </button>
-            ))}
+              <button
+                type="button"
+                className="hb-btn btn-metal focus-ring"
+                aria-pressed={playing}
+                onClick={() => {
+                  if (playing) return stop();
+                  if (step >= last) go(0);
+                  setPlaying(true);
+                }}
+              >
+                {playing ? 'Pause' : 'Play'}
+              </button>
+              <button
+                type="button"
+                className="hb-btn btn-quiet focus-ring"
+                aria-keyshortcuts="ArrowRight"
+                disabled={step === last}
+                onClick={() => {
+                  stop();
+                  go(step + 1, true);
+                }}
+              >
+                Next
+              </button>
+            </div>
           </div>
         </div>
-        <div className="hand-stage-panel">
-          <section className="hand-section" aria-labelledby="hand-res-h">
-            <h2 id="hand-res-h" className="hand-panel-title">
-              Result
-            </h2>
-            <p className="hand-result" data-testid="result">
+        <div className="hb-side">
+          <section className="hb-sec hb-panelbox" aria-labelledby="hb-log-h">
+            <h2 id="hb-log-h">Actions</h2>
+            <div className="hb-logscroll">
+              <ActionLog
+                items={log}
+                current={step}
+                follow="current"
+                onJump={(next) => {
+                  stop();
+                  go(next);
+                }}
+              />
+            </div>
+          </section>
+          <section className="hb-sec hb-panelbox" aria-labelledby="hb-res-h">
+            <h2 id="hb-res-h">Result</h2>
+            <p className="hb-big" data-testid="result">
               {summary.net === null ? resultText(hand, null) : summary.net > 0 ? `You won ${bb(summary.net)}` : summary.net < 0 ? `You lost ${bb(-summary.net)}` : 'You broke even'}
             </p>
-            <p className="hand-muted">Before rake</p>
+            <p className="hb-muted">Before rake</p>
             {atEnd && (
-              <p className="hand-muted font-num" data-testid="final-pot">
+              <p className="hb-muted font-num" data-testid="final-pot">
                 {`Final pot ${bb(potTotal(state))}`}
               </p>
             )}
-          </section>
-          <section className="hand-section" aria-labelledby="hand-log-h">
-            <h2 id="hand-log-h" className="hand-panel-title">
-              Actions
-            </h2>
-            <ActionLog items={log} current={step} onJump={go} />
+            <p className="hb-muted">{[summary.seatLine, dateLabel(hand.playedOn)].filter(Boolean).join('. ')}</p>
           </section>
           {(noteText || hand.tags.length > 0) && (
-            <section className="hand-section" aria-labelledby="hand-note-h">
-              <h2 id="hand-note-h" className="hand-panel-title">
-                Note
-              </h2>
-              {noteText && <p className="hand-note-text">{noteText}</p>}
+            <section className="hb-sec hb-panelbox" aria-labelledby="hb-note-h">
+              <h2 id="hb-note-h">Note and tags</h2>
+              {noteText && <p className="hb-note-text">{noteText}</p>}
               {hand.tags.length > 0 && (
-                <ul className="hand-tag-list" aria-label="Tags">
+                <ul className="hb-taglist" aria-label="Tags">
                   {hand.tags.map((tag) => (
-                    <li key={tag} className="hand-tag">
+                    <li key={tag} className="hb-tagchip">
                       {tag}
                     </li>
                   ))}
@@ -191,24 +292,24 @@ function Replay({ hand }: { hand: Hand }) {
               )}
             </section>
           )}
-          <div className="hand-row">
-            <a className="hand-chip focus-ring" href="#/hands">
+          <div className="hb-btnrow">
+            <a className="hb-btn btn-quiet focus-ring" href="#/hands">
               Your hands
             </a>
             {!confirming && (
-              <button type="button" className="hand-chip hand-chip-danger focus-ring" onClick={() => setConfirming(true)}>
+              <button type="button" className="hb-btn hb-danger focus-ring" onClick={() => setConfirming(true)}>
                 Delete
               </button>
             )}
           </div>
           {confirming && (
-            <div className="hand-inline" role="group" aria-label="Confirm delete">
-              <p className="hand-confirm-text">Delete this hand from this browser? This cannot be undone.</p>
-              <div className="hand-row">
-                <button type="button" className="hand-chip hand-chip-danger focus-ring" onClick={remove}>
+            <div className="hb-inline" role="group" aria-label="Confirm delete">
+              <p className="hb-confirm-text">Delete this hand from this browser? This cannot be undone.</p>
+              <div className="hb-btnrow">
+                <button type="button" className="hb-btn hb-danger focus-ring" onClick={remove}>
                   Delete hand
                 </button>
-                <button ref={keep} type="button" className="hand-chip focus-ring" onClick={() => setConfirming(false)}>
+                <button ref={keep} type="button" className="hb-btn btn-quiet focus-ring" onClick={() => setConfirming(false)}>
                   Keep it
                 </button>
               </div>

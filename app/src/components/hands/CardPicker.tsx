@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { PICKER_CARDS, PICKER_RANKS, PICKER_SUITS, cardLabel, faceOf } from '../../lib/hand-builder/cards';
+import { PICKER_CARDS, PICKER_RANKS, cardLabel, faceOf } from '../../lib/hand-builder/cards';
 import { cardName } from '../drill/PlayingCard';
 import '../../styles/hands.css';
 
@@ -15,7 +15,7 @@ const COLUMNS = PICKER_RANKS.length;
 
 /**
  * All 52 cards in four rows of thirteen. One tap picks a card. Arrow keys move over the grid
- * and Enter picks. Used cards stay in place, dimmed and marked as used.
+ * and Enter picks. Used cards stay in place, dimmed and marked as used. The grid is one tab stop.
  */
 export function CardPicker({ used, onPick, label }: CardPickerProps) {
   const [focus, setFocus] = useState(0);
@@ -42,11 +42,10 @@ export function CardPicker({ used, onPick, label }: CardPickerProps) {
   };
 
   return (
-    <div className="hand-picker" role="group" aria-label={label}>
+    <div className="hb-grid-cards" role="group" aria-label={label}>
       {PICKER_CARDS.map((card, index) => {
         const isUsed = used.has(card);
         const name = cardName(faceOf(card));
-        const suit = PICKER_SUITS.indexOf(card[1]);
         return (
           <button
             key={card}
@@ -54,9 +53,10 @@ export function CardPicker({ used, onPick, label }: CardPickerProps) {
               cells.current[index] = element;
             }}
             type="button"
-            className="hand-picker-cell focus-ring"
+            className="hb-cell focus-ring"
             data-suit={card[1]}
-            data-row={suit}
+            data-card={card}
+            data-used={isUsed || undefined}
             tabIndex={index === focus ? 0 : -1}
             aria-disabled={isUsed || undefined}
             aria-label={isUsed ? `${name}, already used` : name}
@@ -66,10 +66,10 @@ export function CardPicker({ used, onPick, label }: CardPickerProps) {
               if (!isUsed) onPick(card);
             }}
           >
-            <span aria-hidden="true" className="hand-picker-rank">
+            <span aria-hidden="true" className="hb-cell-rank">
               {card[0] === 'T' ? '10' : card[0]}
             </span>
-            <span aria-hidden="true" className="hand-picker-suit">
+            <span aria-hidden="true" className="hb-cell-suit">
               {cardLabel(card).slice(-1)}
             </span>
           </button>
@@ -78,3 +78,4 @@ export function CardPicker({ used, onPick, label }: CardPickerProps) {
     </div>
   );
 }
+

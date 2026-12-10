@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { HAND_LIMITS } from '@schema/hand.types';
 import { dateLabel, type HandSummary } from '../../lib/hand-builder/describe';
 import { routeHref } from '../../shell/routes';
@@ -49,84 +50,82 @@ export function HandRow({ summary, onRename, onDelete }: HandRowProps) {
     setMode(next);
   };
 
+  const result = summary.net === null ? 'none' : summary.net > 0 ? 'won' : summary.net < 0 ? 'lost' : 'even';
+
   return (
-    <li className="hand-row-item" data-testid="hand-row">
-      <div className="hand-row-main">
-        <MiniHand cards={summary.heroCards} label="Your cards" />
-        <div className="hand-row-text">
-          <a className="hand-row-title focus-ring" href={routeHref('/hands', summary.id)}>
-            {summary.title}
-          </a>
-          <p className="hand-muted">
-            {[summary.seatLine, dateLabel(summary.playedOn), summary.kind === 'built' ? 'Built' : null].filter(Boolean).join('. ')}
-          </p>
+    <li className="hb-hrow" data-testid="hand-row">
+      <div className="hb-hrow-top">
+        <div className="hb-hrow-cards">
+          <MiniHand cards={summary.heroCards} label="Your cards" />
           {summary.board.length > 0 && <MiniHand cards={summary.board} label="Board" />}
-          {summary.tags.length > 0 && (
-            <ul className="hand-tag-list" aria-label="Tags">
-              {summary.tags.slice(0, 3).map((tag) => (
-                <li key={tag} className="hand-tag">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
-        <p className="hand-row-result font-num" data-result={summary.net === null ? 'none' : summary.net > 0 ? 'won' : summary.net < 0 ? 'lost' : 'even'}>
-          {summary.resultText}
-        </p>
+        {mode === 'idle' && (
+          <div className="hb-hrow-tools">
+            <button type="button" className="hb-iconbtn focus-ring" aria-label={`Rename ${summary.title}`} onClick={(event) => open('rename', event.currentTarget)}>
+              <Pencil aria-hidden="true" strokeWidth={1.6} />
+            </button>
+            <button type="button" className="hb-iconbtn focus-ring" aria-label={`Delete ${summary.title}`} onClick={(event) => open('delete', event.currentTarget)}>
+              <Trash2 aria-hidden="true" strokeWidth={1.6} />
+            </button>
+          </div>
+        )}
       </div>
-      {mode === 'idle' && (
-        <div className="hand-row hand-row-actions">
-          <a className="hand-chip focus-ring" href={routeHref('/hands', summary.id)} aria-label={`Open ${summary.title}`}>
-            Open
-          </a>
-          <button type="button" className="hand-chip focus-ring" aria-label={`Rename ${summary.title}`} onClick={(event) => open('rename', event.currentTarget)}>
-            Rename
-          </button>
-          <button type="button" className="hand-chip focus-ring" aria-label={`Delete ${summary.title}`} onClick={(event) => open('delete', event.currentTarget)}>
-            Delete
-          </button>
-        </div>
-      )}
+      <a className="hb-hrow-title focus-ring" href={routeHref('/hands', summary.id)} aria-label={`Open ${summary.title}`}>
+        {summary.title}
+      </a>
+      {summary.hasOwnTitle && summary.autoTitle && <p className="hb-hrow-sub">{summary.autoTitle}</p>}
+      <p className="hb-hrow-meta">
+        <span className="hb-result font-num" data-result={result}>
+          {result === 'won' ? '\u25b2 ' : result === 'lost' ? '\u25bc ' : ''}
+          {summary.resultText}
+        </span>
+        <span className="hb-date">{dateLabel(summary.playedOn)}</span>
+        {summary.tags.slice(0, 3).map((tag) => (
+          <span key={tag} className="hb-tagchip">
+            {tag}
+          </span>
+        ))}
+        {summary.kind === 'built' && <span className="hb-badge">Built</span>}
+      </p>
       {mode === 'rename' && (
         <form
-          className="hand-inline"
+          className="hb-inline"
           onSubmit={(event) => {
             event.preventDefault();
             onRename(summary.id, title);
             close();
           }}
         >
-          <label htmlFor={inputId} className="hand-field-label">
+          <label htmlFor={inputId} className="hb-lab">
             Title
           </label>
-          <div className="hand-row">
-            <input
-              id={inputId}
-              ref={input}
-              className="hand-input focus-ring"
-              maxLength={HAND_LIMITS.title}
-              value={title}
-              placeholder="Leave empty for the automatic title"
-              onChange={(event) => setTitle(event.target.value)}
-            />
-            <button type="submit" className="hand-chip hand-chip-main btn-metal focus-ring">
+          <input
+            id={inputId}
+            ref={input}
+            className="hb-field focus-ring"
+            maxLength={HAND_LIMITS.title}
+            value={title}
+            placeholder="Leave empty for the automatic title"
+            onChange={(event) => setTitle(event.target.value)}
+          />
+          <div className="hb-btnrow">
+            <button type="submit" className="hb-btn btn-metal focus-ring">
               Save title
             </button>
-            <button type="button" className="hand-chip focus-ring" onClick={close}>
+            <button type="button" className="hb-btn btn-quiet focus-ring" onClick={close}>
               Cancel
             </button>
           </div>
         </form>
       )}
       {mode === 'delete' && (
-        <div className="hand-inline" role="group" aria-label="Confirm delete">
-          <p className="hand-confirm-text">Delete this hand from this browser? This cannot be undone.</p>
-          <div className="hand-row">
-            <button type="button" className="hand-chip hand-chip-danger focus-ring" onClick={() => onDelete(summary.id)}>
+        <div className="hb-inline" role="group" aria-label="Confirm delete">
+          <p className="hb-confirm-text">Delete this hand from this browser? This cannot be undone.</p>
+          <div className="hb-btnrow">
+            <button type="button" className="hb-btn hb-danger focus-ring" onClick={() => onDelete(summary.id)}>
               Delete hand
             </button>
-            <button ref={keep} type="button" className="hand-chip focus-ring" onClick={close}>
+            <button ref={keep} type="button" className="hb-btn btn-quiet focus-ring" onClick={close}>
               Keep it
             </button>
           </div>

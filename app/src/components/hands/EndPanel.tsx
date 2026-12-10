@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { HAND_LIMITS } from '@schema/hand.types';
 import { cardsLabel } from '../../lib/hand-builder/cards';
 import { bb, type Namer } from '../../lib/hand-builder/describe';
@@ -23,83 +23,82 @@ interface ShowdownProps {
 
 const potName = (index: number): string => (index === 0 ? 'Main pot' : `Side pot ${index}`);
 
-/** Showdown: who showed what, and who won each pot the cards cannot decide. */
+/** Left and Right move between the winner buttons. */
+function onRowKey(event: KeyboardEvent<HTMLDivElement>): void {
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  const all = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')];
+  const at = all.indexOf(event.target as HTMLButtonElement);
+  if (at < 0) return;
+  event.preventDefault();
+  all[(at + (event.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length].focus();
+}
+
+/**
+ * Showdown: one question first, who won the pot. Under it, a quiet row for each opponent
+ * whose cards were not shown: add them, or say they mucked.
+ */
 export function ShowdownPanel({ entry, heroSeat, contenders, settlement, namer, onAddCards, onMuck, onClear, onWinner }: ShowdownProps) {
   const who = (seat: number) => (seat === heroSeat ? 'You' : namer.long(seat));
   return (
-    <section className="hand-section" aria-labelledby="hand-showdown-h">
-      <h2 id="hand-showdown-h" className="hand-panel-title">
-        Showdown
-      </h2>
-      <ul className="hand-showdown-rows">
-        {contenders.map((seat) => {
-          const shown = entry.shown.find((item) => item.seat === seat);
-          return (
-            <li key={seat} className="hand-showdown-row">
-              <span>
-                {namer.long(seat)}: {shown?.cards ? cardsLabel(shown.cards) : shown?.mucked ? 'Mucked' : 'Cards not shown'}
-              </span>
-              <span className="hand-row">
-                {shown ? (
-                  <button type="button" className="hand-chip focus-ring" onClick={() => onClear(seat)}>
-                    {`Clear ${namer.short(seat)}`}
-                  </button>
-                ) : (
-                  <>
-                    <button type="button" className="hand-chip focus-ring" onClick={() => onAddCards(seat)}>
-                      {`Add cards for ${namer.long(seat).toLowerCase()}`}
-                    </button>
-                    <button type="button" className="hand-chip focus-ring" onClick={() => onMuck(seat)}>
-                      {`${namer.long(seat)} mucked`}
-                    </button>
-                  </>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+    <div className="hb-view hb-end" data-view="end">
       {settlement?.pots.map((pot, index) => {
         if (pot.derived !== null) {
           return (
-            <p key={index} className="hand-says">
+            <p key={index} className="hb-line">
               {`${potName(index)}, ${bb(pot.amount)}: ${pot.derived.map(who).join(' and ')} ${pot.derived.length > 1 ? 'split it' : 'wins'}.`}
             </p>
           );
         }
         const chosen = pot.stored;
         return (
-          <fieldset key={index} className="hand-winner">
-            <legend className="hand-field-label">{`Who won the ${potName(index).toLowerCase()}?`}</legend>
-            <div className="hand-row">
+          <div key={index} className="hb-winner">
+            <h2 className="hb-end-q">{settlement.pots.length > 1 ? `Who won the ${potName(index).toLowerCase()}?` : 'Who won the pot?'}</h2>
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys move between the buttons */}
+            <div className="hb-winners" role="group" aria-label="Winner" onKeyDown={onRowKey}>
               {pot.eligible
                 .filter((seat) => !entry.shown.some((item) => item.seat === seat && item.mucked))
                 .map((seat) => (
-                  <button
-                    key={seat}
-                    type="button"
-                    className="hand-chip hand-chip-wide focus-ring"
-                    aria-pressed={chosen?.length === 1 && chosen[0] === seat}
-                    onClick={() => onWinner(index, [seat])}
-                  >
+                  <button key={seat} type="button" className="hb-btn btn-quiet focus-ring" data-win={seat} aria-pressed={chosen?.length === 1 && chosen[0] === seat} onClick={() => onWinner(index, [seat])}>
                     {who(seat)}
                   </button>
                 ))}
               {pot.eligible.length > 1 && (
-                <button
-                  type="button"
-                  className="hand-chip hand-chip-wide focus-ring"
-                  aria-pressed={chosen !== null && chosen.length > 1}
-                  onClick={() => onWinner(index, pot.eligible)}
-                >
+                <button type="button" className="hb-btn btn-quiet focus-ring" data-win="split" aria-pressed={chosen !== null && chosen.length > 1} onClick={() => onWinner(index, pot.eligible)}>
                   Split
                 </button>
               )}
             </div>
-          </fieldset>
+          </div>
         );
       })}
-    </section>
+      <div className="hb-opps">
+        {contenders.map((seat) => {
+          const shown = entry.shown.find((item) => item.seat === seat);
+          const name = namer.long(seat);
+          if (shown) {
+            return (
+              <p key={seat} className="hb-opp-l">
+                {`${name}: ${shown.cards ? cardsLabel(shown.cards) : 'mucked'}`}{' '}
+                <button type="button" className="hb-text focus-ring" onClick={() => onClear(seat)}>
+                  {`Clear ${namer.short(seat)}`}
+                </button>
+              </p>
+            );
+          }
+          return (
+            <div key={seat} className="hb-opp-r">
+              <span>{name}</span>
+              <button type="button" className="hb-text focus-ring" onClick={() => onAddCards(seat)}>
+                {`Add ${name}'s cards`}
+              </button>
+              <button type="button" className="hb-text focus-ring" onClick={() => onMuck(seat)}>
+                {`${name} mucked`}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -109,18 +108,25 @@ export interface SaveDetails {
   tags: readonly string[];
 }
 
-interface SaveBlockProps {
-  /** The made-up title shown as the placeholder. */
+interface DoneProps {
+  /** "Hand complete. You lost 11.1 BB." */
+  result: string;
+  /** The made-up title shown as the placeholder in the title field. */
   placeholder: string;
   playedOn: string;
   onPlayedOn: (date: string) => void;
   onSave: (details: SaveDetails) => void;
+  /** Lets the screen save with Ctrl S, using what is typed here. */
+  register: (save: (() => void) | null) => void;
   saving: boolean;
   error: string | null;
 }
 
-/** Title, tags, note and date, then "Save hand". Free text is only ever read back as text. */
-export function SaveBlock({ placeholder, playedOn, onPlayedOn, onSave, saving, error }: SaveBlockProps) {
+/**
+ * The end of a hand: the result, then Save hand, then one collapsed row for a title, tags and a
+ * note. The date is inside that row and defaults to today. Free text is only ever read back as text.
+ */
+export function DonePanel({ result, placeholder, playedOn, onPlayedOn, onSave, register, saving, error }: DoneProps) {
   const id = useId();
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -132,41 +138,46 @@ export function SaveBlock({ placeholder, playedOn, onPlayedOn, onSave, saving, e
     if (tag && !tags.includes(tag)) toggle(tag);
     setCustom('');
   };
+  const save = () => onSave({ title: title.trim(), notes, tags });
+  useEffect(() => {
+    register(save);
+    return () => register(null);
+  });
   const shown = [...SUGGESTED_TAGS, ...tags.filter((tag) => !(SUGGESTED_TAGS as readonly string[]).includes(tag))];
   return (
-    <section className="hand-section hand-save" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="hand-panel-title">
-        Save this hand
-      </h2>
-      <div className="hand-field">
-        <label htmlFor={`${id}-title`} className="hand-field-label">
-          Title
-        </label>
-        <input
-          id={`${id}-title`}
-          className="hand-input focus-ring"
-          maxLength={HAND_LIMITS.title}
-          value={title}
-          placeholder={placeholder}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-      </div>
-      <div className="hand-field" role="group" aria-label="Tags">
-        <span className="hand-field-label">Tags</span>
-        <div className="hand-row hand-tags">
-          {shown.map((tag) => (
-            <button key={tag} type="button" className="hand-chip focus-ring" aria-pressed={tags.includes(tag)} onClick={() => toggle(tag)}>
-              {tag}
-            </button>
-          ))}
-        </div>
-        <div className="hand-row">
-          <label htmlFor={`${id}-tag`} className="sr-only">
+    <div className="hb-view hb-end" data-view="end">
+      <p className="hb-done" role="status">
+        {result}
+      </p>
+      <button type="button" className="hb-btn hb-save btn-metal focus-ring" data-save aria-keyshortcuts="Control+S" disabled={saving} onClick={save}>
+        Save hand
+      </button>
+      {error && (
+        <p className="hb-err is-bad" role="alert">
+          {error}
+        </p>
+      )}
+      <details className="hb-more">
+        <summary className="focus-ring">Add a title, tags or a note</summary>
+        <div className="hb-save">
+          <label className="hb-lab" htmlFor={`${id}-title`}>
+            Title
+          </label>
+          <input id={`${id}-title`} className="hb-field focus-ring" maxLength={HAND_LIMITS.title} value={title} placeholder={placeholder} onChange={(event) => setTitle(event.target.value)} />
+          <div role="group" aria-label="Tags" className="hb-tagrow">
+            <span className="hb-lab">Tags</span>
+            {shown.map((tag) => (
+              <button key={tag} type="button" className="hb-tag focus-ring" aria-pressed={tags.includes(tag)} onClick={() => toggle(tag)}>
+                {tag}
+              </button>
+            ))}
+          </div>
+          <label className="sr-only" htmlFor={`${id}-tag`}>
             Add your own tag
           </label>
           <input
             id={`${id}-tag`}
-            className="hand-input focus-ring"
+            className="hb-field focus-ring"
             maxLength={HAND_LIMITS.tagLength}
             value={custom}
             placeholder="Add your own tag, then press Enter"
@@ -178,28 +189,16 @@ export function SaveBlock({ placeholder, playedOn, onPlayedOn, onSave, saving, e
               }
             }}
           />
+          <label className="hb-lab" htmlFor={`${id}-note`}>
+            Note
+          </label>
+          <textarea id={`${id}-note`} className="hb-field hb-note focus-ring" maxLength={HAND_LIMITS.notes} value={notes} onChange={(event) => setNotes(event.target.value)} />
+          <label className="hb-lab" htmlFor={`${id}-date`}>
+            Played on
+          </label>
+          <input id={`${id}-date`} type="date" className="hb-field focus-ring" value={playedOn} onChange={(event) => onPlayedOn(event.target.value)} />
         </div>
-      </div>
-      <div className="hand-field">
-        <label htmlFor={`${id}-note`} className="hand-field-label">
-          Note
-        </label>
-        <textarea id={`${id}-note`} className="hand-input hand-note focus-ring" maxLength={HAND_LIMITS.notes} value={notes} onChange={(event) => setNotes(event.target.value)} />
-      </div>
-      <div className="hand-field">
-        <label htmlFor={`${id}-date`} className="hand-field-label">
-          Played on
-        </label>
-        <input id={`${id}-date`} type="date" className="hand-input focus-ring" value={playedOn} onChange={(event) => onPlayedOn(event.target.value)} />
-      </div>
-      {error && (
-        <p className="hand-error" role="alert">
-          {error}
-        </p>
-      )}
-      <button type="button" className="hand-confirm btn-metal focus-ring" disabled={saving} onClick={() => onSave({ title: title.trim(), notes, tags })}>
-        Save hand
-      </button>
-    </section>
+      </details>
+    </div>
   );
 }

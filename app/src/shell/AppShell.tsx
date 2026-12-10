@@ -1,5 +1,5 @@
 import type { TableFormat } from '@schema/preflop.types';
-import { BookOpen, Compass, HelpCircle, Search, Target, type LucideIcon } from 'lucide-react';
+import { BookOpen, Compass, HelpCircle, History, Search, Target, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Footer } from '../components/Footer';
 import type { AnyOpeningSeat } from '../lib/preflop';
@@ -7,10 +7,10 @@ import '../styles/shell.css';
 import { CommandPalette } from './CommandPalette';
 import { MotionLogo } from './MotionLogo';
 import { StatusChip } from './StatusChip';
-import { routeHref, type ModeRoute, type Route } from './routes';
+import { NEW_HAND_PARAM, routeHref, type Route, type RoutePath } from './routes';
 
 interface ModeNavItem {
-  path: ModeRoute;
+  path: RoutePath;
   label: string;
   Icon: LucideIcon;
 }
@@ -19,6 +19,7 @@ const MODE_NAV: readonly ModeNavItem[] = [
   { path: '/learn', label: 'Learn', Icon: BookOpen },
   { path: '/practise', label: 'Practise', Icon: Target },
   { path: '/explore', label: 'Explore', Icon: Compass },
+  { path: '/hands', label: 'Hands', Icon: History },
 ];
 
 const CONTENT_ID = 'content';
@@ -56,18 +57,23 @@ function usePaletteShortcut(setOpen: (update: (open: boolean) => boolean) => voi
  */
 export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShellProps) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const isFirstRender = useRef(true);
+  const shownRoute = useRef<string | null>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   usePaletteShortcut(setIsPaletteOpen);
 
+  const routeKey = `${route.path}/${route.param ?? ''}`;
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
+    // Keyed on the route, not on a first-render flag: React runs effects twice in development.
+    const previous = shownRoute.current;
+    shownRoute.current = routeKey;
+    if (previous === null || previous === routeKey) return;
     window.scrollTo({ top: 0 });
-    contentRef.current?.focus({ preventScroll: true });
-  }, [route]);
+    const holder = contentRef.current;
+    const active = document.activeElement;
+    // A screen that already put focus on its first control keeps it.
+    if (holder && active && active !== holder && holder.contains(active)) return;
+    holder?.focus({ preventScroll: true });
+  }, [routeKey]);
 
   const skipToContent = (event: MouseEvent<HTMLAnchorElement>) => {
     // A plain #anchor would be read as a route by the hash router.
@@ -75,8 +81,11 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
     contentRef.current?.focus();
   };
 
+  const handsView =
+    route.path !== '/hands' ? undefined : route.param === NEW_HAND_PARAM ? 'entry' : route.param ? 'replay' : 'list';
+
   return (
-    <div className="flex min-h-dvh flex-col text-[var(--ink-primary)]">
+    <div className="flex min-h-dvh flex-col text-[var(--ink-primary)]" data-hands={handsView}>
       <a
         href={`#${CONTENT_ID}`}
         onClick={skipToContent}
