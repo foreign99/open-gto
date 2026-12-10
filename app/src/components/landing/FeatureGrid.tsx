@@ -134,7 +134,7 @@ function ExploreArt() {
 const LOCAL_STATS: readonly { figure: string; unit: string }[] = [
   { figure: '0', unit: 'accounts' },
   { figure: '∞', unit: 'hands' },
-  { figure: '$0', unit: 'forever' },
+  { figure: '$0', unit: 'to use' },
 ];
 
 /** The study modes as a bento of tiles. Tiles that lead somewhere are links. */
