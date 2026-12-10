@@ -6,7 +6,6 @@ import { multiMatchupManifest } from '../tests/fixtures/library/multi-manifest';
 import { anyBoard, board, notice, openGrid, openSheet, picker, sheet } from './explore-helpers';
 import { expect, test } from './fixtures';
 import { openRoute } from './helpers';
-import { DEV_URL } from './dev-url';
 import { DEFAULT_FLOP, DEFAULT_MATCHUP, boardWords, expectedView, flopsOf, manifest, version } from './library-data';
 
 // Runs on whatever library is installed; flops come from its manifest (library-data.ts).
@@ -51,45 +50,39 @@ test('a flop picked with the card grid by mouse', async ({ page }) => {
   await expect(notice(page)).toHaveText(want.text);
 });
 
-// Runs on the dev server, where it ran while any chart set was a placeholder. On the production
-// preview the grid opens without the focus on the slot's card (desktop only): not yet fixed.
-test.describe('on the dev server', () => {
-  test.use({ baseURL: DEV_URL });
+test('a flop picked with the card grid by keyboard', async ({ page, isMobile }) => {
+  await openExplore(page);
+  const [first, second, third] = OPEN_CARDS;
+  // The grid's layout: wide, a row for each suit (spades first), aces left; phone, a row for each rank.
+  const suits = [3, 2, 1, 0];
+  const ranks = Array.from({ length: 13 }, (_, i) => 12 - i);
+  const layout = isMobile ? ranks.flatMap((r) => suits.map((s) => r * 4 + s)) : suits.flatMap((s) => ranks.map((r) => r * 4 + s));
+  const columns = isMobile ? 4 : 13;
+  const at = layout.indexOf(third);
+  const vertical = at - columns >= 0 ? (['ArrowUp', -columns] as const) : (['ArrowDown', columns] as const);
+  const across = at % columns > 0 ? (['ArrowLeft', -1] as const) : (['ArrowRight', 1] as const);
+  const step1 = layout[at + vertical[1]];
+  const target = layout[at + vertical[1] + across[1]];
+  expect([first, second]).not.toContain(step1);
+  expect([first, second]).not.toContain(target);
 
-  test('a flop picked with the card grid by keyboard', async ({ page, isMobile }) => {
-    await openExplore(page);
-    const [first, second, third] = OPEN_CARDS;
-    // The grid's layout: wide, a row for each suit (spades first), aces left; phone, a row for each rank.
-    const suits = [3, 2, 1, 0];
-    const ranks = Array.from({ length: 13 }, (_, i) => 12 - i);
-    const layout = isMobile ? ranks.flatMap((r) => suits.map((s) => r * 4 + s)) : suits.flatMap((s) => ranks.map((r) => r * 4 + s));
-    const columns = isMobile ? 4 : 13;
-    const at = layout.indexOf(third);
-    const vertical = at - columns >= 0 ? (['ArrowUp', -columns] as const) : (['ArrowDown', columns] as const);
-    const across = at % columns > 0 ? (['ArrowLeft', -1] as const) : (['ArrowRight', 1] as const);
-    const step1 = layout[at + vertical[1]];
-    const target = layout[at + vertical[1] + across[1]];
-    expect([first, second]).not.toContain(step1);
-    expect([first, second]).not.toContain(target);
-
-    const grid = await openGrid(page, 'Third');
-    // The grid opens with the focus on the card the slot holds.
-    await expect(grid.getByRole('button', { name: cardName(third), exact: true })).toBeFocused();
-    await page.keyboard.press(vertical[0]);
-    await expect(grid.getByRole('button', { name: cardName(step1), exact: true })).toBeFocused();
-    await page.keyboard.press(across[0]);
-    await expect(grid.getByRole('button', { name: cardName(target), exact: true })).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(grid).toBeHidden();
-    const slot = sheet(page).getByRole('button', { name: new RegExp(`^Third card: ${cardName(target).toLowerCase()}`) });
-    await expect(slot).toBeFocused();
-    await sheet(page).getByRole('button', { name: 'Show this flop' }).focus();
-    await page.keyboard.press('Enter');
-    await expect(sheet(page)).toBeHidden();
-    const want = expectedView(DEFAULT_MATCHUP, [first, second, target]);
-    await expect(notice(page)).toContainText(want.text);
-    await expect(board(page, want.board)).toBeVisible();
-  });
+  const grid = await openGrid(page, 'Third');
+  // The grid opens with the focus on the card the slot holds.
+  await expect(grid.getByRole('button', { name: cardName(third), exact: true })).toBeFocused();
+  await page.keyboard.press(vertical[0]);
+  await expect(grid.getByRole('button', { name: cardName(step1), exact: true })).toBeFocused();
+  await page.keyboard.press(across[0]);
+  await expect(grid.getByRole('button', { name: cardName(target), exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(grid).toBeHidden();
+  const slot = sheet(page).getByRole('button', { name: new RegExp(`^Third card: ${cardName(target).toLowerCase()}`) });
+  await expect(slot).toBeFocused();
+  await sheet(page).getByRole('button', { name: 'Show this flop' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(sheet(page)).toBeHidden();
+  const want = expectedView(DEFAULT_MATCHUP, [first, second, target]);
+  await expect(notice(page)).toContainText(want.text);
+  await expect(board(page, want.board)).toBeVisible();
 });
 
 test('Escape closes the grid, then the dialog, and focus goes back', async ({ page }) => {
