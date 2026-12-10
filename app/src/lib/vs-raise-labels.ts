@@ -131,7 +131,7 @@ export function actionLabelInWords(chart: Pick<VsRaiseChart, 'callLabel' | 'rais
 
 /** Legend line for a cell outside the hero's range. */
 export const NOT_IN_RANGE_LABEL = 'Not in your range here';
-export const NOT_IN_RANGE_DETAIL = 'You almost never hold this hand at this point, so the chart leaves it grey.';
+export const NOT_IN_RANGE_DETAIL = 'You almost never hold this hand at this point, so the chart leaves it empty and striped, not as a fold.';
 
 /** Legend line for the close mark on these charts. */
 export function vsRaiseCloseText(thresholdBb: number = VS_RAISE_CLOSE_THRESHOLD_BB): string {

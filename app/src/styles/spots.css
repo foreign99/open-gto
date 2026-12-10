@@ -340,6 +340,14 @@
   font-weight: 500;
 }
 
+/* The amount in big blinds follows the action's name, quieter. */
+.spot-amount {
+  color: var(--ink-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .spot-confirm {
   display: grid;
   gap: 0.625rem;

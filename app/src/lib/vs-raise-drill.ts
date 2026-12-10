@@ -136,7 +136,8 @@ export function gradeVsRaise(
   const split = callRaiseSplitOf(question);
   const nearBest = (question.isClose && isWithinCloseGap(question, action)) || (split !== null && isContinue(action));
   const foldsAStrongContinue = question.situation === 'facing-open' && action === 'fold' && continuePct(question) >= 75;
-  const grade = gradeFrequency(chosenPct, nearBest && !foldsAStrongContinue);
+  // With three or four actions the most frequent can be under 50%; it is still the "Best" answer.
+  const grade = action === question.mostFrequent ? 'best' : gradeFrequency(chosenPct, nearBest && !foldsAStrongContinue);
   const actions = question.options.map((option) => option.action);
   return {
     grade,
