@@ -1,0 +1,109 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
+const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 2, name });
+const pick = (page: Page, name: RegExp | string) => page.getByRole('group', { name: /to act$/ }).getByRole('button', { name }).click();
+const THREE_BET_LINE = '#/learn/library?t=6&s=2.5&a=f,f,r,r';
+const CO_OPEN_3BET = 'Cutoff raised to 2.5bb and the button re-raised to 7.5bb. Cutoff to act.';
+
+test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
+  await page.goto('/#/learn/library');
+  await expect(page.getByRole('heading', { level: 1, name: 'Preflop library' })).toBeVisible();
+  await expect(page).toHaveTitle(/^Preflop library \|/);
+  await expect(heading(page, 'Under the gun to act.')).toBeVisible();
+  await expect(grid(page)).toBeVisible();
+
+  await pick(page, /^Fold \d+\.\d%$/);
+  await pick(page, /^Fold /);
+  await expect(heading(page, 'Folded to the cutoff. Cutoff to act.')).toBeVisible();
+  await pick(page, /^Raise 2\.5bb \d+\.\d%$/);
+  await expect(heading(page, 'Cutoff raised to 2.5bb. Button to act.')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Legend' })).toContainText('Three-bet to 7.5bb');
+
+  await pick(page, /^Three-bet to 7.5bb /);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Legend' })).toContainText('All-in 100bb');
+  await expect(page).toHaveURL(/#\/learn\/library\?t=6&s=2\.5&a=f,f,r,r$/);
+
+  await page.getByRole('button', { name: 'Cutoff: raised to 2.5 big blinds. Go back to this point.' }).click();
+  await expect(heading(page, 'Folded to the cutoff. Cutoff to act.')).toBeVisible();
+  await expect(page).toHaveURL(/a=f,f$/);
+  await pick(page, /^Fold /);
+  await expect(heading(page, 'Folded to the button. Button to act.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(heading(page, 'Under the gun to act.')).toBeVisible();
+  await expect(page).toHaveURL(/s=2\.5$/);
+});
+
+test('a linked line opens and survives a reload', async ({ page }) => {
+  await page.goto(`/${THREE_BET_LINE}`);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  await page.reload();
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Cutoff: raised to 2\.5 big blinds/ })).toBeVisible();
+});
+
+test('a line the data cannot follow falls back to its longest valid prefix', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,c,r');
+  await expect(heading(page, 'Folded to the cutoff. Cutoff to act.')).toBeVisible();
+  await expect(page).toHaveURL(/a=f,f$/);
+  await page.goto('/#/learn/library?t=9&s=2&a=f,r');
+  await expect(heading(page, 'Folded to under the gun plus one. Under the gun plus one to act.')).toBeVisible();
+});
+
+test('a held chart shows a message in place of the grid', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=r,r');
+  await expect(heading(page, 'Under the gun raised to 2.5bb and the hijack re-raised. Under the gun to act.')).toBeVisible();
+  await expect(page.getByText('This chart is held back and is not shown yet.')).toBeVisible();
+  await expect(grid(page)).toHaveCount(0);
+  await expect(page.getByRole('group', { name: /to act$/ })).toHaveCount(0);
+});
+
+test('a greyed action says why on focus', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=r');
+  const call = page.getByRole('button', { name: /^Call 2\.5bb / });
+  await expect(call).toHaveAttribute('aria-disabled', 'true');
+  await call.focus();
+  await expect(page.getByText(/^Not solved yet\. The data has no chart for a call/).first()).toBeVisible();
+  await call.press('Enter');
+  await expect(heading(page, 'Under the gun raised to 2.5bb. Hijack to act.')).toBeVisible();
+});
+
+test('a whole line works from the keyboard and announces each step', async ({ page }) => {
+  await page.goto('/#/learn/library');
+  const live = page.locator('p.sr-only[aria-live="polite"]');
+  const first = page.getByRole('group', { name: /to act$/ }).getByRole('button').first();
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await expect(first).toBeFocused();
+  await expect(live).toHaveText('Folded to the hijack. Hijack to act.');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(live).toHaveText('Folded to the button. Button to act.');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: /^Raise 2\.5bb / })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(live).toHaveText('Button raised to 2.5bb. Small blind to act.');
+  await expect(first).toBeFocused();
+});
+
+test('the line fits at phone width', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'checked on the phone project');
+  await page.goto(`/${THREE_BET_LINE}`);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+  const strip = page.locator('.pw-strip-scroll');
+  expect((await strip.boundingBox())!.width).toBeLessThanOrEqual(innerWidth);
+});
+
+test('the learn page links to the library', async ({ page }) => {
+  await page.goto('/#/learn');
+  await page.getByRole('link', { name: 'Preflop library' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Preflop library' })).toBeVisible();
+});

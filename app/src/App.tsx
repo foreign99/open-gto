@@ -15,13 +15,15 @@ import { LessonScreen } from './screens/LessonScreen';
 import { PractiseScreen } from './screens/PractiseScreen';
 import { AppShell } from './shell/AppShell';
 import { ScreenChunk } from './shell/ScreenChunk';
-import { NEW_HAND_PARAM, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
+import { LIBRARY_PARAM, NEW_HAND_PARAM, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
 
 // The facing-a-raise screens bring a 2.4 MB data file with them, so they load only when opened.
 const VsRaiseLearnScreen = lazy(() => import('./screens/VsRaiseLearnScreen').then((m) => ({ default: m.VsRaiseLearnScreen })));
 const VsRaisePractiseScreen = lazy(() =>
   import('./screens/VsRaisePractiseScreen').then((m) => ({ default: m.VsRaisePractiseScreen })),
 );
+// The preflop library brings the facing-a-raise data with it, so it loads only when opened.
+const PreflopWalkScreen = lazy(() => import('./screens/PreflopWalkScreen').then((m) => ({ default: m.PreflopWalkScreen })));
 // The common spots bring their content file with them, so they load only when opened.
 const SpotsScreen = lazy(() => import('./screens/SpotsScreen').then((m) => ({ default: m.SpotsScreen })));
 const SpotScreen = lazy(() => import('./screens/SpotScreen').then((m) => ({ default: m.SpotScreen })));
@@ -43,6 +45,7 @@ export function App() {
   const [learnKey, setLearnKey] = useState(0);
   const openGuide = () => setIsGuideOpen(true);
   const vsRaise = parseVsRaiseParam(route.param);
+  const isLibrary = route.path === '/learn' && route.param === LIBRARY_PARAM;
   const openChart = (seat: AnyOpeningSeat, format: TableFormat) => {
     const { openSizeBb } = loadLearnPrefs();
     saveLearnPrefs({ seat, openSizeBb, ...(format === '9max' ? { format } : {}) });
@@ -54,7 +57,12 @@ export function App() {
     <>
       <AppShell route={route} onOpenGuide={openGuide} onOpenChart={openChart}>
         {route.path === '/' && <LandingScreen onOpenGuide={openGuide} />}
-        {route.path === '/learn' && !vsRaise.isVsRaise && <LearnScreen key={learnKey} />}
+        {route.path === '/learn' && !vsRaise.isVsRaise && !isLibrary && <LearnScreen key={learnKey} />}
+        {isLibrary && (
+          <ScreenChunk fallback={<ScreenLoading />}>
+            <PreflopWalkScreen />
+          </ScreenChunk>
+        )}
         {route.path === '/learn' && vsRaise.isVsRaise && (
           <ScreenChunk fallback={<ScreenLoading />}>
             <VsRaiseLearnScreen chartId={vsRaise.chartId} />
