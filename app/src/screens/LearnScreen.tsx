@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
+import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
 import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
 import { BasicsEntry } from '../components/basics/BasicsEntry';
@@ -122,6 +123,9 @@ export function LearnScreen() {
             helper="Seats, and how to read this chart."
             onOpen={returnTo('/learn', 'the charts')}
           />
+          <div className="learn-section">
+            <SpotTypeLinks base="/learn" current="opening" />
+          </div>
           <div className="learn-section">
             <TableSizeSwitch
               name="learn-table-size"

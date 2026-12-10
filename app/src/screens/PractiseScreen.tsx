@@ -4,6 +4,7 @@ import { DrillPlay, type Reveal } from '../components/drill/DrillPlay';
 import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
 import { PractiseStats } from '../components/drill/PractiseStats';
+import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import {
   answer,
@@ -287,6 +288,7 @@ export function PractiseScreen() {
         {session === null && (
           // Outside body() so the switch, and keyboard focus on it, survives while charts load.
           <div className="practise-head-tools">
+            <SpotTypeLinks base="/practise" current="opening" />
             <TableSizeSwitch
               name="practise-table-size"
               format={format}
