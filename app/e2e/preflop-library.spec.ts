@@ -94,7 +94,7 @@ test('nine players show nine seat boxes and the fourth seat to act', async ({ pa
   await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
 });
 
-test('on a wide screen the table is beside the seat boxes and the chart starts above the fold', async ({ page, isMobile }) => {
+test('on a wide screen the seat list is on the left, the grid in the middle and the table on the right', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/${THREE_BET_LINE}`);
@@ -102,45 +102,50 @@ test('on a wide screen the table is beside the seat boxes and the chart starts a
   const table = (await page.locator('.walk-table').boundingBox())!;
   const row = (await page.locator('.pw-row').boundingBox())!;
   const chart = (await grid(page).boundingBox())!;
-  expect(table.x).toBeGreaterThanOrEqual(row.x + row.width);
-  expect(Math.abs(table.y - row.y)).toBeLessThan(80);
-  expect(chart.y).toBeGreaterThanOrEqual(table.y + table.height);
-  expect(table.width).toBeGreaterThanOrEqual(400);
-  expect(await visibleChartRows(page, 900)).toBeGreaterThanOrEqual(7);
+  expect(row.x + row.width).toBeLessThanOrEqual(chart.x);
+  expect(chart.x + chart.width).toBeLessThanOrEqual(table.x);
+  expect(table.width).toBeGreaterThanOrEqual(280);
+  expect(await visibleChartRows(page, 900)).toBeGreaterThanOrEqual(13);
 });
 
-test('at 1280 the table is still beside the seat boxes and three chart rows show', async ({ page, isMobile }) => {
+test('at 1280 the seat list is on the left and the table sits under the grid', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.goto(`/${THREE_BET_LINE}`);
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
   const table = (await page.locator('.walk-table').boundingBox())!;
   const row = (await page.locator('.pw-row').boundingBox())!;
-  expect(table.x).toBeGreaterThanOrEqual(row.x + row.width);
-  expect(await page.evaluate(() => document.querySelector('.pw-scroll')!.scrollWidth - document.querySelector('.pw-scroll')!.clientWidth)).toBeLessThanOrEqual(0);
-  expect(await visibleChartRows(page, 800)).toBeGreaterThanOrEqual(4);
+  const chart = (await grid(page).boundingBox())!;
+  expect(row.x + row.width).toBeLessThanOrEqual(chart.x);
+  expect(table.y).toBeGreaterThanOrEqual(chart.y + chart.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await visibleChartRows(page, 800)).toBeGreaterThanOrEqual(13);
 });
 
-test('on a narrower screen the table sits under the seat boxes, above the chart', async ({ page, isMobile }) => {
+test('on a narrower screen the seat list is above the grid and the table under it', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto(`/${THREE_BET_LINE}`);
   const row = (await page.locator('.pw-row').boundingBox())!;
   const table = (await page.locator('.walk-table').boundingBox())!;
   const chart = (await grid(page).boundingBox())!;
-  expect(table.y).toBeGreaterThanOrEqual(row.y + row.height);
-  expect(chart.y).toBeGreaterThanOrEqual(table.y + table.height);
+  expect(chart.y).toBeGreaterThanOrEqual(row.y + row.height);
+  expect(table.y).toBeGreaterThanOrEqual(chart.y + chart.height);
 });
 
-test('seat boxes are as tall as their content, and every action is one line on a wide screen', async ({ page, isMobile }) => {
+test('seats still to come are one line, the seat to act is taller, and every action is a small button', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
   await expect(page.locator('.pw-box')).toHaveCount(6);
   const heights = await page.locator('.pw-box').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
-  expect(Math.max(...heights)).toBeGreaterThan(Math.min(...heights));
-  expect(Math.min(...heights)).toBeLessThan(80);
+  expect(heights[5]).toBeLessThan(36);
+  expect(heights[3]).toBeGreaterThan(heights[5]);
   const open = page.getByRole('group', { name: 'Under the gun' }).getByRole('button');
-  for (const button of await open.all()) expect((await button.boundingBox())!.height).toBeLessThanOrEqual(40);
+  for (const button of await open.all()) {
+    const box = (await button.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    expect(box.height).toBeLessThanOrEqual(40);
+  }
 });
 
 test('a line the data cannot follow falls back to its longest valid prefix', async ({ page }) => {
@@ -223,13 +228,13 @@ test('the line fits at phone width', async ({ page, isMobile }) => {
     innerWidth: window.innerWidth,
   }));
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
-  const scroll = page.locator('.pw-scroll');
-  expect((await scroll.boundingBox())!.width).toBeLessThanOrEqual(innerWidth);
+  const list = page.locator('.pw-row');
+  expect((await list.boundingBox())!.width).toBeLessThanOrEqual(innerWidth);
   const buttons = page.getByRole('group', { name: 'Cutoff to act' }).getByRole('button');
   await expect(buttons.first()).toBeVisible();
   for (const button of await buttons.all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   const acting = (await page.locator('.pw-box[data-acting]').boundingBox())!;
-  const bounds = (await scroll.boundingBox())!;
+  const bounds = (await list.boundingBox())!;
   expect(acting.x).toBeGreaterThanOrEqual(bounds.x - 1);
   expect(acting.x + acting.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
   const small = (await page.locator('.walk-table').boundingBox())!;
