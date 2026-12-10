@@ -17,7 +17,7 @@ test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await pick(page, /^Fold \d+\.\d%$/);
   await pick(page, /^Fold /);
   await expect(heading(page, 'Folded to the cutoff. Cutoff to act.')).toBeVisible();
-  await pick(page, /^Raise 2\.5bb \d+\.\d%$/);
+  await pick(page, /^Raise to 2\.5bb \d+\.\d%$/);
   await expect(heading(page, 'Cutoff raised to 2.5bb. Button to act.')).toBeVisible();
   await expect(page.getByRole('list', { name: 'Legend' })).toContainText('Three-bet to 7.5bb');
 
@@ -53,12 +53,38 @@ test('a line the data cannot follow falls back to its longest valid prefix', asy
   await expect(heading(page, 'Folded to under the gun plus one. Under the gun plus one to act.')).toBeVisible();
 });
 
-test('a held chart shows a message in place of the grid', async ({ page }) => {
+test('a held chart shows why in place of the grid', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=r,r');
-  await expect(heading(page, 'Under the gun raised to 2.5bb and the hijack re-raised. Under the gun to act.')).toBeVisible();
+  await expect(heading(page, 'Under the gun raised to 2.5bb and the hijack re-raised to 7.5bb. Under the gun to act.')).toBeVisible();
   await expect(page.getByText('This chart is held back and is not shown yet.')).toBeVisible();
+  await expect(page.getByText(/^Held because the solve folds A9s, A8s and A6s here/)).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
   await expect(page.getByRole('group', { name: /to act$/ })).toHaveCount(0);
+});
+
+test('the small blind raise leads through a big blind step with no chart to the re-raise chart', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,f,f');
+  await pick(page, /^Raise to 3bb /);
+  await expect(heading(page, 'Small blind raised to 3bb. Big blind to act.')).toBeVisible();
+  await expect(page.getByText(/^Not solved yet\. There is no chart for the big blind facing a raise from the small blind/)).toBeVisible();
+  await expect(grid(page)).toHaveCount(0);
+  const reRaise = page.getByRole('group', { name: /to act$/ }).getByRole('button');
+  await expect(reRaise).toHaveCount(1);
+  await expect(reRaise).toHaveAccessibleName('Re-raise to 9bb');
+  await expect(reRaise).toBeFocused();
+  await reRaise.click();
+  await expect(heading(page, 'Small blind raised to 3bb and the big blind re-raised to 9bb. Small blind to act.')).toBeVisible();
+  await expect(grid(page)).toBeVisible();
+  await expect(page).toHaveURL(/a=f,f,f,f,r,r$/);
+});
+
+test('pressing a greyed action shows and announces why', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=r');
+  // A tap without focus, as on iOS Safari. Playwright will not click an aria-disabled button.
+  await page.getByRole('button', { name: /^Call 2\.5bb / }).dispatchEvent('click');
+  await expect(page.locator('.pw-hint')).toHaveText(/^Not solved yet\. The data has no chart for a call/);
+  await expect(page.locator('.pw-act p[role="status"]')).toHaveText(/^Not solved yet\. The data has no chart for a call/);
+  await expect(heading(page, 'Under the gun raised to 2.5bb. Hijack to act.')).toBeVisible();
 });
 
 test('a greyed action says why on focus', async ({ page }) => {
@@ -83,7 +109,7 @@ test('a whole line works from the keyboard and announces each step', async ({ pa
   await page.keyboard.press('Enter');
   await expect(live).toHaveText('Folded to the button. Button to act.');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: /^Raise 2\.5bb / })).toBeFocused();
+  await expect(page.getByRole('button', { name: /^Raise to 2\.5bb / })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(live).toHaveText('Button raised to 2.5bb. Small blind to act.');
   await expect(first).toBeFocused();

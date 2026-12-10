@@ -137,6 +137,8 @@ export interface VsRaiseChartStatus {
   ready: boolean;
   /** Keys into `noteTexts`, in the order they are shown. */
   notes: string[];
+  /** For a held chart: the key into `noteTexts` that says in one or two plain sentences why it is held. */
+  heldNote?: string;
 }
 
 /** The hand-edited file next to the chart data. Changing it needs no code change. */

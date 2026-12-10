@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type RefObject } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { spellOutBigBlinds } from '../../lib/preflop';
 import type { WalkOption, WalkState } from '../../lib/preflop-walk';
 import { seatSubject } from '../../lib/vs-raise-labels';
@@ -16,6 +16,12 @@ interface ActionStripProps {
 
 /** The line so far as chips in the order the seats acted, and the buttons for the seat to act. */
 export function ActionStrip({ state, onPick, onBack, onStartOver, groupRef }: ActionStripProps) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  // A long line scrolls inside its box; keep the latest chip in view.
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (box) box.scrollLeft = box.scrollWidth;
+  }, [state.chips.length]);
   return (
     <section aria-label="The line so far" className="pw-line panel">
       <div className="pw-line-head">
@@ -24,7 +30,7 @@ export function ActionStrip({ state, onPick, onBack, onStartOver, groupRef }: Ac
           Start over
         </button>
       </div>
-      <div className="pw-strip-scroll">
+      <div ref={scrollRef} className="pw-strip-scroll">
         <ol className="pw-strip">
           {state.chips.length === 0 && <li className="pw-strip-empty">Nobody has acted yet.</li>}
           {state.chips.map((chip, index) => (
@@ -55,8 +61,18 @@ export function ActionStrip({ state, onPick, onBack, onStartOver, groupRef }: Ac
 function ActionButtons({ state, onPick, groupRef }: Pick<ActionStripProps, 'state' | 'onPick' | 'groupRef'>) {
   const baseId = useId();
   const [hint, setHint] = useState<string | null>(null);
+  // Said aloud when a greyed button is pressed; focus alone reads the reason as its description.
+  const [pressed, setPressed] = useState('');
   const seat = state.seat as NonNullable<WalkState['seat']>;
   const clearHint = () => setHint(null);
+  const press = (option: WalkOption) => {
+    if (option.enabled) {
+      onPick(option);
+      return;
+    }
+    setHint(option.reason ?? null);
+    setPressed(option.reason ?? '');
+  };
   return (
     <div className="pw-act">
       <p id={`${baseId}-label`} className="pw-act-label">
@@ -74,14 +90,14 @@ function ActionButtons({ state, onPick, groupRef }: Pick<ActionStripProps, 'stat
               aria-disabled={option.enabled ? undefined : true}
               aria-describedby={option.enabled ? undefined : reasonId}
               className="pw-action focus-ring"
-              onClick={() => option.enabled && onPick(option)}
+              onClick={() => press(option)}
               onFocus={() => setHint(option.enabled ? null : reason)}
               onBlur={clearHint}
               onMouseEnter={() => setHint(option.enabled ? null : reason)}
               onMouseLeave={clearHint}
             >
               <span>{option.label}</span>
-              <span className="font-num pw-action-pct">{option.pctText}</span>
+              {option.pctText && <span className="font-num pw-action-pct">{option.pctText}</span>}
             </button>
             {!option.enabled && (
               <span id={reasonId} className="sr-only">
@@ -93,6 +109,9 @@ function ActionButtons({ state, onPick, groupRef }: Pick<ActionStripProps, 'stat
         })}
       </div>
       <p className="pw-hint">{hint}</p>
+      <p role="status" className="sr-only">
+        {pressed}
+      </p>
     </div>
   );
 }
