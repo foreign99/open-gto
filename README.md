@@ -6,8 +6,6 @@ A free poker study tool that runs in your browser. It is for people who know the
 
 > **Study tool notice:** GTO Libre is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
 
-> **Placeholder charts:** the six-player opening charts are solved (see "Where the charts come from"). The nine-player opening charts in this repository are still placeholders: rough stand-ins made by a script, not real strategy, and they must not be studied from. They will be replaced when the nine-player solve is finished. The app says so wherever they are shown. A production build refuses to run the drill on the nine-player placeholders. The development server runs it so the screens can be built and tested.
-
 ## What is in this release
 
 Three modes, designed for phones first, plus a page about how the answers are made.
@@ -19,9 +17,9 @@ Three modes, designed for phones first, plus a page about how the answers are ma
 | Explore | The postflop explorer, shown as a preview. It walks through a few solved spots on the flop, turn and river. Its starting hands were rough estimates, so treat it as a demonstration. |
 | About the solver | How the answers are computed, what the model assumes, where it is weak, and the engine benchmark. |
 
-Included: 100 big blind cash opening charts for six-player tables (UTG, HJ, CO, BTN, SB) and nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB), at three raise sizes (2, 2.5 and 3 big blinds; the small blind raises half a big blind more). The big blind has no opening chart. The app shows whichever raise sizes the data holds for a seat.
+Included: 100 big blind cash opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds), and for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds. The small blind raises half a big blind more. The big blind has no opening chart. The app shows whichever raise sizes the data holds for a seat.
 
-The release waits for solved charts at both table sizes. The six-player charts are solved and carry a "close" mark on hands where raising and folding are worth almost the same. The nine-player placeholder file holds one raise size only.
+Both table sizes are solved. The charts carry a "close" mark on hands where raising and folding are worth almost the same, and a note under each chart on how far to trust it.
 
 Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts, no streak counters.
 
@@ -30,7 +28,7 @@ Not included: tournament modes are not in the interface. Some code and data file
 The opening charts are computed on the owner's computer, with calibration rounds also on GitHub-hosted machines, with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
 
 - **Six-player charts: solved.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
-- **Nine-player charts: placeholders** until their solve is done.
+- **Nine-player charts: solved.** They were solved with the same fork at commit [`8b4ff34`](https://github.com/foreign99/cfr-poker-lab/commit/8b4ff34) (branch `nine-seats`). Only UTG, UTG+1 and UTG+2 were measured at nine players; the other seats reuse part of the six-player model, and their notes say so. [`docs/how-the-charts-were-made.md`](./docs/how-the-charts-were-made.md) tells the whole story for readers who do not play poker.
 
 The details are in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md) and [`docs/plans/v1-beginner-release-plan.md`](./docs/plans/v1-beginner-release-plan.md).
 
