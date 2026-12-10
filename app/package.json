@@ -13,6 +13,7 @@
     "validate:content": "node scripts/validate-content.mjs",
     "validate:content:release": "node scripts/validate-content.mjs --ready-only",
     "convert:solver": "node scripts/convert-solver-export.mjs",
+    "convert:vs-raise": "node scripts/convert-vs-raise.mjs",
     "build:wasm": "node scripts/build-wasm.mjs",
     "dev": "npm run validate:ranges && npm run validate:content && vite",
     "typecheck": "tsc --noEmit",
