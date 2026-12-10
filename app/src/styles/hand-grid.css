@@ -252,4 +252,13 @@ button.hand-grid-cell:active {
   .hand-grid-cell {
     letter-spacing: -0.01em;
   }
+
+  /* Where cells have room, the "s" and "o" are set larger, bolder and at full strength, so
+     63s and 63o are easy to tell apart. Phones keep the small suffix so the name fits. */
+  .hand-grid-suffix {
+    margin-left: 0.06em;
+    font-size: 0.8em;
+    font-weight: 600;
+    opacity: 1;
+  }
 }
