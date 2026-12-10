@@ -18,6 +18,9 @@ app/playwright-report/
 app/blob-report/
 app/playwright/.cache/
 
+# Planning notes (kept local)
+docs/plans/
+
 # Logs & OS artifacts
 *.log
 npm-debug.log*

@@ -17,8 +17,6 @@ A free poker study tool that runs in your browser. It is for people who know the
 | <img alt="Explore screen on a queen, nine, three flop, showing how often the button checks, bets a third of the pot or bets three quarters of the pot with each kind of hand." src="./docs/screenshots/explore.webp" /> | <img alt="Hand builder: a six-player table with the button seat selected and a grid of all 52 cards to pick from." src="./docs/screenshots/hands.webp" /> |
 | Explore: a solved flop, grouped by hand strength. | Hands: recording a hand you played. |
 
-The screenshots were taken from the development build on 10 December 2026 at 1600 by 1000.
-
 ## What is in this release
 
 Designed for phones first. The menu has Learn, Practise, Explore, Hands and About.
@@ -75,7 +73,7 @@ At first the answers swung back and forth from round to round. To stop that, eac
 
 | Charts | Work |
 | --- | --- |
-| Six-player opening charts | 22 rounds and 3,518 flop solves, about 118 hours of machine time over 7 to 9 December 2026. Some ran on one home PC and most on up to 20 free GitHub machines at once. |
+| Six-player opening charts | 22 rounds and 3,518 flop solves, about 118 hours of machine time. Some ran on one home PC and most on up to 20 free GitHub machines at once. |
 | Six-player 2.5 big blind charts and the charts after a raise | A later solve that also measures pots where a raise was re-raised and called. With those measured, most seats raise fewer hands: under the gun went from 22% of hands to 18%. |
 | Nine-player opening charts | Another 2,160 flop solves. Only the first three seats (UTG, UTG+1, UTG+2) were measured at nine players. The five later seats reuse numbers from the six-player solve, and their notes say so. |
 
@@ -98,7 +96,7 @@ The charts are computed on the owner's computer and on GitHub-hosted machines wi
 - **Six-player charts.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The 2.5 big blind charts and the charts after a raise come from a later solve at commit [`5d31ac5`](https://github.com/foreign99/cfr-poker-lab/commit/5d31ac5) that also measures three-bet pots. The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
 - **Nine-player charts.** They were solved with the same fork at commit [`8b4ff34`](https://github.com/foreign99/cfr-poker-lab/commit/8b4ff34) (branch `nine-seats`).
 
-More detail is in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md) and [`docs/plans/v1-beginner-release-plan.md`](./docs/plans/v1-beginner-release-plan.md).
+More detail is in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md).
 
 ### Updating the charts from a solver export
 
@@ -109,6 +107,39 @@ npm run validate:ranges
 ```
 
 The step checks the export file's hash, keeps every frequency as the solver wrote it, keeps the provenance, refuses local file paths and cut-off text, and runs the same validator as `validate:ranges`.
+
+## The two engines
+
+GTO Libre uses two open-source solvers, one for each half of the game.
+
+### After the flop: `postflop-solver`
+
+[`postflop-solver`](https://github.com/b-inary/postflop-solver) by Wataru Inariba is a Rust solver for two players from the flop to the river. Its companion [`wasm-postflop`](https://github.com/b-inary/wasm-postflop) compiles it to WebAssembly so it can run inside a browser tab. The author suspended work on both in October 2023 to build a commercial solver, and the last public commits are from that month.
+
+GTO Libre picks up from there. Both projects are forked ([`foreign99/postflop-solver`](https://github.com/foreign99/postflop-solver), [`foreign99/wasm-postflop`](https://github.com/foreign99/wasm-postflop)) and pinned at their last commits, and this repository builds on them:
+
+- `solver-wasm/` builds the engine for today's browsers on a current Rust toolchain, in a single-threaded version that runs anywhere and a multi-threaded one for browsers that allow it.
+- `batch/` is a command line tool that solves flops ahead of time on a desktop and writes the library files Explore reads.
+
+The same engine also solves the sample flops that feed the preflop charts. Changes to the engine will be published in the forks under the same licence.
+
+### Before the flop: `cfr-poker-lab`
+
+[`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye solves the betting before the flop for a full table. It is a recent project and its code is not copied into this repository: only its output, the chart files, is here. Our public fork, [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab), adds what the charts needed: rake, the measuring rounds described above, pots where a raise was re-raised, a patch for nine seats, and a workflow that spreads a round of solves over many GitHub machines.
+
+## What comes next
+
+Version 1 is a starting point. The project will keep changing, and the work already planned is:
+
+- Publish the charts that are held back, once they pass review.
+- Measure re-raised pots for the 2 and 3 big blind charts and for nine-player tables, the way the 2.5 big blind charts already are.
+- Add seven more lessons after the first two, and common spots for continuation bets and three-bet pots.
+- Add an optional sign-in that keeps your saved hands in your own Google Drive, and a way to check the river of a saved hand against a solve.
+- Grow the flop library past its first 400 solves, and later let a desktop browser solve one exact spot with your own bet sizes.
+- Compare the charts with published ranges when a verified free source is available.
+- Keep developing the two postflop engine forks, since work on their upstream is suspended.
+
+Chart data will be replaced as the solves improve, so hands marked "close" can change from one update to the next. Bug reports and suggestions are welcome as GitHub issues.
 
 ## Run it
 
@@ -149,7 +180,7 @@ The old `app/public/chunks` folder is no longer used. If a copy is still on your
 | `solver-wasm/` | The Rust code that builds the solver for the browser, on `postflop-solver`. |
 | `batch/` | A command line tool that solves postflop spots ahead of time and writes the data files Explore loads. |
 | `schema/` | Shared types and checks for chart data and postflop data files. |
-| `docs/` | Engine notes, benchmarks, how the charts were made, the preflop source and rake decision, the release plan, and the screenshots above. |
+| `docs/` | Engine notes, benchmarks, how the charts were made, the preflop source and rake decision, and the screenshots above. |
 
 ## Renaming the product
 
