@@ -143,7 +143,8 @@
   --vr-allin: #F2B15A;
   --vr-allin-ink: #2A1704;
   --vr-divider: #0E0E0D;
-  --vr-oor-edge: #5A5448;
+  /* The dashed edge of a hand outside the range: 3:1 against the tray, so it reads as a non-fold. */
+  --vr-oor-edge: #7A7262;
 
   /* Card suits in running text (four-colour deck), each 4.5:1 or better on every surface.
      The suit is always also a symbol and part of the accessible name. */
