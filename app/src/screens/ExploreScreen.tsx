@@ -1,6 +1,6 @@
-import { PostflopScreen } from '../components/PostflopScreen';
+import { LibraryExplore } from '../components/LibraryExplore';
 
-/** Explore: the postflop explorer, shown as a preview. Fixed to cash, 6-max, 100bb. */
+/** Explore: the solved flop library. */
 export function ExploreScreen() {
-  return <PostflopScreen gameType="cash" format="6max" mttStackBb={40} />;
+  return <LibraryExplore />;
 }

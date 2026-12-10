@@ -135,6 +135,7 @@ export function aggregateMatrixCells(
   board: readonly number[],
 ): Record<string, MatrixCellSummary> {
   const numActions = node.actions.length;
+  const step = node.strategyStepPct ?? 5;
   const buckets = new Map<
     string,
     { weightSum: number; actionSums: number[]; combos: ComboDetail[] }
@@ -151,7 +152,7 @@ export function aggregateMatrixCells(
     const comboFreqs: number[] = [];
     const base = i * numActions;
     for (let a = 0; a < numActions; a++) {
-      comboFreqs.push((node.strategies[base + a] ?? 0) * 5);
+      comboFreqs.push((node.strategies[base + a] ?? 0) * step);
     }
 
     let entry = buckets.get(hand);
@@ -227,6 +228,7 @@ export function aggregateHandGroups(
   board: readonly number[],
 ): HandGroupSummary[] {
   const numActions = node.actions.length;
+  const step = node.strategyStepPct ?? 5;
   const totals = new Map<HandGroupId, { weight: number; actionSums: number[] }>();
   for (const def of HAND_GROUPS) {
     totals.set(def.id, { weight: 0, actionSums: new Array(numActions).fill(0) });
@@ -245,7 +247,7 @@ export function aggregateHandGroups(
 
     const base = i * numActions;
     for (let a = 0; a < numActions; a++) {
-      bucket.actionSums[a] += (node.strategies[base + a] ?? 0) * 5 * weight;
+      bucket.actionSums[a] += (node.strategies[base + a] ?? 0) * step * weight;
     }
   }
 
@@ -409,16 +411,6 @@ export function describeCellStrategy(
   return `${describeHandKey(hand)}: ${parts.join(', ')}`;
 }
 
-const POT_TYPE_GLOSS: Record<string, string> = {
-  SRP: 'Single raised pot: one raise before the flop.',
-  '3BP': '3-bet pot: a raise and a re-raise before the flop.',
-};
-
-/** One sentence that explains the pot type, or an empty string for an unknown one. */
-export function describePotType(potType: string): string {
-  return POT_TYPE_GLOSS[potType] ?? '';
-}
-
 /** "As7d2c" becomes "A♠ 7♦ 2♣". */
 export function formatFlopString(flop: string): string {
   const cards: string[] = [];
@@ -560,7 +552,7 @@ export function buildPlainEnglishPostflopSummary(
 
 /** Where the pre-solved postflop chunks are served from. */
 export const CHUNKS_BASE: string =
-  (import.meta.env.VITE_CHUNKS_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
+  (import.meta.env?.VITE_CHUNKS_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
   '/chunks/v1';
 
 /** The spots Explore lists: cash, 100bb, 6-max. Tournament spots stay in the data but are hidden. */

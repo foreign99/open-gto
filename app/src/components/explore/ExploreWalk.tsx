@@ -1,71 +1,91 @@
-import {
-  cardToDisplay,
-  cardToString,
-  combosToRawRange,
-  decodePostflopChunk,
-  remapChunkSuits,
-} from '@schema/postflop-chunk';
+import { cardToDisplay, combosToRawRange, remapChunkSuits } from '@schema/postflop-chunk';
 import type {
   DecodedChanceNode,
   DecodedDecisionNode,
   DecodedPostflopChunk,
   DecodedTurnLeafNode,
-  ManifestSpotEntry,
-  PostflopManifest,
 } from '@schema/postflop.types';
-import type { GameType, StackDepthBb, TableFormat } from '@schema/preflop.types';
 import { AlertCircle, Cpu, Loader2, Square } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   aggregateHandGroups,
   aggregateMatrixCells,
-  CHUNKS_BASE,
   describeLineStep,
-  describePreflopLine,
-  fetchPostflopManifest,
   findFirstMixedDecision,
   seatWords,
-} from '../lib/postflop';
-import { loadSimplifiedView, saveSimplifiedView } from '../lib/storage';
-import { useRiverSolver } from '../wasm/useRiverSolver';
-import { BoardBand } from './explore/BoardBand';
-import { ComboInspector } from './ComboInspector';
-import { ALERT_CLASS, BUTTON_BASE, PANEL } from './explore/cardStyle';
-import { DecisionPanel } from './explore/DecisionPanel';
-import { GridLegend } from './explore/GridLegend';
-import { LineBreadcrumb, type BreadcrumbStep } from './explore/LineBreadcrumb';
-import { PreviewNotice } from './explore/PreviewNotice';
-import { RunoutIntro } from './explore/RunoutIntro';
-import { SelectedHandLine } from './explore/SelectedHandLine';
-import { SpotPicker } from './explore/SpotPicker';
-import { ViewControls, type ViewTab } from './explore/ViewControls';
-import { HandGroupsPanel } from './HandGroupsPanel';
-import { PostflopMatrix } from './PostflopMatrix';
-import { RunoutPicker } from './RunoutPicker';
-import '../styles/explore.css';
-
-interface PostflopScreenProps {
-  gameType: GameType;
-  format: TableFormat;
-  mttStackBb: StackDepthBb;
-  /** Lists every spot in the manifest when the filter finds none. Off in the release. */
-  allowAllSpots?: boolean;
-}
+} from '../../lib/postflop';
+import { loadSimplifiedView, saveSimplifiedView } from '../../lib/storage';
+import { useRiverSolver } from '../../wasm/useRiverSolver';
+import { ComboInspector } from '../ComboInspector';
+import { HandGroupsPanel } from '../HandGroupsPanel';
+import { PostflopMatrix } from '../PostflopMatrix';
+import { RunoutPicker } from '../RunoutPicker';
+import { BoardBand } from './BoardBand';
+import { ALERT_CLASS, BUTTON_BASE, PANEL } from './cardStyle';
+import { DecisionPanel } from './DecisionPanel';
+import { GridLegend } from './GridLegend';
+import { LineBreadcrumb, type BreadcrumbStep } from './LineBreadcrumb';
+import { RunoutIntro } from './RunoutIntro';
+import { SelectedHandLine } from './SelectedHandLine';
+import { ViewControls, type ViewTab } from './ViewControls';
+import '../../styles/explore.css';
 
 type Street = 'flop' | 'turn' | 'river';
-type Formation = PostflopManifest['formations'][number];
 
-/** The flop high to low, as the spot list shows it. */
+/** One opened flop, whatever it was loaded from. Amounts are in tenths of a big blind. */
+export interface WalkSpot {
+  /** Changes whenever a different flop opens, so the walk starts over. */
+  key: string;
+  /** The flop chunk in the suits the player sees. */
+  flop: DecodedPostflopChunk;
+  oopSeat: string;
+  ipSeat: string;
+  /** "Button raised, big blind called". */
+  preflopLine: string;
+  /** Settings for the river the browser solves live. */
+  river: { rakeRate: number; rakeCap: number; betSizes: string; raiseSizes: string };
+  /** A stored turn chunk, in its canonical suits; the walk maps it to the shown suits. */
+  loadTurn: (lineId: string, canonicalCard: number) => Promise<DecodedPostflopChunk>;
+}
+
+interface ExploreWalkProps {
+  spot: WalkSpot | null;
+  /** Top of the rail panel: the title and whatever picks the spot. */
+  header: ReactNode;
+  /** Bottom of the rail panel, under the decision: notes on the open spot. */
+  footer?: ReactNode;
+  /** Main column, above the walk: loading and error lines for the manifest. */
+  status?: ReactNode;
+  /** Under the board band, full width: what picks the spot, and its notices. */
+  controls?: ReactNode;
+  /** A new flop is on its way: the one on screen stays, dimmed and out of reach. */
+  dimmed?: boolean;
+}
+
+/** The flop high to low. */
 function sortedFlop(board: number[]): number[] {
   return [...board.slice(0, 3)].sort((a, b) => b - a);
 }
 
 /** A slim alert: a red mark and the message. */
-function Alert({ message }: { message: string }) {
+export function Alert({ message, children }: { message: string; children?: ReactNode }) {
   return (
     <div role="alert" className={ALERT_CLASS}>
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--action-raise-big)]" strokeWidth={1.5} aria-hidden="true" />
-      <span>{message}</span>
+      <div className="flex min-w-0 flex-col items-start gap-2">
+        <span>{message}</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The quiet "Loading ..." line. */
+export function LoadingLine({ children }: { children: ReactNode }) {
+  return (
+    <div role="status" className={`${PANEL} flex items-center gap-2.5 text-sm text-[var(--ink-muted)]`}>
+      <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" strokeWidth={1.5} aria-hidden="true" />
+      <span>{children}</span>
     </div>
   );
 }
@@ -74,16 +94,9 @@ function formatBlinds(tenths: number): string {
   return `${(tenths / 10).toFixed(1)} big blinds`;
 }
 
-function seatFor(formation: Formation | null, player: 'oop' | 'ip'): string {
-  if (!formation) return player === 'oop' ? 'big blind' : 'button';
-  return player === 'oop' ? formation.oopSeat : formation.ipSeat;
-}
-
 /** Steps from the first decision to the one the screen opens on, as breadcrumb entries. */
-function buildOpeningTrail(
-  chunk: DecodedPostflopChunk,
-  formation: Formation | null,
-): { nodeIdx: number; trail: BreadcrumbStep[] } {
+function buildOpeningTrail(spot: WalkSpot): { nodeIdx: number; trail: BreadcrumbStep[] } {
+  const chunk = spot.flop;
   const { nodeIdx, path } = findFirstMixedDecision(chunk.nodes);
   const flop = sortedFlop(chunk.board);
   const trail: BreadcrumbStep[] = [
@@ -93,33 +106,23 @@ function buildOpeningTrail(
     const node = chunk.nodes[step.fromNodeIdx];
     if (node?.type !== 'decision') continue;
     const action = node.actions[step.actionIdx];
-    trail.push({
-      label: describeLineStep(seatFor(formation, node.actingPlayer), action),
-      street: 'flop',
-      nodeIdx: action.childNodeIdx,
-    });
+    const seat = node.actingPlayer === 'oop' ? spot.oopSeat : spot.ipSeat;
+    trail.push({ label: describeLineStep(seat, action), street: 'flop', nodeIdx: action.childNodeIdx });
   }
   return { nodeIdx, trail };
 }
 
-export function PostflopScreen({
-  gameType,
-  format,
-  mttStackBb,
-  allowAllSpots = false,
-}: PostflopScreenProps) {
-  const targetStack = gameType === 'cash' ? 100 : mttStackBb === 20 ? 20 : 40;
-
-  const [manifest, setManifest] = useState<PostflopManifest | null>(null);
-  const [manifestError, setManifestError] = useState<string | null>(null);
-  const [selectedSpotKey, setSelectedSpotKey] = useState<string | null>(null);
-
-  const [flopChunk, setFlopChunk] = useState<DecodedPostflopChunk | null>(null);
+/**
+ * The Explore walk for one opened flop: breadcrumb, decision panel, hand groups or grid, the
+ * turn picker over stored turns, and the river solved live in the browser.
+ */
+export function ExploreWalk({ spot, header, footer, status, controls, dimmed = false }: ExploreWalkProps) {
+  const flopChunk = spot?.flop ?? null;
   const [turnChunk, setTurnChunk] = useState<DecodedPostflopChunk | null>(null);
   const [activeTurnCard, setActiveTurnCard] = useState<number | null>(null);
   const [activeRiverCard, setActiveRiverCard] = useState<number | null>(null);
-  const [chunkLoading, setChunkLoading] = useState(false);
-  const [chunkError, setChunkError] = useState<string | null>(null);
+  const [turnLoading, setTurnLoading] = useState(false);
+  const [walkError, setWalkError] = useState<string | null>(null);
 
   const [street, setStreet] = useState<Street>('flop');
   const [nodeIdx, setNodeIdx] = useState<number>(0);
@@ -131,113 +134,44 @@ export function PostflopScreen({
   const [selectedHand, setSelectedHand] = useState<string | null>(null);
 
   const riverSolver = useRiverSolver();
+  // The key of the spot on screen, read after an await to drop a turn that belongs to an old spot.
+  const openKey = useRef<string | null>(null);
+  useEffect(() => {
+    openKey.current = spot?.key ?? null;
+  });
 
   useEffect(() => {
-    let active = true;
-    fetchPostflopManifest()
-      .then((data) => {
-        if (!active) return;
-        setManifest(data);
-        setManifestError(null);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setManifestError(err instanceof Error ? err.message : String(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const formationsById = useMemo(() => {
-    const map = new Map<string, Formation>();
-    if (!manifest) return map;
-    for (const f of manifest.formations) map.set(f.id, f);
-    return map;
-  }, [manifest]);
-
-  const visibleSpots = useMemo(() => {
-    if (!manifest) return [] as ManifestSpotEntry[];
-    const matched = manifest.spots.filter((s) => {
-      const f = formationsById.get(s.formationId);
-      if (!f) return false;
-      return f.gameType === gameType && f.stackBb === targetStack && f.formats.includes(format);
-    });
-    if (matched.length > 0 || !allowAllSpots) return matched;
-    return manifest.spots;
-  }, [allowAllSpots, format, formationsById, gameType, manifest, targetStack]);
-
-  useEffect(() => {
-    if (visibleSpots.length === 0) return;
-    setSelectedSpotKey((prev) => {
-      if (prev && visibleSpots.some((s) => s.spotKey === prev)) return prev;
-      return visibleSpots[0].spotKey;
-    });
-  }, [visibleSpots]);
-
-  const activeSpot = useMemo(
-    () => manifest?.spots.find((s) => s.spotKey === selectedSpotKey) ?? null,
-    [manifest, selectedSpotKey],
-  );
-  const activeFormation = activeSpot ? (formationsById.get(activeSpot.formationId) ?? null) : null;
-
-  useEffect(() => {
-    if (!activeSpot) return;
-    let cancelled = false;
-    setChunkLoading(true);
-    setChunkError(null);
     setTurnChunk(null);
     setActiveTurnCard(null);
     setActiveRiverCard(null);
     setSelectedHand(null);
+    setWalkError(null);
+    setTurnLoading(false);
     riverSolver.reset();
-
-    fetch(`${CHUNKS_BASE}/${activeSpot.flopPath}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Could not load this spot (HTTP ${res.status})`);
-        return res.arrayBuffer();
-      })
-      .then((buf) => {
-        if (cancelled) return;
-        const decoded = decodePostflopChunk(buf);
-        const opening = buildOpeningTrail(decoded, formationsById.get(activeSpot.formationId) ?? null);
-        setFlopChunk(decoded);
-        setStreet('flop');
-        setNodeIdx(opening.nodeIdx);
-        setTrail(opening.trail);
-        setChunkLoading(false);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setChunkError(err instanceof Error ? err.message : String(err));
-        setChunkLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeSpot]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!spot) {
+      setTrail([]);
+      return;
+    }
+    const opening = buildOpeningTrail(spot);
+    setStreet('flop');
+    setNodeIdx(opening.nodeIdx);
+    setTrail(opening.trail);
+  }, [spot?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeChunk: DecodedPostflopChunk | null =
-    street === 'river'
-      ? (riverSolver.result?.chunk ?? null)
-      : street === 'turn'
-        ? turnChunk
-        : flopChunk;
+    street === 'river' ? (riverSolver.result?.chunk ?? null) : street === 'turn' ? turnChunk : flopChunk;
 
   const currentNode = activeChunk?.nodes[nodeIdx] ?? null;
-  const decisionNode: DecodedDecisionNode | null =
-    currentNode?.type === 'decision' ? currentNode : null;
+  const decisionNode: DecodedDecisionNode | null = currentNode?.type === 'decision' ? currentNode : null;
   const chanceNode: DecodedChanceNode | null = currentNode?.type === 'chance' ? currentNode : null;
-  const turnLeafNode: DecodedTurnLeafNode | null =
-    currentNode?.type === 'turn-leaf' ? currentNode : null;
+  const turnLeafNode: DecodedTurnLeafNode | null = currentNode?.type === 'turn-leaf' ? currentNode : null;
 
   const actingCombos = useMemo(() => {
     if (!activeChunk || !decisionNode) return null;
     return decisionNode.actingPlayer === 'oop' ? activeChunk.oopCombos : activeChunk.ipCombos;
   }, [activeChunk, decisionNode]);
 
-  const actingSeat = decisionNode ? seatFor(activeFormation, decisionNode.actingPlayer) : '';
+  const actingSeat = decisionNode && spot ? (decisionNode.actingPlayer === 'oop' ? spot.oopSeat : spot.ipSeat) : '';
 
   const matrixCells = useMemo(() => {
     if (!decisionNode || !actingCombos || !activeChunk) return {};
@@ -255,20 +189,14 @@ export function PostflopScreen({
     if (!action || action.childNodeIdx >= activeChunk.nodes.length) return;
     setSelectedHand(null);
     setNodeIdx(action.childNodeIdx);
-    setTrail((prev) => [
-      ...prev,
-      {
-        label: describeLineStep(actingSeat, action),
-        street,
-        nodeIdx: action.childNodeIdx,
-      },
-    ]);
+    setTrail((prev) => [...prev, { label: describeLineStep(actingSeat, action), street, nodeIdx: action.childNodeIdx }]);
   };
 
   const handleJumpBreadcrumb = (index: number) => {
     const step = trail[index];
     if (!step) return;
     setSelectedHand(null);
+    setWalkError(null);
     setTrail(trail.slice(0, index + 1));
     setStreet(step.street);
     setNodeIdx(step.nodeIdx);
@@ -284,9 +212,9 @@ export function PostflopScreen({
   };
 
   const handleSelectTurnCard = async (card: number) => {
-    if (!flopChunk || !chanceNode || !activeSpot) return;
+    if (!spot || !flopChunk || !chanceNode) return;
     if (!chanceNode.hasTurnChunks) {
-      setChunkError(
+      setWalkError(
         'This line almost never happens (under 1% of the time), so no turn answers were saved for it. Step back and pick another action.',
       );
       return;
@@ -299,38 +227,30 @@ export function PostflopScreen({
       ? flopChunk.turnSuitPerm.slice(permOffset, permOffset + 4)
       : new Uint8Array([0, 1, 2, 3]);
 
-    setChunkLoading(true);
-    setChunkError(null);
+    const key = spot.key;
+    setTurnLoading(true);
+    setWalkError(null);
     setSelectedHand(null);
     setActiveRiverCard(null);
     riverSolver.reset();
 
-    const cardStr = cardToString(canonCard);
     try {
-      const res = await fetch(
-        `${CHUNKS_BASE}/${activeSpot.turnBasePath}/${chanceNode.lineId}/${cardStr}.bin`,
-      );
-      if (!res.ok) throw new Error(`Could not load that turn card (HTTP ${res.status})`);
-      const buf = await res.arrayBuffer();
-      const rawDecoded = decodePostflopChunk(buf);
-      const remapped = remapChunkSuits(rawDecoded, suitPerm);
-      setTurnChunk(remapped);
+      const raw = await spot.loadTurn(chanceNode.lineId, canonCard);
+      if (openKey.current !== key) return;
+      setTurnChunk(remapChunkSuits(raw, suitPerm));
       setActiveTurnCard(card);
       setStreet('turn');
       setNodeIdx(0);
-      setTrail((prev) => [
-        ...prev,
-        { label: `Turn ${cardToDisplay(card)}`, street: 'turn', nodeIdx: 0, cards: [card] },
-      ]);
+      setTrail((prev) => [...prev, { label: `Turn ${cardToDisplay(card)}`, street: 'turn', nodeIdx: 0, cards: [card] }]);
     } catch (err) {
-      setChunkError(err instanceof Error ? err.message : String(err));
+      setWalkError(err instanceof Error ? err.message : String(err));
     } finally {
-      setChunkLoading(false);
+      setTurnLoading(false);
     }
   };
 
   const handleSelectRiverCard = (riverCard: number) => {
-    if (!turnChunk || !turnLeafNode || !activeFormation) return;
+    if (!spot || !turnChunk || !turnLeafNode) return;
     const oopRawRange = combosToRawRange(turnChunk.oopCombos, turnLeafNode.oopWeights);
     const ipRawRange = combosToRawRange(turnChunk.ipCombos, turnLeafNode.ipWeights);
     const board5 = [...turnChunk.board, riverCard];
@@ -343,10 +263,10 @@ export function PostflopScreen({
       ipRawRange,
       startingPot: Math.max(10, turnLeafNode.pot),
       effectiveStack: Math.max(10, turnLeafNode.remainingStack),
-      rakeRate: activeFormation.rakeRate,
-      rakeCap: activeFormation.rakeCap,
-      betSizes: activeFormation.riverBetSizes,
-      raiseSizes: activeFormation.riverRaiseSizes,
+      rakeRate: spot.river.rakeRate,
+      rakeCap: spot.river.rakeCap,
+      betSizes: spot.river.betSizes,
+      raiseSizes: spot.river.raiseSizes,
       targetExploitabilityPct: 0.3,
       maxIterations: 350,
     });
@@ -360,12 +280,7 @@ export function PostflopScreen({
       const withoutPriorRiver = prev.filter((step) => step.street !== 'river');
       return [
         ...withoutPriorRiver,
-        {
-          label: `River ${cardToDisplay(activeRiverCard)}`,
-          street: 'river',
-          nodeIdx: 0,
-          cards: [activeRiverCard],
-        },
+        { label: `River ${cardToDisplay(activeRiverCard)}`, street: 'river', nodeIdx: 0, cards: [activeRiverCard] },
       ];
     });
   }, [riverSolver.result, activeRiverCard]);
@@ -379,7 +294,7 @@ export function PostflopScreen({
   };
 
   const selectedCell = selectedHand ? (matrixCells[selectedHand] ?? null) : null;
-  const showDecision = !chunkLoading && decisionNode && activeChunk;
+  const showDecision = !turnLoading && decisionNode && activeChunk;
   const boardCards = useMemo(() => {
     if (!flopChunk) return [];
     const cards = sortedFlop(flopChunk.board);
@@ -391,43 +306,39 @@ export function PostflopScreen({
 
   return (
     <main className="page py-5 sm:py-8">
-      <div className="explore-layout" data-view={viewTab}>
+      <div className="explore-layout" data-view={viewTab} aria-busy={dimmed || undefined}>
         {flopChunk && boardCards.length > 0 && (
-          <div className="explore-board">
+          <div className="explore-board" data-dimmed={dimmed || undefined} inert={dimmed}>
             <BoardBand
               cards={boardCards}
               street={street}
               pot={currentNode && 'pot' in currentNode ? currentNode.pot : null}
               moves={boardMoves}
-              dealKey={selectedSpotKey ?? ''}
+              dealKey={spot?.key ?? ''}
             />
           </div>
         )}
-        <div className="explore-rail">
+        {controls && <div className="explore-controls-area">{controls}</div>}
+        <div className="explore-rail" data-dimmed={dimmed || undefined} inert={dimmed}>
           <div className="panel">
-            <PreviewNotice />
-            <SpotPicker
-              spots={visibleSpots}
-              formations={formationsById}
-              selectedKey={selectedSpotKey}
-              onSelect={setSelectedSpotKey}
-            />
-            {trail.length > 0 && <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />}
-            {showDecision && (
+            {header}
+            {spot && trail.length > 0 && <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />}
+            {spot && showDecision && (
               <DecisionPanel
                 node={decisionNode}
                 actingSeat={actingSeat}
-                preflopLine={activeFormation ? describePreflopLine(activeFormation) : ''}
+                preflopLine={spot.preflopLine}
                 riverSolveMs={street === 'river' && riverSolver.result ? riverSolver.result.elapsedMs : null}
                 onTakeAction={handleTakeAction}
               />
             )}
+            {footer}
           </div>
-          {manifestError && <Alert message={manifestError} />}
         </div>
 
-        <section aria-label="Strategy explorer" className="explore-main">
-          {decisionNode && (
+        <section aria-label="Strategy explorer" className="explore-main" data-dimmed={dimmed || undefined} inert={dimmed}>
+          {status}
+          {spot && decisionNode && (
             <ViewControls
               viewTab={viewTab}
               onViewTab={setViewTab}
@@ -438,17 +349,9 @@ export function PostflopScreen({
             />
           )}
 
-          {chunkError && <Alert message={chunkError} />}
+          {walkError && <Alert message={walkError} />}
 
-          {chunkLoading && (
-            <div
-              role="status"
-              className={`${PANEL} flex items-center gap-2.5 text-sm text-[var(--ink-muted)]`}
-            >
-              <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" strokeWidth={1.5} aria-hidden="true" />
-              <span>Loading this spot...</span>
-            </div>
-          )}
+          {turnLoading && <LoadingLine>Loading this turn...</LoadingLine>}
 
           {riverSolver.solving && (
             <div role="status" className={PANEL}>
@@ -467,15 +370,11 @@ export function PostflopScreen({
 
           {riverSolver.error && <Alert message={riverSolver.error} />}
 
-          {showDecision && viewTab === 'groups' && (
-            <HandGroupsPanel
-              groups={handGroups}
-              actions={decisionNode.actions}
-              player={`the ${seatWords(actingSeat)}`}
-            />
+          {spot && showDecision && viewTab === 'groups' && (
+            <HandGroupsPanel groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
           )}
 
-          {showDecision && viewTab === 'grid' && (
+          {spot && showDecision && viewTab === 'grid' && (
             <>
               {/* Phones: the grid runs to the edges of the screen, as on Learn. */}
               <div className="explore-grid">
@@ -489,15 +388,11 @@ export function PostflopScreen({
                 />
               </div>
               <SelectedHandLine cell={selectedCell} actions={decisionNode.actions} />
-              <GridLegend
-                actions={decisionNode.actions}
-                isSimplified={isSimplifiedView}
-                showGuides={showGuides}
-              />
+              <GridLegend actions={decisionNode.actions} isSimplified={isSimplifiedView} showGuides={showGuides} />
             </>
           )}
 
-          {!chunkLoading && chanceNode && flopChunk && (
+          {spot && !turnLoading && chanceNode && flopChunk && (
             <div className="flex flex-col gap-4">
               <RunoutIntro title="The flop betting is over. Choose a turn card.">
                 {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
@@ -512,7 +407,7 @@ export function PostflopScreen({
             </div>
           )}
 
-          {!chunkLoading && turnLeafNode && turnChunk && (
+          {spot && !turnLoading && turnLeafNode && turnChunk && (
             <div className="flex flex-col gap-4">
               <RunoutIntro title="The turn betting is over. Choose a river card.">
                 {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
@@ -528,7 +423,7 @@ export function PostflopScreen({
             </div>
           )}
 
-          {!chunkLoading && currentNode?.type === 'terminal' && (
+          {spot && !turnLoading && currentNode?.type === 'terminal' && (
             <div className={PANEL}>
               <RunoutIntro title="The hand ends here">
                 {`The pot is ${formatBlinds(currentNode.pot)}. Use the moves in the line to go back and try another action.`}
@@ -537,14 +432,10 @@ export function PostflopScreen({
           )}
         </section>
 
-        {showDecision && viewTab === 'grid' && (
+        {spot && showDecision && viewTab === 'grid' && (
           // Under the rail once a hand is picked; from 1280px a column of its own, always shown.
-          <div className="explore-detail" data-empty={selectedHand === null}>
-            <ComboInspector
-              cell={selectedCell}
-              actions={decisionNode.actions}
-              onClose={() => setSelectedHand(null)}
-            />
+          <div className="explore-detail" data-empty={selectedHand === null} data-dimmed={dimmed || undefined} inert={dimmed}>
+            <ComboInspector cell={selectedCell} actions={decisionNode.actions} onClose={() => setSelectedHand(null)} />
           </div>
         )}
       </div>

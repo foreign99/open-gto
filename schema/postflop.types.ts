@@ -98,10 +98,12 @@ export interface DecodedDecisionNode {
   remainingStack: number;
   reachFreqPct: number;
   actions: DecodedNodeAction[];
-  /** Length = actingHandCount * actions.length, values 0..20 (5% steps summing to 20). */
+  /** Length = actingHandCount * actions.length, in steps of `strategyStepPct` (each row sums to 100%). */
   strategies: Uint8Array;
   /** Length = actingHandCount, quantized 0..255 reaching weights. */
   actingWeights: Uint8Array;
+  /** Percent per strategy step: 5 for OGTO v1 (rows sum to 20), 1 for v2 (rows sum to 100). Missing means 5. */
+  strategyStepPct?: number;
 }
 
 export interface DecodedChanceNode {

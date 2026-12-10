@@ -11,3 +11,13 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Solved library: files inside a version folder never change. no-transform keeps Cloudflare from
+# compressing or re-encoding them, so the bytes match the manifest's sha256.
+/library/*
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+
+# current.json names the version and changes with each release.
+/library/current.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, no-transform

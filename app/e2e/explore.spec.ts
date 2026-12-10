@@ -1,97 +1,175 @@
-import type { Locator, Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import type { DecodedChunkNode, DecodedNodeAction, PostflopActionKind } from '@schema/postflop.types';
+import { describeCellStrategy, findFirstMixedDecision } from '../src/lib/postflop';
 import { expect, test } from './fixtures';
+import { board, notice, picker, typeFlop } from './explore-helpers';
 import { openRoute, visibleText } from './helpers';
+import {
+  DEFAULT_FLOP,
+  DEFAULT_MATCHUP,
+  boardWords,
+  expectedView,
+  relabelled,
+  serveFixtureLibrary,
+  unsolvedFlop,
+} from './library-data';
+import { flopCards } from '../src/lib/library/flops';
+import { raiserTitle } from '../src/lib/library/matchup';
 
+// Runs on whatever library scripts/install-library.mjs installed; flops come from its manifest.
 const BANNED_TERMS = /\b(IP|OOP|SRP|3BP)\b|exploitability/i;
-/** An action button is named like "Check, 54% of the time": the name includes the frequency. */
 const CHECK_BUTTON = /^Check, \d+% of the time$/;
+const CALL_BUTTON = /^Call, \d+% of the time$/;
 const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
 
 async function expectPlainWords(page: Page): Promise<void> {
   expect(await visibleText(page)).not.toMatch(BANNED_TERMS);
 }
 
-/** Clicks "Check" until the picker for the next card appears. Fails if it takes more than a few steps. */
-async function checkDownTo(page: Page, picker: string): Promise<void> {
-  const target = page.getByRole('region', { name: picker });
-  for (let step = 0; step < 4 && !(await target.isVisible()); step += 1) {
-    await decision(page).getByRole('button', { name: CHECK_BUTTON }).click();
+const openFlop = typeFlop;
+
+async function actionNames(page: Page): Promise<string[]> {
+  await expect(decision(page)).toBeVisible();
+  return decision(page).getByRole('button').allInnerTexts();
+}
+
+/**
+ * Takes the passive action (check, else call) until the picker for the next card appears. Some
+ * library nodes have no check: an action used under 3% of the time is merged into its neighbour.
+ */
+async function checkDownTo(page: Page, region: string): Promise<void> {
+  const target = page.getByRole('region', { name: region });
+  for (let step = 0; step < 6 && !(await target.isVisible()); step += 1) {
+    await expect(decision(page)).toBeVisible();
+    const check = decision(page).getByRole('button', { name: CHECK_BUTTON });
+    const call = decision(page).getByRole('button', { name: CALL_BUTTON });
+    const next = (await check.count()) > 0 ? check : (await call.count()) > 0 ? call : decision(page).getByRole('button').first();
+    await next.click();
   }
   await expect(target).toBeVisible();
 }
 
-/**
- * The spot list. On narrow screens it is collapsed behind a "Change spot" button, so open it
- * first. Spot buttons are the ones that carry aria-pressed; the toggle itself does not.
- */
-async function spotButtons(page: Page): Promise<Locator> {
-  // Wait until a spot is loaded and selected: before that the list is briefly shown in full.
-  await expect(decision(page)).toBeVisible();
-  const region = page.getByRole('region', { name: 'Solved spots' });
-  const toggle = region.getByRole('button', { name: 'Change spot' });
-  if (await toggle.isVisible()) await toggle.click();
-  return region.locator('button[aria-pressed]');
-}
+const RANKS = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
+const SUITS = ['clubs', 'diamonds', 'hearts', 'spades'];
+const cardName = (c: number) => `${RANKS[c >> 2]} of ${SUITS[c & 3]}`;
+/** The first card in this list that is not already dealt. */
+const freeCard = (dealt: number[], from: number[]) => from.find((c) => !dealt.includes(c))!;
 
-test('Explore opens on a real decision in plain words', async ({ page }) => {
+test('Explore opens the default solved flop of the default match-up', async ({ page }) => {
   await openRoute(page, 'explore');
-  await expect(page.getByText('Preview', { exact: true })).toBeVisible();
-
-  const spots = await spotButtons(page);
-  await expect(spots).toHaveCount(2);
-  await expect(spots.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(spots.first()).toContainText('Button raised, big blind called');
-  await expect(spots.first()).toContainText('A♠ 7♦ 2♣');
-
-  await expect(page.getByRole('heading', { name: 'Button to act' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Hand groups', pressed: true })).toBeVisible();
-  expect(await decision(page).getByRole('button').count()).toBeGreaterThan(1);
-  await expect(decision(page).getByRole('button', { name: CHECK_BUTTON })).toBeVisible();
+  await expect(board(page, boardWords(DEFAULT_FLOP))).toBeVisible();
+  await expect(picker(page).getByRole('button', { name: raiserTitle(DEFAULT_MATCHUP), pressed: true })).toBeVisible();
+  await expect(decision(page).getByRole('heading', { name: /to act$/ })).toBeVisible();
+  await expect(notice(page)).toHaveText('');
+  await expect(page.getByRole('region', { name: 'About this solve' })).toContainText('a third of the pot or three quarters');
   await expectPlainWords(page);
 });
 
-test('stepping through the flop and turn reaches a river solved in the browser', async ({ page }) => {
+test('a suit-relabelled flop opens the same solve in the suits typed, with no notice', async ({ page }) => {
   test.setTimeout(120_000);
   await openRoute(page, 'explore');
-  await expect(page.getByRole('heading', { name: 'Button to act' })).toBeVisible();
+  const exact = await actionNames(page);
+  const typed = relabelled(DEFAULT_FLOP);
+  await openFlop(page, typed);
+  await expect(board(page, boardWords(typed))).toBeVisible();
+  await expect(notice(page)).toHaveText('');
+  expect(await actionNames(page)).toEqual(exact);
 
+  // Turn and river on the relabelled flop: the stored turn comes back in the typed suits.
+  const flop = flopCards(typed);
+  const turn = freeCard(flop, [3, 0, 2, 1]); // a two of spades, clubs, hearts or diamonds
   await checkDownTo(page, 'Pick the turn card');
-  await expectPlainWords(page);
-  await page.getByRole('region', { name: 'Pick the turn card' }).getByRole('button', { name: 'Nine of hearts', exact: true }).click();
-
-  await expect(decision(page)).toBeVisible();
+  await page.getByRole('region', { name: 'Pick the turn card' }).getByRole('button', { name: cardName(turn), exact: true }).click();
+  await expect(board(page, `${boardWords(typed)}, ${cardName(turn).toLowerCase()}`)).toBeVisible();
+  const river = freeCard([...flop, turn], [9, 8, 10, 11]); // a four
   await checkDownTo(page, 'Pick the river card');
-  await page.getByRole('region', { name: 'Pick the river card' }).getByRole('button', { name: 'Four of diamonds', exact: true }).click();
-
+  await page.getByRole('region', { name: 'Pick the river card' }).getByRole('button', { name: cardName(river), exact: true }).click();
   await expect(page.getByText(/This river was solved just now in your browser/)).toBeVisible({ timeout: 30_000 });
-  await expect(decision(page)).toBeVisible();
-  expect(await decision(page).getByRole('button').count()).toBeGreaterThan(0);
-  await expect(page.getByRole('button', { name: /^River 4/ })).toBeVisible();
   await expectPlainWords(page);
-
-  // The very start of the flop is the big blind's decision; the page opened one step later.
-  await page.getByRole('button', { name: 'Start of the flop' }).click();
-  await expect(page.getByRole('heading', { name: 'Big blind to act' })).toBeVisible();
-  await expect(page.getByRole('button', { name: CHECK_BUTTON })).toBeVisible();
 });
 
-test('the second spot loads and the grid view has a legend', async ({ page }) => {
+for (const level of ['mild', 'strong'] as const) {
+  test(`an unsolved flop opens the closest solved flop with a ${level} notice`, async ({ page }) => {
+    const pick = unsolvedFlop(DEFAULT_MATCHUP, level);
+    const want = expectedView(DEFAULT_MATCHUP, pick.cards);
+    await openRoute(page, 'explore');
+    await expect(decision(page)).toBeVisible();
+    await openFlop(page, pick.typed);
+    await expect(notice(page)).toContainText(want.text);
+    await expect(notice(page)).toHaveAttribute('data-level', level);
+    if (level === 'strong') await expect(notice(page)).toContainText('Treat it as a rough guide.');
+    else await expect(notice(page)).toHaveText(want.text);
+    await expect(board(page, want.board)).toBeVisible();
+    await expect(decision(page)).toBeVisible();
+  });
+}
+
+test('a bad flop gets a plain message', async ({ page }) => {
   await openRoute(page, 'explore');
-  await (await spotButtons(page)).nth(1).click();
-  const spots = await spotButtons(page);
-  await expect(spots.nth(1)).toHaveAttribute('aria-pressed', 'true');
-  await expect(spots.first()).toHaveAttribute('aria-pressed', 'false');
-  await expect(spots.nth(1)).toContainText('K♠ Q♦ 8♣');
   await expect(decision(page)).toBeVisible();
-  await expectPlainWords(page);
+  await openFlop(page, 'Ks9d');
+  await expect(picker(page).getByRole('alert')).toHaveText('Use three cards, like Kh8c4d.');
+  await openFlop(page, 'KsKs3h');
+  await expect(picker(page).getByRole('alert')).toHaveText('That flop has the same card twice.');
+});
 
+interface RefAction {
+  kind: PostflopActionKind;
+  amount: number;
+  potPct: number;
+  aggFreq: number;
+  child: number;
+}
+interface RefNode {
+  type: DecodedChunkNode['type'];
+  actions?: RefAction[];
+}
+
+test('a grid cell shows the frequencies the library tool reads for it', async ({ page }) => {
+  // tests/fixtures/library: Q♣9♣6♣, written by scripts/library-reference.mjs from the tool's decoder
+  const ref = JSON.parse(readFileSync(new URL('../tests/fixtures/library/reference.json', import.meta.url), 'utf8')) as {
+    flop: { nodes: RefNode[] };
+    cells: Record<string, Record<string, number[]>>;
+  };
+  const toAction = (a: RefAction): DecodedNodeAction => ({
+    kind: a.kind,
+    amount: a.amount,
+    potPct: a.potPct,
+    aggFreqPct: a.aggFreq * 100,
+    childNodeIdx: a.child,
+    label: '',
+  });
+  const nodes = ref.flop.nodes.map((n) => ({ ...n, actions: (n.actions ?? []).map(toAction) })) as unknown as DecodedChunkNode[];
+  const open = findFirstMixedDecision(nodes).nodeIdx;
+  const cells = ref.cells[open];
+  expect(cells, `reference cells for node ${open}`).toBeDefined();
+  // a mixed hand whose rounding is not on a knife edge
+  const [hand, freqs] = Object.entries(cells).find(
+    ([, f]) => f.filter((x) => x >= 5).length >= 2 && f.every((x) => Math.abs((x % 1) - 0.5) > 0.05),
+  )!;
+  const actions = (nodes[open] as { actions: DecodedNodeAction[] }).actions;
+
+  // The committed fixture library (that one flop) stands in for the installed one.
+  await serveFixtureLibrary(page);
+  await openRoute(page, 'explore');
+  await expect(board(page, 'queen of clubs, nine of clubs, six of clubs')).toBeVisible();
+  await expect(decision(page)).toBeVisible();
   await page.getByRole('button', { name: '13 by 13 grid' }).click();
-  const legend = page.getByRole('region', { name: 'How to read the grid' });
-  await expect(legend).toBeVisible();
-  await expect(legend).toContainText('Lit cell');
-  await expect(legend).toContainText('Dimmed cell');
-  await expectPlainWords(page);
+  await expect(page.getByRole('button', { name: describeCellStrategy(hand, freqs, actions), exact: true })).toBeVisible();
+});
 
-  await page.getByRole('button', { name: 'Hand groups' }).click();
-  await expect(legend).toBeHidden();
+test('a file that fails its check is not used, and Try again recovers', async ({ page }) => {
+  let corrupt = true;
+  await page.route(`**/library/**/${DEFAULT_MATCHUP}/${DEFAULT_FLOP}.spot`, async (route) => {
+    if (!corrupt) return route.continue();
+    return route.fulfill({ status: 200, body: Buffer.from('not the file'), contentType: 'application/octet-stream' });
+  });
+  await openRoute(page, 'explore');
+  const alert = page.getByRole('alert').filter({ hasText: 'did not pass its check' });
+  await expect(alert).toBeVisible();
+  await expect(decision(page)).toBeHidden();
+  corrupt = false;
+  await alert.getByRole('button', { name: 'Try again' }).click();
+  await expect(decision(page)).toBeVisible();
 });
