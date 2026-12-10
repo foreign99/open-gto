@@ -4,13 +4,18 @@ import { describe, expect, it } from 'vitest';
 const CSS_PATH = new URL('../src/styles/index.css', import.meta.url);
 const MIN_TEXT_RATIO = 4.5;
 
-/** Reads every `--name: #rrggbb;` declaration from the first :root block. */
+/** Reads every `--name: #rrggbb;` declaration from the first :root block, and every alias of one. */
 export function parseTokens(css: string): Map<string, string> {
   const root = /:root\s*\{([\s\S]*?)\n\}/.exec(css);
   if (!root) throw new Error('No :root block found in index.css');
   const tokens = new Map<string, string>();
   for (const match of root[1].matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
     tokens.set(match[1], match[2]);
+  }
+  // A token that points at another (`--open-fold: var(--act-fold-fill)`) takes that token's colour.
+  for (const match of root[1].matchAll(/(--[a-z0-9-]+)\s*:\s*var\((--[a-z0-9-]+)\)\s*;/g)) {
+    const target = tokens.get(match[2]);
+    if (target) tokens.set(match[1], target);
   }
   return tokens;
 }
@@ -98,8 +103,9 @@ const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string
   // Opening chart: the edge of a fold cell, and the raise fill itself.
   { edge: '--open-fold-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
   { edge: '--open-raise', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
-  // In a mixed cell the red part has to stand apart from the dark part without hue.
-  { edge: '--open-raise', surfaces: ['--open-fold'] },
+  // The blue fold fill is itself 3:1 against the page and the tray it sits on. In a mixed cell the
+  // raise and fold parts are parted by a seam (tests/action-colours.test.ts).
+  { edge: '--open-fold', surfaces: ['--bg-canvas', '--matrix-tray'] },
   // The close-decision mark: a white dot on the red and dark parts of a cell, with a dark ring.
   {
     edge: '--close-mark',

@@ -36,7 +36,7 @@ export function WalkTable({ view }: { view: TableView }) {
         ))}
         {view.seats.map((seat, index) =>
           seat.put > 0 ? (
-            <span key={`${seat.seat}-bet`} className="walk-bet font-num" data-folded={seat.folded ? '' : undefined} style={chipStyle(index, count)} aria-hidden="true">
+            <span key={`${seat.seat}-bet`} className="walk-bet font-num" data-folded={seat.folded ? '' : undefined} data-kind={seat.chipKind ?? undefined} style={chipStyle(index, count)} aria-hidden="true">
               {seat.put}bb
             </span>
           ) : null,

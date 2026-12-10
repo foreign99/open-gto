@@ -82,7 +82,7 @@ test('the arrow keys move around the grid without choosing, and Enter chooses', 
 });
 
 test('a step with a chart draws the two colours and the close dot, and reads any tapped hand', async ({ page }) => {
-  await toStep(page, /Red and dark/);
+  await toStep(page, /Red and blue/);
   await expect(page.locator('.hand-grid .open-cell')).toHaveCount(169);
   expect(await page.locator('.hand-grid-close').count()).toBeGreaterThan(0);
   await expect(page.getByRole('list', { name: 'Legend' })).toBeVisible();
@@ -186,7 +186,7 @@ test('questions: a find takes one tap, a read deals a clear hand and takes one a
 });
 
 test('the grid cells are at least 24 px across at 390 px, and large on a desktop', async ({ page, isMobile }) => {
-  await toStep(page, /Red and dark/);
+  await toStep(page, /Red and blue/);
   const sizes = await page.locator('.hand-grid button[data-hand]').evaluateAll((els) =>
     els.map((el) => {
       const box = el.getBoundingClientRect();
