@@ -90,6 +90,12 @@ describe('entering a hand through the engine', () => {
     expect(validateHand(hand).ok).toBe(true);
   });
 
+  it('a straddle is the bet faced before the flop, so opening sizes count from it', () => {
+    const state = playOf(newEntry(setupAt(6, ['Ah', 'Kd'], { straddle: { amount: 2 } })))!.state;
+    expect(state.currentBet).toBe(200);
+    expect(state.bigBlind).toBe(100);
+  });
+
   it('is ready only with a seat and both cards', () => {
     expect(setupReady(newSetup())).toBe(false);
     expect(setupReady({ ...newSetup(), heroSeat: 3, heroCards: ['Ah', null] })).toBe(false);
