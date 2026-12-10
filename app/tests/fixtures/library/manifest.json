@@ -1,0 +1,98 @@
+{
+ "schema": "library-manifest-v1",
+ "version": "pilot-1",
+ "specSha256": "e9fa27de577e8218afd861ef71f966601cb1aa7802152eed07dcdf71642b1412",
+ "generatedAt": "2026-12-10T03:32:31.835Z",
+ "tree": {
+  "flopBets": "33,75",
+  "flopRaises": "2.5x",
+  "turnBets": "66",
+  "turnRaises": "allin",
+  "riverBets": "75",
+  "riverRaises": "2.5x",
+  "donkBets": "none",
+  "raiseCap": 2,
+  "allinSpr": 1.5,
+  "forceAllinSpr": 0.15,
+  "mergeThreshold": 0.1
+ },
+ "solve": {
+  "targetExploitability": 0.3,
+  "iterations": 10000,
+  "maxSeconds": 5400,
+  "threads": 4,
+  "rakePct": 5,
+  "rakeCapBb": 3,
+  "maxMemoryMB": 12000
+ },
+ "export": {
+  "steps": 100,
+  "pruneBelow": 0.03,
+  "turnLineMinReach": 0.01,
+  "driftReach": 0.1,
+  "maxDriftReachedPct": 2
+ },
+ "ranges": {
+  "file": "six-2.5bb-final.json",
+  "sha256": "03443abbb639f97ea4d29396bef66bd3229b699cf0b709c57a1e5f51bfa5f5c8",
+  "source": {
+   "file": "extract-10000it.json",
+   "sha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+   "preflopStrategySha256": "1a37695f83daeade403f30bb18d5927573882e8b90c6ccc2890423db5e7b86e2",
+   "preflopIterations": 10000
+  },
+  "rangesHash": "339b02a920a3",
+  "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce",
+  "handoff": "class weight = own reach; under 0.0005 dropped; 4 decimals; same weight for every combo of the class; board combos removed by the solver; not renormalised"
+ },
+ "matchups": [
+  "btn-vs-bb"
+ ],
+ "flops": [
+  "Qc9c6c"
+ ],
+ "holdoutFlops": [],
+ "totals": {
+  "jobs": 9,
+  "done": 9,
+  "missing": [],
+  "failed": [],
+  "files": 18,
+  "bytes": 9421367,
+  "largestFileBytes": 2136274
+ },
+ "entries": [
+  {
+   "id": "btn-vs-bb__Qc9c6c",
+   "role": "library",
+   "matchup": "btn-vs-bb",
+   "flop": "Qc9c6c",
+   "files": {
+    "spot": "files/btn-vs-bb/Qc9c6c.spot",
+    "turns": "files/btn-vs-bb/Qc9c6c.turns"
+   },
+   "bytes": {
+    "spot": 14728,
+    "turns": 591463
+   },
+   "sha256": {
+    "spot": "1a6bbb74b169fc36491d16e4c69fdd0005bdb02238f90077cc5597001aa832e0",
+    "turns": "9fd8c3067c9ba827a8f150da0f80b8e9d9c1f43319095db441e17e8371ba3cbc"
+   },
+   "turnChunks": 161,
+   "reachedPctPot": 0.2998,
+   "iterations": 155,
+   "solveSeconds": 144.1,
+   "exportSeconds": 0.1,
+   "peakRssMB": 921,
+   "memoryMB": 921,
+   "threads": 4,
+   "maxDriftReachedPct": 0.246,
+   "rangesHash": "339b02a920a3",
+   "forkCommit": "bf80af9a118d6f7c79c0749ee80e1ab5d8a1dc68",
+   "binarySha256": "2f17cccdbe4f0ad1c21fbd7702efca8d4747257873406fc75a65428a10826e09",
+   "runner": "github:GitHub Actions 1000000596",
+   "solvedAt": "2026-12-10T03:22:27.929Z"
+  }
+ ]
+}
