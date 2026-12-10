@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { previewHeaders } from './scripts/site-headers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,8 +40,10 @@ export default defineConfig({
       allow: [path.resolve(__dirname, '..')],
     },
   },
+  // The preview sends the live site's headers from public/_headers, CSP included, so the
+  // Playwright suite fails on anything the live CSP would block.
   preview: {
-    headers: ISOLATION_HEADERS,
+    headers: previewHeaders(path.resolve(__dirname, 'public/_headers')),
   },
   worker: {
     format: 'es',

@@ -5,6 +5,8 @@
 import type { DecodedPostflopChunk } from '@schema/postflop.types';
 import {
   checkManifest,
+  isSafeFilePath,
+  isSafeVersion,
   LIBRARY_BASE,
   versionBase,
   type LibraryEntry,
@@ -120,7 +122,7 @@ export class LibraryLoader {
     if (!this.manifestPromise) {
       this.manifestPromise = (async () => {
         const pointer = (await this.getJson(`${this.base}/current.json`)) as LibraryPointer;
-        if (!pointer || typeof pointer.version !== 'string') throw new LibraryLoadError('format', 'current.json has no version');
+        if (!pointer || !isSafeVersion(pointer.version)) throw new LibraryLoadError('format', 'current.json has no usable version');
         try {
           return checkManifest(await this.getJson(`${versionBase(pointer.version, this.base)}/manifest.json`));
         } catch (err) {
@@ -137,6 +139,9 @@ export class LibraryLoader {
 
   /** Fetches one file whole, checks size and sha256, and keeps it. Progress goes to `onProgress`. */
   file(version: string, path: string, bytes: number, sha256: string, onProgress?: ProgressListener): Promise<Uint8Array> {
+    if (!isSafeVersion(version) || !isSafeFilePath(path)) {
+      return Promise.reject(new LibraryLoadError('format', 'a library file path leaves its version folder'));
+    }
     const url = `${versionBase(version, this.base)}/${path}`;
     let download = this.downloads.get(url);
     if (!download) {

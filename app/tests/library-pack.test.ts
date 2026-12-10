@@ -301,6 +301,18 @@ describe('LibraryLoader', () => {
     expect(m.entries).toHaveLength(1);
   });
 
+  it('never fetches a path that leaves the version folder', async () => {
+    const calls: string[] = [];
+    const loader = new LibraryLoader(fakeFetch(files, calls), base);
+    for (const path of ['../current.json', 'files/../../x.spot', '/abs.spot', 'https://evil.test/a.spot', 'files//a.spot', 'a\\b.spot']) {
+      await expect(loader.file(v, path, 1, 'x')).rejects.toMatchObject({ kind: 'format' });
+    }
+    await expect(loader.file('..', entry.files.spot, 1, 'x')).rejects.toMatchObject({ kind: 'format' });
+    expect(calls).toEqual([]);
+    const bad = new LibraryLoader(fakeFetch({ [`${base}/current.json`]: { version: '..' } }, []), base);
+    await expect(bad.manifest()).rejects.toMatchObject({ kind: 'format' });
+  });
+
   it('fails on 404 and on a partial body, whatever the status', async () => {
     const loader = new LibraryLoader(
       fakeFetch(files, [], (url) => (url.endsWith('.spot') ? new Response('x', { status: 206 }) : null)),
