@@ -221,14 +221,82 @@ export function wholePercent(share: number): number {
   return Math.round(share * 100);
 }
 
-/** The label of an action as the answer buttons show it, from the solve's own label. */
-export function labelOfAction(options: readonly SpotOption[], action: string): string {
-  return options.find((option) => option.action === action)?.label ?? action;
+// ---------------------------------------------------------------------------
+// Action names: bets by their share of the pot, amounts second
+// ---------------------------------------------------------------------------
+
+/** Bet sizes with a name, as a percentage of the pot. A size within POT_SHARE_SLACK of one takes its name. */
+const POT_SHARE_WORDS: ReadonlyArray<readonly [number, string]> = [
+  [25, 'a quarter of the pot'],
+  [100 / 3, 'a third of the pot'],
+  [50, 'half the pot'],
+  [200 / 3, 'two thirds of the pot'],
+  [75, 'three quarters of the pot'],
+  [100, 'the pot'],
+  [125, 'one and a quarter times the pot'],
+  [150, 'one and a half times the pot'],
+  [200, 'twice the pot'],
+];
+const POT_SHARE_SLACK = 2;
+
+/** "a third of the pot" for 33.09; a size with no name is "40% of the pot". */
+export function potShareWords(pctPot: number): string {
+  const named = POT_SHARE_WORDS.find(([pct]) => Math.abs(pct - pctPot) <= POT_SHARE_SLACK);
+  return named ? named[1] : `${Math.round(pctPot)}% of the pot`;
 }
 
-/** A button label without its parenthesis: "Bet 1.82 (a third of the pot)" is "Bet 1.82". */
-export function shortLabel(label: string): string {
-  return label.replace(/\s*\([^)]*\)\s*$/, '');
+/** Big blinds to one place, without a trailing zero: 1.82 is "1.8 bb", 6.03 is "6 bb". */
+export function bbText(amount: number): string {
+  return `${Math.round(amount * 10) / 10} bb`;
+}
+
+/** An answer as the screens name it. `name` leads; `amount` (big blinds) is shown after it, smaller. */
+export interface NamedOption extends SpotOption {
+  name: string;
+  amount: string | null;
+  /** The name with the amount in brackets: "Bet a third of the pot (1.8 bb)". */
+  text: string;
+  /** The name inside a sentence, without the amount: "bet a third of the pot". */
+  inSentence: string;
+}
+
+function nameOf(option: SpotOption, potBb: number): Pick<NamedOption, 'name' | 'amount'> {
+  const amount = bbText(option.amountBb);
+  switch (option.type) {
+    case 'fold':
+      return { name: 'Fold', amount: null };
+    case 'check':
+      return { name: 'Check', amount: null };
+    case 'call':
+      return { name: `Call ${amount}`, amount: null };
+    case 'raise':
+      return { name: `Raise to ${amount}`, amount: null };
+    case 'allin':
+      return { name: 'All-in', amount };
+    case 'bet': {
+      const pct = option.pctPot ?? (potBb > 0 ? (option.amountBb / potBb) * 100 : 0);
+      return { name: `Bet ${potShareWords(pct)}`, amount };
+    }
+  }
+}
+
+/** The answers of one node with their names. The pot is used only when the content gives no pot share. */
+export function namedOptions(options: readonly SpotOption[], potBb: number): NamedOption[] {
+  return options.map((option) => {
+    const { name, amount } = nameOf(option, potBb);
+    return {
+      ...option,
+      name,
+      amount,
+      text: amount ? `${name} (${amount})` : name,
+      inSentence: `${name.charAt(0).toLowerCase()}${name.slice(1)}`,
+    };
+  });
+}
+
+/** The named answer for the solve's action label, if the node offers it. */
+export function optionOf(options: readonly NamedOption[], action: string): NamedOption | undefined {
+  return options.find((option) => option.action === action);
 }
 
 export interface ValueGap {

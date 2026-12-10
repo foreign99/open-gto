@@ -1,8 +1,8 @@
-import type { ActionFrequencies, SpotOption } from '@schema/spots.types';
-import { shortLabel, tonesOf, wholePercent } from '../../lib/spots';
+import type { ActionFrequencies } from '@schema/spots.types';
+import { tonesOf, wholePercent, type NamedOption } from '../../lib/spots';
 
 interface FrequencyBarProps {
-  options: readonly SpotOption[];
+  options: readonly NamedOption[];
   freq: ActionFrequencies;
   /** The action the player picked, marked in the key. */
   pick?: string | null;
@@ -24,7 +24,7 @@ const LABEL_MIN = 0.12;
  */
 export function FrequencyBar({ options, freq, pick = null, top, name }: FrequencyBarProps) {
   const tones = tonesOf(options);
-  const spoken = options.map((option) => `${shortLabel(option.label)} ${wholePercent(freq[option.action] ?? 0)}%`).join(', ');
+  const spoken = options.map((option) => `${option.text} ${wholePercent(freq[option.action] ?? 0)}%`).join(', ');
   return (
     <div className="fbar-wrap">
       <div role="img" aria-label={`${name}: ${spoken}`} className="fbar">
@@ -44,7 +44,10 @@ export function FrequencyBar({ options, freq, pick = null, top, name }: Frequenc
           return (
             <li key={option.action} className="fkey-row">
               <span aria-hidden="true" className="fkey-swatch" data-tone={tones.get(option.action)} />
-              <span className="fkey-name">{shortLabel(option.label)}</span>
+              <span className="fkey-name">
+                {option.name}
+                {option.amount && <span className="spot-amount"> ({option.amount})</span>}
+              </span>
               {top === option.action && <span className="fkey-tag">Most often</span>}
               {pick === option.action && <span className="fkey-tag fkey-tag-pick">Your pick</span>}
               <b className="fkey-pct">{wholePercent(share)}%</b>

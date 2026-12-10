@@ -1,9 +1,10 @@
 import type { SpotOption } from '@schema/spots.types';
 import { useId } from 'react';
+import type { NamedOption } from '../../lib/spots';
 
 interface AnswerChoiceProps {
   ask: string;
-  options: readonly SpotOption[];
+  options: readonly NamedOption[];
   /** Index of the chosen answer, or null. */
   chosen: number | null;
   onChoose: (index: number) => void;
@@ -39,7 +40,10 @@ export function AnswerChoice({ ask, options, chosen, onChoose, onConfirm }: Answ
               onChange={() => onChoose(index)}
               aria-keyshortcuts={String(index + 1)}
             />
-            <span className="spot-option-text">{option.label}</span>
+            <span className="spot-option-text">
+              {option.name}
+              {option.amount && <span className="spot-amount"> ({option.amount})</span>}
+            </span>
             <kbd aria-hidden="true" className="keycap">
               {index + 1}
             </kbd>

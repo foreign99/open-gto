@@ -1,10 +1,10 @@
-import type { OtherHand, SpotOption } from '@schema/spots.types';
-import { shortLabel, wholePercent } from '../../lib/spots';
+import type { OtherHand } from '@schema/spots.types';
+import { wholePercent, type NamedOption } from '../../lib/spots';
 import { SuitText } from '../drill/PlayingCard';
 
 interface OtherHandsProps {
   hands: readonly OtherHand[];
-  options: readonly SpotOption[];
+  options: readonly NamedOption[];
   /** The id of the heading above the list, for its spoken name. */
   headingId: string;
 }
@@ -22,7 +22,7 @@ export function OtherHands({ hands, options, headingId }: OtherHandsProps) {
           <span className="spot-hand-freq">
             {options.map((option) => (
               <span key={option.action}>
-                {shortLabel(option.label)} <b>{wholePercent(hand.freq[option.action] ?? 0)}%</b>
+                {option.name} <b>{wholePercent(hand.freq[option.action] ?? 0)}%</b>
               </span>
             ))}
           </span>
