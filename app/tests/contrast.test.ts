@@ -103,8 +103,9 @@ const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string
   // Opening chart: the edge of a fold cell, and the raise fill itself.
   { edge: '--open-fold-edge', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
   { edge: '--open-raise', surfaces: ['--bg-canvas', '--bg-surface', '--matrix-tray'] },
-  // In a mixed cell the red part has to stand apart from the dark part without hue.
-  { edge: '--open-raise', surfaces: ['--open-fold'] },
+  // The blue fold fill is itself 3:1 against the page and the tray it sits on. In a mixed cell the
+  // raise and fold parts are parted by a seam (tests/action-colours.test.ts).
+  { edge: '--open-fold', surfaces: ['--bg-canvas', '--matrix-tray'] },
   // The close-decision mark: a white dot on the red and dark parts of a cell, with a dark ring.
   {
     edge: '--close-mark',

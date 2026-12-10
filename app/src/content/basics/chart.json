@@ -16,8 +16,8 @@
     },
     {
       "kind": "text",
-      "heading": "Red and dark",
-      "text": "Now the grid shows the chart for one seat. The colour says what the chart does with a hand when everyone before you has folded. Red cells are raised every time or very nearly and dark cells are folded. A pair of aces is red on every seat's chart, and seven two offsuit is dark on every one. A raise here is to 2.5 big blinds, or to 3 from the small blind. Tap any hand to read it.",
+      "heading": "Red and blue",
+      "text": "Now the grid shows the chart for one seat. The colour says what the chart does with a hand when everyone before you has folded. Red cells are raised every time or very nearly and blue cells are folded. A pair of aces is red on every seat's chart, and seven two offsuit is blue on every one. A raise here is to 2.5 big blinds, or to 3 from the small blind. Tap any hand to read it.",
       "grid": { "seat": "player" }
     },
     {
@@ -32,7 +32,7 @@
     {
       "kind": "grid-find",
       "heading": "The white dot",
-      "text": "A small white dot in the corner of a cell marks a close decision: raising and folding are worth almost the same, so either choice is fine. A cell can carry the dot even when it is all red or all dark.",
+      "text": "A small white dot in the corner of a cell marks a close decision: raising and folding are worth almost the same, so either choice is fine. A cell can carry the dot even when it is all red or all blue.",
       "ask": "Tap a cell with the white dot.",
       "grid": { "seat": "CO" },
       "answer": { "pick": "close" },
@@ -61,13 +61,13 @@
         "kind": "grid-read",
         "ask": "From the button, does the chart raise or fold this hand?",
         "answer": { "chart": "raiseOrFold", "seat": "BTN" },
-        "why": "Read the colour of the ringed cell: red is raise and dark is fold."
+        "why": "Read the colour of the ringed cell: red is raise and blue is fold."
       },
       {
         "kind": "grid-read",
         "ask": "From under the gun, does the chart raise or fold this hand?",
         "answer": { "chart": "raiseOrFold", "seat": "UTG" },
-        "why": "Read the colour of the ringed cell: red is raise and dark is fold."
+        "why": "Read the colour of the ringed cell: red is raise and blue is fold."
       },
       {
         "kind": "choice",

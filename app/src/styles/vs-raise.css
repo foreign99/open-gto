@@ -65,7 +65,7 @@
 /* ---- Chart cells ---- */
 .hand-grid-cell.vr-cell {
   background: var(--act-fold-fill);
-  color: #fff;
+  color: var(--act-cell-ink);
 }
 
 .vr-fills {
@@ -80,7 +80,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--act-fold-edge);
+  box-shadow: inset 0 0 0 1px var(--act-cell-ring);
   pointer-events: none;
 }
 
@@ -89,22 +89,36 @@
   z-index: 2;
 }
 
-/* The name sits across two or three fills, so it is white with a dark outline that holds on
-   the light teal and amber as well as on red and dark. */
-.vr-cell:not(.vr-cell-fold):not(.vr-cell-grey) .hand-grid-hand {
-  color: #fff;
+/* The name sits across two or three fills, so it is a soft off-white with a light dark halo
+   that holds on the green, the blue and the red. A cell with one action takes that action's
+   own label colour and no halo. */
+.vr-cell:not(.vr-cell-grey) .hand-grid-hand {
+  color: var(--act-cell-ink);
   paint-order: stroke fill;
-  -webkit-text-stroke: 3px rgb(14 14 13 / 0.92);
+  -webkit-text-stroke: var(--act-cell-halo);
 }
 
-/* A cell that is all-in and nothing else takes the all-in's own label colour. */
-.vr-cell.vr-cell-allin:not(.vr-cell-fold):not(.vr-cell-grey) .hand-grid-hand {
-  color: var(--act-allin-cell-ink);
-  -webkit-text-stroke: var(--act-allin-cell-stroke);
+.vr-cell-only-fold .hand-grid-hand,
+.vr-cell-only-call .hand-grid-hand,
+.vr-cell-only-raise .hand-grid-hand,
+.vr-cell-only-allin .hand-grid-hand {
+  -webkit-text-stroke: 0;
 }
 
-.hand-grid-cell.vr-cell-fold {
-  color: var(--open-fold-ink);
+.vr-cell-only-fold .hand-grid-hand {
+  color: var(--act-fold-ink);
+}
+
+.vr-cell-only-call .hand-grid-hand {
+  color: var(--act-call-ink);
+}
+
+.vr-cell-only-raise .hand-grid-hand {
+  color: var(--act-reraise-ink);
+}
+
+.vr-cell-only-allin .hand-grid-hand {
+  color: var(--act-allin-ink);
 }
 
 /* A hand outside your range: empty and hatched with a dashed edge, never a fold. */
@@ -128,7 +142,7 @@
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 0.25rem;
-  box-shadow: inset 0 0 0 1px var(--act-fold-edge);
+  box-shadow: inset 0 0 0 1px var(--act-cell-ring);
 }
 
 .vr-swatch[data-kind='fold'] {
@@ -210,7 +224,7 @@
   display: flex;
   overflow: hidden;
   border-radius: 999px;
-  box-shadow: 0 0 0 1px var(--act-fold-edge);
+  box-shadow: 0 0 0 1px var(--act-cell-ring);
 }
 
 .vr-totals-bar {
@@ -474,7 +488,7 @@
 /* The answers not chosen are dimmed by a dark layer under the text, not by opacity, so their
    shares still read at 4.5:1 (opacity 0.6 took the three-bet's white text to 3.3:1). */
 .vr-answer[data-chosen='false'] {
-  box-shadow: inset 0 0 0 100vmax rgb(14 14 13 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.4);
+  box-shadow: inset 0 0 0 100vmax rgb(14 14 13 / 0.15), 0 0 0 1px rgb(0 0 0 / 0.4);
 }
 
 .vr-answer[data-chosen='true'] {
