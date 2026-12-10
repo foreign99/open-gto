@@ -51,6 +51,7 @@ describe('seat boxes', () => {
       ['Opening', 'raise', false],
       ['Facing the re-raise', null, true],
     ]);
+    expect(co.steps[0].summary).toBe('Raised to 2.5bb');
     expect(co.steps[1].options.map((o) => o.action)).toEqual(['fold', 'call', 'allin']);
     expect(boxes.slice(4).map((b) => b.status)).toEqual(['assumed', 'assumed']);
     expect(boxes[3].steps).toHaveLength(1);
