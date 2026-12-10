@@ -1,5 +1,6 @@
 import { LINK_CLASS } from '../components/about/AboutSection';
 import { ISSUES_URL } from '../lib/brand';
+import { routeHref } from '../shell/routes';
 import whatsNext from '../content/whats-next.json';
 import { usePageTitle } from '../shell/usePageTitle';
 
@@ -53,6 +54,10 @@ export function WhatsNextScreen() {
 
         <section className="about-section">
           <Closing />
+          <p className="mt-4 max-w-[68ch] text-base leading-[1.7] text-[var(--ink-muted)]">
+            To see how much computing stands behind the charts today, read{' '}
+            <a href={routeHref('/work')} className={LINK_CLASS}>The work behind a chart</a>.
+          </p>
         </section>
       </article>
     </main>
