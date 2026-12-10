@@ -17,6 +17,7 @@ import {
   buildWalkQuery,
   codesOf,
   hasRaiseCharts,
+  onlyOpeningText,
   parseWalkQuery,
   walkLine,
   walkSizes,
@@ -38,6 +39,8 @@ import '../styles/walk.css';
 
 /** From this width the hand detail sits beside the chart, as on the other chart screens. */
 const PANEL_QUERY = '(min-width: 1281px)';
+/** Below this width the layout is one column, so the table settings fold away under one line. */
+const ONE_COLUMN_QUERY = '(max-width: 860px)';
 const TITLE = 'Preflop library';
 
 function readQuery(): WalkQuery {
@@ -117,7 +120,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
   useEffect(() => {
     if (!focusPending.current) return;
     focusPending.current = false;
-    setAnnouncement(state.heading);
+    setAnnouncement(state.message && state.status !== 'ended' && state.status !== 'not-solved' ? `${state.heading} ${state.message}` : state.heading);
     const first = groupRef.current?.querySelector<HTMLButtonElement>('[data-walk-action]');
     (first ?? headingRef.current)?.focus();
   }, [state]);
@@ -151,10 +154,10 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
           onSize={(next) => setLine({ openSizeBb: next, actions: state.actions })}
         />
         <section aria-label="Hand and chart" className="learn-chart pw-chart">
-          <ActionStrip state={state} onPick={onPick} onBack={onBack} onStartOver={onStartOver} groupRef={groupRef} />
           <h2 ref={headingRef} tabIndex={-1} className="pw-heading">
             {state.heading}
           </h2>
+          <ActionStrip state={state} onPick={onPick} onBack={onBack} onStartOver={onStartOver} groupRef={groupRef} />
           <p role="status" aria-live="polite" className="sr-only">
             {announcement}
           </p>
@@ -177,20 +180,51 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
   );
 }
 
-function Settings({ source, onFormat, onSize }: { source: WalkSource; onFormat: (f: TableFormat) => void; onSize: (bb: number) => void }) {
+interface SettingsProps {
+  source: WalkSource;
+  onFormat: (f: TableFormat) => void;
+  onSize: (bb: number) => void;
+}
+
+function Settings({ source, onFormat, onSize }: SettingsProps) {
   const { format, openSizeBb } = source;
-  const sizes = walkSizes(format);
+  const oneColumn = useMediaQuery(ONE_COLUMN_QUERY);
+  const players = tableSizeWord(format) === 'six-player' ? 'Six' : 'Nine';
   return (
     <section aria-label="Preflop library settings" className="learn-inspector panel">
       <h1 className="learn-title">{TITLE}</h1>
       <p className="learn-lede">
-        Pick each seat's action in turn. The next seat's chart appears, until you reach a chart for
-        facing a raise or a re-raise. {tableSizeWord(format) === 'six-player' ? 'Six' : 'Nine'} players,
-        100 big blinds each.
+        Pick each seat's action in turn, starting with the first button under the line. The next
+        seat's chart appears, until you reach a chart for facing a raise or a re-raise.
       </p>
       <div className="learn-section">
         <SpotTypeLinks base="/learn" current="library" />
       </div>
+      {oneColumn ? (
+        <details className="learn-section pw-settings">
+          <summary className="focus-ring">
+            <span>
+              {players} players, {openSizeBb}bb raises, 100 big blinds
+            </span>
+            <span className="pw-settings-change">Change</span>
+          </summary>
+          <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
+        </details>
+      ) : (
+        <>
+          <p className="learn-seat-aside">{players} players, 100 big blinds each.</p>
+          <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
+        </>
+      )}
+    </section>
+  );
+}
+
+function TableSettings({ source, onFormat, onSize }: SettingsProps) {
+  const { format, openSizeBb } = source;
+  const sizes = walkSizes(format);
+  return (
+    <>
       <div className="learn-section">
         <TableSizeSwitch name="walk-table-size" format={format} onChange={onFormat} />
       </div>
@@ -203,11 +237,11 @@ function Settings({ source, onFormat, onSize }: { source: WalkSource; onFormat: 
       <div className="learn-section">
         <p className="learn-seat-aside">
           {hasRaiseCharts(format, openSizeBb)
-            ? 'Solved here: every opening chart, facing one raise, and the opener facing one re-raise. Actions the data cannot follow are greyed out. Move to one for the reason.'
-            : 'At this table size only the opening charts are solved, so raising is greyed out. Move to a greyed button for the reason.'}
+            ? 'Solved here: every opening chart, facing one raise, and the opener facing one re-raise. Actions the data cannot follow are greyed out. Select one to see why.'
+            : `${onlyOpeningText(format, openSizeBb).replace(/^Not solved yet\. /, '')} Raising is greyed out.`}
         </p>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -222,13 +256,7 @@ interface ChartAreaProps {
 function ChartArea({ source, state, selectedHand, onSelectHand, showDetail }: ChartAreaProps) {
   const [showExact, setShowExact] = useState(false);
   const ref = state.chart;
-  if (!ref) {
-    return (
-      <div className="learn-unavailable panel pw-message">
-        <p className="learn-hint">{state.status === 'held' ? state.message : 'Choose a chip above to go back, or start over to try another line.'}</p>
-      </div>
-    );
-  }
+  if (!ref) return <NoChartMessage state={state} />;
   return (
     <>
       {ref.kind === 'open' ? (
@@ -257,6 +285,18 @@ function ChartArea({ source, state, selectedHand, onSelectHand, showDetail }: Ch
       )}
       {showDetail && <HandDetailFor state={state} hand={selectedHand} source={source} />}
     </>
+  );
+}
+
+function NoChartMessage({ state }: { state: WalkState }) {
+  const back = 'Choose a chip above to go back, or start over to try another line.';
+  return (
+    <div className="learn-unavailable panel pw-message">
+      {state.status === 'held' && <p className="learn-unavailable-title">{state.message}</p>}
+      {state.status === 'held' && state.detail && <p className="learn-hint">{state.detail}</p>}
+      {state.status === 'no-chart' && <p className="learn-hint">{state.message}</p>}
+      {(state.status === 'ended' || state.status === 'not-solved') && <p className="learn-hint">{back}</p>}
+    </div>
   );
 }
 
