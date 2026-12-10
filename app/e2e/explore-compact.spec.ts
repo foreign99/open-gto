@@ -32,6 +32,8 @@ test('at 1440 wide the grid sits in the middle beside a compact hand-strength pa
 
   const gridBox = (await grid.boundingBox())!;
   const panelBox = (await groups(page).boundingBox())!;
+  expect(gridBox.width, 'the grid fills its column').toBeGreaterThanOrEqual(600);
+  expect(Math.abs(gridBox.y - panelBox.y), 'grid and panel start at the same height').toBeLessThanOrEqual(60);
   const railBox = (await page.locator('.explore-rail').boundingBox())!;
   const gridMid = gridBox.x + gridBox.width / 2;
   expect(Math.abs(gridMid - 720), 'grid centre vs page centre').toBeLessThanOrEqual(1440 * 0.15);

@@ -306,6 +306,18 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
     if (street === 'river' && activeRiverCard !== null) cards.push(activeRiverCard);
     return cards;
   }, [flopChunk, street, activeTurnCard, activeRiverCard]);
+  const viewControls =
+    spot && decisionNode ? (
+      <ViewControls
+        viewTab={viewTab}
+        onViewTab={setViewTab}
+        isSimplified={isSimplifiedView}
+        onToggleSimplified={toggleSimplified}
+        showGuides={showGuides}
+        onShowGuides={setShowGuides}
+        showTabs={!wide}
+      />
+    ) : null;
   const boardMoves = trail.filter((step) => !step.cards).map((step) => step.label);
 
   return (
@@ -348,17 +360,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
 
         <section aria-label="Strategy explorer" className="explore-main" data-dimmed={dimmed || undefined} inert={dimmed}>
           {status}
-          {spot && decisionNode && (
-            <ViewControls
-              viewTab={viewTab}
-              onViewTab={setViewTab}
-              isSimplified={isSimplifiedView}
-              onToggleSimplified={toggleSimplified}
-              showGuides={showGuides}
-              onShowGuides={setShowGuides}
-              showTabs={!wide}
-            />
-          )}
+          {!wide && viewControls}
 
           {walkError && <Alert message={walkError} />}
 
@@ -398,6 +400,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
                   onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
                 />
               </div>
+              {wide && viewControls}
               <SelectedHandLine cell={selectedCell} actions={decisionNode.actions} />
               <GridLegend actions={decisionNode.actions} isSimplified={isSimplifiedView} showGuides={showGuides} />
             </>
