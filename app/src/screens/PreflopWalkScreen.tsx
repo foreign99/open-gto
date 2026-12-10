@@ -180,6 +180,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
             onSelectHand={selectHand}
             showDetail={!hasPanel}
           />
+          <CoverageNote source={source} />
           <PlaceholderBanner dataset={dataset} className="learn-notice" />
         </section>
         {hasPanel && state.chart && (
@@ -200,34 +201,30 @@ interface SettingsProps {
 
 function Settings({ source, onFormat, onSize }: SettingsProps) {
   const { format, openSizeBb } = source;
-  const oneColumn = useMediaQuery(ONE_COLUMN_QUERY);
+  const narrow = useMediaQuery(ONE_COLUMN_QUERY);
   const players = tableSizeWord(format) === 'six-player' ? 'Six' : 'Nine';
   return (
-    <section aria-label="Preflop library settings" className="learn-inspector panel">
-      <h1 className="learn-title">{TITLE}</h1>
-      <p className="learn-lede">
-        Pick each seat's action in turn, starting with the first seat. The next seat's chart appears,
-        until you reach a chart for facing a raise or a re-raise. You can change any earlier seat.
-      </p>
-      <div className="learn-section">
+    <section aria-label="Preflop library settings" className="pw-bar">
+      <div className="pw-bar-top">
+        <h1 className="learn-title pw-title">{TITLE}</h1>
         <SpotTypeLinks base="/learn" current="library" />
+        {narrow ? (
+          <details className="pw-settings">
+            <summary className="focus-ring">
+              <span>
+                {players} players, {openSizeBb}bb raises, 100 big blinds
+              </span>
+              <span className="pw-settings-change">Change</span>
+            </summary>
+            <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
+          </details>
+        ) : (
+          <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
+        )}
       </div>
-      {oneColumn ? (
-        <details className="learn-section pw-settings">
-          <summary className="focus-ring">
-            <span>
-              {players} players, {openSizeBb}bb raises, 100 big blinds
-            </span>
-            <span className="pw-settings-change">Change</span>
-          </summary>
-          <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
-        </details>
-      ) : (
-        <>
-          <p className="learn-seat-aside">{players} players, 100 big blinds each.</p>
-          <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
-        </>
-      )}
+      <p className="learn-lede pw-lede">
+        Pick each seat's action in turn, starting with the first seat. You can change any earlier seat.
+      </p>
     </section>
   );
 }
@@ -236,25 +233,20 @@ function TableSettings({ source, onFormat, onSize }: SettingsProps) {
   const { format, openSizeBb } = source;
   const sizes = walkSizes(format);
   return (
-    <>
-      <div className="learn-section">
-        <TableSizeSwitch name="walk-table-size" format={format} onChange={onFormat} />
-      </div>
-      {sizes.length > 1 && (
-        <div className="learn-section">
-          <RaiseSizeControl seat="CO" sizes={sizes} openSizeBb={openSizeBb} onChange={onSize} />
-          <p className="learn-seat-aside">The small blind raises half a big blind more.</p>
-        </div>
-      )}
-      <div className="learn-section">
-        <p className="learn-seat-aside">
-          {hasRaiseCharts(format, openSizeBb)
-            ? 'Solved here: every opening chart, facing one raise, and the opener facing one re-raise. Actions the data cannot follow are greyed out. Select one to see why.'
-            : `${onlyOpeningText(format, openSizeBb).replace(/^Not solved yet\. /, '')} Raising is greyed out.`}
-        </p>
-      </div>
-    </>
+    <div className="pw-controls">
+      <TableSizeSwitch name="walk-table-size" format={format} onChange={onFormat} />
+      {sizes.length > 1 && <RaiseSizeControl seat="CO" sizes={sizes} openSizeBb={openSizeBb} onChange={onSize} />}
+    </div>
   );
+}
+
+/** What the data covers, under the chart where it does not push the chart down. */
+function CoverageNote({ source }: { source: WalkSource }) {
+  const { format, openSizeBb } = source;
+  const text = hasRaiseCharts(format, openSizeBb)
+    ? 'Solved here: every opening chart, facing one raise, and the opener facing one re-raise. The small blind raises half a big blind more than the other seats. Actions the data cannot follow are greyed out.'
+    : `${onlyOpeningText(format, openSizeBb).replace(/^Not solved yet. /, '')} Raising is greyed out.`;
+  return <p className="learn-seat-aside pw-coverage">{text}</p>;
 }
 
 interface ChartAreaProps {

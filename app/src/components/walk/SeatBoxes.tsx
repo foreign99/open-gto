@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { WalkAction, WalkOption } from '../../lib/preflop-walk';
 import { seatSubject } from '../../lib/vs-raise-labels';
@@ -13,6 +14,7 @@ interface SeatBoxesProps {
 
 /** The side padding of the row (0.75rem), so the first box keeps its edge. */
 const ROW_PADDING_PX = 12;
+const GREYED_HELP = 'Greyed actions are not solved yet. Select one to see why.';
 
 const STATUS_WORD: Record<BoxStatus, string> = {
   acting: 'To act',
@@ -22,6 +24,8 @@ const STATUS_WORD: Record<BoxStatus, string> = {
   'not-reached': 'Not reached',
 };
 
+const hasGreyed = (boxes: readonly SeatBox[]) => boxes.some((box) => box.steps.some((step) => step.options.some((o) => !o.enabled)));
+
 /** The seats in the order they act, each in its own box with its actions as buttons. */
 export function SeatBoxes({ boxes, onPick, onStartOver }: SeatBoxesProps) {
   const baseId = useId();
@@ -29,6 +33,8 @@ export function SeatBoxes({ boxes, onPick, onStartOver }: SeatBoxesProps) {
   const [hint, setHint] = useState<string | null>(null);
   // Said aloud when a greyed button is pressed; focus alone reads the reason as its description.
   const [pressed, setPressed] = useState('');
+  // The earlier step of a seat that acts twice is folded to one line; this one is reopened.
+  const [reopened, setReopened] = useState<string | null>(null);
   const actingSeat = boxes.find((box) => box.status === 'acting')?.seat ?? null;
 
   // The row scrolls inside its own box. Keep the seat to act in view, with the seat before it
@@ -46,6 +52,7 @@ export function SeatBoxes({ boxes, onPick, onStartOver }: SeatBoxesProps) {
   const press = (option: WalkOption, actionIndex: number) => {
     if (option.enabled) {
       setHint(null);
+      setReopened(null);
       onPick(actionIndex, option.action);
       return;
     }
@@ -65,12 +72,19 @@ export function SeatBoxes({ boxes, onPick, onStartOver }: SeatBoxesProps) {
         <ol className="pw-boxes">
           {boxes.map((box) => (
             <li key={box.seat} className="pw-box" data-status={box.status} data-acting={box.status === 'acting' ? '' : undefined}>
-              <SeatBoxBody box={box} baseId={`${baseId}-${box.seat}`} onPress={press} onHint={setHint} />
+              <SeatBoxBody
+                box={box}
+                baseId={`${baseId}-${box.seat}`}
+                reopened={reopened}
+                onReopen={setReopened}
+                onPress={press}
+                onHint={setHint}
+              />
             </li>
           ))}
         </ol>
       </div>
-      <p className="pw-hint">{hint}</p>
+      <p className="pw-hint">{hint ?? (hasGreyed(boxes) ? GREYED_HELP : '')}</p>
       <p role="status" className="sr-only">
         {pressed}
       </p>
@@ -81,11 +95,13 @@ export function SeatBoxes({ boxes, onPick, onStartOver }: SeatBoxesProps) {
 interface BodyProps {
   box: SeatBox;
   baseId: string;
+  reopened: string | null;
+  onReopen: (key: string | null) => void;
   onPress: (option: WalkOption, actionIndex: number) => void;
   onHint: (text: string | null) => void;
 }
 
-function SeatBoxBody({ box, baseId, onPress, onHint }: BodyProps) {
+function SeatBoxBody({ box, baseId, reopened, onReopen, onPress, onHint }: BodyProps) {
   const word = STATUS_WORD[box.status];
   return (
     <>
@@ -94,15 +110,26 @@ function SeatBoxBody({ box, baseId, onPress, onHint }: BodyProps) {
         {word && <span className="pw-box-status">{word}</span>}
       </div>
       {box.steps.map((step) => (
-        <StepButtons key={step.actionIndex} box={box} step={step} baseId={baseId} onPress={onPress} onHint={onHint} />
+        <Step
+          key={step.actionIndex}
+          box={box}
+          step={step}
+          baseId={baseId}
+          folded={box.steps.length > 1 && !step.acting}
+          reopened={reopened}
+          onReopen={onReopen}
+          onPress={onPress}
+          onHint={onHint}
+        />
       ))}
-      {box.steps.length === 0 && box.status === 'assumed' && <p className="pw-box-note">Folds, as the chart assumes.</p>}
     </>
   );
 }
 
 interface StepProps extends BodyProps {
   step: BoxStep;
+  /** True for an earlier step of a seat that acts twice. */
+  folded: boolean;
 }
 
 function groupName(box: SeatBox, step: BoxStep): string {
@@ -111,44 +138,77 @@ function groupName(box: SeatBox, step: BoxStep): string {
   return step.acting ? `${who} to act` : part;
 }
 
-function StepButtons({ box, step, baseId, onPress, onHint }: StepProps) {
+function Step({ box, step, baseId, folded, reopened, onReopen, onPress, onHint }: StepProps) {
   const groupId = `${baseId}-${step.actionIndex}`;
+  const open = !folded || reopened === groupId;
   return (
-    <div role="group" aria-label={groupName(box, step)} className="pw-step" data-acting={step.acting ? '' : undefined}>
-      {step.label && <p className="pw-step-label">{step.label}</p>}
-      {step.options.length === 0 && <p className="pw-box-note">Chart held back.</p>}
-      {step.options.map((option) => {
-        const reasonId = `${groupId}-${option.action}-reason`;
-        const reason = option.reason ?? '';
-        const chosen = step.chosen === option.action;
-        const showReason = () => onHint(option.enabled ? null : reason);
-        return (
-          <div key={option.action} className="pw-option">
-            <button
-              type="button"
-              data-walk-action={option.action}
-              data-chosen={chosen ? '' : undefined}
-              aria-pressed={step.acting ? undefined : chosen}
-              aria-disabled={option.enabled ? undefined : true}
-              aria-describedby={option.enabled ? undefined : reasonId}
-              className="pw-action focus-ring"
-              onClick={() => onPress(option, step.actionIndex)}
-              onFocus={showReason}
-              onBlur={() => onHint(null)}
-              onMouseEnter={showReason}
-              onMouseLeave={() => onHint(null)}
-            >
-              <span>{option.label}</span>
-              {option.pctText && <span className="font-num pw-action-pct">{option.pctText}</span>}
-            </button>
-            {!option.enabled && (
-              <span id={reasonId} className="sr-only">
-                {reason}
-              </span>
-            )}
-          </div>
-        );
-      })}
+    <>
+      {folded && (
+        <button
+          type="button"
+          className="pw-fold-toggle focus-ring"
+          aria-expanded={open}
+          aria-controls={groupId}
+          onClick={() => onReopen(open ? null : groupId)}
+        >
+          <span>{step.summary}</span>
+          <ChevronDown aria-hidden="true" size={14} className="pw-fold-chevron" />
+        </button>
+      )}
+      <div
+        id={groupId}
+        role="group"
+        aria-label={groupName(box, step)}
+        className="pw-step"
+        data-acting={step.acting ? '' : undefined}
+        hidden={!open}
+      >
+        {step.options.length === 0 && <p className="pw-box-note">Chart held back.</p>}
+        {step.options.map((option) => (
+          <ActionButton key={option.action} option={option} step={step} reasonBase={groupId} onPress={onPress} onHint={onHint} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+interface ActionProps {
+  option: WalkOption;
+  step: BoxStep;
+  reasonBase: string;
+  onPress: (option: WalkOption, actionIndex: number) => void;
+  onHint: (text: string | null) => void;
+}
+
+function ActionButton({ option, step, reasonBase, onPress, onHint }: ActionProps) {
+  const reasonId = `${reasonBase}-${option.action}-reason`;
+  const reason = option.reason ?? '';
+  const chosen = step.chosen === option.action;
+  const showReason = () => onHint(option.enabled ? null : reason);
+  return (
+    <div className="pw-option">
+      <button
+        type="button"
+        data-walk-action={option.action}
+        data-chosen={chosen ? '' : undefined}
+        aria-pressed={step.acting ? undefined : chosen}
+        aria-disabled={option.enabled ? undefined : true}
+        aria-describedby={option.enabled ? undefined : reasonId}
+        className="pw-action focus-ring"
+        onClick={() => onPress(option, step.actionIndex)}
+        onFocus={showReason}
+        onBlur={() => onHint(null)}
+        onMouseEnter={showReason}
+        onMouseLeave={() => onHint(null)}
+      >
+        <span>{option.label}</span>
+        {option.pctText && <span className="font-num pw-action-pct">{option.pctText}</span>}
+      </button>
+      {!option.enabled && (
+        <span id={reasonId} className="sr-only">
+          {reason}
+        </span>
+      )}
     </div>
   );
 }
