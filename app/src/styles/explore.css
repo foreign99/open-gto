@@ -75,7 +75,9 @@
    on the right. All three share one top edge and one gap. */
 @media (min-width: 1200px) {
   .explore-layout[data-wide='true'] {
-    --hand-grid-size: clamp(30rem, calc(100dvh - var(--shell-top-h) - 9rem - var(--board-band-h)), 46rem);
+    /* The grid fills its column, up to 47.5rem. The board band sits above it, so it is not held to
+       the first screen's height. */
+    --hand-grid-size: 47.5rem;
     grid-template-columns: minmax(16rem, 19rem) minmax(0, 1fr) minmax(18rem, 21rem);
     grid-template-rows: auto auto auto;
     grid-template-areas:
