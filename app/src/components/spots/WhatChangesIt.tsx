@@ -1,6 +1,6 @@
 import type { Spot, SpotRelatedRow } from '@schema/spots.types';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
-import { boardNumbers, cardsText, faceOf, getSpot, variationsOf, viewOf } from '../../lib/spots';
+import { boardNumbers, cardsText, faceOf, getSpot, namedOptions, variationsOf, viewOf } from '../../lib/spots';
 import { routeHref } from '../../shell/routes';
 import { HandCards, SuitText } from '../drill/PlayingCard';
 import { BoardBand } from '../explore/BoardBand';
@@ -102,7 +102,7 @@ export function WhatChangesIt({ spot }: { spot: Spot }) {
             <p className="spot-contrast">
               <SuitText text={view.contrast ?? ''} />
             </p>
-            <AnswerNumbers options={view.question.options} answer={view.answer} />
+            <AnswerNumbers options={namedOptions(view.question.options, view.potBb)} answer={view.answer} />
             {view.caveat && (
               <div role="note" className="spot-caveat">
                 <strong>Caveat</strong>
@@ -116,7 +116,7 @@ export function WhatChangesIt({ spot }: { spot: Spot }) {
                 <h3 id={`${base}-oh`} className="spot-sub">
                   Other hands here
                 </h3>
-                <OtherHands hands={view.otherHands} options={view.question.options} headingId={`${base}-oh`} />
+                <OtherHands hands={view.otherHands} options={namedOptions(view.question.options, view.potBb)} headingId={`${base}-oh`} />
               </>
             )}
           </div>

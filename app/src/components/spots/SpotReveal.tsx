@@ -1,7 +1,7 @@
 import type { Spot } from '@schema/spots.types';
 import { CircleAlert, CircleCheck, Check } from 'lucide-react';
 import { forwardRef } from 'react';
-import { gradePick, labelOfAction, shortLabel, wholePercent, mostFrequentAction, type PickGrade } from '../../lib/spots';
+import { gradePick, mostFrequentAction, namedOptions, optionOf, wholePercent, type PickGrade } from '../../lib/spots';
 import { SuitText } from '../drill/PlayingCard';
 import { AnswerNumbers } from './AnswerNumbers';
 
@@ -22,9 +22,10 @@ const GRADE_ICON = { most: CircleCheck, also: Check, rare: CircleAlert } as cons
 /** The grade sentence: what the pick is, how often the solve plays it, and what it plays most. */
 export function gradeSentence(spot: Spot, pick: string): string {
   const { grade, share } = gradePick(spot.answer.freq.main, pick);
-  const picked = shortLabel(labelOfAction(spot.question.options, pick));
+  const options = namedOptions(spot.question.options, spot.potBb);
+  const picked = optionOf(options, pick)?.inSentence ?? pick;
   const top = mostFrequentAction(spot.answer.freq.main);
-  const topLabel = shortLabel(labelOfAction(spot.question.options, top));
+  const topLabel = optionOf(options, top)?.inSentence ?? top;
   const topShare = wholePercent(spot.answer.freq.main[top] ?? 0);
   const own = `You picked ${picked}. The solve plays it ${wholePercent(share)}% of the time.`;
   if (grade === 'most') return own;
@@ -63,7 +64,7 @@ export const SpotReveal = forwardRef<HTMLElement, SpotRevealProps>(function Spot
           {closeness && <span className="spot-grade-text">{closeness}</span>}
         </span>
       </p>
-      <AnswerNumbers options={spot.question.options} answer={spot.answer} pick={pick} showSecondRun />
+      <AnswerNumbers options={namedOptions(spot.question.options, spot.potBb)} answer={spot.answer} pick={pick} showSecondRun />
       <p className="spot-explain">
         <SuitText text={spot.explanation.text} />
       </p>
