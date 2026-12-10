@@ -20,25 +20,27 @@ afterEach(() => {
 });
 
 describe('dev placeholder generator guard', () => {
-  it('does not list the solved six-player cash file as a target', () => {
+  it('does not list the solved six-player or nine-player cash file as a target', () => {
     const names = DEV_PLACEHOLDER_TARGETS.map(([game, format, stack]) => `${game}-${format}-${stack}bb.json`);
     for (const solved of SOLVED_FILE_NAMES) expect(names).not.toContain(solved);
   });
 
-  it('refuses to write the solved six-player file, even into an empty folder', () => {
+  it('refuses to write the solved six-player and nine-player files, even into an empty folder', () => {
+    expect(SOLVED_FILE_NAMES).toEqual(['cash-6max-100bb.json', 'cash-9max-100bb.json']);
     expect(() => assertNotSolved(tempFolder(), 'cash-6max-100bb.json')).toThrow(/solved charts/);
+    expect(() => assertNotSolved(tempFolder(), 'cash-9max-100bb.json')).toThrow(/solved charts/);
   });
 
   it('refuses to overwrite any file whose source status is solved', () => {
     const dir = tempFolder();
-    fs.writeFileSync(path.join(dir, 'cash-9max-100bb.json'), JSON.stringify({ source: { status: 'solved' } }));
-    expect(() => assertNotSolved(dir, 'cash-9max-100bb.json')).toThrow(/"solved"/);
+    fs.writeFileSync(path.join(dir, 'mtt-9max-40bb.json'), JSON.stringify({ source: { status: 'solved' } }));
+    expect(() => assertNotSolved(dir, 'mtt-9max-40bb.json')).toThrow(/"solved"/);
   });
 
   it('allows a placeholder file to be replaced or created', () => {
     const dir = tempFolder();
-    expect(() => assertNotSolved(dir, 'cash-9max-100bb.json')).not.toThrow();
-    fs.writeFileSync(path.join(dir, 'cash-9max-100bb.json'), JSON.stringify({ source: { status: 'dev-placeholder' } }));
-    expect(() => assertNotSolved(dir, 'cash-9max-100bb.json')).not.toThrow();
+    expect(() => assertNotSolved(dir, 'mtt-9max-40bb.json')).not.toThrow();
+    fs.writeFileSync(path.join(dir, 'mtt-9max-40bb.json'), JSON.stringify({ source: { status: 'dev-placeholder' } }));
+    expect(() => assertNotSolved(dir, 'mtt-9max-40bb.json')).not.toThrow();
   });
 });
