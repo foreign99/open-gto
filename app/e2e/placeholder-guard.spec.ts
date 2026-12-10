@@ -1,12 +1,17 @@
-import { NINE_PLAYER_CHARTS_ARE_PLACEHOLDERS } from './chart-status';
 import { expect, test } from './fixtures';
 import { openRoute, pickRadio } from './helpers';
+import { serveNinePlayerAsPlaceholder } from './placeholder-fixture';
 
-// Runs against the production preview, which refuses to drill on placeholder charts.
-test.skip(
-  !NINE_PLAYER_CHARTS_ARE_PLACEHOLDERS,
-  'the nine-player charts are real, so the drill tests cover the preview build',
-);
+// Runs against the production preview, which refuses to drill on placeholder charts. Every
+// shipped cash chart set is solved, so each test first has the preview serve the nine-player
+// set marked as a placeholder (the fixture), and checks at the end that it did.
+let swapped: () => boolean = () => false;
+test.beforeEach(async ({ page }) => {
+  swapped = await serveNinePlayerAsPlaceholder(page);
+});
+test.afterEach(() => {
+  expect(swapped(), 'the nine-player chunk was served as a placeholder').toBe(true);
+});
 
 const NOTICE = 'Placeholder charts.';
 const SWITCHED_OFF =
