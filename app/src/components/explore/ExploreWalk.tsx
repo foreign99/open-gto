@@ -52,6 +52,8 @@ interface ExploreWalkProps {
   spot: WalkSpot | null;
   /** Top of the rail panel: the title and whatever picks the spot. */
   header: ReactNode;
+  /** Bottom of the rail panel, under the decision: notes on the open spot. */
+  footer?: ReactNode;
   /** Main column, above the walk: loading and error lines for the spot itself. */
   status?: ReactNode;
 }
@@ -110,7 +112,7 @@ function buildOpeningTrail(spot: WalkSpot): { nodeIdx: number; trail: Breadcrumb
  * The Explore walk for one opened flop: breadcrumb, decision panel, hand groups or grid, the
  * turn picker over stored turns, and the river solved live in the browser.
  */
-export function ExploreWalk({ spot, header, status }: ExploreWalkProps) {
+export function ExploreWalk({ spot, header, footer, status }: ExploreWalkProps) {
   const flopChunk = spot?.flop ?? null;
   const [turnChunk, setTurnChunk] = useState<DecodedPostflopChunk | null>(null);
   const [activeTurnCard, setActiveTurnCard] = useState<number | null>(null);
@@ -325,6 +327,7 @@ export function ExploreWalk({ spot, header, status }: ExploreWalkProps) {
                 onTakeAction={handleTakeAction}
               />
             )}
+            {footer}
           </div>
         </div>
 

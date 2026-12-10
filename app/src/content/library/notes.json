@@ -1,0 +1,7 @@
+{
+  "general": "Both players' starting hands come from our own six-player preflop solve, where the first player in raises to 2.5 big blinds and the big blind calls.",
+  "matchups": {
+    "co-vs-bb": "In our model the cutoff opens every offsuit ace but folds 87s, 76s, 65s and 54s, so on low connected flops it has fewer straights and two pairs than in most charts. The big blind three-bets 88 and better and AJ and better every time, so its calling range has no big pairs. A few hands at the edge of the big blind's range (76o calls, 87o and 98o fold) are close to equal and come from measuring each hand on only 20 flops.",
+    "hj-vs-bb": "In our model the big blind three-bets 88 and better, AK, AQ, AJ offsuit and K9 suited every time against a hijack raise, so its calling range has no big pairs and contains K9 offsuit but not K9 suited. The hijack opens no suited connectors below T9 suited. A few hands at the edge (Q9 offsuit folds while J9 offsuit calls) are worth almost the same either way."
+  }
+}
