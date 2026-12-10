@@ -1,6 +1,7 @@
 import { isSpotIdSyntax } from '@schema/spots.types';
 import { STORAGE_PREFIX } from './brand';
 import { readItem, writeItem } from './safe-storage';
+import { currentSpotId } from './spot-renames';
 
 /**
  * Which common spots the player has answered, kept in this browser the way the basics lessons
@@ -35,8 +36,12 @@ function isIsoTime(value: unknown): value is string {
   return Number.isFinite(time) && new Date(time).toISOString() === value;
 }
 
-/** Reads stored text. A clean record for anything that is not a whole, current record. */
-export function parseSpotsProgress(raw: string | null): SpotsProgress {
+/**
+ * Reads stored text. A clean record for anything that is not a whole, current record. Renamed
+ * ids are mapped to their new ids, and ids that are not in `knownIds` are dropped. When an old
+ * and a new id are both stored, the earlier time wins.
+ */
+export function parseSpotsProgress(raw: string | null, knownIds: readonly string[]): SpotsProgress {
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_TEXT) return emptySpotsProgress();
   try {
     const data: unknown = JSON.parse(raw);
@@ -45,9 +50,12 @@ export function parseSpotsProgress(raw: string | null): SpotsProgress {
     const stored = Object.hasOwn(data, 'done') ? data.done : undefined;
     if (isRecord(stored)) {
       for (const id of Object.keys(stored)) {
-        if (Object.keys(done).length >= MAX_DONE) break;
         const at = Object.hasOwn(stored, id) ? stored[id] : undefined;
-        if (isSpotIdSyntax(id) && isIsoTime(at)) done[id] = at;
+        if (!isSpotIdSyntax(id) || !isIsoTime(at)) continue;
+        const current = currentSpotId(id);
+        if (!knownIds.includes(current)) continue;
+        if (!Object.hasOwn(done, current) && Object.keys(done).length >= MAX_DONE) continue;
+        if (!Object.hasOwn(done, current) || at < done[current]) done[current] = at;
       }
     }
     return { version: SPOTS_VERSION, done };
@@ -56,8 +64,8 @@ export function parseSpotsProgress(raw: string | null): SpotsProgress {
   }
 }
 
-export function loadSpotsProgress(): SpotsProgress {
-  return parseSpotsProgress(readItem('local', SPOTS_STORAGE_KEY));
+export function loadSpotsProgress(knownIds: readonly string[]): SpotsProgress {
+  return parseSpotsProgress(readItem('local', SPOTS_STORAGE_KEY), knownIds);
 }
 
 export function isSpotDone(progress: SpotsProgress, id: string): boolean {
@@ -80,7 +88,7 @@ export function withSpotDone(
  * another tab is not lost. Returns the new record even when saving fails.
  */
 export function markSpotDone(id: string, knownIds: readonly string[]): SpotsProgress {
-  const next = withSpotDone(loadSpotsProgress(), id, knownIds);
+  const next = withSpotDone(loadSpotsProgress(knownIds), id, knownIds);
   writeItem('local', SPOTS_STORAGE_KEY, JSON.stringify(next));
   return next;
 }

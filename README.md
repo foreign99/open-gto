@@ -71,13 +71,9 @@ Other commands:
 Without them the build or the solver and Explore screens will fail. Both are ignored by git.
 
 - `app/src/wasm/pkg`: the solver compiled to WebAssembly. Build it with `npm run build:wasm`. It needs [`rustup`](https://rustup.rs) (the pinned nightly toolchain in `solver-wasm/rust-toolchain.toml` installs itself) and [`wasm-pack`](https://rustwasm.github.io/wasm-pack/).
-- `app/public/chunks`: the postflop data for Explore. It is produced by the batch tool:
+- `app/public/library`: the solved flop library Explore reads. Install it with `node scripts/install-library.mjs --from <library folder>` from `app`. The build checks it with `npm run check:library`.
 
-  ```bash
-  cd batch
-  cargo build --release
-  ./target/release/open-gto-batch calibrate --out ../app/public/chunks/v1
-  ```
+The old `app/public/chunks` folder is no longer used. If a copy is still on your disk, the build leaves it out of `dist`.
 
 ## Repository layout
 

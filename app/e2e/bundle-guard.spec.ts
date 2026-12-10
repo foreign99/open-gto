@@ -34,6 +34,11 @@ test('no fixture lesson or fixture loader is in the production bundle', () => {
   }
 });
 
+test('the old precomputed flop chunks are not in the production build, even with a local copy in public', () => {
+  const stray = files(DIST).filter((path) => /[\\/]chunks[\\/]/.test(path));
+  expect(stray, 'dist should hold no chunks folder').toEqual([]);
+});
+
 test('a fixture lesson address goes to the list in the production build, whatever storage says', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('opengto.dev.fixtures', 'lesson'));
   await page.goto('/#/basics/text-choice-lesson');

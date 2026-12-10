@@ -37,7 +37,7 @@ export function seatNamed(layout: TableLayout, name: string): number | null {
   return found ?? null;
 }
 
-const LONG_NAMES: Readonly<Record<string, string>> = {
+export const LONG_NAMES: Readonly<Record<string, string>> = {
   UTG: 'Under the gun',
   'UTG+1': 'Under the gun plus one',
   'UTG+2': 'Under the gun plus two',

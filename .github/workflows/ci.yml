@@ -32,7 +32,7 @@ jobs:
   # Disabled on purpose. The Playwright suite needs a running app, and neither the dev
   # server nor the production build can start without the compiled solver package
   # (app/src/wasm/pkg), which is gitignored and so missing from a CI checkout. The suite
-  # also reads app/public/chunks (the postflop data), which is gitignored too.
+  # also reads app/public/library (the solved flop library), which is gitignored too.
   # To switch it on: commit those two folders, or build them in a step before this one,
   # then remove `if: false`. The steps below are what it should run.
   e2e:

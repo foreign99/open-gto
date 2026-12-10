@@ -25,7 +25,7 @@ describe('the shipped common spots file', () => {
     expect(data.groups.map((group: Json) => group.spots)).toEqual([
       ['ak-top-pair', 'ak-misses-dry-flop', 'pair-under-the-board', 'straight-draw-as-raiser'],
       ['middle-pair-facing-bet', 'flush-draw-facing-bet'],
-      ['turn-flush-card', 'turn-bluff-catcher'],
+      ['top-pair-on-the-turn', 'middle-pair-facing-turn-bet'],
     ]);
     expect(data.spots.map((spot: Json) => spot.planSpot)).toEqual([2, 1, 3, 4, 5, 6, 7, 8]);
   });
@@ -65,11 +65,11 @@ describe('three deliberately broken fixtures', () => {
     const data = copyOfFile();
     data.spots[2].whatChangesIt[1].spotId = 'no-such-spot';
     data.spots[1].id = data.spots[0].id;
-    data.groups[2].spots = ['turn-flush-card'];
+    data.groups[2].spots = ['top-pair-on-the-turn'];
     const found = messages(data);
     expect(found.some((line) => line.includes('"no-such-spot" is not a spot'))).toBe(true);
     expect(found.some((line) => line.includes('is used by another spot'))).toBe(true);
-    expect(found.some((line) => line.includes('spot "turn-bluff-catcher" is in no group'))).toBe(true);
+    expect(found.some((line) => line.includes('spot "middle-pair-facing-turn-bet" is in no group'))).toBe(true);
   });
 });
 
