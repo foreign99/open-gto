@@ -11,6 +11,8 @@ export interface SizeSpot {
   currentBet: Hundredths;
   /** Everything in the middle, bets in front of players included. */
   pot: Hundredths;
+  /** What the player to act must put in to call: 0 when nothing is faced. */
+  toCall: Hundredths;
   bigBlind: Hundredths;
   /** Callers before the first raise, preflop. */
   limpers: number;
@@ -63,10 +65,14 @@ export function presetsFor(spot: SizeSpot): Preset[] {
   const situation = situationOf(spot);
   const list: Preset[] = [];
   if (situation === 'open') {
+    // With a straddle the sizes are counted in straddles: in big blinds they would all fall under the minimum.
+    const straddled = spot.currentBet > spot.bigBlind;
+    const unit = straddled ? spot.currentBet : spot.bigBlind;
+    const limpers = spot.limpers > 0 ? ` plus ${spot.limpers} for ${spot.limpers === 1 ? 'the limper' : 'the limpers'}` : '';
     for (const size of OPEN_SIZES) {
-      const extra = spot.limpers * spot.bigBlind;
-      const say = spot.limpers > 0 ? `Raise to ${size} plus ${spot.limpers} for ${spot.limpers === 1 ? 'the limper' : 'the limpers'}` : `Raise to ${size}`;
-      list.push(make(spot, `p${size}`, formatHundredths(tenth(size * spot.bigBlind + extra)), size * spot.bigBlind + extra, say));
+      const wanted = (size + spot.limpers) * unit;
+      const say = straddled ? `${size} times the straddle${limpers}` : `Raise to ${size}${limpers}`;
+      list.push(make(spot, `p${size}`, formatHundredths(tenth(wanted)), wanted, say));
     }
   } else if (situation === 'bet') {
     for (const share of POT_SHARES) list.push(make(spot, `b${share}`, `${share}%`, tenth((spot.pot * share) / 100), `${share}% of the pot`));
@@ -101,17 +107,28 @@ export function checkAmount(spot: SizeSpot, hundredths: Hundredths | null): Amou
 
 export type AmountUnit = 'bb' | 'pct';
 
-/** Reads a typed share of the pot ("66", "33.5") as a "to" amount, rounded to a tenth of a big blind. Null when it is not one. */
-export function parsePercentOfPot(text: string, pot: Hundredths): Hundredths | null {
+type PotShareSpot = Pick<SizeSpot, 'pot' | 'currentBet' | 'toCall'>;
+
+/**
+ * Reads a typed share of the pot ("66", "33.5") as a "to" amount. Facing a bet it is a pot-sized
+ * raise after calling: the bet faced plus that share of the pot with the call in it, so 100 facing
+ * 2 into 5.5 is a raise to 11.5. The share is rounded to a tenth of a big blind. Null when it is not one.
+ */
+export function parsePercentOfPot(text: string, spot: PotShareSpot): Hundredths | null {
   const clean = text.trim().replace(',', '.');
   if (!/^\d{1,5}(\.\d{1,2})?$/.test(clean)) return null;
-  const to = tenth((pot * Number(clean)) / 100);
-  return to > 0 ? to : null;
+  const share = tenth(((spot.pot + spot.toCall) * Number(clean)) / 100);
+  return share > 0 ? spot.currentBet + share : null;
+}
+
+/** The share of the pot, to a tenth of a percent, that makes `to`: the inverse of `parsePercentOfPot`. */
+export function percentOfPot(spot: PotShareSpot, to: Hundredths): number {
+  return Math.round(((to - spot.currentBet) / Math.max(1, spot.pot + spot.toCall)) * 1000) / 10;
 }
 
 /** A typed amount in big blinds or as a share of the pot, checked against the spot. */
 export function checkTyped(spot: SizeSpot, text: string, unit: AmountUnit): AmountCheck {
-  const to = unit === 'pct' ? parsePercentOfPot(text, spot.pot) : parseAmount(text);
+  const to = unit === 'pct' ? parsePercentOfPot(text, spot) : parseAmount(text);
   if (to === null) return { ok: false, message: unit === 'pct' ? 'Type a share of the pot, such as 66.' : 'Type an amount in big blinds, with at most two decimals.' };
   return checkAmount(spot, to);
 }
