@@ -4,6 +4,9 @@ import { expect, test } from './fixtures';
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 2, name });
 const pick = (page: Page, name: RegExp | string) => page.getByRole('group', { name: /to act$/ }).getByRole('button', { name }).click();
+/** Chart rows (the column header counts as one) that end above `viewHeight`. */
+const visibleChartRows = (page: Page, viewHeight: number) =>
+  page.evaluate((limit) => [...document.querySelectorAll('[role=grid] [role=row]')].filter((r) => r.getBoundingClientRect().bottom <= limit).length, viewHeight);
 const THREE_BET_LINE = '#/learn/library?t=6&s=2.5&a=f,f,r,r';
 const CO_OPEN_3BET = 'Cutoff raised to 2.5bb and the button re-raised to 7.5bb. Cutoff to act.';
 
@@ -26,6 +29,10 @@ test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Legend' })).toContainText('All-in 100bb');
   await expect(page).toHaveURL(/#\/learn\/library\?t=6&s=2\.5&a=f,f,r,r$/);
 
+  // The opener's first step is folded to what it chose; opening it shows the other actions.
+  const toggle = page.getByRole('button', { name: /^Raised to 2.5bb/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
   const opening = page.getByRole('group', { name: 'Cutoff, opening' });
   await expect(opening.getByRole('button', { name: /^Raise to 2\.5bb/ })).toHaveAttribute('aria-pressed', 'true');
   await opening.getByRole('button', { name: /^Fold / }).click();
@@ -44,7 +51,7 @@ test('a linked line opens and survives a reload', async ({ page }) => {
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
   await page.reload();
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Cutoff, opening' }).getByRole('button', { name: /^Raise to 2\.5bb/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /^Raised to 2\.5bb/ })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Cutoff to act' })).toBeVisible();
 });
 
@@ -87,19 +94,35 @@ test('nine players show nine seat boxes and the fourth seat to act', async ({ pa
   await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
 });
 
-test('on a wide screen the table sits to the right of the chart', async ({ page, isMobile }) => {
+test('on a wide screen the table is beside the seat boxes and the chart starts above the fold', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/${THREE_BET_LINE}`);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
   const table = (await page.locator('.walk-table').boundingBox())!;
-  const chart = (await grid(page).boundingBox())!;
-  expect(table.x).toBeGreaterThanOrEqual(chart.x + chart.width);
   const row = (await page.locator('.pw-row').boundingBox())!;
-  expect(row.y + row.height).toBeLessThanOrEqual(table.y);
+  const chart = (await grid(page).boundingBox())!;
+  expect(table.x).toBeGreaterThanOrEqual(row.x + row.width);
+  expect(Math.abs(table.y - row.y)).toBeLessThan(80);
+  expect(chart.y).toBeGreaterThanOrEqual(table.y + table.height);
+  expect(table.width).toBeGreaterThanOrEqual(400);
+  expect(await visibleChartRows(page, 900)).toBeGreaterThanOrEqual(7);
+});
+
+test('at 1280 the table is still beside the seat boxes and three chart rows show', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.goto(`/${THREE_BET_LINE}`);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  const table = (await page.locator('.walk-table').boundingBox())!;
+  const row = (await page.locator('.pw-row').boundingBox())!;
+  expect(table.x).toBeGreaterThanOrEqual(row.x + row.width);
+  expect(await page.evaluate(() => document.querySelector('.pw-scroll')!.scrollWidth - document.querySelector('.pw-scroll')!.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await visibleChartRows(page, 800)).toBeGreaterThanOrEqual(4);
 });
 
 test('on a narrower screen the table sits under the seat boxes, above the chart', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
+  await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto(`/${THREE_BET_LINE}`);
   const row = (await page.locator('.pw-row').boundingBox())!;
   const table = (await page.locator('.walk-table').boundingBox())!;
@@ -108,6 +131,17 @@ test('on a narrower screen the table sits under the seat boxes, above the chart'
   expect(chart.y).toBeGreaterThanOrEqual(table.y + table.height);
 });
 
+test('seat boxes are as tall as their content, and every action is one line on a wide screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
+  await expect(page.locator('.pw-box')).toHaveCount(6);
+  const heights = await page.locator('.pw-box').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+  expect(Math.max(...heights)).toBeGreaterThan(Math.min(...heights));
+  expect(Math.min(...heights)).toBeLessThan(80);
+  const open = page.getByRole('group', { name: 'Under the gun' }).getByRole('button');
+  for (const button of await open.all()) expect((await button.boundingBox())!.height).toBeLessThanOrEqual(40);
+});
 
 test('a line the data cannot follow falls back to its longest valid prefix', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,c,r');
