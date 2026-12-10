@@ -1,0 +1,64 @@
+{
+  "intro": "GTO Libre is one person's project and it keeps changing. This page lists what is being worked on and what is planned after that. There are no dates here, because solves take as long as they take and some ideas will not survive testing.",
+  "groups": [
+    {
+      "heading": "Being worked on now",
+      "items": [
+        {
+          "title": "Sharper range edges",
+          "text": "Hands at the edge of a range are measured less often than hands in the middle, which makes some edges look sharper than they are. The measurement is being changed so that folded hands keep being measured, and the charts will be re-run after that."
+        },
+        {
+          "title": "Nine-player three-bet pots",
+          "text": "The nine-player opening charts still use a standard estimate for pots that get re-raised. Those pots are being measured now, as they already are for six players at 2.5 big blinds."
+        },
+        {
+          "title": "Flops for the new ranges",
+          "text": "The solved flops for the first three seats were made with earlier, wider opening ranges. They will be solved again with the current ranges."
+        }
+      ]
+    },
+    {
+      "heading": "Planned next",
+      "items": [
+        {
+          "title": "More charts after a re-raise",
+          "text": "Some charts for facing a re-raise are held back because parts of them did not pass our checks. Each one is released when it does."
+        },
+        {
+          "title": "A real four-bet size",
+          "text": "The model's four-bet is almost always all-in. Teaching it a normal four-bet size comes before any chart for facing a four-bet."
+        },
+        {
+          "title": "2 and 3 big blind opens",
+          "text": "Those opening charts have not been re-measured yet and probably open a little too wide in the first three seats."
+        },
+        {
+          "title": "Export and sync for saved hands",
+          "text": "Saved hands stay in your browser today. Export comes first, then an optional sign-in to keep them across devices."
+        }
+      ]
+    },
+    {
+      "heading": "Ideas for later",
+      "items": [
+        {
+          "title": "Deeper stacks",
+          "text": "Charts for 150 big blinds. Every pot has to be measured again at that depth, so this is a large job."
+        },
+        {
+          "title": "Preflop lines with more than two players",
+          "text": "Spots where one player calls and another re-raises behind are not solved yet."
+        },
+        {
+          "title": "More flops and more match-ups",
+          "text": "Blind against blind, re-raised pots, and more paired and unusual boards."
+        }
+      ]
+    }
+  ],
+  "closing": {
+    "text": "If something looks wrong in a chart, please tell us through Feedback. Reports like that have already changed what is on this page.",
+    "linkText": "Feedback"
+  }
+}
