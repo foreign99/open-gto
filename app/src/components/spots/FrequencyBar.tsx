@@ -1,5 +1,5 @@
 import type { ActionFrequencies } from '@schema/spots.types';
-import { tonesOf, wholePercent, type NamedOption } from '../../lib/spots';
+import { ROUNDING_NOTE, roundedFiguresMissHundred, tonesOf, wholePercent, type NamedOption } from '../../lib/spots';
 
 interface FrequencyBarProps {
   options: readonly NamedOption[];
@@ -55,6 +55,7 @@ export function FrequencyBar({ options, freq, pick = null, top, name }: Frequenc
           );
         })}
       </ul>
+      {roundedFiguresMissHundred(options, freq) && <p className="fkey-note">{ROUNDING_NOTE}</p>}
     </div>
   );
 }
