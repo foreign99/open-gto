@@ -14,75 +14,130 @@ export class Taps {
     await (this.touch ? target.tap() : target.click());
   }
 
-  button(name: string | RegExp, exact = true): Promise<void> {
-    return this.on(this.page.getByRole('button', { name, exact: typeof name === 'string' ? exact : undefined }));
+  record(): Promise<void> {
+    return this.on(this.page.getByRole('link', { name: 'Record a hand' }));
   }
 
-  async cards(...names: string[]): Promise<void> {
-    for (const name of names) await this.button(name);
+  seat(number: number): Promise<void> {
+    return this.on(this.page.locator(`.t2-seat[data-seat="${number}"]`));
   }
 
-  skipTo(seat: string): Promise<void> {
-    return this.button(`${seat}: skip the action to this seat`);
+  async cards(...codes: string[]): Promise<void> {
+    for (const code of codes) await this.on(this.page.locator(`.hb-cell[data-card="${code}"]`));
   }
 
-  preset(name: RegExp): Promise<void> {
-    return this.button(name);
+  skipTo(number: number): Promise<void> {
+    return this.on(this.page.locator(`[data-skipto="${number}"]`));
+  }
+
+  preset(key: string): Promise<void> {
+    return this.on(this.page.locator(`[data-preset="${key}"]`));
+  }
+
+  fold(): Promise<void> {
+    return this.on(this.page.locator('[data-act="fold"]'));
+  }
+
+  /** Check, or call. */
+  main(): Promise<void> {
+    return this.on(this.page.locator('[data-act="main"]'));
+  }
+
+  winner(number: number): Promise<void> {
+    return this.on(this.page.locator(`[data-win="${number}"]`));
+  }
+
+  save(): Promise<void> {
+    return this.on(this.page.locator('[data-save]'));
   }
 }
 
-/** From the empty list to the first action: "Record a hand", the seat, two cards, "Start the action". */
-export async function setupHand(page: Page, taps: Taps, seat: string, first: string, second: string): Promise<void> {
-  await taps.on(page.getByRole('link', { name: 'Record a hand' }));
-  await taps.on(page.getByRole('radio', { name: seat, exact: true }));
+/** Seats of the six-player table. The button is the last seat. */
+export const SEAT = { UTG: 3, HJ: 4, CO: 5, BTN: 6, SB: 1, BB: 2 } as const;
+
+/** From the empty list to the first action: "Record a hand", the seat, two cards. 4 taps. */
+export async function setupHand(page: Page, taps: Taps, first: string, second: string): Promise<void> {
+  await taps.record();
+  await taps.seat(SEAT.BTN);
   await taps.cards(first, second);
-  await taps.button('Start the action');
-  await expect(page.getByTestId('strip')).toHaveText('Preflop. Pot 1.5 BB');
+  await expect(page.getByTestId('who')).toContainText('to act');
 }
 
-/** Hand A: a single raised pot that ends on the river. Hero on the button with A♥ K♦; 26 taps. */
+/** Hand A: a single raised pot that ends on the river. Hero on the button with A♥ K♦; 22 taps. */
 export async function enterHandA(page: Page, taps: Taps): Promise<void> {
-  await setupHand(page, taps, 'Button', 'Ace of hearts', 'King of diamonds');
-  await taps.skipTo('Button');
-  await taps.button('Raise');
-  await taps.preset(/^Raise to 2\.5, /);
-  await taps.button('Fold');
-  await taps.button('Call 1.5');
-  await taps.cards('Queen of spades', 'Seven of diamonds', 'Two of clubs');
-  await taps.button('Check');
-  await taps.button('Bet');
-  await taps.preset(/^33% of the pot, 1\.8 big blinds/);
-  await taps.button('Call 1.8');
-  await taps.cards('Five of hearts');
-  await taps.button('Check');
-  await taps.button('Check');
-  await taps.cards('Two of diamonds');
-  await taps.button('Bet');
-  await taps.preset(/^75% of the pot, 6\.8 big blinds/);
-  await taps.button('Call 6.8');
-  await taps.button('Big blind');
-  await expect(page.getByRole('status').filter({ hasText: 'Hand complete. You lost 11.1 BB.' })).toBeVisible();
-  await taps.button('Save hand');
+  await setupHand(page, taps, 'Ah', 'Kd');
+  await taps.skipTo(SEAT.BTN);
+  await taps.preset('p2.5');
+  await taps.fold();
+  await taps.main();
+  await taps.cards('Qs', '7d', '2c');
+  await taps.main();
+  await taps.preset('b33');
+  await taps.main();
+  await taps.cards('5h');
+  await taps.main();
+  await taps.main();
+  await taps.cards('2d');
+  await taps.preset('b75');
+  await taps.main();
+  await taps.winner(SEAT.BB);
+  await expect(page.getByRole('status').filter({ hasText: 'You lost 11.1 BB.' })).toBeVisible();
+  await taps.save();
   await expect(page.getByRole('heading', { name: 'Hand saved' })).toBeVisible();
 }
 
-/** Hand B: a three-bet pot that ends on the flop. Hero on the button with A♠ Q♠; 21 taps. */
+/** Hand B: a three-bet pot that ends on the flop. Hero on the button with A♠ Q♠; 17 taps. */
 export async function enterHandB(page: Page, taps: Taps): Promise<void> {
-  await setupHand(page, taps, 'Button', 'Ace of spades', 'Queen of spades');
-  await taps.skipTo('Cutoff');
-  await taps.button('Raise');
-  await taps.preset(/^Raise to 2\.5, /);
-  await taps.button('Raise');
-  await taps.preset(/^3 times the bet, 7\.5 big blinds/);
-  await taps.button('Fold');
-  await taps.button('Fold');
-  await taps.button('Call 5');
-  await taps.cards('King of hearts', 'Eight of clubs', 'Three of diamonds');
-  await taps.button('Check');
-  await taps.button('Bet');
-  await taps.preset(/^33% of the pot, 5\.4 big blinds/);
-  await taps.button('Fold');
-  await expect(page.getByRole('status').filter({ hasText: 'Hand complete. You won 9 BB.' })).toBeVisible();
-  await taps.button('Save hand');
+  await setupHand(page, taps, 'As', 'Qs');
+  await taps.skipTo(SEAT.CO);
+  await taps.preset('p2.5');
+  await taps.preset('x3');
+  await taps.fold();
+  await taps.fold();
+  await taps.main();
+  await taps.cards('Kh', '8c', '3d');
+  await taps.main();
+  await taps.preset('b33');
+  await taps.fold();
+  await expect(page.getByRole('status').filter({ hasText: 'You won 9 BB.' })).toBeVisible();
+  await taps.save();
   await expect(page.getByRole('heading', { name: 'Hand saved' })).toBeVisible();
+}
+
+/** Hand B from the "Record another" state, where the list link is not on the page. */
+export async function enterHandBAgain(page: Page, taps: Taps): Promise<void> {
+  await taps.seat(SEAT.BTN);
+  await taps.cards('As', 'Qs');
+  await taps.skipTo(SEAT.CO);
+  await taps.preset('p2.5');
+  await taps.preset('x3');
+  await taps.fold();
+  await taps.fold();
+  await taps.main();
+  await taps.cards('Kh', '8c', '3d');
+  await taps.main();
+  await taps.preset('b33');
+  await taps.fold();
+  await taps.save();
+  await expect(page.getByRole('heading', { name: 'Hand saved' })).toBeVisible();
+}
+
+/** Steps a replay to its last step: the slider takes its largest value. */
+export async function replayToEnd(page: Page): Promise<void> {
+  const slider = page.getByRole('slider', { name: 'Step' });
+  const max = await slider.getAttribute('max');
+  await slider.fill(String(max));
+}
+
+export const sizeOf = async (page: Page, selector: string): Promise<{ x: number; y: number; w: number; h: number } | null> =>
+  page.evaluate((sel) => {
+    const element = document.querySelector(sel);
+    if (!element) return null;
+    const box = element.getBoundingClientRect();
+    return { x: box.left, y: box.top, w: box.width, h: box.height };
+  }, selector);
+
+export async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
+  expect(scrollWidth, `${where}: page is ${scrollWidth}px wide in a ${innerWidth}px window`).toBeLessThanOrEqual(innerWidth);
 }

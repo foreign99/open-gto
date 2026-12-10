@@ -47,3 +47,26 @@ test('browser back and forward move between modes', async ({ page, isMobile }) =
   await page.goForward();
   await expectOnRoute(page, 'explore');
 });
+
+test('Hands is in the navigation at every size, and the phone dock still fits', async ({ page, isMobile }) => {
+  await openRoute(page, 'learn');
+  const nav = page.getByRole('navigation', { name: isMobile ? 'Modes' : 'Main' });
+  const link = nav.getByRole('link', { name: 'Hands', exact: true });
+  await expect(link).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Spots', exact: true })).toHaveCount(0);
+  if (isMobile) {
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      const dock = await page.getByRole('navigation', { name: 'Modes' }).evaluate((element) => ({ scroll: element.scrollWidth, client: element.clientWidth, right: element.getBoundingClientRect().right, left: element.getBoundingClientRect().left }));
+      expect(dock.scroll, `dock at ${width}`).toBeLessThanOrEqual(dock.client);
+      expect(dock.left, `dock left edge at ${width}`).toBeGreaterThanOrEqual(0);
+      expect(dock.right, `dock right edge at ${width}`).toBeLessThanOrEqual(width);
+      const page$ = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
+      expect(page$.scrollWidth).toBeLessThanOrEqual(page$.innerWidth);
+    }
+  }
+  await link.click();
+  await expect(page).toHaveURL(/#\/hands$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your hands' })).toBeVisible();
+  await expect(link).toHaveAttribute('aria-current', 'page');
+});

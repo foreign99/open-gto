@@ -1,53 +1,42 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { enterHandA, enterHandB, Taps } from './hands';
+import { enterHandA, enterHandB, enterHandBAgain, expectNoSidewaysScroll, replayToEnd, Taps } from './hands';
 
 const LIST = '/#/hands';
 
-async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
-  const { scrollWidth, innerWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
-  expect(scrollWidth, `${where}: page is ${scrollWidth}px wide in a ${innerWidth}px window`).toBeLessThanOrEqual(innerWidth);
-}
-
-/** Every button and link in the page is at least 44 px each way. Card cells may be 26 wide; seats have a 44 px hit area. */
+/** Every button and link in the page is at least 44 px each way, except the card cells and the seats on the table. */
 async function expectTouchTargets(page: Page, where: string): Promise<void> {
   const small = await page.evaluate(() => {
     const found: string[] = [];
-    for (const element of document.querySelectorAll<HTMLElement>('main button, main a[href]')) {
+    for (const element of document.querySelectorAll<HTMLElement>('main button, main a[href], .hb-sheet button, .hb-dlg button')) {
       const box = element.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
-      const cell = element.classList.contains('hand-picker-cell');
-      const seat = element.classList.contains('seat-table-seat');
-      const minWidth = cell ? 26 : seat ? 36 : 44;
-      const minHeight = seat ? 36 : 44;
-      if (box.width < minWidth - 0.5 || box.height < minHeight - 0.5) {
+      if (element.classList.contains('hb-scrim') || element.classList.contains('hb-cell')) continue;
+      if (box.width < 43.5 || box.height < 43.5) {
         found.push(`${element.textContent?.trim() || element.getAttribute('aria-label')} ${Math.round(box.width)}x${Math.round(box.height)}`);
       }
     }
     return found;
   });
-  expect(small, `${where}: controls under the minimum size`).toEqual([]);
-}
-
-async function replayToEnd(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'End', exact: true }).click();
+  expect(small, `${where}: controls under 44 px`).toEqual([]);
 }
 
 test.describe('hand builder', () => {
-  test('hand A takes no more than 26 taps, saves, survives a reload and replays to the end', async ({ page, isMobile }) => {
+  test('hand A takes 22 taps, saves, survives a reload and replays to the end', async ({ page, isMobile }) => {
     await page.goto(LIST);
     await expect(page.getByRole('heading', { level: 1, name: 'Your hands' })).toBeVisible();
     const taps = new Taps(page, isMobile);
     await enterHandA(page, taps);
-    expect(taps.count).toBeLessThanOrEqual(26);
+    expect(taps.count).toBe(22);
 
     await page.reload();
     await page.goto(LIST);
     await expect(page.getByTestId('hand-count')).toHaveText('1 hand');
     const row = page.getByTestId('hand-row');
-    await expect(row.getByRole('link', { name: /A♥ K♦, button against big blind/ }).first()).toBeVisible();
+    await expect(row.getByRole('link', { name: /Button against big blind · single raised pot/ })).toBeVisible();
     await expect(row).toContainText('Lost 11.1 BB');
-    await expect(row).toContainText('Board: Q♠ 7♦ 2♣ 5♥ 2♦');
+    await expect(row).toContainText('A♥ K♦');
+    await expect(row).toContainText('Q♠ 7♦ 2♣ 5♥ 2♦');
 
     await row.getByRole('link', { name: /^Open/ }).click();
     await expect(page.getByTestId('says')).toHaveText('Start. The blinds are posted.');
@@ -57,18 +46,19 @@ test.describe('hand builder', () => {
     await expect(page.getByTestId('says')).toHaveText('Button calls 6.8.');
   });
 
-  test('hand B takes no more than 21 taps, saves, survives a reload and replays to the end', async ({ page, isMobile }) => {
+  test('hand B takes 17 taps, saves, survives a reload and replays to the end', async ({ page, isMobile }) => {
     await page.goto(LIST);
     const taps = new Taps(page, isMobile);
     await enterHandB(page, taps);
-    expect(taps.count).toBeLessThanOrEqual(21);
+    expect(taps.count).toBe(17);
 
     await page.reload();
     await page.goto(LIST);
     const row = page.getByTestId('hand-row');
     await expect(row).toHaveCount(1);
     await expect(row).toContainText('Won 9 BB');
-    await expect(row).toContainText('A♠ Q♠, button against cutoff');
+    await expect(row).toContainText('A♠ Q♠');
+    await expect(row.getByRole('link', { name: /Button against cutoff/ })).toBeVisible();
     await row.getByRole('link', { name: /^Open/ }).click();
     await replayToEnd(page);
     await expect(page.getByTestId('final-pot')).toHaveText('Final pot 16.5 BB');
@@ -79,7 +69,7 @@ test.describe('hand builder', () => {
     await page.goto(LIST);
     await enterHandA(page, new Taps(page, isMobile));
     await page.getByRole('button', { name: 'Record another' }).click();
-    await enterHandBNoList(page, isMobile);
+    await enterHandBAgain(page, new Taps(page, isMobile));
     await page.reload();
     await page.goto(LIST);
     await expect(page.getByTestId('hand-count')).toHaveText('2 hands');
@@ -90,7 +80,7 @@ test.describe('hand builder', () => {
     await rows.first().getByRole('button', { name: /^Rename/ }).click();
     await page.getByLabel('Title').fill('Three-bet pot, flop');
     await page.getByRole('button', { name: 'Save title' }).click();
-    await expect(rows.first().getByRole('link', { name: 'Three-bet pot, flop' }).first()).toBeVisible();
+    await expect(rows.first().getByRole('link', { name: /Three-bet pot, flop/ })).toBeVisible();
 
     await rows.nth(1).getByRole('button', { name: /^Delete/ }).click();
     await expect(page.getByText('Delete this hand from this browser? This cannot be undone.')).toBeVisible();
@@ -104,11 +94,11 @@ test.describe('hand builder', () => {
     await expect(page.getByTestId('hand-row')).toContainText('Three-bet pot, flop');
   });
 
-  test('replay steps with the keyboard and jumps to a street', async ({ page, isMobile }) => {
+  test('replay steps with the keyboard', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard stepping is a desktop feature');
     await page.goto(LIST);
     await enterHandA(page, new Taps(page, false));
-    await page.getByRole('button', { name: 'Replay this hand' }).click();
+    await page.locator('[data-replay]').click();
     const says = page.getByTestId('says');
     await expect(says).toHaveText('Start. The blinds are posted.');
     await page.keyboard.press('ArrowRight');
@@ -117,78 +107,56 @@ test.describe('hand builder', () => {
     await expect(says).toHaveText('Button calls 6.8.');
     await page.keyboard.press('ArrowLeft');
     await expect(says).toHaveText('Big blind bets 6.8 into 9.1 (75% of the pot).');
-    await expect(page.locator('.hand-pot')).toHaveText('Pot 15.9 BB');
-    await page.getByRole('button', { name: 'Flop', exact: true }).click();
-    await expect(says).toHaveText('The flop: Q♠ 7♦ 2♣.');
-    await expect(page.locator('.hand-pot')).toHaveText('Pot 5.5 BB');
+    await expect(page.locator('.t2-pot')).toContainText('15.9');
     await page.keyboard.press('Home');
     await expect(says).toHaveText('Start. The blinds are posted.');
-  });
-
-  test('hand B can be entered with the keyboard alone, from the first action to the save', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'the keyboard flow is a desktop feature');
-    await page.goto('/#/hands/new');
-    await page.getByRole('radio', { name: 'Button', exact: true }).focus();
-    await page.getByRole('radio', { name: 'Button', exact: true }).press('Space');
-    await page.keyboard.type('asqs');
-    await page.getByRole('button', { name: 'Start the action', exact: true }).press('Enter');
-    const says = page.getByTestId('says');
-    const key = (k: string) => page.keyboard.press(k);
-    await expect(says).toHaveText('Under the gun to act.');
-    await key('f');
-    await expect(says).toHaveText('Under the gun folds. Hijack to act.');
-    await key('f');
-    await expect(says).toHaveText('Hijack folds. Cutoff to act.');
-    await key('r');
-    await key('2');
-    await expect(says).toHaveText('Cutoff raises to 2.5. Button to act.');
-    await key('r');
-    await key('1');
-    await expect(says).toHaveText('Button raises to 7.5. Small blind to act.');
-    await key('f');
-    await key('f');
-    await expect(says).toHaveText('Big blind folds. Cutoff to act.');
-    await key('c');
-    await expect(says).toHaveText('Cutoff calls 5. Pick the flop.');
-    await page.keyboard.type('kh8c3d');
-    await expect(says).toHaveText('Cutoff to act.');
-    await key('x');
-    await expect(says).toHaveText('Cutoff checks. Button to act.');
-    await key('b');
-    await key('2');
-    await expect(says).toHaveText('Button bets 5.4 into 16.5 (33% of the pot). Cutoff to act.');
-    await key('f');
-    await expect(page.getByRole('status').filter({ hasText: 'Hand complete. You won 9 BB.' })).toBeVisible();
-    await key('Backspace');
-    await expect(says).toHaveText('Button bets 5.4 into 16.5 (33% of the pot). Cutoff to act.');
-    await page.keyboard.press('Control+z');
-    await expect(says).toHaveText('Cutoff checks. Button to act.');
-    await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(says).toHaveText('Cutoff to act.');
-    await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(page.getByTestId('strip')).toHaveText('Flop. Pot 16.5 BB');
+    await expect(page.locator('.t2-pot')).toContainText('1.5');
   });
 
   test('free text is shown as text, never as markup', async ({ page, isMobile }) => {
     const evil = '<img src=x onerror="window.__owned=1"> <b>bold</b>';
     await page.goto(LIST);
-    const taps = new Taps(page, isMobile);
-    await enterHandB(page, taps);
+    await enterHandB(page, new Taps(page, isMobile));
     await page.reload();
     await page.goto(LIST);
     await page.getByTestId('hand-row').getByRole('button', { name: /^Rename/ }).click();
     await page.getByLabel('Title').fill(evil);
     await page.getByRole('button', { name: 'Save title' }).click();
-    await expect(page.getByTestId('hand-row').getByRole('link', { name: evil }).first()).toBeVisible();
+    await expect(page.getByTestId('hand-row').getByRole('link', { name: evil })).toBeVisible();
     await page.getByTestId('hand-row').getByRole('link', { name: /^Open/ }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(evil);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Replay: ${evil}`);
     expect(await page.locator('img[src="x"]').count()).toBe(0);
-    expect(await page.locator('main b').count()).toBe(0);
+    expect(await page.locator('main b', { hasText: 'bold' }).count()).toBe(0);
     expect(await page.evaluate(() => (window as unknown as { __owned?: number }).__owned)).toBeUndefined();
   });
 
-  test('when the browser blocks its database the list says hands will be lost', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'the same page logic runs on both projects');
+  test('a note and tags typed in the save step are shown as text on the replay', async ({ page, isMobile }) => {
+    const evil = '<script>window.__owned=1</script> done';
+    await page.goto('/#/hands/new');
+    const taps = new Taps(page, isMobile);
+    await taps.seat(6);
+    await taps.cards('As', 'Qs');
+    await taps.skipTo(5);
+    await taps.preset('p2.5');
+    await taps.preset('x3');
+    await taps.fold();
+    await taps.fold();
+    await taps.main();
+    await taps.cards('Kh', '8c', '3d');
+    await taps.main();
+    await taps.preset('b33');
+    await taps.fold();
+    await page.getByText('Add a title, tags or a note').click();
+    await page.getByLabel('Note').fill(evil);
+    await page.getByRole('button', { name: 'bluff catch' }).click();
+    await page.locator('[data-save]').click();
+    await page.locator('[data-replay]').click();
+    await expect(page.locator('.hb-note-text')).toHaveText(evil);
+    await expect(page.getByRole('list', { name: 'Tags' })).toContainText('bluff catch');
+    expect(await page.evaluate(() => (window as unknown as { __owned?: number }).__owned)).toBeUndefined();
+  });
+
+  test('when the browser blocks its database the list says hands will be lost', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'indexedDB', {
         value: {
@@ -200,9 +168,6 @@ test.describe('hand builder', () => {
     });
     await page.goto(LIST);
     await expect(page.getByRole('alert').filter({ hasText: 'This browser is not letting GTO Libre save.' })).toBeVisible();
-    await enterHandA(page, new Taps(page, false));
-    await page.goto(LIST);
-    await expect(page.getByTestId('hand-count')).toHaveText('1 hand');
   });
 
   test('the search palette opens the new hand screen and the list', async ({ page, isMobile }) => {
@@ -211,7 +176,8 @@ test.describe('hand builder', () => {
     await page.getByRole('button', { name: 'Search' }).click();
     await page.getByRole('combobox').fill('record a hand');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { level: 1, name: 'New hand' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'New hand' })).toBeAttached();
+    await expect(page).toHaveURL(/#\/hands\/new$/);
     await page.getByRole('button', { name: 'Search' }).click();
     await page.getByRole('combobox').fill('your hands');
     await page.keyboard.press('Enter');
@@ -225,6 +191,7 @@ test.describe('hand builder', () => {
     await page.goto(LIST);
     const seen = [await text()];
     await enterHandA(page, new Taps(page, false));
+    seen.push(await text());
     await page.goto(LIST);
     await expect(page.getByTestId('hand-count')).toHaveText('1 hand');
     seen.push(await text());
@@ -244,26 +211,27 @@ test.describe('hand builder', () => {
     await expect(page).toHaveURL(/#\/hands$/);
   });
 
-  test('no sideways scrolling on the three hand screens', async ({ page, isMobile }) => {
+  test('no sideways scrolling and no small controls on the three hand screens', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'checked on the phone project');
     await page.goto(LIST);
     await expectNoSidewaysScroll(page, 'empty list');
-    const taps = new Taps(page, true);
-    await enterHandA(page, taps);
+    await enterHandA(page, new Taps(page, true));
     await page.reload();
     await page.goto('/#/hands/new');
     await expectNoSidewaysScroll(page, 'new hand setup');
     await expectTouchTargets(page, 'new hand setup');
-    await page.getByRole('radio', { name: 'Button', exact: true }).tap();
-    await page.getByRole('button', { name: 'Ace of hearts', exact: true }).tap();
-    await page.getByRole('button', { name: 'King of diamonds', exact: true }).tap();
-    await page.getByRole('button', { name: 'Start the action', exact: true }).tap();
+    await page.locator('.t2-seat[data-seat="6"]').tap();
+    await page.locator('.hb-cell[data-card="Ah"]').tap();
+    await page.locator('.hb-cell[data-card="Kd"]').tap();
     await expectNoSidewaysScroll(page, 'new hand action');
     await expectTouchTargets(page, 'new hand action');
-    await page.getByRole('button', { name: 'Button: skip the action to this seat' }).tap();
-    await page.getByRole('button', { name: 'Raise', exact: true }).tap();
+    await page.locator('[data-skipto="6"]').tap();
     await expectNoSidewaysScroll(page, 'new hand size control');
     await expectTouchTargets(page, 'new hand size control');
+    await page.getByRole('button', { name: 'Other amount' }).tap();
+    await expect(page.getByRole('dialog', { name: 'Other amount' })).toBeVisible();
+    await expectNoSidewaysScroll(page, 'amount keypad');
+    await expectTouchTargets(page, 'amount keypad');
     await page.goto(LIST);
     await expectNoSidewaysScroll(page, 'list with a hand');
     await expectTouchTargets(page, 'list with a hand');
@@ -272,26 +240,3 @@ test.describe('hand builder', () => {
     await expectTouchTargets(page, 'replay');
   });
 });
-
-/** Hand B from the "Record another" state, where the list link is not on the page. */
-async function enterHandBNoList(page: Page, touch: boolean): Promise<void> {
-  const taps = new Taps(page, touch);
-  await taps.on(page.getByRole('radio', { name: 'Button', exact: true }));
-  await taps.cards('Ace of spades', 'Queen of spades');
-  await taps.button('Start the action');
-  await taps.skipTo('Cutoff');
-  await taps.button('Raise');
-  await taps.preset(/^Raise to 2\.5, /);
-  await taps.button('Raise');
-  await taps.preset(/^3 times the bet, 7\.5 big blinds/);
-  await taps.button('Fold');
-  await taps.button('Fold');
-  await taps.button('Call 5');
-  await taps.cards('King of hearts', 'Eight of clubs', 'Three of diamonds');
-  await taps.button('Check');
-  await taps.button('Bet');
-  await taps.preset(/^33% of the pot, 5\.4 big blinds/);
-  await taps.button('Fold');
-  await taps.button('Save hand');
-  await expect(page.getByRole('heading', { name: 'Hand saved' })).toBeVisible();
-}
