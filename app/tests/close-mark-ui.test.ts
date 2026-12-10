@@ -10,10 +10,13 @@ import type { DrillCard } from '../src/lib/drill';
 import { PreflopMatrix } from '../src/components/PreflopMatrix';
 import cash6Max from '../src/data/preflop/cash-6max-100bb.json';
 import cash9Max from '../src/data/preflop/cash-9max-100bb.json';
+import mtt9Max40 from '../src/data/preflop/mtt-9max-40bb.json';
 import { describeEvGap, formatBigBlinds, hasCloseHands } from '../src/lib/close-mark';
 import { PlaceholderBanner } from '../src/shell/PlaceholderBanner';
+import { asPlaceholder } from './fixtures/placeholder-dataset';
 
 const six = cash6Max as unknown as PreflopDataset;
+const nine = cash9Max as unknown as PreflopDataset;
 const chart = (id: string): PreflopChart => six.charts.find((c) => c.id === id)!;
 const BTN_3 = chart('cash-100bb-6max-BTN-open-3');
 const UTG_2 = chart('cash-100bb-6max-UTG-open-2');
@@ -103,7 +106,8 @@ describe('the close mark in the hand grid', () => {
 
   it('says how many hands carry it through hasCloseHands', () => {
     expect(hasCloseHands(BTN_3.hands)).toBe(true);
-    expect(hasCloseHands((cash9Max as unknown as PreflopDataset).charts[0].hands)).toBe(false);
+    expect(hasCloseHands(nine.charts[0].hands)).toBe(true);
+    expect(hasCloseHands((mtt9Max40 as unknown as PreflopDataset).charts[0].hands)).toBe(false);
   });
 });
 
@@ -233,14 +237,15 @@ describe('describeEvGap', () => {
 });
 
 describe('the placeholder notice', () => {
-  it('names the nine-player charts as placeholders', () => {
-    const text = textOf(renderToStaticMarkup(createElement(PlaceholderBanner, { dataset: cash9Max as unknown as PreflopDataset })));
+  it('names a placeholder chart set by its table size', () => {
+    const text = textOf(renderToStaticMarkup(createElement(PlaceholderBanner, { dataset: asPlaceholder(nine) })));
     expect(text).toContain('Placeholder charts. The nine-player charts are not solved yet');
     expect(text).toContain('Do not study from them.');
   });
 
-  it('shows nothing for the solved six-player charts, or before a chart has loaded', () => {
+  it('shows nothing for the solved six-player and nine-player charts, or before a chart has loaded', () => {
     expect(renderToStaticMarkup(createElement(PlaceholderBanner, { dataset: six }))).toBe('');
+    expect(renderToStaticMarkup(createElement(PlaceholderBanner, { dataset: nine }))).toBe('');
     expect(renderToStaticMarkup(createElement(PlaceholderBanner, { dataset: null }))).toBe('');
   });
 });
