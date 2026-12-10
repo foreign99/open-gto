@@ -211,7 +211,7 @@ test('every match-up in the manifest gets a button and its own flop list', async
   await openExplore(page);
 
   const group = picker(page).getByRole('group', { name: 'Who raised' });
-  expect(await group.getByRole('button').allInnerTexts()).toEqual(['First seat', 'Hijack', 'Cutoff', 'Button']);
+  expect(await group.getByRole('button').allInnerTexts()).toEqual(['Under the gun', 'Hijack', 'Cutoff', 'Button']);
   await expect(group.getByRole('button', { name: 'Button', pressed: true })).toBeVisible();
   await expect(picker(page).getByText('Button raised, big blind called')).toBeVisible();
 
@@ -229,7 +229,7 @@ test('every match-up in the manifest gets a button and its own flop list', async
   await expect(board(page, OPENING)).toBeVisible();
   await listCount(plan['co-vs-bb'].length);
 
-  await group.getByRole('button', { name: 'First seat' }).click();
+  await group.getByRole('button', { name: 'Under the gun' }).click();
   await listCount(1);
 
   // The hijack list has no flop with this suit pattern and pairing: the notice says so.
