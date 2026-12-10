@@ -44,8 +44,4 @@ must set these response headers:
 - `Cache-Control: public, max-age=31536000, immutable`
 - `Content-Encoding: br` (when uploading `.bin.br` files stripped of `.br` suffix)
 
-Point the frontend at your R2 bucket custom domain at build time via:
-
-```bash
-VITE_CHUNKS_BASE_URL=https://chunks.example.com/v1 npm run build
-```
+The app no longer reads these files; Explore uses the solved flop library. The batch tool and this section stay for reference.

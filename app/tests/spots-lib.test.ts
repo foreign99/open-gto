@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { formatBb, getSpot, gradePick, groupedSpots, lineFor, shortcutKeys, spotPlace, valueGapOf, variationsOf } from '../src/lib/spots';
+import { SPOT_ID_RENAMES } from '../src/lib/spot-renames';
+import { resolveHash } from '../src/shell/routes';
+import { formatBb, getSpot, gradePick, groupedSpots, lineFor, shortcutKeys, spotPlace, SPOTS, valueGapOf, variationsOf } from '../src/lib/spots';
 import { emptySpotsProgress, isSpotDone, parseSpotsProgress, withSpotDone } from '../src/lib/spots-progress';
 import { readFileSync } from 'node:fs';
 
@@ -54,7 +56,7 @@ describe('order and lines', () => {
     expect(groupedSpots().map((entry) => entry.spots.length)).toEqual([4, 2, 2]);
     expect(spotPlace('ak-top-pair').previous).toBeUndefined();
     expect(spotPlace('ak-top-pair').next?.id).toBe('ak-misses-dry-flop');
-    expect(spotPlace('turn-bluff-catcher').next).toBeUndefined();
+    expect(spotPlace('middle-pair-facing-turn-bet').next).toBeUndefined();
   });
   it('rewrites the dealt-card step of a variation from its own board', () => {
     const base = spot('ak-top-pair');
@@ -79,10 +81,59 @@ describe('spot progress', () => {
     expect(withSpotDone(first, 'other', ['a-spot'])).toBe(first);
   });
   it('rebuilds stored text and refuses bad parts', () => {
-    expect(parseSpotsProgress('not json')).toEqual(emptySpotsProgress());
-    expect(parseSpotsProgress(JSON.stringify({ version: 9, done: {} }))).toEqual(emptySpotsProgress());
-    const parsed = parseSpotsProgress(JSON.stringify({ version: 1, done: { good: '2026-12-10T10:00:00.000Z', bad: 'x', __proto__: 1, 'Bad Id': '2026-12-10T10:00:00.000Z' } }));
+    const known = ['good'];
+    expect(parseSpotsProgress('not json', known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify({ version: 9, done: {} }), known)).toEqual(emptySpotsProgress());
+    const parsed = parseSpotsProgress(JSON.stringify({ version: 1, done: { good: '2026-12-10T10:00:00.000Z', bad: 'x', __proto__: 1, 'Bad Id': '2026-12-10T10:00:00.000Z' } }), known);
     expect(Object.keys(parsed.done)).toEqual(['good']);
+  });
+  it('drops malformed and unknown entries and keeps the rest', () => {
+    const at = '2026-12-10T10:00:00.000Z';
+    const known = ['ak-top-pair', 'flush-draw-facing-bet'];
+    const stored = {
+      version: 1,
+      done: {
+        'ak-top-pair': at,
+        'flush-draw-facing-bet': 'yesterday',
+        'removed-spot': at,
+        'Not An Id': at,
+        '': at,
+        'constructor': at,
+      },
+    };
+    expect(parseSpotsProgress(JSON.stringify(stored), known).done).toEqual({ 'ak-top-pair': at });
+    expect(parseSpotsProgress(JSON.stringify({ version: 1, done: [at] }), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify({ version: 1, done: null }), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify({ version: 1 }), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify(['ak-top-pair']), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress('', known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(null, known)).toEqual(emptySpotsProgress());
+  });
+  it('keeps progress saved under an old id, and the earlier time when both are stored', () => {
+    const early = '2026-12-01T10:00:00.000Z';
+    const late = '2026-12-10T10:00:00.000Z';
+    const known = SPOTS.spots.map((entry) => entry.id);
+    const old = parseSpotsProgress(JSON.stringify({ version: 1, done: { 'turn-bluff-catcher': late } }), known);
+    expect(old.done).toEqual({ 'middle-pair-facing-turn-bet': late });
+    const both = parseSpotsProgress(JSON.stringify({ version: 1, done: { 'middle-pair-facing-turn-bet': late, 'turn-bluff-catcher': early } }), known);
+    expect(both.done).toEqual({ 'middle-pair-facing-turn-bet': early });
+  });
+});
+
+describe('renamed ids', () => {
+  it('every new id is a spot and no old id is', () => {
+    for (const [old, current] of Object.entries(SPOT_ID_RENAMES)) {
+      expect(getSpot(current), current).toBeDefined();
+      expect(getSpot(old), old).toBeUndefined();
+    }
+  });
+  it('an old address goes to the new one', () => {
+    expect(resolveHash('#/spots/turn-bluff-catcher', null)).toMatchObject({ path: '/spots', param: 'middle-pair-facing-turn-bet', redirectTo: '/spots' });
+    expect(resolveHash('#/spots/ak-top-pair', null)).toEqual({ path: '/spots', param: 'ak-top-pair' });
+  });
+  it('no id gives away the action', () => {
+    const ids = SPOTS.spots.flatMap((entry) => [entry.id, ...entry.whatChangesIt.map((change) => change.variation)]);
+    for (const id of ids) expect(id, id).not.toMatch(/bluff|catcher|slow|give-up|auto/);
   });
 });
 

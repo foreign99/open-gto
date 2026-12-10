@@ -2,6 +2,7 @@ import { isLessonIdSyntax } from '@schema/lesson.types';
 import { isSpotIdSyntax } from '@schema/spots.types';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isLessonId } from '../lib/basics';
+import { currentSpotId } from '../lib/spot-renames';
 import { loadLastMode, saveLastMode } from '../lib/storage';
 
 /** The three study modes. The last one visited is remembered. */
@@ -126,8 +127,9 @@ function resolveLesson(cleaned: string, trimmed: string, isLesson: (id: string) 
 function resolveSpot(cleaned: string, trimmed: string): ResolvedRoute {
   const id = trimmed.slice(SPOTS_PREFIX.length);
   if (!isSpotIdSyntax(id)) return { path: '/spots', redirectTo: '/spots' };
-  if (trimmed === cleaned) return { path: '/spots', param: id };
-  return { path: '/spots', param: id, redirectTo: '/spots', redirectParam: id };
+  const current = currentSpotId(id);
+  if (trimmed === cleaned && current === id) return { path: '/spots', param: id };
+  return { path: '/spots', param: current, redirectTo: '/spots', redirectParam: current };
 }
 
 /** `#/hands/new` and `#/hands/<id>` are pages; any other address under `#/hands/` goes to the list. */

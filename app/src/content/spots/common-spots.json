@@ -31,14 +31,14 @@
    "id": "the-turn",
    "title": "The turn",
    "spots": [
-    "turn-flush-card",
-    "turn-bluff-catcher"
+    "top-pair-on-the-turn",
+    "middle-pair-facing-turn-bet"
    ]
   }
  ],
  "held": [
   {
-   "spotId": "turn-flush-card",
+   "spotId": "top-pair-on-the-turn",
    "variation": "blank-turn",
    "reason": "The 2♦ gives K♦3♦ a diamond flush draw, so it does not show a blank turn; suited K3 hands without the draw bet 46% as a class. Used only as a contrast inside turn-flush-card."
   }
@@ -2697,7 +2697,7 @@
     },
     {
      "kind": "related-row",
-     "spotId": "turn-bluff-catcher",
+     "spotId": "middle-pair-facing-turn-bet",
      "variation": "base",
      "label": "The same hand on the turn",
      "published": true,
@@ -3686,7 +3686,7 @@
    }
   },
   {
-   "id": "turn-flush-card",
+   "id": "top-pair-on-the-turn",
    "planSpot": 7,
    "order": 7,
    "group": "the-turn",
@@ -3854,7 +3854,7 @@
    "whatChangesIt": [
     {
      "kind": "related-row",
-     "spotId": "turn-flush-card",
+     "spotId": "top-pair-on-the-turn",
      "variation": "blank-turn",
      "label": "The 2♦ turn instead",
      "published": false,
@@ -4122,7 +4122,7 @@
    }
   },
   {
-   "id": "turn-bluff-catcher",
+   "id": "middle-pair-facing-turn-bet",
    "planSpot": 8,
    "order": 8,
    "group": "the-turn",
@@ -4317,7 +4317,7 @@
    "whatChangesIt": [
     {
      "kind": "related-row",
-     "spotId": "turn-bluff-catcher",
+     "spotId": "middle-pair-facing-turn-bet",
      "variation": "base",
      "label": "A lower kicker",
      "published": true,
