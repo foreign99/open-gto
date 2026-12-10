@@ -18,8 +18,12 @@ interface PreflopShellProps {
   controls?: ReactNode;
   /** Lesson links and other reading, below the seat controls. */
   about?: ReactNode;
-  /** The situation heading, the grid and what sits right under it. */
-  chart: ReactNode;
+  /** The situation heading block. It takes the height it needs; the grid gets what is left. */
+  header?: ReactNode;
+  /** The 13 by 13 grid, or the message that stands in for it. */
+  grid: ReactNode;
+  /** What sits right under the grid, such as the exact percentages switch. */
+  foot?: ReactNode;
   /** Right column on wide screens, after the grid on narrow ones: table diagram and hand detail. */
   detail?: ReactNode;
   /** Long notes under the chart. */
@@ -41,7 +45,9 @@ export function PreflopShell({
   settings,
   controls,
   about,
-  chart,
+  header,
+  grid,
+  foot,
   detail,
   notes,
   after,
@@ -60,7 +66,11 @@ export function PreflopShell({
         </section>
 
         <section aria-label={chartLabel} className="learn-chart pf-chart">
-          {chart}
+          <div className="pf-fit">
+            {header}
+            <div className="pf-grid-slot">{grid}</div>
+          </div>
+          {foot}
         </section>
 
         {detail && <div className="learn-detail pf-detail">{detail}</div>}
