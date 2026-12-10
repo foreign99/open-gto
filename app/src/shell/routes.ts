@@ -42,6 +42,9 @@ const CHART_ID = /^[A-Za-z0-9._+-]{1,120}$/;
 /** No real address is this long; refusing early keeps the slash-trimming below cheap. */
 const MAX_HASH_LENGTH = 512;
 
+/** The parameter of `#/learn/library`: the preflop library, which walks a hand seat by seat. Its line sits in the query after a `?`. */
+export const LIBRARY_PARAM = 'library';
+
 /** The parameter that opens the facing-a-raise screens, with a chart id when one is given. */
 export function vsRaiseParam(chartId?: string): string {
   return chartId ? `${VS_RAISE_PARAM}/${chartId}` : VS_RAISE_PARAM;
@@ -90,8 +93,10 @@ export function resolveHash(
   lastMode: ModeRoute | null,
   isLesson: (id: string) => boolean = isLessonId,
 ): ResolvedRoute {
-  const cleaned = hash.replace(/^#/, '');
-  if (cleaned.length > MAX_HASH_LENGTH) return fallbackRoute(lastMode);
+  const raw = hash.replace(/^#/, '');
+  if (raw.length > MAX_HASH_LENGTH) return fallbackRoute(lastMode);
+  // Only the preflop library keeps a query (its line) after the route.
+  const cleaned = raw.startsWith(`/learn/${LIBRARY_PARAM}?`) ? raw.slice(0, raw.indexOf('?')) : raw;
   if (cleaned === '/') return { path: '/' };
 
   const trimmed = cleaned.length > 1 ? cleaned.replace(/\/+$/, '') : cleaned;
@@ -104,6 +109,9 @@ export function resolveHash(
   if (trimmed.startsWith(SPOTS_PREFIX)) return resolveSpot(cleaned, trimmed);
   const vsRaise = resolveVsRaise(cleaned, trimmed);
   if (vsRaise) return vsRaise;
+  if (trimmed === `/learn/${LIBRARY_PARAM}`) {
+    return trimmed === cleaned ? { path: '/learn', param: LIBRARY_PARAM } : { path: '/learn', param: LIBRARY_PARAM, redirectTo: '/learn', redirectParam: LIBRARY_PARAM };
+  }
 
   return fallbackRoute(lastMode);
 }
