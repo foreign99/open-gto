@@ -113,6 +113,55 @@ test.describe('the action panel', () => {
     await page.locator('[data-amt]').fill('300');
     await expect(page.locator('#hb-line')).not.toHaveClass(/is-bad/);
   });
+
+  /** Seat on the button with A♠ Q♠, the folds skipped: the button is to act. */
+  async function buttonToAct(page: Page): Promise<void> {
+    await page.goto('/#/hands/new');
+    await expect(page.locator('.t2-seat[data-seat="6"]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('as');
+    await page.keyboard.type('qs');
+    await expect(page.getByTestId('who')).toContainText('to act');
+    await page.keyboard.press('h');
+    await expect(page.getByTestId('says')).toContainText('Button to act');
+  }
+
+  test('a typed amount over the stack is recorded as all-in', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the amount field is on the desktop panel; the phone has a keypad sheet');
+    await buttonToAct(page);
+    await page.keyboard.type('500');
+    await expect(page.locator('[data-confirm]')).toHaveText('All-in for 100 BB');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.hb-logbox')).toContainText('BTN raises to 100, all-in');
+  });
+
+  test('% pot facing a bet is a pot-sized raise after calling', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the amount field is on the desktop panel; the phone has a keypad sheet');
+    await buttonToAct(page);
+    await page.getByRole('button', { name: '% pot' }).click();
+    await page.locator('[data-amt]').fill('100');
+    // Unopened: the big blind is the bet faced, so pot is a raise to 1 + (1.5 + 1).
+    await expect(page.locator('[data-confirm]')).toHaveText('Raise to 3.5 BB');
+    await page.locator('[data-amt]').fill('');
+    await page.locator('.hb-amt .hb-unit button').first().click();
+    await page.locator('[data-amt]').fill('2.5');
+    await page.locator('[data-amt]').press('Enter');
+    await page.keyboard.press('f');
+    await page.keyboard.press('c');
+    await expect(page.getByTestId('says')).toContainText('Pick the flop');
+    await page.keyboard.type('kh');
+    await page.keyboard.type('8c');
+    await page.keyboard.type('3d');
+    await page.keyboard.type('2');
+    await page.locator('[data-amt]').press('Enter');
+    await expect(page.locator('.hb-logbox')).toContainText('BB bets 2');
+    // A bet of 2 into 5.5: once called the pot is 9.5, so pot is a raise to 11.5.
+    await page.getByRole('button', { name: '% pot' }).click();
+    await page.locator('[data-amt]').fill('100');
+    await expect(page.locator('[data-confirm]')).toHaveText('Raise to 11.5 BB');
+    await page.locator('[data-amt]').press('Enter');
+    await expect(page.locator('.hb-logbox')).toContainText('BTN raises to 11.5');
+  });
 });
 
 test.describe('the table', () => {
