@@ -17,10 +17,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { seatName } from '../components/drill/seat-info';
 import { getLesson, ladderIds } from '../lib/basics';
 import { openingSeats, type AnyOpeningSeat } from '../lib/preflop';
-import { routeHref, type RoutePath } from './routes';
+import { routeHref, vsRaiseParam, type RoutePath } from './routes';
 
 export interface PaletteAction {
-  group: 'Go to' | 'Basics' | 'Opening charts' | 'Help';
+  group: 'Go to' | 'Basics' | 'Opening charts' | 'Charts after a raise' | 'Help';
   label: string;
   hint: string;
   Icon: LucideIcon;
@@ -41,7 +41,9 @@ type PageEntry = readonly [RoutePath, string | undefined, string, string, Lucide
 const PAGES: ReadonlyArray<PageEntry> = [
   ['/', undefined, 'Home', 'Page', Home],
   ['/learn', undefined, 'Opening charts', 'Learn', BookOpen],
+  ['/learn', vsRaiseParam(), 'Charts after a raise: facing a raise, raised and re-raised', 'Learn', BookOpen],
   ['/practise', undefined, 'Practise: start a drill', 'Practise', Target],
+  ['/practise', vsRaiseParam(), 'Practise: after a raise', 'Practise', Target],
   ['/explore', undefined, 'Explore the flop, turn and river', 'Explore', Compass],
   ['/hands', 'new', 'Record a hand', 'Hands', PlusCircle],
   ['/hands', undefined, 'Your hands', 'Hands', History],
@@ -75,10 +77,11 @@ export function basicsActions(
   return [home, ...lessons];
 }
 
-function buildActions(props: CommandPaletteProps): PaletteAction[] {
-  const goTo = (path: RoutePath, param?: string) => {
-    window.location.hash = routeHref(path, param);
-  };
+const goTo = (path: RoutePath, param?: string) => {
+  window.location.hash = routeHref(path, param);
+};
+
+function buildActions(props: CommandPaletteProps, chartsAfterRaise: readonly PaletteAction[]): PaletteAction[] {
   const pages = PAGES.map(([path, param, label, hint, Icon]): PaletteAction => ({
     group: 'Go to',
     label,
@@ -105,7 +108,7 @@ function buildActions(props: CommandPaletteProps): PaletteAction[] {
     Icon: HelpCircle,
     run: props.onOpenGuide,
   };
-  return [...pages, ...basics, ...charts, help];
+  return [...pages, ...basics, ...charts, ...chartsAfterRaise, help];
 }
 
 /** Every word of the query appears in the label, the hint or the group. */
@@ -119,6 +122,26 @@ export function matchesQuery(action: Pick<PaletteAction, 'group' | 'label' | 'hi
 }
 
 /**
+ * The entries for the charts after a raise. Their data is large, so it loads the first time
+ * someone types in the palette, not when the palette opens or the app starts.
+ */
+function useChartsAfterRaise(wanted: boolean): readonly PaletteAction[] {
+  const [actions, setActions] = useState<readonly PaletteAction[]>([]);
+  const started = useRef(false);
+  useEffect(() => {
+    if (!wanted || started.current) return;
+    started.current = true;
+    import('./vs-raise-palette')
+      .then((module) => module.vsRaiseChartActions(goTo))
+      .then(setActions)
+      .catch(() => {
+        started.current = false;
+      });
+  }, [wanted]);
+  return actions;
+}
+
+/**
  * The search palette (Ctrl K or Cmd K): jump to a page, a seat's chart or the guide. A modal
  * dialog holding one combobox; arrow keys move through the list, Enter opens, Escape closes
  * and focus goes back to where it was.
@@ -129,7 +152,8 @@ export function CommandPalette(props: CommandPaletteProps) {
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const shown = buildActions(props).filter((action) => matchesQuery(action, query));
+  const chartsAfterRaise = useChartsAfterRaise(isOpen && query.trim() !== '');
+  const shown = buildActions(props, chartsAfterRaise).filter((action) => matchesQuery(action, query));
   const activeIndex = Math.min(active, Math.max(0, shown.length - 1));
 
   useEffect(() => {
