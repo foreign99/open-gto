@@ -1,7 +1,9 @@
 /**
  * The long note on what the solved six-player opening charts are, what the solve simplifies,
  * how close decisions are marked, what was checked and what was not. The text is the
- * reviewed wording from the solver run, kept as written.
+ * reviewed wording from the solver run, kept as written, plus the three-bet pot paragraph from
+ * the threebet-cal2 run (RFI 18.15 / 21.34 / 26.78 against 22.11 / 25.96 / 32.95, 20,000
+ * iterations, engine 5d31ac5: results/threebet-cal2/STATUS.md, task 4).
  */
 function Subhead({ children }: { children: string }) {
   return <h4 className="pt-2 text-base font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">{children}</h4>;
@@ -43,6 +45,18 @@ export function ChartsExplainer() {
         choice with a close hand costs very little.
       </p>
       <p>How wide each seat opens is accurate to about one percent of hands.</p>
+
+      <Subhead>Three-bet pots</Subhead>
+      <p>
+        The 2.5 big blind charts come from a later solve that also measures what hands win after a
+        three-bet is called or a raise is cold-called. It ran 20,000 iterations at commit 5d31ac5 of
+        our fork. With those pots measured, the first three seats open fewer hands than before: UTG
+        18%, HJ 21% and CO 27%, against 22%, 26% and 33% in the earlier solve. The engine, iteration
+        and distance figures above are for the earlier solve, which the 2 and 3 big blind charts still
+        come from. Those charts do not measure three-bet pots yet, so their first three seats
+        probably open a few points too wide. Four-bet pots are still simplified: the model four-bets
+        all-in.
+      </p>
 
       <Subhead>What we checked</Subhead>
       <ul className="list-disc space-y-2 pl-5">
