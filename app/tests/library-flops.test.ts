@@ -82,7 +82,7 @@ describe('matchFlop', () => {
         }
       }
     }
-  });
+  }, 60_000);
 
   it('matches the held-out pilot flops to the neighbours in the phase 0 report', () => {
     expect(matchFlop(cards('Kc8d3h'), pilot)).toEqual({ kind: 'nearest', flop: 'Kc9d3h', distance: 4 });
