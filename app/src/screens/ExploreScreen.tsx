@@ -1,6 +1,6 @@
 import { LibraryExplore } from '../components/LibraryExplore';
 
-/** Explore: the postflop explorer on the solved library. */
+/** Explore: the solved flop library. */
 export function ExploreScreen() {
   return <LibraryExplore />;
 }

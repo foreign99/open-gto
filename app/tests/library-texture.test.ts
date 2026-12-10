@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { flopCards } from '../src/lib/library/flops';
-import { compareFlops, flopTexture, groupFlops, strongNoticeText, TEXTURES } from '../src/lib/library/texture';
+import { compareFlops, flopMatchesFilter, flopTexture, groupFlops, strongNoticeText, TEXTURES } from '../src/lib/library/texture';
 
 const cards = flopCards;
 const texture = (name: string) => flopTexture(cards(name));
@@ -85,5 +85,23 @@ describe('closest-flop notice level', () => {
     expect(strongNoticeText(['shown-paired', 'suits'])).toBe(
       'It is paired and yours is not, and it has a different number of suits. Treat it as a rough guide.',
     );
+  });
+});
+
+describe('solved list filter', () => {
+  it('matches ranks, ignoring suits and case', () => {
+    expect(flopMatchesFilter('Kc9d3h', 'King high', 'k9')).toBe(true);
+    expect(flopMatchesFilter('Kc9d3h', 'King high', 'Ks 9d')).toBe(true);
+    expect(flopMatchesFilter('Kc9d3h', 'King high', 'k8')).toBe(false);
+    expect(flopMatchesFilter('KdKc9h', 'Paired', 'kk')).toBe(true);
+    expect(flopMatchesFilter('Kc9d3h', 'King high', 'kk')).toBe(false);
+    expect(flopMatchesFilter('Tc8d6h', 'Low and connected', '10 8')).toBe(true);
+  });
+
+  it('matches a group heading and an empty query', () => {
+    expect(flopMatchesFilter('Kc9d3h', 'King high', 'king')).toBe(true);
+    expect(flopMatchesFilter('Kc9d3h', 'King high', 'paired')).toBe(false);
+    expect(flopMatchesFilter('KdKc9h', 'Paired', 'paired')).toBe(true);
+    expect(flopMatchesFilter('Kc9d3h', 'King high', '  ')).toBe(true);
   });
 });

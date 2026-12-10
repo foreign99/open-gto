@@ -3,14 +3,15 @@ import { useEffect, useMemo, useState } from 'react';
 import notes from '../content/library/notes.json';
 import { describeLibraryTree, LIVE_RIVER } from '../lib/library/describe';
 import { canonicalFlop, flopCards, flopFeatures, matchFlop, type FlopMatch } from '../lib/library/flops';
-import { LibraryLoader, type OpenSpot, type Progress } from '../lib/library/loader';
+import { compareFlops, strongNoticeText } from '../lib/library/texture';
+import { libraryLoader as loader } from '../lib/library/instance';
+import type { OpenSpot, Progress } from '../lib/library/loader';
 import { availableMatchups, libraryEntries, type LibraryManifest } from '../lib/library/manifest';
 import { describePreflopLine, formatFlopString } from '../lib/postflop';
 import { BUTTON_BASE } from './explore/cardStyle';
 import { Alert, ExploreWalk, LoadingLine, type WalkSpot } from './explore/ExploreWalk';
-import { LibraryPicker } from './explore/LibraryPicker';
-
-const loader = new LibraryLoader();
+import { LibraryPicker, type FlopNotice } from './explore/LibraryPicker';
+import { LoadLine } from './explore/LoadLine';
 
 interface Request {
   matchup: string;
@@ -25,6 +26,8 @@ interface Opened {
 
 const showCards = (cards: readonly number[]) => cards.map(cardToDisplay).join(' ');
 const MATCHUP_NOTES: Record<string, string | undefined> = notes.matchups;
+
+const byRank = (cards: number[]) => cards.sort((a, b) => b - a);
 
 function kb(bytes: number): string {
   return bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`;
@@ -107,6 +110,8 @@ export function LibraryExplore() {
   useEffect(() => {
     if (!manifest || !request || !match || match.kind === 'none') {
       setOpened(null);
+      setLoading(null);
+      setSpotError(null);
       return;
     }
     const entry = libraryEntries(manifest, request.matchup).find((e) => e.flop === match.flop)!;
@@ -114,7 +119,6 @@ export function LibraryExplore() {
     let active = true;
     setSpotError(null);
     setLoading({ loaded: 0, total: entry.bytes.spot });
-    setOpened(null);
     setTurns({ progress: null, failed: false });
     loader
       .spot(manifest.version, entry, (p) => active && setLoading(p))
@@ -137,44 +141,75 @@ export function LibraryExplore() {
     };
   }, [manifest, request, match, spotTry]);
 
-  const notice = useMemo(() => {
+  const notice = useMemo<FlopNotice | null>(() => {
     if (!request || !match) return null;
     if (match.kind === 'nearest') {
-      return `Showing ${formatFlopString(match.flop)}, the closest solved flop to ${showCards(request.cards)}.`;
+      const text = `Showing ${formatFlopString(match.flop)}, the closest solved flop to ${showCards(request.cards)}.`;
+      const { level, differences } = compareFlops(request.cards, flopCards(match.flop));
+      if (level === 'strong') return { text, level, detail: strongNoticeText(differences) };
+      return { text, level: 'mild' };
     }
     if (match.kind === 'none') {
-      return `No solved flop for this match-up has the same suits and pairing as ${showCards(request.cards)} yet. Try another flop.`;
+      return {
+        text: `No solved flop for this match-up has the same suits and pairing as ${showCards(request.cards)} yet. Try another flop.`,
+        level: 'strong',
+      };
     }
     return null;
   }, [request, match]);
+
+  const solved = useMemo(
+    () => (manifest && request ? libraryEntries(manifest, request.matchup).map((e) => e.flop) : []),
+    [manifest, request],
+  );
+  const openFlop = (flop: string) => setRequest((r) => r && { matchup: r.matchup, cards: byRank(flopCards(flop)) });
+  const openRandom = () => {
+    const current = match && match.kind !== 'none' ? match.flop : null;
+    const others = solved.filter((f) => f !== current);
+    const pool = others.length > 0 ? others : solved;
+    if (pool.length > 0) openFlop(pool[Math.floor(Math.random() * pool.length)]);
+  };
 
   const matchups = manifest ? availableMatchups(manifest) : [];
   const turnsLoading = turns.progress !== null && turns.progress.loaded < turns.progress.total;
 
   const header = (
-    <>
-      <header className="explore-group">
-        <span className="explore-chip">
-          <span aria-hidden="true" className="notice-dot" />
-          <span>Preview</span>
-        </span>
-        <h1 className="display mt-3 text-[1.625rem] text-[var(--ink-primary)]">Explore the flop, turn and river</h1>
-        <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
-          Each flop here comes from our own solve of two players. The reviews of these solves are still running, so
-          treat the answers as a preview.
-        </p>
-      </header>
-      {manifest && request && (
-        <LibraryPicker
-          matchups={matchups}
-          matchup={request.matchup}
-          onMatchup={(id) => setRequest({ matchup: id, cards: request.cards })}
-          flopText={showCards(request.cards)}
-          onFlop={(cards) => setRequest({ matchup: request.matchup, cards })}
-          notice={notice}
-        />
+    <header className="explore-group">
+      <span className="explore-chip">
+        <span aria-hidden="true" className="notice-dot" />
+        <span>Preview</span>
+      </span>
+      <h1 className="display mt-3 text-[1.625rem] text-[var(--ink-primary)]">Explore the flop, turn and river</h1>
+      <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
+        Each flop here comes from our own solve of two players. The reviews of these solves are still running, so treat
+        the answers as a preview.
+      </p>
+    </header>
+  );
+
+  const controls = manifest && request && (
+    <LibraryPicker
+      matchups={matchups}
+      matchup={request.matchup}
+      onMatchup={(id) => setRequest({ matchup: id, cards: request.cards })}
+      cards={request.cards}
+      flopText={showCards(request.cards)}
+      onFlop={(cards) => setRequest({ matchup: request.matchup, cards })}
+      solved={solved}
+      shownFlop={match && match.kind !== 'none' ? match.flop : null}
+      onSolved={openFlop}
+      onRandom={openRandom}
+      notice={notice}
+    >
+      {spotError && (
+        <Alert message={spotError}>
+          <button type="button" className={BUTTON_BASE} onClick={() => setSpotTry((n) => n + 1)}>
+            Try again
+          </button>
+        </Alert>
       )}
-    </>
+      {loading && <LoadLine progress={loading} />}
+    </LibraryPicker>
   );
 
   const footer = opened && (
@@ -212,16 +247,17 @@ export function LibraryExplore() {
         </Alert>
       )}
       {!manifest && !manifestError && <LoadingLine>Loading the solved flops...</LoadingLine>}
-      {spotError && (
-        <Alert message={spotError}>
-          <button type="button" className={BUTTON_BASE} onClick={() => setSpotTry((n) => n + 1)}>
-            Try again
-          </button>
-        </Alert>
-      )}
-      {loading && <LoadingLine>{`Loading this flop...${progressText(loading)}`}</LoadingLine>}
     </>
   );
 
-  return <ExploreWalk spot={opened?.walk ?? null} header={header} footer={footer} status={status} />;
+  return (
+    <ExploreWalk
+      spot={opened?.walk ?? null}
+      header={header}
+      footer={footer}
+      status={status}
+      controls={controls}
+      dimmed={loading !== null || spotError !== null}
+    />
+  );
 }

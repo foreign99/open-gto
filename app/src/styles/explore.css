@@ -11,6 +11,7 @@
   gap: 1.25rem;
   grid-template-areas:
     'board'
+    'controls'
     'rail'
     'main'
     'detail';
@@ -44,11 +45,12 @@
 
 @media (min-width: 1024px) {
   .explore-layout {
-    --board-band-h: 13rem;
+    --board-band-h: 17rem;
     grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       'board board'
+      'controls controls'
       'rail main'
       'detail main';
     column-gap: clamp(1.5rem, 2.5vw, 2.5rem);
@@ -72,9 +74,10 @@
 @media (min-width: 1280px) {
   .explore-layout[data-view='grid'] {
     grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr) minmax(17rem, 21rem);
-    grid-template-rows: auto auto;
+    grid-template-rows: auto auto auto;
     grid-template-areas:
       'board board board'
+      'controls controls controls'
       'rail main detail';
   }
 
@@ -140,7 +143,7 @@
 .explore-segment {
   display: inline-flex;
   flex: 1 0 auto;
-  min-height: 2.375rem;
+  min-height: 2.5rem;
   align-items: center;
   justify-content: center;
   gap: 0.4375rem;
@@ -178,7 +181,7 @@
   flex: 1 0 auto;
 }
 
-/* The flop field in the library picker. */
+/* The flop field and filter in the library picker. */
 .explore-input {
   width: 100%;
   min-height: 2.5rem;
@@ -522,5 +525,346 @@
   from {
     opacity: 0;
     transform: translateY(0.75rem);
+  }
+}
+
+/* ---- Controls under the board: who raised and which flop ---- */
+.explore-controls-area {
+  grid-area: controls;
+  min-width: 0;
+}
+
+.explore-controls {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.explore-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.875rem 1.5rem;
+  padding: 0.875rem 1rem;
+}
+
+.explore-bar-group {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.explore-field {
+  flex: 1 1 13rem;
+  max-width: 20rem;
+}
+
+.explore-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.explore-narrow-only {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .explore-wide-only {
+    display: none !important;
+  }
+
+  .explore-narrow-only {
+    display: inline-flex;
+  }
+
+  .explore-bar-actions {
+    margin-inline-start: 0;
+  }
+}
+
+/* A card tile: the slot for a flop card and the cells of the card grid. */
+.pick-slot,
+.pick-cell {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: linear-gradient(180deg, #fbf8f1, #ede7da);
+  color: var(--card-spade);
+  font-weight: 600;
+  line-height: 1.05;
+  cursor: pointer;
+}
+
+.pick-slot {
+  width: 2.75rem;
+  height: 3rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.pick-slot[aria-expanded='true'] {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.pick-slot[data-suit='h'],
+.pick-cell[data-suit='h'] {
+  color: var(--card-heart);
+}
+.pick-slot[data-suit='d'],
+.pick-cell[data-suit='d'] {
+  color: var(--card-diamond);
+}
+.pick-slot[data-suit='c'],
+.pick-cell[data-suit='c'] {
+  color: var(--card-club);
+}
+
+.pick-grid {
+  display: grid;
+  gap: 2px;
+  padding: 0.5rem;
+  border-radius: 0.875rem;
+  background: var(--matrix-tray);
+  box-shadow: 0 0 0 1px var(--border-hairline);
+}
+
+.pick-cell {
+  height: 2.75rem;
+  font-size: 0.9375rem;
+}
+
+.pick-cell:hover {
+  filter: brightness(1.06);
+}
+
+.pick-cell[data-used] {
+  cursor: not-allowed;
+  background: #26241f;
+  color: #8b8579;
+  text-decoration: line-through;
+  filter: none;
+}
+
+.pick-grid[data-narrow] {
+  gap: 3px;
+}
+
+.pick-grid[data-narrow] .pick-cell {
+  grid-auto-flow: column;
+  gap: 0.375rem;
+  height: 2.75rem;
+  font-size: 1.0625rem;
+}
+
+/* ---- The list of solved flops ---- */
+.solved-heading {
+  margin: 0 0 0.5rem;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.solved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solved-item {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  background: var(--bg-raised);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.solved-item:hover {
+  background: var(--bg-overlay);
+}
+
+.solved-item[aria-current='true'] {
+  box-shadow: inset 0 0 0 2px var(--brand-primary);
+}
+
+/* ---- Notice for a flop that is not the one asked for ---- */
+.flop-notice {
+  display: flex;
+  gap: 0.5rem;
+  padding-inline: 0.25rem;
+  color: var(--ink-primary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.flop-notice[data-level='strong'] {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--warn-border);
+  border-inline-start: 4px solid var(--warn-ink);
+  border-radius: 0.75rem;
+  background: var(--warn-bg);
+}
+
+/* ---- Loading a flop: a bar under the board ---- */
+.load-line {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.load-bar {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+}
+
+.load-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-primary);
+}
+
+.load-bar[data-indeterminate] > span {
+  width: 35%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-bar > span {
+    transition: width 200ms ease;
+  }
+
+  .load-bar[data-indeterminate] > span {
+    animation: load-slide 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes load-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* The flop on screen while the next one loads. */
+[data-dimmed='true'] {
+  opacity: 0.45;
+  transition: opacity 200ms ease;
+}
+
+/* ---- The picker dialog: a centred panel, a sheet from the bottom on phones ---- */
+.explore-dialog {
+  width: min(42rem, calc(100% - 1.5rem));
+  max-width: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.375rem;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong), var(--shadow-3);
+}
+
+.explore-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.explore-dialog::backdrop {
+  background: rgb(5 5 4 / 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.explore-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.explore-dialog-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.explore-dialog-close {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.explore-dialog-close:hover {
+  background: var(--bg-overlay);
+}
+
+.explore-dialog-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+}
+
+@media (max-width: 639px) {
+  .explore-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .explore-dialog-body {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explore-dialog[open] {
+    animation: explore-rise 220ms var(--ease-move) both;
+  }
+}
+
+@keyframes explore-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
   }
 }
