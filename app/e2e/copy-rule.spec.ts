@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { showGrid } from './explore-helpers';
 import { openRoute, ROUTES, visibleText } from './helpers';
 
 // No em dash, no en dash, no double hyphen in anything a visitor can read.
@@ -36,7 +37,7 @@ test('no dash punctuation appears in visible text on any screen', async ({ page,
   await page.keyboard.press('Escape');
 
   await openRoute(page, 'explore');
-  await page.getByRole('button', { name: '13 by 13 grid' }).click();
+  await showGrid(page);
   await check('explore, grid view');
 
   // The drill runs on the dev server (or on the preview once the charts are real).

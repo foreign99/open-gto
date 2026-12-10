@@ -88,15 +88,18 @@ export function StrategyFigures({
   freqs,
   minPct = 2,
   showLabels = false,
+  compact = false,
 }: {
   swatches: ActionSwatch[];
   freqs: readonly number[];
   minPct?: number;
   /** Prints each action's name beside its number, where no colour key is near. */
   showLabels?: boolean;
+  /** Smaller type and tighter gaps, for rows in a narrow panel. */
+  compact?: boolean;
 }) {
   return (
-    <ul className={`flex flex-wrap gap-x-4 ${showLabels ? 'flex-col gap-y-1.5' : 'gap-y-1'}`}>
+    <ul className={`flex flex-wrap ${compact ? 'gap-x-3' : 'gap-x-4'} ${showLabels ? 'flex-col gap-y-1.5' : 'gap-y-1'}`}>
       {swatches.map((swatch, idx) => {
         const pct = freqs[idx] ?? 0;
         if (pct < minPct) return null;
@@ -104,7 +107,7 @@ export function StrategyFigures({
           <li
             key={swatch.key}
             title={swatch.label}
-            className={`items-center gap-2 text-[0.8125rem] text-[var(--ink-primary)] ${
+            className={`items-center ${compact ? 'gap-1.5 text-xs' : 'gap-2 text-[0.8125rem]'} text-[var(--ink-primary)] ${
               showLabels ? 'flex' : 'inline-flex'
             }`}
           >
