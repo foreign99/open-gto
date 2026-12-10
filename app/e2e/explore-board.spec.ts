@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { notice, typeFlop } from './explore-helpers';
 import { openRoute } from './helpers';
+import { DEFAULT_FLOP, DEFAULT_MATCHUP, boardWords, expectedView, unsolvedFlop } from './library-data';
 
 const SIZES = [
   { width: 1440, height: 900, minCard: 80 },
@@ -24,7 +25,7 @@ for (const { width, height, minCard } of SIZES) {
     await page.setViewportSize({ width, height });
     await openGridView(page);
 
-    const board = page.getByRole('img', { name: 'Board: king of clubs, nine of diamonds, three of hearts' });
+    const board = page.getByRole('img', { name: `Board: ${boardWords(DEFAULT_FLOP)}` });
     await expect(board).toBeVisible();
     const boardBox = (await board.boundingBox())!;
     const area = (await page.locator('.explore-layout').boundingBox())!;
@@ -62,9 +63,11 @@ for (const width of [390, 360]) {
     await page.setViewportSize({ width, height: 800 });
     await openRoute(page, 'explore');
     await expect(decision(page)).toBeVisible();
-    await typeFlop(page, 'Ks8d3h');
+    // A strong notice: the longest one.
+    const pick = unsolvedFlop(DEFAULT_MATCHUP, 'strong');
+    await typeFlop(page, pick.typed);
     await expect(notice(page)).toContainText('the closest solved flop');
-    await expect(page.getByRole('img', { name: /^Board: king of clubs/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: `Board: ${expectedView(DEFAULT_MATCHUP, pick.cards).board}` })).toBeVisible();
     await page.getByRole('button', { name: '13 by 13 grid' }).click();
     await expect(page.getByRole('grid')).toBeVisible();
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({

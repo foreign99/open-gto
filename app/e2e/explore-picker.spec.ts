@@ -1,64 +1,88 @@
-import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import { canonicalFlop, flopCards, flopFeatures } from '../src/lib/library/flops';
 import type { LibraryManifest } from '../src/lib/library/manifest';
+import { flopMatchesFilter, groupFlops } from '../src/lib/library/texture';
 import { multiMatchupManifest } from '../tests/fixtures/library/multi-manifest';
 import { anyBoard, board, notice, openGrid, openSheet, picker, sheet } from './explore-helpers';
 import { expect, test } from './fixtures';
 import { openRoute } from './helpers';
+import { DEFAULT_FLOP, DEFAULT_MATCHUP, boardWords, expectedView, flopsOf, manifest, version } from './library-data';
 
-// Runs on the pilot library: BTN vs BB, five solved flops. Explore opens on K♣ 9♦ 3♥.
+// Runs on whatever library is installed; flops come from its manifest (library-data.ts).
 const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
-const OPENING = 'king of clubs, nine of diamonds, three of hearts';
-const SOLVED = [
-  'king of clubs, nine of diamonds, three of hearts',
-  'king of diamonds, king of clubs, nine of hearts',
-  'queen of clubs, nine of clubs, six of clubs',
-  'eight of clubs, six of diamonds, four of hearts',
-  'king of clubs, jack of clubs, nine of diamonds',
-];
+const OPENING = boardWords(DEFAULT_FLOP);
+const SOLVED = flopsOf(DEFAULT_MATCHUP);
+const OPEN_CARDS = flopCards(DEFAULT_FLOP).sort((a, b) => b - a);
+const GROUPS = groupFlops(SOLVED);
+
+const RANK_WORDS = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
+const SUIT_WORDS = ['clubs', 'diamonds', 'hearts', 'spades'];
+const cardName = (c: number) => `${RANK_WORDS[c >> 2]} of ${SUIT_WORDS[c & 3]}`;
+const shape = (flop: string) => {
+  const f = flopFeatures(canonicalFlop(flopCards(flop)));
+  return `${f.pattern}/${f.pairing}`;
+};
+/** A solved flop from another group than the opening one, for "open something else" steps. */
+const OTHER = GROUPS.find((g) => !g.flops.includes(DEFAULT_FLOP))!.flops[0];
 
 async function openExplore(page: Page): Promise<void> {
   await openRoute(page, 'explore');
   await expect(decision(page)).toBeVisible();
+  await expect(board(page, OPENING)).toBeVisible();
 }
 
 test('a flop picked with the card grid by mouse', async ({ page }) => {
   await openExplore(page);
+  const [first, second, third] = OPEN_CARDS;
+  // Same rank as the third card in a suit the flop does not use: the same flop up to suits.
+  const used = new Set(OPEN_CARDS.map((c) => c & 3));
+  const suit = [3, 2, 1, 0].find((s) => !used.has(s)) ?? (third & 3);
+  const pickCard = ((third >> 2) << 2) | suit;
   const grid = await openGrid(page, 'Third');
-  await expect(grid.getByRole('button', { name: 'King of clubs, already in the flop' })).toBeDisabled();
-  await grid.getByRole('button', { name: 'Three of spades', exact: true }).click();
+  await expect(grid.getByRole('button', { name: `${cardName(first)}, already in the flop` })).toBeDisabled();
+  await grid.getByRole('button', { name: cardName(pickCard), exact: true }).click();
   await expect(grid).toBeHidden();
-  await expect(sheet(page).getByRole('button', { name: /^Third card: three of spades/ })).toBeVisible();
+  await expect(sheet(page).getByRole('button', { name: new RegExp(`^Third card: ${cardName(pickCard).toLowerCase()}`) })).toBeVisible();
   await sheet(page).getByRole('button', { name: 'Show this flop' }).click();
   await expect(sheet(page)).toBeHidden();
-  await expect(board(page, 'king of clubs, nine of diamonds, three of spades')).toBeVisible();
-  await expect(notice(page)).toHaveText('');
+  const want = expectedView(DEFAULT_MATCHUP, [first, second, pickCard]);
+  await expect(board(page, want.board)).toBeVisible();
+  await expect(notice(page)).toHaveText(want.text);
 });
 
 test('a flop picked with the card grid by keyboard', async ({ page, isMobile }) => {
   await openExplore(page);
+  const [first, second, third] = OPEN_CARDS;
+  // The grid's layout: wide, a row for each suit (spades first), aces left; phone, a row for each rank.
+  const suits = [3, 2, 1, 0];
+  const ranks = Array.from({ length: 13 }, (_, i) => 12 - i);
+  const layout = isMobile ? ranks.flatMap((r) => suits.map((s) => r * 4 + s)) : suits.flatMap((s) => ranks.map((r) => r * 4 + s));
+  const columns = isMobile ? 4 : 13;
+  const at = layout.indexOf(third);
+  const vertical = at - columns >= 0 ? (['ArrowUp', -columns] as const) : (['ArrowDown', columns] as const);
+  const across = at % columns > 0 ? (['ArrowLeft', -1] as const) : (['ArrowRight', 1] as const);
+  const step1 = layout[at + vertical[1]];
+  const target = layout[at + vertical[1] + across[1]];
+  expect([first, second]).not.toContain(step1);
+  expect([first, second]).not.toContain(target);
+
   const grid = await openGrid(page, 'Third');
   // The grid opens with the focus on the card the slot holds.
-  await expect(grid.getByRole('button', { name: 'Three of hearts', exact: true })).toBeFocused();
-  // Wide: a row for each suit. Phone: a row for each rank, four across. Either way: the two of spades.
-  if (isMobile) {
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowDown');
-  } else {
-    await page.keyboard.press('ArrowRight');
-    await expect(grid.getByRole('button', { name: 'Two of hearts', exact: true })).toBeFocused();
-    await page.keyboard.press('ArrowUp');
-  }
-  await expect(grid.getByRole('button', { name: 'Two of spades', exact: true })).toBeFocused();
+  await expect(grid.getByRole('button', { name: cardName(third), exact: true })).toBeFocused();
+  await page.keyboard.press(vertical[0]);
+  await expect(grid.getByRole('button', { name: cardName(step1), exact: true })).toBeFocused();
+  await page.keyboard.press(across[0]);
+  await expect(grid.getByRole('button', { name: cardName(target), exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(grid).toBeHidden();
-  const slot = sheet(page).getByRole('button', { name: /^Third card: two of spades/ });
+  const slot = sheet(page).getByRole('button', { name: new RegExp(`^Third card: ${cardName(target).toLowerCase()}`) });
   await expect(slot).toBeFocused();
   await sheet(page).getByRole('button', { name: 'Show this flop' }).focus();
   await page.keyboard.press('Enter');
   await expect(sheet(page)).toBeHidden();
-  await expect(notice(page)).toHaveText('Showing K♣ 9♦ 3♥, the closest solved flop to K♣ 9♦ 2♠.');
-  await expect(board(page, OPENING)).toBeVisible();
+  const want = expectedView(DEFAULT_MATCHUP, [first, second, target]);
+  await expect(notice(page)).toContainText(want.text);
+  await expect(board(page, want.board)).toBeVisible();
 });
 
 test('Escape closes the grid, then the dialog, and focus goes back', async ({ page }) => {
@@ -90,26 +114,29 @@ test('Escape closes the grid, then the dialog, and focus goes back', async ({ pa
 test('a solved flop chosen from the list opens', async ({ page }) => {
   await openExplore(page);
   const dialog = await openSheet(page);
-  for (const heading of ['King high', 'Low and connected', 'Paired', 'Three of one suit']) {
-    await expect(dialog.getByRole('heading', { name: heading })).toBeVisible();
+  for (const group of GROUPS) {
+    await expect(dialog.getByRole('heading', { name: group.title, exact: true })).toBeVisible();
   }
-  await expect(dialog.getByRole('button', { name: OPENING })).toHaveAttribute('aria-current', 'true');
-  await dialog.getByRole('button', { name: 'queen of clubs, nine of clubs, six of clubs' }).click();
+  await expect(dialog.getByRole('button', { name: OPENING, exact: true })).toHaveAttribute('aria-current', 'true');
+  await dialog.getByRole('button', { name: boardWords(OTHER), exact: true }).click();
   await expect(sheet(page)).toBeHidden();
-  await expect(board(page, 'queen of clubs, nine of clubs, six of clubs')).toBeVisible();
+  await expect(board(page, boardWords(OTHER))).toBeVisible();
   await expect(notice(page)).toHaveText('');
 });
 
 test('the solved list filters by ranks and by group', async ({ page }) => {
   await openExplore(page);
+  const titleOf = new Map(GROUPS.flatMap((g) => g.flops.map((f) => [f, g.title] as const)));
+  const expected = (query: string) => SOLVED.filter((f) => flopMatchesFilter(f, titleOf.get(f)!, query)).length;
+  const total = SOLVED.length;
+  const ranks = DEFAULT_FLOP[0] + DEFAULT_FLOP[2];
   const dialog = await openSheet(page);
   const count = dialog.getByRole('status').filter({ hasText: /solved flop/ });
-  await expect(count).toHaveText('5 of 5 solved flops');
-  await dialog.getByLabel('Filter').fill('k9');
-  await expect(count).toHaveText('3 of 5 solved flops');
+  await expect(count).toHaveText(`${total} of ${total} solved flops`);
+  await dialog.getByLabel('Filter').fill(ranks.toLowerCase());
+  await expect(count).toHaveText(`${expected(ranks.toLowerCase())} of ${total} solved flops`);
   await dialog.getByLabel('Filter').fill('paired');
-  await expect(count).toHaveText('1 of 5 solved flops');
-  await expect(dialog.getByRole('button', { name: 'king of diamonds, king of clubs, nine of hearts' })).toBeVisible();
+  await expect(count).toHaveText(`${expected('paired')} of ${total} solved flops`);
   await dialog.getByLabel('Filter').fill('zzz');
   await expect(count).toHaveText('No solved flop matches.');
 });
@@ -121,10 +148,10 @@ test('Random solved flop opens another solved flop', async ({ page }) => {
   const random = (phone ? sheet(page) : picker(page)).getByRole('button', { name: 'Random solved flop' });
   await random.click();
   await expect(sheet(page)).toBeHidden();
+  await expect(anyBoard(page)).not.toHaveAttribute('aria-label', `Board: ${OPENING}`);
   await expect(notice(page)).toHaveText('');
   const shown = await anyBoard(page).getAttribute('aria-label');
-  expect(SOLVED.map((s) => `Board: ${s}`)).toContain(shown);
-  expect(shown).not.toBe(`Board: ${OPENING}`);
+  expect(SOLVED.map((s) => `Board: ${boardWords(s)}`)).toContain(shown);
 });
 
 test('the flop on screen stays, dimmed, with a progress bar while the next one loads', async ({ page }) => {
@@ -132,13 +159,13 @@ test('the flop on screen stays, dimmed, with a progress bar while the next one l
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route('**/files/btn-vs-bb/8c6d4h.spot', async (route) => {
+  await page.route(`**/files/${DEFAULT_MATCHUP}/${OTHER}.spot`, async (route) => {
     await gate;
     await route.continue();
   });
   await openExplore(page);
   const dialog = await openSheet(page);
-  await dialog.getByRole('button', { name: 'eight of clubs, six of diamonds, four of hearts' }).click();
+  await dialog.getByRole('button', { name: boardWords(OTHER), exact: true }).click();
 
   await expect(page.getByRole('progressbar', { name: 'Loading this flop' })).toBeVisible();
   await expect(page.locator('.explore-board')).toHaveAttribute('data-dimmed', 'true');
@@ -146,29 +173,41 @@ test('the flop on screen stays, dimmed, with a progress bar while the next one l
 
   release();
   await expect(page.getByRole('progressbar')).toBeHidden();
-  await expect(board(page, 'eight of clubs, six of diamonds, four of hearts')).toBeVisible();
+  await expect(board(page, boardWords(OTHER))).toBeVisible();
   await expect(page.locator('.explore-board')).not.toHaveAttribute('data-dimmed', 'true');
 });
 
 test('a file that fails its check keeps the old flop, dimmed, and Try again recovers', async ({ page }) => {
   let fail = true;
-  await page.route('**/files/btn-vs-bb/8c6d4h.spot', (route) => (fail ? route.fulfill({ status: 200, body: 'not the file' }) : route.continue()));
+  await page.route(`**/files/${DEFAULT_MATCHUP}/${OTHER}.spot`, (route) =>
+    fail ? route.fulfill({ status: 200, body: 'not the file' }) : route.continue(),
+  );
   await openExplore(page);
   const dialog = await openSheet(page);
-  await dialog.getByRole('button', { name: 'eight of clubs, six of diamonds, four of hearts' }).click();
+  await dialog.getByRole('button', { name: boardWords(OTHER), exact: true }).click();
   const alert = page.getByRole('alert').filter({ hasText: 'did not pass its check' });
   await expect(alert).toBeVisible();
   await expect(board(page, OPENING)).toBeVisible();
   await expect(page.locator('.explore-board')).toHaveAttribute('data-dimmed', 'true');
   fail = false;
   await alert.getByRole('button', { name: 'Try again' }).click();
-  await expect(board(page, 'eight of clubs, six of diamonds, four of hearts')).toBeVisible();
+  await expect(board(page, boardWords(OTHER))).toBeVisible();
   await expect(alert).toBeHidden();
 });
 
 test('every match-up in the manifest gets a button and its own flop list', async ({ page }) => {
-  const real = JSON.parse(readFileSync(new URL('../public/library/pilot-1/manifest.json', import.meta.url), 'utf8')) as LibraryManifest;
-  await page.route('**/library/pilot-1/manifest.json', (route) => route.fulfill({ json: multiMatchupManifest(real) }));
+  // A made-up manifest over the installed files: the opening flop's match-up data, four match-ups
+  // listing different flops. The hijack lists only flops of another suit pattern or pairing.
+  const others = GROUPS.filter((g) => !g.flops.includes(DEFAULT_FLOP)).map((g) => g.flops[0]);
+  const unlike = SOLVED.filter((f) => shape(f) !== shape(DEFAULT_FLOP));
+  const plan: Record<string, string[]> = {
+    'utg-vs-bb': [DEFAULT_FLOP],
+    'hj-vs-bb': unlike.slice(0, 2),
+    'co-vs-bb': [DEFAULT_FLOP, ...others.slice(0, 2)],
+    'btn-vs-bb': [DEFAULT_FLOP, ...others.slice(0, 4)],
+  };
+  const source: LibraryManifest = { ...manifest, entries: manifest.entries.filter((e) => e.matchup === DEFAULT_MATCHUP) };
+  await page.route(`**/library/${version}/manifest.json`, (route) => route.fulfill({ json: multiMatchupManifest(source, plan) }));
   await openExplore(page);
 
   const group = picker(page).getByRole('group', { name: 'Who raised' });
@@ -176,27 +215,27 @@ test('every match-up in the manifest gets a button and its own flop list', async
   await expect(group.getByRole('button', { name: 'Button', pressed: true })).toBeVisible();
   await expect(picker(page).getByText('Button raised, big blind called')).toBeVisible();
 
-  const listCount = async (text: string) => {
+  const listCount = async (n: number) => {
     const dialog = await openSheet(page);
-    await expect(dialog.getByRole('status').filter({ hasText: /solved flop/ })).toHaveText(text);
+    await expect(dialog.getByRole('status').filter({ hasText: /solved flop/ })).toHaveText(`${n} of ${n} solved flops`);
     await page.keyboard.press('Escape');
     await expect(sheet(page)).toBeHidden();
   };
-  await listCount('5 of 5 solved flops');
+  await listCount(plan['btn-vs-bb'].length);
 
   await group.getByRole('button', { name: 'Cutoff' }).click();
   await expect(picker(page).getByText('Cutoff raised, big blind called')).toBeVisible();
   await expect(decision(page)).toBeVisible();
   await expect(board(page, OPENING)).toBeVisible();
-  await listCount('3 of 3 solved flops');
+  await listCount(plan['co-vs-bb'].length);
 
   await group.getByRole('button', { name: 'First seat' }).click();
-  await listCount('1 of 1 solved flops');
+  await listCount(1);
 
   // The hijack list has no flop with this suit pattern and pairing: the notice says so.
   await group.getByRole('button', { name: 'Hijack' }).click();
   await expect(notice(page)).toContainText('No solved flop for this match-up has the same suits and pairing');
-  await listCount('2 of 2 solved flops');
+  await listCount(plan['hj-vs-bb'].length);
 });
 
 const SIZES = [

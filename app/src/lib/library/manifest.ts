@@ -30,7 +30,7 @@ export interface LibraryPointer {
 
 /** Where the library is served from. Set VITE_LIBRARY_BASE_URL to point a build elsewhere. */
 export const LIBRARY_BASE: string =
-  (import.meta.env.VITE_LIBRARY_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '/library';
+  (import.meta.env?.VITE_LIBRARY_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '/library';
 
 export function versionBase(version: string, base: string = LIBRARY_BASE): string {
   return `${base}/${encodeURIComponent(version)}`;

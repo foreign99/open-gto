@@ -1,12 +1,16 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { availableMatchups, libraryEntries, type LibraryManifest } from '../src/lib/library/manifest';
 import { matchupLine, raiserTitle } from '../src/lib/library/matchup';
 import { groupFlops } from '../src/lib/library/texture';
+import fixture from './fixtures/library/manifest.json';
 import { MULTI_PLAN, multiMatchupManifest } from './fixtures/library/multi-manifest';
 
-const real = JSON.parse(readFileSync(resolve(__dirname, '../public/library/pilot-1/manifest.json'), 'utf8')) as LibraryManifest;
+// Needs no installed library: one committed fixture entry stands in for every flop the plan lists.
+const template = (fixture as LibraryManifest).entries.find((e) => e.role === 'library')!;
+const real: LibraryManifest = {
+  ...(fixture as LibraryManifest),
+  entries: [...new Set(Object.values(MULTI_PLAN).flat())].map((flop) => ({ ...template, id: `btn-vs-bb__${flop}`, flop })),
+};
 const fake = multiMatchupManifest(real);
 
 describe('a manifest with several match-ups', () => {
