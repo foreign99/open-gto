@@ -114,12 +114,21 @@ export type FlopMatch =
  * order. A flop equal up to suits comes back as `same` with the suit map; otherwise the nearest
  * under the neighbour rule.
  */
+const storedKeys = new Map<string, { name: string; cards: number[]; key: string }>();
+
+function storedFlop(name: string) {
+  let hit = storedKeys.get(name);
+  if (!hit) {
+    const cards = flopCards(name);
+    hit = { name, cards, key: canonicalFlop(cards) };
+    storedKeys.set(name, hit);
+  }
+  return hit;
+}
+
 export function matchFlop(shown: readonly number[], libraryFlops: readonly string[]): FlopMatch {
   const key = canonicalFlop(shown);
-  const entries = [...libraryFlops].sort().map((name) => {
-    const cards = flopCards(name);
-    return { name, cards, key: canonicalFlop(cards) };
-  });
+  const entries = [...libraryFlops].sort().map(storedFlop);
   const same = entries.find((e) => e.key === key);
   if (same) return { kind: 'same', flop: same.name, displayToStored: suitMapBetween(shown, same.cards)! };
 
