@@ -99,6 +99,7 @@ export function HandEntryScreen() {
   const lastMode = useRef<Mode | null>(null);
   const table = useRef<TableHandle | null>(null);
   const saveRef = useRef<(() => void) | null>(null);
+  const savingRef = useRef(false);
   const keyRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
   const settingsOpener = useRef<HTMLElement | null>(null);
 
@@ -312,11 +313,14 @@ export function HandEntryScreen() {
   }, [savedId, keypad, pending, addFor, cardEdit, history]);
 
   const save = async (details: SaveDetails) => {
-    if (!entry) return;
+    // Enter and Ctrl+S reach here while the button is disabled; a second call would save a copy.
+    if (!entry || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     setSaveError(null);
     const built = buildHand({ ...entry, setup: { ...setup, playedOn: date } }, { ...meta, id: newHandId(), ...details, now: new Date().toISOString() });
     if (!built.ok) {
+      savingRef.current = false;
       setSaving(false);
       return setSaveError(`This hand could not be saved: ${built.reason}.`);
     }
@@ -329,6 +333,7 @@ export function HandEntryScreen() {
     } catch {
       setSaveError('The browser would not save this hand. Check that it is allowed to keep site data.');
     }
+    savingRef.current = false;
     setSaving(false);
   };
 
