@@ -80,7 +80,8 @@ test('the small blind raise leads through a big blind step with no chart to the 
 
 test('pressing a greyed action shows and announces why', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=r');
-  await page.getByRole('button', { name: /^Call 2\.5bb / }).click();
+  // A tap without focus, as on iOS Safari. Playwright will not click an aria-disabled button.
+  await page.getByRole('button', { name: /^Call 2\.5bb / }).dispatchEvent('click');
   await expect(page.locator('.pw-hint')).toHaveText(/^Not solved yet\. The data has no chart for a call/);
   await expect(page.locator('.pw-act p[role="status"]')).toHaveText(/^Not solved yet\. The data has no chart for a call/);
   await expect(heading(page, 'Under the gun raised to 2.5bb. Hijack to act.')).toBeVisible();
