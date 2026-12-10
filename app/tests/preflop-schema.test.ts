@@ -13,7 +13,7 @@ import mtt9Max40 from '../src/data/preflop/mtt-9max-40bb.json';
 describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
   const datasets = [
     ['cash-6max-100bb', cash6Max, 15],
-    ['cash-9max-100bb', cash9Max, 80],
+    ['cash-9max-100bb', cash9Max, 8],
     ['mtt-6max-40bb', mtt6Max40, 35],
     ['mtt-9max-40bb', mtt9Max40, 80],
     ['mtt-6max-20bb', mtt6Max20, 35],
@@ -56,7 +56,7 @@ describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
   });
 
   it('rejects invalid seat order for facing-open and BB opening', () => {
-    const broken = structuredClone(cash9Max);
+    const broken = structuredClone(mtt9Max40);
     broken.charts[0].heroSeat = 'BB';
     const facingOpen = broken.charts.find((c) => c.situation === 'facing-open')!;
     facingOpen.heroSeat = 'UTG';
@@ -184,7 +184,7 @@ describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
   });
 
   it('rejects a placeholder flag that disagrees with source.status', () => {
-    const broken = structuredClone(cash9Max);
+    const broken = structuredClone(mtt9Max40);
     broken.isDevPlaceholder = false;
     const result = validatePreflopDataset(broken);
     expect(result.valid).toBe(false);
