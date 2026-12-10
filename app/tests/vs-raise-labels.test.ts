@@ -93,3 +93,11 @@ describe('copy rule', () => {
     for (const text of texts) expect(text, text).not.toMatch(BANNED);
   });
 });
+
+describe('the out-of-range wording', () => {
+  it('describes the striped cell the chart draws, not a grey one', async () => {
+    const { NOT_IN_RANGE_DETAIL } = await import('../src/lib/vs-raise-labels');
+    expect(NOT_IN_RANGE_DETAIL).not.toMatch(/grey|gray/i);
+    expect(NOT_IN_RANGE_DETAIL).toMatch(/striped/);
+  });
+});
