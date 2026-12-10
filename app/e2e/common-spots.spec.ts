@@ -8,7 +8,7 @@ const spotsFile = JSON.parse(
   readFileSync(fileURLToPath(new URL('../src/content/spots/common-spots.json', import.meta.url)), 'utf8'),
 ) as CommonSpotsContent;
 
-const ORDER = ['ak-top-pair', 'ak-misses-dry-flop', 'pair-under-the-board', 'straight-draw-as-raiser', 'middle-pair-facing-bet', 'flush-draw-facing-bet', 'turn-flush-card', 'turn-bluff-catcher'];
+const ORDER = ['ak-top-pair', 'ak-misses-dry-flop', 'pair-under-the-board', 'straight-draw-as-raiser', 'middle-pair-facing-bet', 'flush-draw-facing-bet', 'top-pair-on-the-turn', 'middle-pair-facing-turn-bet'];
 const PROGRESS_KEY = 'opengto.spots.v1';
 
 function spot(id: string): Spot {
@@ -141,7 +141,7 @@ test('progress survives a reload', async ({ page }) => {
 });
 
 test('a held row shows only as a sentence inside spot 7, and spot 7 has no tab for it', async ({ page }) => {
-  await openSpot(page, 'turn-flush-card');
+  await openSpot(page, 'top-pair-on-the-turn');
   await tapAnswer(page, /^Check/);
   await page.getByRole('button', { name: 'Show the answer' }).click();
   await expect(page.getByRole('tab')).toHaveCount(0);
