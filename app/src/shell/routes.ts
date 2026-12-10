@@ -14,7 +14,7 @@ export type ModeRoute = '/learn' | '/practise' | '/explore';
  * visitor never lands in a lesson. '/spots' is the common spots, built the same way: the list at
  * `#/spots` and one spot at `#/spots/<spotId>`. It sits under Learn and is not a mode.
  */
-export type RoutePath = '/' | ModeRoute | '/about' | '/basics' | '/hands' | '/spots';
+export type RoutePath = '/' | ModeRoute | '/about' | '/next' | '/basics' | '/hands' | '/spots';
 
 /**
  * A page plus its parameter: the lesson id on a lesson page, and on the hands page either
@@ -26,7 +26,7 @@ export interface Route {
 }
 
 export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practise', '/explore'];
-export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/basics', '/hands', '/spots'];
+export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/next', '/basics', '/hands', '/spots'];
 
 const LESSON_PREFIX = '/basics/';
 const HANDS_PREFIX = '/hands/';
