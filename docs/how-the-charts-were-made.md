@@ -10,7 +10,8 @@ GTO Libre is a free, open source poker study app. Its preflop charts tell a play
 - I expected my own PC to handle all of it. In the end most of the work ran on GitHub, on up to 20 virtual machines at once.
 - That came to about 118 hours of machine time over three days, 7 to 9 December 2026. My PC alone would have needed an estimated 84 hours of non-stop running for the flop solves.
 - The charts come from a simplified model of the game. Some checks on them failed, and they have not been compared with published charts.
-- The nine-player charts are not finished. They have used another 1,080 flop solves so far.
+- The nine-player charts took another 2,160 flop solves. Their final solve ran on my PC for about 2.4 hours.
+<!-- 2,160 = 1,080 before the restart (LEDGER.csv L48, L49) + 540 in each of r05 and r06 (nine-calibration/NINE-STATUS2.md). 2.4 hours = 8,565.6 s solve time (nine-final/N8-REPORT.md, Time and memory). -->
 
 Every number here is traced to a source file in `SOURCES.md`.
 
@@ -154,30 +155,56 @@ How wide each seat opens is accurate to about one percent of hands.
 
 We have not compared these charts with charts from commercial solvers or training sites, because we had no verified free source to compare with. Because of the simplifications above, the charts can differ from those, most of all for small suited hands and weak offsuit hands at the edge of each range. Use them as a study aid, not as a guarantee of the best play against real opponents.
 
-## Nine players: not finished
+## Nine players
 
-The app is meant to ship with nine-player charts too, and the release will not go out without them.
+The app also has nine-player charts, one for each seat that can open: UTG, UTG+1, UTG+2, LJ (lojack), HJ, CO, BTN and SB. Only one raise size was solved, 2.5 big blinds, and the small blind raises to 3.
 
-A nine-seat preflop game has 277,759 decision points, about 15 times as many as six seats. It needs about 7 GB of memory and about 14.5 minutes per 1,000 iterations on the project PC, against about a minute for six seats. A search of GitHub found no ready open source nine-seat solver, so the project's solver needed a patch of about 40 lines.
+A nine-seat preflop game has 277,759 decision points, about 15 times as many as six seats. A search of GitHub found no ready open source nine-seat solver, so the project's solver needed a patch of about 40 lines.
 
-Only the three earliest seats are new. In this solver the cards of folded players do not affect later decisions, so once those three fold the game is the six-seat game, and the later seats reuse the six-player results. That is a simplification, because in real play the hands left after early folds are slightly different.
+Only UTG, UTG+1 and UTG+2 had their own pots measured at nine players. The other five seats reuse part of the model from six players. How much of its equity each hand keeps after the flop was not measured at nine players for the pots those seats open. Where the six-player 2.5 big blind tables measured the same pot, those numbers are copied, with the six-player first seat standing in for LJ. The other pots, mostly when a later seat calls or three-bets, use a standard estimate. Counted by how often each pot comes up, the copied numbers cover 50.8% of the two-player flops LJ plays, 65.5% for HJ, 68.3% for CO, 92.1% for the button and all of them for the small blind.
 
-The new seats need their own calibration: 27 matchups, so 540 flop solves per round. Two rounds have run on GitHub, with 1,080 flop solves and about 1,223 runner-minutes. The second missed the stop rule, with a step of 1.36 points against the limit of 1. The work was then paused, because the six-player fix changed the table the later seats reuse, and the rounds must restart from a new starting table.
+<!-- Reuse wording: nine-final/review/N9-REVIEW.md section 6 (corrected late-seat note). Shares 50.8 / 65.5 / 68.3 / 92.1 / 100: same review, sections 3 and 6. -->
+
+The three early seats needed their own calibration: 27 matchups, so 540 flop solves per round. Two rounds ran on GitHub first, with 1,080 flop solves and about 1,223 runner-minutes. The second missed the stop rule, with a step of 1.36 points against the limit of 1. The work was then paused, because the six-player fix changed the table the later seats reuse, and the rounds restarted from a new starting table, round 4. Rounds 5 and 6 each ran on 20 GitHub machines at once. Round 5 took 207 minutes of clock time and 527 runner-minutes, and round 6 took 181 and 517. Round 6 met the stop rule: no seat's opening share moved more than 0.35 points from round 5, and the new measurement was within 0.97 points of the blended table.
+
+<!-- r05 run 48367835440, r06 run 48408865449; wall, runner minutes, step 0.35 and gap 0.97: nine-calibration/NINE-STATUS2.md, rounds table and FINISHED line. Earlier rounds: LEDGER.csv L48 and L49 (SOURCES.md, Nine players). -->
+
+The final solve ran 10,000 iterations on the PC. It took 8,566 seconds, about 2.4 hours, and used at most 6.2 GB of memory. A repeat with 20,000 iterations took 17,961 seconds, about 5 hours. It moved no seat's opening share by more than 0.06 points and did not turn any hand from a raise into a fold or back.
+
+<!-- 8,565.6 s solve time (8,615.7 s wall), peak 6.20 GB, repeat 17,961.0 s wall: nine-final/N8-REPORT.md, Time and memory (mem-main.json, mem-rep-it20000.json). 0.06 and no main-action flips: nine-final/review/N9-REVIEW.md sections 1 and 5. -->
+
+These are the shares of all hands each nine-player chart raises, rounded.
+
+| Seat | UTG | UTG+1 | UTG+2 | LJ | HJ | CO | BTN | SB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Raise to 2.5bb | 13% | 15% | 17% | 22% | 26% | 33% | 44% | 44% |
+
+<!-- 13.06, 14.72, 16.62, 22.09, 25.97, 32.93, 44.14, 44.40: nine-final/review/N9-REVIEW.md section 1. -->
+
+LJ, HJ, CO, BTN and SB open within 0.03 points of the matching six-player charts. The export's 10 built-in checks pass. A review, again done with an AI coding assistant, recomputed the numbers from the raw solver files and passed all eight charts for publication, each with notes. These are the oddities the notes name:
+
+- On the UTG and UTG+1 charts, T9s is raised part of the time (19% and 56%) while JTs, a stronger hand, is folded. Both hands are near-ties, within about 0.02 big blinds of break even, and both carry the close mark. The review traces the order to the model's limited sample of flops. T9s is also raised more often from UTG+1 than from UTG+2.
+- The measured pots cover 72.0% of the two-player flops UTG plays and 74.3% for UTG+1, under the 75% the plan asked for. The rest are pots after a three-bet, which use the standard estimate. How wide these two seats open may move by about one percent of hands.
+- The button raises 76s and folds 65s and 54s, the small blind raises J5s and mixes J6s, and A2o, Q9o and Q7s are near-ties for the cutoff. All are close, and the six-player charts show the same.
+
+Two of the run's checks failed at UTG and UTG+1: a shape check that catches the T9s and JTs order, and the 75% coverage check. Neither changed a chart. The repeat with a different number of threads was not run, and the nine-player charts have not been compared with published charts.
+
+<!-- Within 0.03 and the failed checks: nine-final/N8-REPORT.md, Late seats and Checks. 10 of 10 self-checks: nine-final/mem-main.out.txt. T9s 19.3 and 56.2, JTs -0.021 to -0.023 bb, coverage 72.0 and 74.3: N9-REVIEW.md sections 1 to 3. Verdict: N9-REVIEW.md, Verdict. -->
 
 | What | Total |
 | --- | --- |
-| Nine-player flop solves | TO FILL |
-| Nine-player calibration rounds | TO FILL |
+| Nine-player flop solves | 2,160: 1,080 before the restart and 540 in each of rounds 5 and 6 |
+| Nine-player calibration rounds | 2 before the restart, then rounds 5 and 6, all on GitHub |
 | Nine-player preflop solves | TO FILL |
-| GitHub runner-minutes | TO FILL |
-| PC time (final solve and checks) | TO FILL |
-| Nine-player charts verified | TO FILL |
+| GitHub runner-minutes | about 2,267: about 1,223 before the restart, 527 and 517 after it |
+| PC time (final solve and repeat) | about 7.4 hours: 8,616 seconds for the final solve and 17,961 for the repeat, both clock time |
+| Nine-player charts verified | 8 of 8 published with notes; 3 of 40 counted checks failed |
 
-<!-- TO FILL: complete the nine-player totals when its rounds, the final 10,000 iteration solve and the checks are done. Sources are results/calibration-run/LEDGER.csv rows with size 2.5bb-9max. -->
+<!-- TO FILL: the reports do not count nine-player preflop solves after the restart (merge and plan jobs, the reseed, the final and the repeat). PC time leaves out the reseed (about 79 minutes, NINE-STATUS2.md). 3 of 40: nine-final/N8-REPORT.md, Result. -->
 
 ## Reproducing the charts
 
-The charts were made at commit `ac48c9f` of `foreign99/cfr-poker-lab`, on its `open-gto-actions` branch. Rounds run from the Precompute workflow in `.github/workflows/precompute.yml`, and `CONTRACT.md` in that repository describes the data format. The final charts come from a 10,000 iteration export on a PC, about 9 minutes per raise size. The solves are deterministic, so the same table and settings give the same chart. When uploading data by hand, back up the fork's `data` release first and always pass the repository flag.
+The six-player charts were made at commit `ac48c9f` of `foreign99/cfr-poker-lab`, on its `open-gto-actions` branch. The nine-player charts were made at commit `8b4ff34` of the same fork, on its `nine-seats` branch, from one 10,000 iteration export on the PC. Rounds run from the Precompute workflow in `.github/workflows/precompute.yml`, and `CONTRACT.md` in that repository describes the data format. The final charts come from a 10,000 iteration export on a PC, about 9 minutes per raise size. The solves are deterministic, so the same table and settings give the same chart. When uploading data by hand, back up the fork's `data` release first and always pass the repository flag.
 
 Step-by-step instructions: TO FILL.
 
