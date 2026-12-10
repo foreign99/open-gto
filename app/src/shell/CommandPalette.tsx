@@ -5,6 +5,8 @@ import {
   GraduationCap,
   Grid3x3,
   HelpCircle,
+  History,
+  PlusCircle,
   Home,
   Info,
   Search,
@@ -33,12 +35,17 @@ interface CommandPaletteProps {
   onOpenChart: (seat: AnyOpeningSeat, format: TableFormat) => void;
 }
 
-const PAGES: ReadonlyArray<readonly [RoutePath, string, string, LucideIcon]> = [
-  ['/', 'Home', 'Page', Home],
-  ['/learn', 'Opening charts', 'Learn', BookOpen],
-  ['/practise', 'Practise: start a drill', 'Practise', Target],
-  ['/explore', 'Explore the flop, turn and river', 'Explore', Compass],
-  ['/about', 'About the solver', 'About', Info],
+/** A page of the app: the route, an optional parameter, the label, the hint and the icon. */
+type PageEntry = readonly [RoutePath, string | undefined, string, string, LucideIcon];
+
+const PAGES: ReadonlyArray<PageEntry> = [
+  ['/', undefined, 'Home', 'Page', Home],
+  ['/learn', undefined, 'Opening charts', 'Learn', BookOpen],
+  ['/practise', undefined, 'Practise: start a drill', 'Practise', Target],
+  ['/explore', undefined, 'Explore the flop, turn and river', 'Explore', Compass],
+  ['/hands', 'new', 'Record a hand', 'Hands', PlusCircle],
+  ['/hands', undefined, 'Your hands', 'Hands', History],
+  ['/about', undefined, 'About the solver', 'About', Info],
 ];
 
 const FORMAT_WORDS: Record<TableFormat, string> = { '6max': '6 players', '9max': '9 players' };
@@ -72,12 +79,12 @@ function buildActions(props: CommandPaletteProps): PaletteAction[] {
   const goTo = (path: RoutePath, param?: string) => {
     window.location.hash = routeHref(path, param);
   };
-  const pages = PAGES.map(([path, label, hint, Icon]): PaletteAction => ({
+  const pages = PAGES.map(([path, param, label, hint, Icon]): PaletteAction => ({
     group: 'Go to',
     label,
     hint,
     Icon,
-    run: () => goTo(path),
+    run: () => goTo(path, param),
   }));
   const basics = basicsActions(ladderIds(), (id) => getLesson(id)?.title, goTo);
   const charts = (['6max', '9max'] as const).flatMap((format) =>

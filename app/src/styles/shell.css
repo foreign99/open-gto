@@ -297,12 +297,12 @@
 
   .shell-dock-link {
     display: grid;
-    min-width: 5.25rem;
+    min-width: 4.25rem;
     min-height: 3.125rem;
     justify-items: center;
     align-content: center;
     gap: 0.125rem;
-    padding: 0 0.875rem;
+    padding: 0 0.625rem;
     border-radius: 9999px;
     color: var(--ink-muted);
     font-size: 0.75rem;
@@ -319,6 +319,25 @@
   @media (min-width: 768px) {
     .shell-dock {
       display: none;
+    }
+  }
+
+  /* ---- Hand entry and replay: the screen owns the whole viewport ---- */
+
+  [data-hands='entry'] .shell-foot {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    [data-hands='entry'] .shell-top,
+    [data-hands='entry'] .shell-dock,
+    [data-hands='replay'] .shell-dock {
+      display: none;
+    }
+
+    [data-hands='entry'] #content,
+    [data-hands='replay'] #content {
+      padding-bottom: 0;
     }
   }
 
