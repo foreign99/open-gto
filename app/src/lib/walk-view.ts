@@ -23,6 +23,8 @@ export interface BoxStep {
   /** Set only on a seat that decides twice: "Opening", "Facing the re-raise". */
   label: string | null;
   options: WalkOption[];
+  /** What the seat did, for a collapsed step: "Raised to 2.5bb". Null while this is the decision to make. */
+  summary: string | null;
   /** The action taken, or null while this is the decision to make. */
   chosen: WalkAction | null;
   acting: boolean;
@@ -37,12 +39,19 @@ export interface SeatBox {
   steps: BoxStep[];
 }
 
-function decidedSteps(source: WalkSource, actions: readonly WalkAction[]): Map<Seat, BoxStep[]> {
+function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function decidedSteps(source: WalkSource, state: WalkState): Map<Seat, BoxStep[]> {
+  const { actions } = state;
   const bySeat = new Map<Seat, BoxStep[]>();
   actions.forEach((chosen, actionIndex) => {
     const before = walkLine(source, actions.slice(0, actionIndex));
     if (!before.seat) return;
-    const step: BoxStep = { actionIndex, label: null, options: before.options, chosen, acting: false };
+    const said = state.chips.find((chip) => chip.actionIndex === actionIndex);
+    const summary = said ? capitalise(said.text) : null;
+    const step: BoxStep = { actionIndex, label: null, options: before.options, summary, chosen, acting: false };
     bySeat.set(before.seat, [...(bySeat.get(before.seat) ?? []), step]);
   });
   return bySeat;
@@ -50,7 +59,7 @@ function decidedSteps(source: WalkSource, actions: readonly WalkAction[]): Map<S
 
 function addActingStep(steps: Map<Seat, BoxStep[]>, state: WalkState): void {
   if (!state.seat) return;
-  const step: BoxStep = { actionIndex: state.actions.length, label: null, options: state.options, chosen: null, acting: true };
+  const step: BoxStep = { actionIndex: state.actions.length, label: null, options: state.options, summary: null, chosen: null, acting: true };
   steps.set(state.seat, [...(steps.get(state.seat) ?? []), step]);
 }
 
@@ -75,7 +84,7 @@ function statusOf(steps: readonly BoxStep[], assumed: boolean, state: WalkState)
 
 /** The seats in the order they act, each with what it chose and what it could have chosen. */
 export function seatBoxes(source: WalkSource, state: WalkState): SeatBox[] {
-  const steps = decidedSteps(source, state.actions);
+  const steps = decidedSteps(source, state);
   addActingStep(steps, state);
   labelRepeatSteps(steps);
   const assumed = new Set(state.chips.filter((chip) => chip.actionIndex === null).map((chip) => chip.seat));
