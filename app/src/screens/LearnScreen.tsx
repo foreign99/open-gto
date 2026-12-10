@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
-import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
+import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
 import { BasicsEntry } from '../components/basics/BasicsEntry';
@@ -109,10 +109,38 @@ export function LearnScreen() {
   const frequencies = selectedHand && chart ? (chart.hands[selectedHand] ?? null) : null;
 
   return (
-    <main className="page learn-page">
-      <div className="learn-layout">
-        <section aria-label="Chart settings" className="learn-inspector panel">
-          <h1 className="learn-title">Opening charts</h1>
+    <PreflopShell
+      title="Opening charts"
+      current="opening"
+      settings={
+        <div className="pf-settings-row">
+          <TableSizeSwitch
+            name="learn-table-size"
+            format={format}
+            onChange={(next) => setPrefs(withFormat(prefs, next))}
+          />
+          {sizes.length > 0 && (
+            <RaiseSizeControl
+              seat={seat}
+              sizes={sizes}
+              openSizeBb={openSizeBb}
+              onChange={(next) => setPrefs({ ...prefs, openSizeBb: next })}
+            />
+          )}
+        </div>
+      }
+      controls={
+        <div className="learn-section">
+          <SeatSelector
+            format={format}
+            seat={seat}
+            onSelect={(next) => setPrefs({ ...prefs, seat: next })}
+            detail={(option) => shares.get(option)}
+          />
+        </div>
+      }
+      about={
+        <>
           <p className="learn-lede">
             Which hands to raise when everyone before you has folded, in a {tableSizeWord(format)}{' '}
             cash game with 100 big blinds each.
@@ -125,70 +153,41 @@ export function LearnScreen() {
             onOpen={returnTo('/learn', 'the charts')}
           />
           <SpotsEntry variant="button" fill helper="Eight situations after the flop, with the answer." />
-          <div className="learn-section">
-            <SpotTypeLinks base="/learn" current="opening" />
-          </div>
-          <div className="learn-section">
-            <TableSizeSwitch
-              name="learn-table-size"
-              format={format}
-              onChange={(next) => setPrefs(withFormat(prefs, next))}
-            />
-          </div>
-          <div className="learn-section">
-            <SeatSelector
-              format={format}
-              seat={seat}
-              onSelect={(next) => setPrefs({ ...prefs, seat: next })}
-              detail={(option) => shares.get(option)}
-            />
-          </div>
-          {sizes.length > 0 && (
-            <div className="learn-section">
-              <RaiseSizeControl
-                seat={seat}
-                sizes={sizes}
-                openSizeBb={openSizeBb}
-                onChange={(next) => setPrefs({ ...prefs, openSizeBb: next })}
-              />
-              <p className="learn-seat-aside">{sizeSummary(seat, openSizeBb, chart?.raiseLabel)}</p>
-            </div>
-          )}
-        </section>
-
-        <section aria-label="Chart" className="learn-chart">
-          <ChartSection
-            isLoading={dataset === null}
-            chart={chart}
-            seat={seat}
-            openSizeBb={openSizeBb}
-            showExact={showExact}
-            onShowExact={setShowExact}
-            selectedHand={selectedHand}
-            opensDialog={!hasPanel}
-            onSelectHand={(hand, cell) => {
-              returnFocusTo.current = cell;
-              setSelection({ hand, shownIn: hasPanel ? 'panel' : 'dialog' });
-            }}
-            notice={<PlaceholderBanner dataset={dataset} className="learn-notice" />}
-          />
+        </>
+      }
+      chart={
+        <ChartSection
+          isLoading={dataset === null}
+          chart={chart}
+          seat={seat}
+          openSizeBb={openSizeBb}
+          showExact={showExact}
+          onShowExact={setShowExact}
+          selectedHand={selectedHand}
+          opensDialog={!hasPanel}
+          onSelectHand={(hand, cell) => {
+            returnFocusTo.current = cell;
+            setSelection({ hand, shownIn: hasPanel ? 'panel' : 'dialog' });
+          }}
+          notice={<PlaceholderBanner dataset={dataset} className="learn-notice" />}
+        />
+      }
+      detail={hasPanel ? <HandDetailPanel hand={selectedHand} frequencies={frequencies} spot={spot} /> : null}
+      notes={
+        <>
+          {chart && <ChartNotes chart={chart} />}
           <SeatNotes seat={seat} format={format} hasCloseMark={chart ? hasCloseHands(chart.hands) : false} />
-        </section>
-
-        {hasPanel && (
-          <div className="learn-detail">
-            <HandDetailPanel hand={selectedHand} frequencies={frequencies} spot={spot} />
-          </div>
-        )}
-      </div>
-
-      <HandDetailSheet
-        hand={hasPanel ? null : selectedHand}
-        frequencies={hasPanel ? null : frequencies}
-        spot={spot}
-        onClose={closeSheet}
-      />
-    </main>
+        </>
+      }
+      after={
+        <HandDetailSheet
+          hand={hasPanel ? null : selectedHand}
+          frequencies={hasPanel ? null : frequencies}
+          spot={spot}
+          onClose={closeSheet}
+        />
+      }
+    />
   );
 }
 
@@ -267,10 +266,11 @@ function ChartSection({
   }
   return (
     <>
-      <div className="learn-chart-head">
-        <RaiseShare seat={seat} chart={chart} />
-        <ChartLegend showExact={showExact} />
-      </div>
+      <ChartHeader
+        heading={<RaiseShare seat={seat} chart={chart} />}
+        summary={<p className="pf-summary">{sizeSummary(seat, openSizeBb, chart.raiseLabel)}</p>}
+        legend={<ChartLegend showExact={showExact} />}
+      />
       <PreflopMatrix
         hands={chart.hands}
         showExact={showExact}
@@ -293,7 +293,6 @@ function ChartSection({
         {hasCloseHands(chart.hands) && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
         {notice}
       </div>
-      <ChartNotes chart={chart} />
     </>
   );
 }
