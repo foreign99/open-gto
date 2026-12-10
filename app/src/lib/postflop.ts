@@ -562,7 +562,7 @@ export function buildPlainEnglishPostflopSummary(
 
 /** Where the pre-solved postflop chunks are served from. */
 export const CHUNKS_BASE: string =
-  (import.meta.env.VITE_CHUNKS_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
+  (import.meta.env?.VITE_CHUNKS_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
   '/chunks/v1';
 
 /** The spots Explore lists: cash, 100bb, 6-max. Tournament spots stay in the data but are hidden. */

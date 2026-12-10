@@ -169,6 +169,31 @@
   box-shadow: var(--brand-metal-shadow);
 }
 
+/* The match-up pills wrap onto a second row on narrow screens. */
+.explore-segments-wrap {
+  flex-wrap: wrap;
+}
+
+.explore-segments-wrap .explore-segment {
+  flex: 1 0 auto;
+}
+
+/* The flop field in the library picker. */
+.explore-input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.625rem;
+  background: #0B0B0A;
+  color: var(--ink-primary);
+  font-size: 1rem;
+}
+
+.explore-input[aria-invalid='true'] {
+  border-color: var(--action-raise-big);
+}
+
 /* A quiet toggle beside the track: a raised graphite face, no outline. */
 .explore-toggle {
   display: inline-flex;
