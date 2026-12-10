@@ -31,8 +31,24 @@ const HANDS_PREFIX = '/hands/';
 export const NEW_HAND_PARAM = 'new';
 /** What a saved hand's id may look like (the record's own rule). */
 const HAND_ID = /^[A-Za-z0-9_-]{1,64}$/;
+/** The first part of the parameter of `#/learn/raise` and `#/practise/raise`: the facing-a-raise charts. */
+export const VS_RAISE_PARAM = 'raise';
+/** What a chart id in an address may look like. Whether the chart exists is the screen's question. */
+const CHART_ID = /^[A-Za-z0-9._+-]{1,120}$/;
 /** No real address is this long; refusing early keeps the slash-trimming below cheap. */
 const MAX_HASH_LENGTH = 512;
+
+/** The parameter that opens the facing-a-raise screens, with a chart id when one is given. */
+export function vsRaiseParam(chartId?: string): string {
+  return chartId ? `${VS_RAISE_PARAM}/${chartId}` : VS_RAISE_PARAM;
+}
+
+/** True when a Learn or Practise parameter is for the facing-a-raise screens; `chartId` is the id after it, if any. */
+export function parseVsRaiseParam(param: string | undefined): { isVsRaise: boolean; chartId?: string } {
+  if (param === VS_RAISE_PARAM) return { isVsRaise: true };
+  if (param?.startsWith(`${VS_RAISE_PARAM}/`)) return { isVsRaise: true, chartId: param.slice(VS_RAISE_PARAM.length + 1) };
+  return { isVsRaise: false };
+}
 
 export function isModeRoute(path: RoutePath): path is ModeRoute {
   return (MODE_ROUTES as readonly string[]).includes(path);
@@ -81,6 +97,8 @@ export function resolveHash(
   }
   if (trimmed.startsWith(LESSON_PREFIX)) return resolveLesson(cleaned, trimmed, isLesson);
   if (trimmed.startsWith(HANDS_PREFIX)) return resolveHands(cleaned, trimmed);
+  const vsRaise = resolveVsRaise(cleaned, trimmed);
+  if (vsRaise) return vsRaise;
 
   return fallbackRoute(lastMode);
 }
@@ -103,6 +121,24 @@ function resolveHands(cleaned: string, trimmed: string): ResolvedRoute {
   if (!HAND_ID.test(param)) return { path: '/hands', redirectTo: '/hands' };
   if (trimmed === cleaned) return { path: '/hands', param };
   return { path: '/hands', param, redirectTo: '/hands', redirectParam: param };
+}
+
+/**
+ * `#/learn/raise`, `#/learn/raise/<chart id>` and the same under `#/practise`. An id that could
+ * not be a chart id goes to the screen without one; an id that is well formed but names no ready
+ * chart is the screen's to answer ("not available").
+ */
+function resolveVsRaise(cleaned: string, trimmed: string): ResolvedRoute | null {
+  for (const path of ['/learn', '/practise'] as const) {
+    const base = `${path}/${VS_RAISE_PARAM}`;
+    if (trimmed === base) return trimmed === cleaned ? { path, param: VS_RAISE_PARAM } : { path, param: VS_RAISE_PARAM, redirectTo: path, redirectParam: VS_RAISE_PARAM };
+    if (!trimmed.startsWith(`${base}/`)) continue;
+    const id = trimmed.slice(base.length + 1);
+    if (!CHART_ID.test(id)) return { path, param: VS_RAISE_PARAM, redirectTo: path, redirectParam: VS_RAISE_PARAM };
+    const param = vsRaiseParam(id);
+    return trimmed === cleaned ? { path, param } : { path, param, redirectTo: path, redirectParam: param };
+  }
+  return null;
 }
 
 /** Moves to a route. Pass `{ replace: true }` to leave no history entry. */
