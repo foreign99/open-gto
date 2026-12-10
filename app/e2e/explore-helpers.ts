@@ -41,3 +41,10 @@ export async function typeFlop(page: Page, text: string): Promise<void> {
   await where.getByLabel('Type a flop').fill(text);
   await where.getByRole('button', { name: 'Show', exact: true }).click();
 }
+
+/** Shows the 13 by 13 grid: one click on the tab below 1200px, where the grid sits beside the groups already. */
+export async function showGrid(page: Page): Promise<void> {
+  const tab = page.getByRole('button', { name: '13 by 13 grid' });
+  if (await tab.isVisible()) await tab.click();
+  await expect(page.getByRole('grid')).toBeVisible();
+}

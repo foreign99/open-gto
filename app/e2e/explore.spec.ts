@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { DecodedChunkNode, DecodedNodeAction, PostflopActionKind } from '@schema/postflop.types';
 import { describeCellStrategy, findFirstMixedDecision } from '../src/lib/postflop';
 import { expect, test } from './fixtures';
-import { board, notice, picker, typeFlop } from './explore-helpers';
+import { board, notice, picker, showGrid, typeFlop } from './explore-helpers';
 import { openRoute, visibleText } from './helpers';
 import {
   DEFAULT_FLOP,
@@ -155,7 +155,7 @@ test('a grid cell shows the frequencies the library tool reads for it', async ({
   await openRoute(page, 'explore');
   await expect(board(page, 'queen of clubs, nine of clubs, six of clubs')).toBeVisible();
   await expect(decision(page)).toBeVisible();
-  await page.getByRole('button', { name: '13 by 13 grid' }).click();
+  await showGrid(page);
   await expect(page.getByRole('button', { name: describeCellStrategy(hand, freqs, actions), exact: true })).toBeVisible();
 });
 
