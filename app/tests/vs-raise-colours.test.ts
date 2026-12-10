@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('../src/styles/index.css', import.meta.url), 'utf8');
-const token = (name: string) => new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css)![1];
+// A token that points at another (`--vr-fold: var(--act-fold-fill)`) takes that token's colour.
+const token = (name: string): string => {
+  const value = new RegExp(`${name}:\\s*([^;]+);`).exec(css)![1].trim();
+  const alias = /^var\((--[a-z0-9-]+)\)$/.exec(value);
+  return alias ? token(alias[1]) : value;
+};
 const lum = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {

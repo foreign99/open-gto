@@ -4,13 +4,18 @@ import { describe, expect, it } from 'vitest';
 const CSS_PATH = new URL('../src/styles/index.css', import.meta.url);
 const MIN_TEXT_RATIO = 4.5;
 
-/** Reads every `--name: #rrggbb;` declaration from the first :root block. */
+/** Reads every `--name: #rrggbb;` declaration from the first :root block, and every alias of one. */
 export function parseTokens(css: string): Map<string, string> {
   const root = /:root\s*\{([\s\S]*?)\n\}/.exec(css);
   if (!root) throw new Error('No :root block found in index.css');
   const tokens = new Map<string, string>();
   for (const match of root[1].matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
     tokens.set(match[1], match[2]);
+  }
+  // A token that points at another (`--open-fold: var(--act-fold-fill)`) takes that token's colour.
+  for (const match of root[1].matchAll(/(--[a-z0-9-]+)\s*:\s*var\((--[a-z0-9-]+)\)\s*;/g)) {
+    const target = tokens.get(match[2]);
+    if (target) tokens.set(match[1], target);
   }
   return tokens;
 }
