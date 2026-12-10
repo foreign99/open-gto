@@ -32,6 +32,18 @@ export interface LibraryPointer {
 export const LIBRARY_BASE: string =
   (import.meta.env?.VITE_LIBRARY_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '/library';
 
+const SAFE_SEGMENT = /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,128}$/;
+
+/** True for a version name that stays one folder under the library base. */
+export function isSafeVersion(version: unknown): version is string {
+  return typeof version === 'string' && SAFE_SEGMENT.test(version);
+}
+
+/** True for a relative file path that stays inside the version folder: no `..`, no leading slash, no scheme. */
+export function isSafeFilePath(path: unknown): path is string {
+  return typeof path === 'string' && path.length <= 512 && path.split('/').every((segment) => SAFE_SEGMENT.test(segment));
+}
+
 export function versionBase(version: string, base: string = LIBRARY_BASE): string {
   return `${base}/${encodeURIComponent(version)}`;
 }
