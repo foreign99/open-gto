@@ -343,8 +343,8 @@
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 0.25rem;
-  background: var(--open-fold);
-  box-shadow: inset 0 0 0 1px var(--open-fold-edge);
+  background: var(--act-fold-muted);
+  box-shadow: inset 0 0 0 1px var(--act-fold-edge);
 }
 
 /* The close mark in a swatch: a dark square with the white dot in its middle. */
@@ -365,7 +365,7 @@
 }
 
 .learn-swatch[data-state='sometimes'] {
-  background: linear-gradient(90deg, var(--open-raise) 55%, var(--open-fold) 55%);
+  background: linear-gradient(90deg, var(--act-raise-muted) 55%, var(--act-fold-muted) 55%);
 }
 
 /* ---- Selected hand (right column, or the dialog) ---- */

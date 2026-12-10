@@ -39,8 +39,11 @@ function splitFill(filledPct: number): OpenStateStyle {
       className: `${OPEN_CELL_CLASS} open-cell-fold`,
     };
   }
+  const style: Record<string, string> = { '--cell-fill': `${pct}%`, color: 'var(--open-raise-ink)' };
+  // A mixed cell gets the seam between its two colours, which is 0 wide where they are 3:1 apart.
+  if (pct < 100) style['--cell-seam'] = 'var(--act-open-seam)';
   return {
-    style: { '--cell-fill': `${pct}%`, color: 'var(--open-raise-ink)' } as CSSProperties,
+    style: style as CSSProperties,
     className: pct === 100 ? `${OPEN_CELL_CLASS} open-cell-full` : OPEN_CELL_CLASS,
   };
 }

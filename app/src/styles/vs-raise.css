@@ -11,31 +11,60 @@
 
 /* A thin dark line where two fills meet, so neighbours that are close in lightness still part. */
 .vr-fill + .vr-fill {
-  border-left: 1px solid var(--vr-divider);
+  border-left: 1px solid var(--act-divider);
+}
+
+/* The all-in has its own divider: a light line where it sits against a dark all-in fill. */
+.vr-fill + .vr-fill[data-action='allin'],
+.vr-fill[data-action='allin'] + .vr-fill {
+  border-left-color: var(--act-allin-divider);
 }
 
 .vr-fill[data-action='fold'] {
-  background: var(--vr-fold);
+  background: var(--act-fold-fill);
 }
 
 .vr-fill[data-action='call'] {
-  background: var(--vr-call);
+  background: var(--act-call-fill);
 }
 
 .vr-fill[data-action='raise'] {
-  background: var(--vr-raise);
+  background: var(--act-reraise-fill);
 }
 
-/* The all-in is hatched as well as amber, so it never depends on colour alone. */
+/* The all-in is patterned as well as coloured, so it never depends on colour alone. */
 .vr-fill[data-action='allin'] {
   background:
-    repeating-linear-gradient(135deg, rgb(42 23 4 / 0.38) 0 2px, transparent 2px 5px),
-    var(--vr-allin);
+    var(--act-allin-pattern),
+    var(--act-allin-fill);
+}
+
+/* In the summary bars the fills are the muted versions. */
+.vr-totals-bar .vr-fill[data-action='fold'],
+.vr-detail-bar .vr-fill[data-action='fold'] {
+  background: var(--act-fold-muted);
+}
+
+.vr-totals-bar .vr-fill[data-action='call'],
+.vr-detail-bar .vr-fill[data-action='call'] {
+  background: var(--act-call-muted);
+}
+
+.vr-totals-bar .vr-fill[data-action='raise'],
+.vr-detail-bar .vr-fill[data-action='raise'] {
+  background: var(--act-reraise-muted);
+}
+
+.vr-totals-bar .vr-fill[data-action='allin'],
+.vr-detail-bar .vr-fill[data-action='allin'] {
+  background:
+    var(--act-allin-pattern),
+    var(--act-allin-muted);
 }
 
 /* ---- Chart cells ---- */
 .hand-grid-cell.vr-cell {
-  background: var(--vr-fold);
+  background: var(--act-fold-fill);
   color: #fff;
 }
 
@@ -51,7 +80,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--vr-fold-edge);
+  box-shadow: inset 0 0 0 1px var(--act-fold-edge);
   pointer-events: none;
 }
 
@@ -68,15 +97,21 @@
   -webkit-text-stroke: 3px rgb(14 14 13 / 0.92);
 }
 
+/* A cell that is all-in and nothing else takes the all-in's own label colour. */
+.vr-cell.vr-cell-allin:not(.vr-cell-fold):not(.vr-cell-grey) .hand-grid-hand {
+  color: var(--act-allin-cell-ink);
+  -webkit-text-stroke: var(--act-allin-cell-stroke);
+}
+
 .hand-grid-cell.vr-cell-fold {
   color: var(--open-fold-ink);
 }
 
 /* A hand outside your range: empty and hatched with a dashed edge, never a fold. */
 .hand-grid-cell.vr-cell-grey {
-  border: 1px dashed var(--vr-oor-edge);
+  border: 1px dashed var(--act-oor-edge);
   background:
-    repeating-linear-gradient(135deg, #2A2823 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(135deg, var(--act-oor-stripe) 0 2px, transparent 2px 6px),
     var(--matrix-tray);
   color: var(--matrix-oor-ink);
   font-weight: 500;
@@ -93,31 +128,31 @@
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 0.25rem;
-  box-shadow: inset 0 0 0 1px var(--vr-fold-edge);
+  box-shadow: inset 0 0 0 1px var(--act-fold-edge);
 }
 
 .vr-swatch[data-kind='fold'] {
-  background: var(--vr-fold);
+  background: var(--act-fold-muted);
 }
 
 .vr-swatch[data-kind='call'] {
-  background: var(--vr-call);
+  background: var(--act-call-muted);
 }
 
 .vr-swatch[data-kind='raise'] {
-  background: var(--vr-raise);
+  background: var(--act-reraise-muted);
 }
 
 .vr-swatch[data-kind='allin'] {
   background:
-    repeating-linear-gradient(135deg, rgb(42 23 4 / 0.38) 0 2px, transparent 2px 5px),
-    var(--vr-allin);
+    var(--act-allin-pattern),
+    var(--act-allin-muted);
 }
 
 .vr-swatch[data-kind='not-in-range'] {
-  border: 1px dashed var(--vr-oor-edge);
+  border: 1px dashed var(--act-oor-edge);
   background:
-    repeating-linear-gradient(135deg, #2A2823 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(135deg, var(--act-oor-stripe) 0 2px, transparent 2px 6px),
     var(--matrix-tray);
   box-shadow: none;
 }
@@ -175,7 +210,7 @@
   display: flex;
   overflow: hidden;
   border-radius: 999px;
-  box-shadow: 0 0 0 1px var(--vr-fold-edge);
+  box-shadow: 0 0 0 1px var(--act-fold-edge);
 }
 
 .vr-totals-bar {
@@ -394,26 +429,26 @@
 }
 
 .vr-answer[data-kind='fold'] {
-  background: linear-gradient(180deg, #24221F, var(--vr-fold));
+  background: linear-gradient(180deg, var(--act-fold-hi), var(--act-fold-fill));
   color: var(--ink-primary);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--border-strong), var(--shadow-2);
 }
 
 .vr-answer[data-kind='call'] {
-  background: var(--vr-call);
-  color: var(--vr-call-ink);
+  background: var(--act-call-fill);
+  color: var(--act-call-ink);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.4);
 }
 
 .vr-answer[data-kind='raise'] {
-  background: linear-gradient(180deg, var(--open-raise-hi), var(--open-raise-lo));
-  color: var(--open-raise-ink);
+  background: linear-gradient(180deg, var(--act-reraise-hi), var(--act-reraise-lo));
+  color: var(--act-reraise-ink);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(0 0 0 / 0.4);
 }
 
 .vr-answer[data-kind='allin'] {
-  background: var(--vr-allin);
-  color: var(--vr-allin-ink);
+  background: var(--act-allin-pattern), var(--act-allin-fill);
+  color: var(--act-allin-ink);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.4);
 }
 
