@@ -1,5 +1,5 @@
 import type { TableFormat } from '@schema/preflop.types';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, useState } from 'react';
 import { QuickGuideDrawer } from './components/QuickGuideDrawer';
 import { loadLearnPrefs, saveLearnPrefs } from './lib/learn-prefs';
 import type { AnyOpeningSeat } from './lib/preflop';
@@ -14,6 +14,7 @@ import { LearnScreen } from './screens/LearnScreen';
 import { LessonScreen } from './screens/LessonScreen';
 import { PractiseScreen } from './screens/PractiseScreen';
 import { AppShell } from './shell/AppShell';
+import { ScreenChunk } from './shell/ScreenChunk';
 import { NEW_HAND_PARAM, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
 
 // The facing-a-raise screens bring a 2.4 MB data file with them, so they load only when opened.
@@ -55,24 +56,24 @@ export function App() {
         {route.path === '/' && <LandingScreen onOpenGuide={openGuide} />}
         {route.path === '/learn' && !vsRaise.isVsRaise && <LearnScreen key={learnKey} />}
         {route.path === '/learn' && vsRaise.isVsRaise && (
-          <Suspense fallback={<ScreenLoading />}>
+          <ScreenChunk fallback={<ScreenLoading />}>
             <VsRaiseLearnScreen chartId={vsRaise.chartId} />
-          </Suspense>
+          </ScreenChunk>
         )}
         {route.path === '/practise' && !vsRaise.isVsRaise && <PractiseScreen />}
         {route.path === '/practise' && vsRaise.isVsRaise && (
-          <Suspense fallback={<ScreenLoading />}>
+          <ScreenChunk fallback={<ScreenLoading />}>
             <VsRaisePractiseScreen chartId={vsRaise.chartId} />
-          </Suspense>
+          </ScreenChunk>
         )}
         {route.path === '/explore' && <ExploreScreen />}
         {route.path === '/about' && <AboutScreen />}
         {route.path === '/basics' && !route.param && <BasicsScreen />}
         {route.path === '/basics' && route.param && <LessonScreen key={route.param} lessonId={route.param} />}
         {route.path === '/spots' && (
-          <Suspense fallback={<ScreenLoading text="Loading the spots" />}>
+          <ScreenChunk fallback={<ScreenLoading text="Loading the spots" />}>
             {route.param ? <SpotScreen spotId={route.param} /> : <SpotsScreen />}
-          </Suspense>
+          </ScreenChunk>
         )}
         {route.path === '/hands' && !route.param && <HandsScreen />}
         {route.path === '/hands' && route.param === NEW_HAND_PARAM && <HandEntryScreen />}
