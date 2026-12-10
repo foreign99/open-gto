@@ -3,6 +3,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ExternalLink } from './AboutSection';
 import { ChartsExplainer } from './ChartsExplainer';
+import { NineChartsExplainer } from './NineChartsExplainer';
 import {
   ENGINE_REPO_URL,
   forkCommitUrl,
@@ -104,7 +105,7 @@ function SolvedCharts({ dataset, provenance }: { dataset: PreflopDataset; proven
       <div className="panel px-5 py-1">
         <CheckList checks={provenance.checks} />
       </div>
-      {dataset.format === '6max' && provenance.closeMark && <ChartsExplainer />}
+      {provenance.closeMark && (dataset.format === '6max' ? <ChartsExplainer /> : <NineChartsExplainer />)}
     </>
   );
 }
