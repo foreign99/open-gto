@@ -51,6 +51,7 @@ function Replay({ hand }: { hand: Hand }) {
   const [playing, setPlaying] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [gone, setGone] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const keep = useRef<HTMLButtonElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const motionRef = useRef<TableMotion>({ motion: 'none' });
@@ -174,7 +175,11 @@ function Replay({ hand }: { hand: Hand }) {
   const noteText = hand.notes.trim();
 
   const remove = async () => {
-    await handStore().remove(hand.id);
+    try {
+      await handStore().remove(hand.id);
+    } catch {
+      return setDeleteError('The browser would not delete this hand.');
+    }
     setGone(true);
     navigate('/hands');
   };
@@ -314,6 +319,11 @@ function Replay({ hand }: { hand: Hand }) {
                 </button>
               </div>
             </div>
+          )}
+          {deleteError && (
+            <p className="hb-err is-bad" role="alert">
+              {deleteError}
+            </p>
           )}
         </div>
       </div>
