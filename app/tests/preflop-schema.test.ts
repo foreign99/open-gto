@@ -105,14 +105,17 @@ describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
       }
     });
 
-    it('never widens a seat by more than 1 point when the raise size steps up', () => {
+    it('never widens a seat by more than 1 point when the raise size steps up, unless the wider chart says why', () => {
+      // The 2.5bb charts measure three-bet pots and the 3bb charts do not yet, so 3bb can open
+      // more than 2.5bb. Such a chart must carry the note that says so.
       for (const seat of OPENING_SEATS_6MAX) {
-        const played = OPEN_SIZES_BB.map((size) => {
-          const chart = openCharts.find((c) => c.heroSeat === seat && c.openSizeBb === size) as PreflopChart;
-          return computeRangeSummary(chart).playedPct;
-        });
+        const charts = OPEN_SIZES_BB.map(
+          (size) => openCharts.find((c) => c.heroSeat === seat && c.openSizeBb === size) as PreflopChart,
+        );
+        const played = charts.map((chart) => computeRangeSummary(chart).playedPct);
         for (let step = 1; step < played.length; step++) {
-          expect(played[step] - played[step - 1], `${seat} step ${step}`).toBeLessThanOrEqual(1);
+          if (played[step] - played[step - 1] <= 1) continue;
+          expect(charts[step].namedNote, `${seat} step ${step}`).toContain('Three-bet pots are not yet measured for this raise size.');
         }
       }
     });
