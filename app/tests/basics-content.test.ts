@@ -165,6 +165,15 @@ describe('lesson 1, seats and who acts when, against the rules of the game', () 
   });
 });
 
+describe('the charts the lessons teach from', () => {
+  it('are solved at both table sizes, so the nine-player chart questions are checked too', () => {
+    expect(REAL).toEqual([SIX, NINE]);
+    const printed = seatOpeningShares(NINE, DEFAULT_OPEN_SIZE_BB);
+    expect(printed.get('UTG')).toBe('13%');
+    expect(printed.get('BTN')).toBe('44%');
+  });
+});
+
 describe('lesson 1, the raise shares it describes, on the real six-player charts', () => {
   const shares = openShares(SIX);
 
@@ -190,8 +199,8 @@ describe('lesson 1, the raise shares it describes, on the real six-player charts
   });
 
   it('prints the six-player shares its text names, whatever table size the player uses', () => {
-    // At nine seats the player's own table would show nine-seat shares (or none while that
-    // chart is not ready), and "about twice as many" would not hold there.
+    // At nine seats the player's own table would show nine-seat shares, and "about twice as
+    // many" would not hold there (UTG 13%, BTN 44%).
     const step = stepNamed('seats', 'Why it matters');
     expect(step.text).toContain('six-player charts');
     expect(step.kind === 'text' ? step.table?.format : step.kind).toBe('6max');
