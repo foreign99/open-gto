@@ -300,6 +300,7 @@
 /* ---- Opening or after a raise ---- */
 .vr-spot-links {
   display: flex;
+  flex-wrap: wrap;
   width: 100%;
   gap: 0.1875rem;
   padding: 0.1875rem;
@@ -312,7 +313,7 @@
 .vr-spot-link {
   display: inline-flex;
   min-height: 2.5rem;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
   padding-inline: 0.75rem;
