@@ -1,0 +1,321 @@
+{
+  "statusVersion": 1,
+  "dataFile": "cash-6max-100bb-vs-raise-2.5.json",
+  "reviewState": "draft for the owner, not approved",
+  "noteTexts": {
+    "general": "These charts come from the same computer solve as the opening charts, with simplified rules (see About these charts). Each chart shows one spot: everyone else has folded and only one raise size was allowed at each step. Grey cells are hands that almost never reach this spot. Hands marked \"close\" are near-ties: the best two actions are worth less than 0.05 big blinds apart, which is smaller than the error of the model, so either choice is fine.",
+    "allinFourBet": "In this solve every four-bet is an all-in for 100 big blinds. The solve could also four-bet to 2.5 times the three-bet, but it almost never does, and the reason is a limit of our model: when a smaller four-bet is called, the model ends the hand on the flop and never plays the 60 to 80 big blinds still behind, so strong hands cannot win them. Real games mostly four-bet to about 20 to 25 big blinds with a similar set of hands. Use these charts to learn which hands continue, and treat the all-in size as a property of the model.",
+    "nearEqual": "Some hands in this chart change between our two solves of the same spot because two actions are worth almost the same for them. Those hands are marked close. Learn the hands that do not change first and treat the marked ones as either choice.",
+    "nearBreakEven": "QQ, JJ, TT and AKo are all within half a big blind of breaking even here, so the order between them is noise."
+  },
+  "charts": {
+    "cash-100bb-6max-HJ-vs-UTG-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-UTG-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-HJ-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-UTG-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-HJ-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-CO-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-UTG-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-HJ-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-CO-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-BTN-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-UTG-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-HJ-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-CO-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-BTN-facing-open-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-UTG-vs-HJ-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-UTG-vs-CO-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-UTG-vs-BTN-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-UTG-vs-SB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-HJ-vs-CO-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-HJ-vs-BTN-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-HJ-vs-SB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-HJ-vs-BB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-BTN-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-SB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-BB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-SB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-BB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-BB-facing-3bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "allinFourBet",
+        "nearEqual"
+      ]
+    },
+    "cash-100bb-6max-HJ-vs-UTG-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-UTG-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-HJ-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-UTG-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-HJ-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-CO-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-UTG-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet",
+        "nearBreakEven"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-HJ-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet",
+        "nearBreakEven"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-CO-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-BTN-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-UTG-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-HJ-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-CO-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-BTN-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-SB-facing-4bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "allinFourBet"
+      ]
+    }
+  }
+}
