@@ -5,6 +5,7 @@ app/node_modules/
 # Build outputs
 app/dist/
 app/public/chunks/
+app/public/library/
 app/src/wasm/pkg/
 target/
 solver-wasm/target/

@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { notice, typeFlop } from './explore-helpers';
 import { openRoute } from './helpers';
+import { DEFAULT_FLOP, DEFAULT_MATCHUP, boardWords, expectedView, unsolvedFlop } from './library-data';
 
 const SIZES = [
   { width: 1440, height: 900, minCard: 80 },
@@ -8,9 +10,11 @@ const SIZES = [
   { width: 360, height: 640, minCard: 52 },
 ];
 
+const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
+
 async function openGridView(page: Page): Promise<void> {
   await openRoute(page, 'explore');
-  await expect(page.getByRole('heading', { name: 'Button to act' })).toBeVisible();
+  await expect(decision(page)).toBeVisible();
   await page.getByRole('button', { name: '13 by 13 grid' }).click();
   await expect(page.getByRole('grid')).toBeVisible();
 }
@@ -21,7 +25,7 @@ for (const { width, height, minCard } of SIZES) {
     await page.setViewportSize({ width, height });
     await openGridView(page);
 
-    const board = page.getByRole('img', { name: 'Board: ace of spades, seven of diamonds, two of clubs' });
+    const board = page.getByRole('img', { name: `Board: ${boardWords(DEFAULT_FLOP)}` });
     await expect(board).toBeVisible();
     const boardBox = (await board.boundingBox())!;
     const area = (await page.locator('.explore-layout').boundingBox())!;
@@ -47,8 +51,29 @@ test('empty turn and river slots keep the row the same size', async ({ page, isM
   test.skip(isMobile, 'sizes are set in the test');
   await page.setViewportSize({ width: 1440, height: 900 });
   await openRoute(page, 'explore');
-  await expect(page.getByRole('heading', { name: 'Button to act' })).toBeVisible();
+  await expect(decision(page)).toBeVisible();
   const row = page.locator('.board-row');
   expect((await row.boundingBox())!.width).toBeGreaterThan(5 * 80);
   await expect(row.locator('.board-slot')).toHaveCount(2);
 });
+
+for (const width of [390, 360]) {
+  test(`the closest-flop notice fits at ${width} wide`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set in the test');
+    await page.setViewportSize({ width, height: 800 });
+    await openRoute(page, 'explore');
+    await expect(decision(page)).toBeVisible();
+    // A strong notice: the longest one.
+    const pick = unsolvedFlop(DEFAULT_MATCHUP, 'strong');
+    await typeFlop(page, pick.typed);
+    await expect(notice(page)).toContainText('the closest solved flop');
+    await expect(page.getByRole('img', { name: `Board: ${expectedView(DEFAULT_MATCHUP, pick.cards).board}` })).toBeVisible();
+    await page.getByRole('button', { name: '13 by 13 grid' }).click();
+    await expect(page.getByRole('grid')).toBeVisible();
+    const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+}

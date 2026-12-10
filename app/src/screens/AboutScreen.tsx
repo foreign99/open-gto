@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/AboutSection';
 import { ChartsSection } from '../components/about/ChartsSection';
-import { PostflopFigures } from '../components/about/PostflopFigures';
+import { LibraryFigures } from '../components/about/LibraryFigures';
 import { ENGINE_REPO_URL, forkCommitUrl, solvedProvenance } from '../components/about/format';
 import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
@@ -176,8 +176,8 @@ export function AboutScreen() {
             </p>
             <p>
               {PRODUCT_NAME} runs a solver for you ahead of time and shows the result. Learn lets you
-              read the opening charts, Practise quizzes you on them, and Explore lets you look at a
-              few postflop spots.
+              read the opening charts, Practise quizzes you on them, and Explore lets you look at
+              solved flops.
             </p>
           </Section>
 
@@ -224,16 +224,16 @@ export function AboutScreen() {
 
           <Section id="about-explore">
             <p>
-              Explore shows a small set of spots from after the flop (postflop) that were solved ahead
-              of time. You pick a board and see how often each hand bets, checks or folds.
+              Explore opens flops that were solved ahead of time. You pick who raised and a flop, and
+              see how often each hand bets, checks or folds. If your flop was not solved, Explore shows
+              the closest solved flop and says so.
             </p>
             <p>
-              It is marked as a preview because the starting hands assumed for each player in those
-              solves were rough estimates, and it covers only a few fixed spots. The solves will be
-              redone from the real opening charts. Use it to get a feel for how a board changes play,
-              not as a finished reference. These are the checking figures for each spot:
+              It is marked as a preview because the reviews of these solves are still running. Use it
+              to get a feel for how a board changes play, not as a finished reference. This is what
+              the library holds:
             </p>
-            <PostflopFigures />
+            <LibraryFigures />
           </Section>
 
           <Section id="about-curious">
