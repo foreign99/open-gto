@@ -1,0 +1,4 @@
+Contact: https://github.com/foreign99/open-gto/security/advisories/new
+Expires: 2027-12-10T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://github.com/foreign99/open-gto/blob/main/SECURITY.md
