@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { actionKind } from '../../lib/action-kind';
 import type { WalkAction, WalkOption } from '../../lib/preflop-walk';
 import { seatSubject } from '../../lib/vs-raise-labels';
@@ -15,6 +15,10 @@ interface SeatBoxesProps {
   intro?: ReactNode;
 }
 
+/** From this width the list sits in the left column, which scrolls on its own. */
+const SCROLLING_COLUMN_QUERY = '(min-width: 1100px)';
+const SCROLLING_COLUMN_SELECTOR = '.pf-side';
+const COLUMN_EDGE_PX = 8;
 const GREYED_HELP = 'Greyed actions are not solved yet. Select one to see why.';
 
 const STATUS_WORD: Record<BoxStatus, string> = {
@@ -35,6 +39,21 @@ export function SeatBoxes({ boxes, onPick, onStartOver, intro }: SeatBoxesProps)
   const [pressed, setPressed] = useState('');
   // The earlier step of a seat that acts twice is folded to one line; this one is reopened.
   const [reopened, setReopened] = useState<string | null>(null);
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const actingSeat = boxes.find((box) => box.status === 'acting')?.seat ?? null;
+
+  // In the left column the seat to act is kept in view, so a long list never hides it. Only the
+  // column scrolls, never the page.
+  useEffect(() => {
+    if (!window.matchMedia(SCROLLING_COLUMN_QUERY).matches) return;
+    const acting = listRef.current?.querySelector('[data-acting]');
+    const column = acting?.closest<HTMLElement>(SCROLLING_COLUMN_SELECTOR);
+    if (!acting || !column) return;
+    const seat = acting.getBoundingClientRect();
+    const view = column.getBoundingClientRect();
+    if (seat.bottom > view.bottom) column.scrollTop += seat.bottom - view.bottom + COLUMN_EDGE_PX;
+    else if (seat.top < view.top) column.scrollTop -= view.top - seat.top + COLUMN_EDGE_PX;
+  }, [actingSeat]);
 
   const press = (option: WalkOption, actionIndex: number) => {
     if (option.enabled) {
@@ -56,7 +75,7 @@ export function SeatBoxes({ boxes, onPick, onStartOver, intro }: SeatBoxesProps)
         </button>
       </div>
       {intro && <p className="pw-intro">{intro}</p>}
-      <ol className="pw-boxes">
+      <ol ref={listRef} className="pw-boxes">
         {boxes.map((box) => (
           <li key={box.seat} className="pw-box" data-status={box.status} data-acting={box.status === 'acting' ? '' : undefined}>
             <SeatBoxBody

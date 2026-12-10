@@ -11,7 +11,7 @@ import { SeatBoxes } from '../components/walk/SeatBoxes';
 import { WalkTable } from '../components/walk/WalkTable';
 import { useWalkSource } from '../components/walk/useWalkSource';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
-import { VsRaiseHandDetail, VsRaiseLegend, VsRaiseNotes, VsRaiseTotals } from '../components/vsraise/VsRaiseParts';
+import { VsRaiseHandDetail, VsRaiseKey, VsRaiseLegendNotes, VsRaiseNotes } from '../components/vsraise/VsRaiseParts';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
 import {
   actionsFromCodes,
@@ -169,30 +169,23 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
           <SeatBoxes boxes={boxes} onPick={onPick} onStartOver={onStartOver} intro={SEATS_INTRO} />
         </div>
       }
-      chart={
-        <>
-          <ChartHeader
-            heading={
-              <>
-                <h2 ref={headingRef} tabIndex={-1} className="pf-heading pw-heading">
-                  {state.heading}
-                </h2>
-                <p role="status" aria-live="polite" className="sr-only">
-                  {announcement}
-                </p>
-              </>
-            }
-            legend={<HeaderLegend state={state} showExact={showExact} />}
-          />
-          <ChartArea
-            state={state}
-            showExact={showExact}
-            onShowExact={setShowExact}
-            selectedHand={selectedHand}
-            onSelectHand={selectHand}
-          />
-        </>
+      header={
+        <ChartHeader
+          heading={
+            <>
+              <h2 ref={headingRef} tabIndex={-1} className="pf-heading pw-heading">
+                {state.heading}
+              </h2>
+              <p role="status" aria-live="polite" className="sr-only">
+                {announcement}
+              </p>
+            </>
+          }
+          legend={<HeaderLegend state={state} showExact={showExact} />}
+        />
       }
+      grid={<ChartGrid state={state} showExact={showExact} selectedHand={selectedHand} onSelectHand={selectHand} />}
+      foot={<ChartFoot state={state} showExact={showExact} onShowExact={setShowExact} />}
       detail={
         <>
           <WalkTable view={table} />
@@ -265,55 +258,63 @@ function HeaderLegend({ state, showExact }: HeaderLegendProps) {
   const ref = state.chart;
   if (!ref) return null;
   if (ref.kind === 'open') return <ChartLegend showExact={showExact} />;
-  return (
-    <>
-      <VsRaiseTotals chart={ref.chart} />
-      <VsRaiseLegend chart={ref.chart} />
-    </>
-  );
+  return <VsRaiseKey chart={ref.chart} />;
 }
 
-interface ChartAreaProps {
+interface ChartGridProps {
   state: WalkState;
   showExact: boolean;
-  onShowExact: (value: boolean) => void;
   selectedHand: string | null;
   onSelectHand: (hand: string) => void;
 }
 
-function ChartArea({ state, showExact, onShowExact, selectedHand, onSelectHand }: ChartAreaProps) {
+function ChartGrid({ state, showExact, selectedHand, onSelectHand }: ChartGridProps) {
   const ref = state.chart;
   if (!ref) return <NoChartMessage state={state} />;
   if (ref.kind === 'vs-raise') {
     return <VsRaiseGrid chart={ref.chart} selectedHand={selectedHand} onSelectHand={onSelectHand} />;
   }
   const { chart } = ref;
+  return (
+    <PreflopMatrix
+      hands={chart.hands}
+      showExact={showExact}
+      selectedHand={selectedHand}
+      opensDialog={false}
+      onSelectHand={(hand) => onSelectHand(hand)}
+      selectsOnFocus
+      closeThresholdBb={hasCloseHands(chart.hands) ? closeThresholdOf(chart) : undefined}
+    />
+  );
+}
+
+interface ChartFootProps {
+  state: WalkState;
+  showExact: boolean;
+  onShowExact: (value: boolean) => void;
+}
+
+/** Right under the grid: the long legend lines of a facing-a-raise chart, or the exact percentages switch. */
+function ChartFoot({ state, showExact, onShowExact }: ChartFootProps) {
+  const ref = state.chart;
+  if (!ref) return null;
+  if (ref.kind === 'vs-raise') return <VsRaiseLegendNotes chart={ref.chart} />;
+  const { chart } = ref;
   const hasClose = hasCloseHands(chart.hands);
   return (
-    <>
-      <PreflopMatrix
-        hands={chart.hands}
-        showExact={showExact}
-        selectedHand={selectedHand}
-        opensDialog={false}
-        onSelectHand={(hand) => onSelectHand(hand)}
-        selectsOnFocus
-        closeThresholdBb={hasClose ? closeThresholdOf(chart) : undefined}
-      />
-      <div className="learn-chart-foot">
-        <label className="learn-switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={showExact}
-            onChange={(event) => onShowExact(event.target.checked)}
-            className="focus-ring"
-          />
-          Show exact percentages
-        </label>
-        {hasClose && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
-      </div>
-    </>
+    <div className="learn-chart-foot">
+      <label className="learn-switch">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={showExact}
+          onChange={(event) => onShowExact(event.target.checked)}
+          className="focus-ring"
+        />
+        Show exact percentages
+      </label>
+      {hasClose && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
+    </div>
   );
 }
 
