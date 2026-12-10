@@ -118,6 +118,21 @@ describe('titles and summaries', () => {
     if (!built.ok) throw new Error(built.reason);
     expect(summarise(built.hand)).toMatchObject({ title: 'My three-bet', hasOwnTitle: true, resultText: 'Won 9 BB', seatLine: 'Button against cutoff', pot: 'Three-bet', reached: 'Flop' });
   });
+
+  it('does not call a walk a limped pot', () => {
+    const folds = [3, 4, 5, 6, 1].map((seat) => ({ seat, act: 'fold' as const }));
+    const built = buildHand(play(setupAt(2, ['7h', '2d']), folds), meta);
+    if (!built.ok) throw new Error(built.reason);
+    expect(summarise(built.hand)).toMatchObject({ pot: 'Unopened', title: 'Big blind' });
+  });
+
+  it('calls a pot limped only when someone limped', () => {
+    const moves = [{ skip: 6 }, { seat: 6, act: 'call' as const }, { seat: 1, act: 'fold' as const }, { seat: 2, act: 'check' as const }];
+    const entry = { ...play(setupAt(6, ['9h', '8h']), moves), stoppedEarly: true };
+    const built = buildHand(entry, meta);
+    if (!built.ok) throw new Error(built.reason);
+    expect(summarise(built.hand)).toMatchObject({ pot: 'Limped', title: 'Button against big blind · limped pot' });
+  });
 });
 
 describe('an all-in before the flop', () => {

@@ -56,7 +56,7 @@ export interface HandSummary {
   heroPosition: string | null;
   /** "Button against big blind". */
   seatLine: string;
-  /** How much preflop raising there was: "Limped", "Single raised", "Three-bet" or "Four-bet or more". */
+  /** How much preflop raising there was: "Unopened", "Limped", "Single raised", "Three-bet" or "Four-bet or more". */
   pot: PotKind;
   /** The furthest street the hand reached. */
   reached: ReachedKind;
@@ -83,12 +83,20 @@ export function resultText(hand: Hand, net: number | null): string {
   return 'Broke even';
 }
 
-export type PotKind = 'Limped' | 'Single raised' | 'Three-bet' | 'Four-bet or more';
+/** "Unopened": nobody raised or limped, such as a walk or a hand stopped before the first call. */
+export type PotKind = 'Unopened' | 'Limped' | 'Single raised' | 'Three-bet' | 'Four-bet or more';
 export type ReachedKind = 'Preflop' | 'Flop' | 'Turn' | 'River' | 'Showdown';
 
 function potKindOf(hand: Hand): PotKind {
-  const raises = (hand.streets.find((street) => street.street === 'preflop')?.actions ?? []).filter((action) => action.act === 'raise').length;
-  return raises === 0 ? 'Limped' : raises === 1 ? 'Single raised' : raises === 2 ? 'Three-bet' : 'Four-bet or more';
+  const actions = hand.streets.find((street) => street.street === 'preflop')?.actions ?? [];
+  const raises = actions.filter((action) => action.act === 'raise').length;
+  if (raises === 0) return actions.some((action) => action.act === 'call') ? 'Limped' : 'Unopened';
+  return raises === 1 ? 'Single raised' : raises === 2 ? 'Three-bet' : 'Four-bet or more';
+}
+
+function potWords(pot: PotKind): string {
+  if (pot === 'Unopened') return '';
+  return pot === 'Four-bet or more' ? 'four-bet pot' : `${lower(pot)} pot`;
 }
 
 function reachedOf(hand: Hand, replay: ReturnType<typeof replayHand>): ReachedKind {
@@ -124,7 +132,7 @@ export function summarise(hand: Hand): HandSummary {
   const pot = potKindOf(hand);
   const flop = replay.states.find((state) => state.board.length >= 3);
   const flopCount = flop ? liveSeats(flop).length : 0;
-  const autoTitle = [seatLine, (pot === 'Four-bet or more' ? 'four-bet pot' : `${lower(pot)} pot`)].filter(Boolean).join(' · ');
+  const autoTitle = [seatLine, potWords(pot)].filter(Boolean).join(' · ');
   const results = computeResults(hand);
   const net = hero !== null && results?.resolved ? (results.players.find((player) => player.seat === hero)?.net ?? null) : null;
   return {
