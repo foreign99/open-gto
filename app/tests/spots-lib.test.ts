@@ -81,17 +81,41 @@ describe('spot progress', () => {
     expect(withSpotDone(first, 'other', ['a-spot'])).toBe(first);
   });
   it('rebuilds stored text and refuses bad parts', () => {
-    expect(parseSpotsProgress('not json')).toEqual(emptySpotsProgress());
-    expect(parseSpotsProgress(JSON.stringify({ version: 9, done: {} }))).toEqual(emptySpotsProgress());
-    const parsed = parseSpotsProgress(JSON.stringify({ version: 1, done: { good: '2026-12-10T10:00:00.000Z', bad: 'x', __proto__: 1, 'Bad Id': '2026-12-10T10:00:00.000Z' } }));
+    const known = ['good'];
+    expect(parseSpotsProgress('not json', known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify({ version: 9, done: {} }), known)).toEqual(emptySpotsProgress());
+    const parsed = parseSpotsProgress(JSON.stringify({ version: 1, done: { good: '2026-12-10T10:00:00.000Z', bad: 'x', __proto__: 1, 'Bad Id': '2026-12-10T10:00:00.000Z' } }), known);
     expect(Object.keys(parsed.done)).toEqual(['good']);
+  });
+  it('drops malformed and unknown entries and keeps the rest', () => {
+    const at = '2026-12-10T10:00:00.000Z';
+    const known = ['ak-top-pair', 'flush-draw-facing-bet'];
+    const stored = {
+      version: 1,
+      done: {
+        'ak-top-pair': at,
+        'flush-draw-facing-bet': 'yesterday',
+        'removed-spot': at,
+        'Not An Id': at,
+        '': at,
+        'constructor': at,
+      },
+    };
+    expect(parseSpotsProgress(JSON.stringify(stored), known).done).toEqual({ 'ak-top-pair': at });
+    expect(parseSpotsProgress(JSON.stringify({ version: 1, done: [at] }), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify({ version: 1, done: null }), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify({ version: 1 }), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(JSON.stringify(['ak-top-pair']), known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress('', known)).toEqual(emptySpotsProgress());
+    expect(parseSpotsProgress(null, known)).toEqual(emptySpotsProgress());
   });
   it('keeps progress saved under an old id, and the earlier time when both are stored', () => {
     const early = '2026-12-01T10:00:00.000Z';
     const late = '2026-12-10T10:00:00.000Z';
-    const old = parseSpotsProgress(JSON.stringify({ version: 1, done: { 'turn-bluff-catcher': late } }));
+    const known = SPOTS.spots.map((entry) => entry.id);
+    const old = parseSpotsProgress(JSON.stringify({ version: 1, done: { 'turn-bluff-catcher': late } }), known);
     expect(old.done).toEqual({ 'middle-pair-facing-turn-bet': late });
-    const both = parseSpotsProgress(JSON.stringify({ version: 1, done: { 'middle-pair-facing-turn-bet': late, 'turn-bluff-catcher': early } }));
+    const both = parseSpotsProgress(JSON.stringify({ version: 1, done: { 'middle-pair-facing-turn-bet': late, 'turn-bluff-catcher': early } }), known);
     expect(both.done).toEqual({ 'middle-pair-facing-turn-bet': early });
   });
 });

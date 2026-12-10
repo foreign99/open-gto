@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { SpotCard } from '../components/spots/SpotCard';
-import { groupedSpots, orderedSpots, spotPlace } from '../lib/spots';
+import { groupedSpots, orderedSpots, spotPlace, SPOTS } from '../lib/spots';
 import { isSpotDone, loadSpotsProgress } from '../lib/spots-progress';
 import { routeHref } from '../shell/routes';
 import { usePageTitle } from '../shell/usePageTitle';
@@ -10,9 +10,11 @@ import '../styles/spots.css';
  * The common spots at `#/spots`: three groups in the order a learner should meet them, each
  * spot a card with its board, its setup and whether the player has answered it.
  */
+const SPOT_IDS = SPOTS.spots.map((spot) => spot.id);
+
 export function SpotsScreen() {
   usePageTitle('Common spots');
-  const [progress] = useState(loadSpotsProgress);
+  const [progress] = useState(() => loadSpotsProgress(SPOT_IDS));
   const total = orderedSpots().length;
   const doneCount = orderedSpots().filter((spot) => isSpotDone(progress, spot.id)).length;
 
