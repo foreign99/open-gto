@@ -27,7 +27,7 @@ jobs:
       - run: npm run validate:content
       - run: npm audit --omit=dev --audit-level=high
       # typecheck and build are intentionally absent: they need the gitignored
-      # app/src/wasm/pkg (WebAssembly package). See docs/plans G00 notes.
+      # app/src/wasm/pkg (WebAssembly package).
 
   # Disabled on purpose. The Playwright suite needs a running app, and neither the dev
   # server nor the production build can start without the compiled solver package

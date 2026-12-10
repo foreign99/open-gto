@@ -8,7 +8,7 @@ GTO Libre is a free, open source poker study app. Its preflop charts tell a play
 
 - The six-player charts took 3,518 accepted flop solves over 22 rounds, plus at least 81 solves of the preflop game. Both are explained below.
 - I expected my own PC to handle all of it. In the end most of the work ran on GitHub, on up to 20 virtual machines at once.
-- That came to about 118 hours of machine time over three days, 7 to 9 December 2026. My PC alone would have needed an estimated 84 hours of non-stop running for the flop solves.
+- That came to about 118 hours of machine time over three days. My PC alone would have needed an estimated 84 hours of non-stop running for the flop solves.
 - The charts come from a simplified model of the game. Some checks on them failed, and they have not been compared with published charts.
 - The nine-player charts took another 2,160 flop solves. Their final solve ran on my PC for about 2.4 hours.
 <!-- 2,160 = 1,080 before the restart (LEDGER.csv L48, L49) + 540 in each of r05 and r06 (nine-calibration/NINE-STATUS2.md). 2.4 hours = 8,565.6 s solve time (nine-final/N8-REPORT.md, Time and memory). -->
@@ -65,7 +65,7 @@ The fix was damping: each round's new table is blended half and half with the pr
 
 I thought my own computer would be enough to solve everything. It is an AMD Ryzen 7 3700X with 8 cores and 63.9 GB of memory, running two flop solves at a time. A flop solve took 2 to 3 minutes and a round of 160 took 172 to 268 minutes. The first round for all three raise sizes ran overnight and took 11 hours, and the second took 11.8. With many more rounds still to come, one PC would have needed days of non-stop running.
 
-I ended up running around 20 virtual machines to batch solve in the GitHub repository. The solver is my fork (an editable copy) of an open source project listed in the credits. A GitHub Actions workflow in the fork, a script GitHub runs on its own machines, splits each round across up to 20 hosted virtual machines, called runners, with 4 virtual processors each. The workflow file notes that this is free for a public repository. The first GitHub round started on 8 December while the PC was still busy with round 2.
+I ended up running around 20 virtual machines to batch solve in the GitHub repository. The solver is my fork (an editable copy) of an open source project listed in the credits. A GitHub Actions workflow in the fork, a script GitHub runs on its own machines, splits each round across up to 20 hosted virtual machines, called runners, with 4 virtual processors each. The workflow file notes that this is free for a public repository. The first GitHub round started while the PC was still busy with round 2.
 
 ```
   press "run" in GitHub Actions
@@ -107,7 +107,7 @@ The fix changed how flop results become realization numbers. It reweights, for e
 
 Counting hands that differ by more than 50 points of raise frequency from both neighbours along a grid line, there were 18 odd-looking hands before the fix and 3 after.
 
-Two smaller problems were also caught. The loop's preflop solves used 1,000 iterations against 10,000 for the charts, and the two differed by up to 1.56 points at one seat; the new rounds used 3,000, bringing that to 0.64. And on 8 December an upload command without the repository flag overwrote the fork's published data with a wrong merge. It was restored from a backup taken just before, and every later upload named the repository and started with a fresh backup.
+Two smaller problems were also caught. The loop's preflop solves used 1,000 iterations against 10,000 for the charts, and the two differed by up to 1.56 points at one seat; the new rounds used 3,000, bringing that to 0.64. And once an upload command without the repository flag overwrote the fork's published data with a wrong merge. It was restored from a backup taken just before, and every later upload named the repository and started with a fresh backup.
 
 ## How the charts were checked
 

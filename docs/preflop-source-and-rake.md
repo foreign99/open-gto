@@ -62,7 +62,7 @@ The schema version stays 3. The new fields are optional, so older data files loa
 
 ## What remains
 
-The steps, the checks and the order are in [`docs/plans/v1-beginner-release-plan.md`](./plans/v1-beginner-release-plan.md): finish rake support, run the calibration, run the publishing checks, solve the nine-player charts the same way as the six-player ones, and have the owner review every chart before it is marked as real.
+The steps are: finish rake support, run the calibration, run the publishing checks, solve the nine-player charts the same way as the six-player ones, and have the owner review every chart before it is marked as real.
 
 ## Rake profile used for the charts
 
