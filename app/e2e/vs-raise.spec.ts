@@ -82,8 +82,16 @@ test('a practice session can be answered by keyboard and by tap', async ({ page 
   await page.goto('/#/practise/raise');
   await page.getByRole('button', { name: /Start a 20 hand session/ }).click();
   const result = page.getByRole('region', { name: 'Result' });
+  const hudLabel = page.locator('.practise-hud-label');
+  // A wrong answer comes back three to five cards later, so a second look can be one of the
+  // first five cards. Count first answers from the bar instead of assuming five.
+  let firstAnswers = 0;
   for (let i = 0; i < 5; i++) {
     await expect(page.getByRole('heading', { level: 2 }).filter({ hasText: /What do you do\?/ })).toBeVisible();
+    await expect(page.locator('.vr-answer').first()).toBeEnabled();
+    const asked = await hudLabel.textContent();
+    if (asked === `${firstAnswers + 1} of 20`) firstAnswers += 1;
+    else expect(asked).toBe(`Second look at a missed hand (${firstAnswers} of 20 done)`);
     if (i < 3) {
       await expect(page.locator('.vr-answer kbd').first()).toBeAttached();
       await page.keyboard.press('f');
@@ -96,8 +104,8 @@ test('a practice session can be answered by keyboard and by tap', async ({ page 
     if (i < 3) await page.keyboard.press('Space');
     else await page.getByRole('button', { name: /Next hand/ }).click();
   }
-  // A missed hand comes back for a second look, so the sixth card may be one of those.
-  await expect(page.locator('.practise-hud-label')).toHaveText(/^(6 of 20|Second look at a missed hand \(\d+ of 20 done\))$/);
+  const next = new RegExp(`^(${firstAnswers + 1} of 20|Second look at a missed hand \\(${firstAnswers} of 20 done\\))$`);
+  await expect(hudLabel).toHaveText(next);
 });
 
 for (const width of [390, 360]) {
