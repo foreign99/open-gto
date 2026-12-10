@@ -58,10 +58,22 @@ export function heldVsRaiseChartIds(dataset: VsRaiseDataset, status: VsRaiseStat
   return new Set(dataset.charts.filter((chart) => !isVsRaiseChartReady(status, chart.id)).map((chart) => chart.id));
 }
 
-/** The ready charts plus the ids of the held ones, for the preflop library, which says "held" where a chart would be. */
+/**
+ * The held charts' ids, each with the text of its held note (null when it has none). Only ids
+ * and reasons leave this function, never the charts.
+ */
+export function heldVsRaiseReasons(dataset: VsRaiseDataset, status: VsRaiseStatusFile): Map<string, string | null> {
+  const ids = heldVsRaiseChartIds(dataset, status);
+  return new Map([...ids].map((id) => {
+    const key = status.charts[id]?.heldNote;
+    return [id, (key && status.noteTexts[key]) || null];
+  }));
+}
+
+/** The ready charts plus the held ones' ids and reasons, for the preflop library, which says "held" where a chart would be. */
 export interface VsRaiseWalkData {
   library: VsRaiseLibrary;
-  heldIds: ReadonlySet<string>;
+  held: ReadonlyMap<string, string | null>;
 }
 
 export async function loadVsRaiseWalkData(): Promise<VsRaiseWalkData> {
@@ -71,7 +83,7 @@ export async function loadVsRaiseWalkData(): Promise<VsRaiseWalkData> {
   ]);
   const dataset = data.default as unknown as VsRaiseDataset;
   const statusFile = status.default as unknown as VsRaiseStatusFile;
-  return { library: createVsRaiseLibrary(dataset, statusFile), heldIds: heldVsRaiseChartIds(dataset, statusFile) };
+  return { library: createVsRaiseLibrary(dataset, statusFile), held: heldVsRaiseReasons(dataset, statusFile) };
 }
 
 export interface VsRaiseFilter {

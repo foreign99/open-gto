@@ -7,7 +7,9 @@
  * What the data can follow: an opening chart for each seat when everyone before folded; at the
  * six-player 2.5bb table also the chart facing one open (fold, call, three-bet) and the opener's
  * chart facing one three-bet (fold, call, all-in). The seats after a three-bettor are taken to
- * fold, as those charts assume. Everything else is "not solved".
+ * fold, as those charts assume. Where a seat facing an open has no chart but the opener's chart
+ * facing that seat's re-raise is ready (the big blind against the small blind), the step has no
+ * shares and offers only that re-raise. Everything else is "not solved".
  */
 import { getSeatsForFormat, type PreflopChart, type PreflopDataset, type Seat, type TableFormat } from '@schema/preflop.types';
 import type { VsRaiseAction, VsRaiseChart, VsRaiseSituation } from '@schema/vs-raise.types';
@@ -27,21 +29,22 @@ export interface WalkSource {
   openSizeBb: number;
   opening: PreflopDataset;
   vsRaise: VsRaiseLibrary | null;
-  /** Ids of facing-a-raise charts that are in the data but held back. */
-  heldIds: ReadonlySet<string>;
+  /** Facing-a-raise charts that are in the data but held back: id to the short reason, if any. */
+  held: ReadonlyMap<string, string | null>;
 }
 
 export type WalkChartRef = { kind: 'open'; chart: PreflopChart } | { kind: 'vs-raise'; chart: VsRaiseChart };
 
-export type WalkStatus = 'chart' | 'held' | 'ended' | 'not-solved';
+/** `no-chart`: the seat has no chart, but one action leads on to a ready chart. */
+export type WalkStatus = 'chart' | 'no-chart' | 'held' | 'ended' | 'not-solved';
 
 export interface WalkOption {
   action: WalkAction;
-  /** Button text: "Fold", "Raise 2.5bb", "Three-bet to 7.5bb". */
+  /** Button text: "Fold", "Raise to 2.5bb", "Three-bet to 7.5bb". */
   label: string;
-  /** Share of the seat's hands that take this action, 0 to 100. */
-  pct: number;
-  /** "26.8%". */
+  /** Share of the seat's hands that take this action, 0 to 100. Null on a step with no chart. */
+  pct: number | null;
+  /** "26.8%", or an empty string when there is no share. */
   pctText: string;
   enabled: boolean;
   /** Why a disabled action cannot be followed. */
@@ -63,8 +66,10 @@ export interface WalkState {
   chart: WalkChartRef | null;
   /** The line in words, for the heading. */
   heading: string;
-  /** The held, ended or not-solved text. Null while a chart is shown. */
+  /** The held, no-chart, ended or not-solved text. Null while a chart is shown. */
   message: string | null;
+  /** Why a held chart is held, from the status file. Null otherwise. */
+  detail: string | null;
   chips: WalkChip[];
   options: WalkOption[];
   /** The actions that were followed. Shorter than the ones asked for when the rest was not valid. */
@@ -72,22 +77,30 @@ export interface WalkState {
 }
 
 export const HELD_MESSAGE = 'This chart is held back and is not shown yet.';
-const ONLY_OPENING = 'Not solved yet. At this table size only the opening charts exist.';
 const COLD_CALL = 'Not solved yet. The data has no chart for a call with players still to act behind.';
 const NO_CHART = 'Not solved yet. There is no chart for the next seat after that raise.';
 const SMALL_FOUR_BET = 'Not solved yet. The charts only have the all-in four-bet.';
+const EARLY_ALLIN = 'Not solved yet. The data has no chart after an all-in at this point.';
 
+/** Why raising stops at a table whose facing-a-raise charts are not in the data. */
+export function onlyOpeningText(format: TableFormat, openSizeBb: number): string {
+  if (format === '9max') return 'Not solved yet. At nine players only the opening charts are solved.';
+  return `Not solved yet. At the ${openSizeBb}bb raise size only the opening charts are solved. Choose 2.5bb for the charts after a raise.`;
+}
+
+/** Re-raise and all-in sizes travel with the line, so a held chart's heading still has them. */
 type Node =
   | { kind: 'open'; seat: Seat }
   | { kind: 'facing-open'; opener: Seat; seat: Seat }
-  | { kind: 'facing-3bet'; opener: Seat; bettor: Seat }
-  | { kind: 'facing-allin'; opener: Seat; bettor: Seat }
+  | { kind: 'facing-3bet'; opener: Seat; bettor: Seat; threeBetTo: number | null }
+  | { kind: 'facing-allin'; opener: Seat; bettor: Seat; threeBetTo: number | null; allinTo: number | null }
   | { kind: 'ended'; message: string }
   | { kind: 'not-solved'; message: string };
 
 type Lookup =
   | { status: 'chart'; ref: WalkChartRef }
-  | { status: 'held' }
+  | { status: 'no-chart'; message: string; threeBetTo: number }
+  | { status: 'held'; reason: string | null }
   | { status: 'ended' | 'not-solved'; message: string };
 
 interface Frame {
@@ -117,12 +130,27 @@ export function vsRaiseChartId(format: TableFormat, hero: Seat, villain: Seat, s
 function vsLookup(src: WalkSource, situation: VsRaiseSituation, hero: Seat, villain: Seat): Lookup {
   const library = src.vsRaise;
   if (!library || library.format !== src.format || library.openSizeBb !== src.openSizeBb) {
-    return { status: 'not-solved', message: ONLY_OPENING };
+    return { status: 'not-solved', message: onlyOpeningText(src.format, src.openSizeBb) };
   }
   const chart = findVsRaiseChart(library, situation, hero, villain);
   if (chart) return { status: 'chart', ref: { kind: 'vs-raise', chart } };
-  if (src.heldIds.has(vsRaiseChartId(src.format, hero, villain, situation, src.openSizeBb))) return { status: 'held' };
-  return { status: 'not-solved', message: NO_CHART };
+  const id = vsRaiseChartId(src.format, hero, villain, situation, src.openSizeBb);
+  if (src.held.has(id)) return { status: 'held', reason: src.held.get(id) ?? null };
+  return situation === 'facing-open' ? bridgeLookup(library, hero, villain) : { status: 'not-solved', message: NO_CHART };
+}
+
+/**
+ * A seat facing an open with no chart of its own. When the opener's chart facing this seat's
+ * re-raise is ready, the step offers that re-raise alone, at the size that chart was solved for.
+ */
+function bridgeLookup(library: VsRaiseLibrary, seat: Seat, opener: Seat): Lookup {
+  const answer = findVsRaiseChart(library, 'facing-3bet', opener, seat);
+  const threeBetTo = answer?.sizes.threeBetToBb;
+  if (!threeBetTo) return { status: 'not-solved', message: NO_CHART };
+  const message =
+    `Not solved yet. There is no chart for ${seatPhrase(seat)} facing a raise from ${seatPhrase(opener)}, so this step has no shares. ` +
+    `The chart for ${seatPhrase(opener)} facing a re-raise is ready: pick the re-raise to see it.`;
+  return { status: 'no-chart', message, threeBetTo };
 }
 
 function lookup(src: WalkSource, node: Node): Lookup {
@@ -197,34 +225,37 @@ function afterCall(src: WalkSource, node: Node): Node {
   }
 }
 
-function afterRaise(src: WalkSource, node: Node): Node {
+function afterRaise(src: WalkSource, node: Node, toBb: number | null): Node {
   switch (node.kind) {
     case 'open': {
       const next = seatAfter(src, node.seat);
       return next === null ? { kind: 'not-solved', message: NO_CHART } : { kind: 'facing-open', opener: node.seat, seat: next };
     }
     case 'facing-open':
-      return { kind: 'facing-3bet', opener: node.opener, bettor: node.seat };
+      return { kind: 'facing-3bet', opener: node.opener, bettor: node.seat, threeBetTo: toBb };
     default:
       return { kind: 'not-solved', message: SMALL_FOUR_BET };
   }
 }
 
-function afterAllin(node: Node): Node {
-  if (node.kind === 'facing-3bet') return { kind: 'facing-allin', opener: node.opener, bettor: node.bettor };
-  return { kind: 'not-solved', message: SMALL_FOUR_BET };
+function afterAllin(node: Node, toBb: number | null): Node {
+  if (node.kind === 'facing-3bet') {
+    return { kind: 'facing-allin', opener: node.opener, bettor: node.bettor, threeBetTo: node.threeBetTo, allinTo: toBb };
+  }
+  return { kind: 'not-solved', message: node.kind === 'facing-open' ? EARLY_ALLIN : SMALL_FOUR_BET };
 }
 
-function nextNode(src: WalkSource, node: Node, action: WalkAction): Node {
+/** `toBb` is what the action raises to, where the chart says: the three-bet or the all-in. */
+function nextNode(src: WalkSource, node: Node, action: WalkAction, toBb: number | null = null): Node {
   switch (action) {
     case 'fold':
       return afterFold(src, node);
     case 'call':
       return afterCall(src, node);
     case 'raise':
-      return afterRaise(src, node);
+      return afterRaise(src, node, toBb);
     case 'allin':
-      return afterAllin(node);
+      return afterAllin(node, toBb);
   }
 }
 
@@ -255,6 +286,14 @@ function openTo(src: WalkSource, seat: Seat): number {
   return seat === 'SB' ? src.openSizeBb + 0.5 : src.openSizeBb;
 }
 
+/** What the chart's action raises to: the three-bet or the all-in. Null for other actions. */
+function actionTo(ref: WalkChartRef, action: WalkAction): number | null {
+  if (ref.kind === 'open') return null;
+  if (action === 'raise') return ref.chart.sizes.raiseToBb ?? null;
+  if (action === 'allin') return ref.chart.sizes.allinToBb ?? null;
+  return null;
+}
+
 function headingOf(src: WalkSource, node: Node, ref: WalkChartRef | null): string {
   if (node.kind === 'ended' || node.kind === 'not-solved') return node.message;
   const chart = ref?.kind === 'vs-raise' ? ref.chart : null;
@@ -268,9 +307,11 @@ function headingOf(src: WalkSource, node: Node, ref: WalkChartRef | null): strin
     case 'facing-open':
       return `${seatSubject(node.opener)} raised${sizeText(chart?.sizes.openToBb ?? openTo(src, node.opener))}. ${act}`;
     case 'facing-3bet':
-      return `${seatSubject(node.opener)} raised${sizeText(chart?.sizes.openToBb ?? openTo(src, node.opener))} and ${seatPhrase(node.bettor)} re-raised${sizeText(chart?.sizes.threeBetToBb)}. ${act}`;
-    case 'facing-allin':
-      return `${seatSubject(node.opener)} raised, ${seatPhrase(node.bettor)} re-raised and ${seatPhrase(node.opener)} went all-in. ${act}`;
+      return `${seatSubject(node.opener)} raised${sizeText(chart?.sizes.openToBb ?? openTo(src, node.opener))} and ${seatPhrase(node.bettor)} re-raised${sizeText(chart?.sizes.threeBetToBb ?? node.threeBetTo)}. ${act}`;
+    case 'facing-allin': {
+      const allin = node.allinTo ? ` all-in for ${node.allinTo}bb` : ' all-in';
+      return `${seatSubject(node.opener)} raised${sizeText(openTo(src, node.opener))}, ${seatPhrase(node.bettor)} re-raised${sizeText(node.threeBetTo)} and ${seatPhrase(node.opener)} went${allin}. ${act}`;
+    }
   }
 }
 
@@ -290,7 +331,7 @@ function sharesOf(ref: WalkChartRef): { action: WalkAction; label: string; pct: 
     const raise = openingPercentage(ref.chart);
     return [
       { action: 'fold', label: 'Fold', pct: 100 - raise },
-      { action: 'raise', label: ref.chart.raiseLabel.replace(/^Raise to /, 'Raise '), pct: raise },
+      { action: 'raise', label: ref.chart.raiseLabel, pct: raise },
     ];
   }
   const chart = ref.chart;
@@ -301,21 +342,41 @@ function sharesOf(ref: WalkChartRef): { action: WalkAction; label: string; pct: 
   }));
 }
 
-function optionsFor(src: WalkSource, node: Node, ref: WalkChartRef): WalkOption[] {
+/** One action the seat can take: its button, its chip once taken, and where it leads. */
+interface Offer {
+  option: WalkOption;
+  chip: string;
+  next: Node;
+}
+
+function chartOffers(src: WalkSource, node: Node, ref: WalkChartRef): Offer[] {
   return sharesOf(ref)
     .filter((share) => share.pct >= MIN_OFFER_PCT)
     .map((share) => {
-      const after = lookup(src, nextNode(src, node, share.action));
-      const solved = after.status !== 'not-solved';
-      return {
+      const next = nextNode(src, node, share.action, actionTo(ref, share.action));
+      const after = lookup(src, next);
+      const option: WalkOption = {
         action: share.action,
         label: share.label,
         pct: share.pct,
         pctText: formatPct(share.pct),
-        enabled: solved,
+        enabled: after.status !== 'not-solved',
         ...(after.status === 'not-solved' ? { reason: after.message } : {}),
       };
+      return { option, chip: chipText(ref, share.action), next };
     });
+}
+
+/** The one way on from a seat with no chart: the re-raise the next chart was solved for. */
+function bridgeOffers(src: WalkSource, node: Node, threeBetTo: number): Offer[] {
+  const option: WalkOption = { action: 'raise', label: `Re-raise to ${threeBetTo}bb`, pct: null, pctText: '', enabled: true };
+  return [{ option, chip: `re-raised to ${threeBetTo}bb`, next: nextNode(src, node, 'raise', threeBetTo) }];
+}
+
+function offersFor(src: WalkSource, node: Node, found: Lookup): Offer[] {
+  if (found.status === 'chart') return chartOffers(src, node, found.ref);
+  if (found.status === 'no-chart') return bridgeOffers(src, node, found.threeBetTo);
+  return [];
 }
 
 // ---------------------------------------------------------------------------
@@ -334,24 +395,27 @@ function assumedFolds(src: WalkSource, after: Seat): WalkChip[] {
   return chips;
 }
 
-function advance(src: WalkSource, frame: Frame, action: WalkAction, ref: WalkChartRef): Frame {
+function advance(src: WalkSource, frame: Frame, offer: Offer): Frame {
   const seat = seatToAct(frame.node) as Seat;
   const actionIndex = frame.chips.filter((chip) => chip.actionIndex !== null).length;
-  const chips = [...frame.chips, { seat, text: chipText(ref, action), actionIndex }];
-  if (frame.node.kind === 'facing-open' && action === 'raise') chips.push(...assumedFolds(src, seat));
-  return { node: nextNode(src, frame.node, action), chips };
+  const chips = [...frame.chips, { seat, text: offer.chip, actionIndex }];
+  if (frame.node.kind === 'facing-open' && offer.option.action === 'raise') chips.push(...assumedFolds(src, seat));
+  return { node: offer.next, chips };
 }
 
 function stateOf(src: WalkSource, frame: Frame, actions: WalkAction[]): WalkState {
   const found = lookup(src, frame.node);
-  const ref = found.status === 'chart' ? found.ref : null;
-  const base = { seat: seatToAct(frame.node), chips: frame.chips, actions };
-  const heading = headingOf(src, frame.node, ref);
-  if (found.status === 'chart') {
-    return { ...base, status: 'chart', chart: found.ref, heading, message: null, options: optionsFor(src, frame.node, found.ref) };
+  const base = { seat: seatToAct(frame.node), chips: frame.chips, actions, detail: null };
+  const heading = headingOf(src, frame.node, found.status === 'chart' ? found.ref : null);
+  const options = offersFor(src, frame.node, found).map((offer) => offer.option);
+  switch (found.status) {
+    case 'chart':
+      return { ...base, status: 'chart', chart: found.ref, heading, message: null, options };
+    case 'held':
+      return { ...base, status: 'held', chart: null, heading, message: HELD_MESSAGE, detail: found.reason, options };
+    default:
+      return { ...base, status: found.status, chart: null, heading, message: found.message, options };
   }
-  if (found.status === 'held') return { ...base, status: 'held', chart: null, heading, message: HELD_MESSAGE, options: [] };
-  return { ...base, status: found.status, chart: null, heading, message: found.message, options: [] };
 }
 
 /**
@@ -362,11 +426,9 @@ export function walkLine(src: WalkSource, wanted: readonly WalkAction[]): WalkSt
   let frame = startFrame(src);
   const followed: WalkAction[] = [];
   for (const action of wanted) {
-    const found = lookup(src, frame.node);
-    if (found.status !== 'chart') break;
-    const option = optionsFor(src, frame.node, found.ref).find((o) => o.action === action);
-    if (!option?.enabled) break;
-    frame = advance(src, frame, action, found.ref);
+    const offer = offersFor(src, frame.node, lookup(src, frame.node)).find((o) => o.option.action === action);
+    if (!offer?.option.enabled) break;
+    frame = advance(src, frame, offer);
     followed.push(action);
   }
   return stateOf(src, frame, followed);
