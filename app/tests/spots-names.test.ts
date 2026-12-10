@@ -42,7 +42,7 @@ describe('answer names', () => {
       'Call 1.8 bb',
       'Raise to 4.6 bb',
     ]);
-    const allin = namedOptions(spot('turn-bluff-catcher').question.options, 15.17).map((entry) => entry.text);
+    const allin = namedOptions(spot('middle-pair-facing-turn-bet').question.options, 15.17).map((entry) => entry.text);
     expect(allin).toEqual(['Fold', 'Call 6 bb', 'All-in (95.7 bb)']);
   });
   it('works out the share from the pot when the content gives none', () => {

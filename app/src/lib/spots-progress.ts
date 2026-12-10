@@ -1,6 +1,7 @@
 import { isSpotIdSyntax } from '@schema/spots.types';
 import { STORAGE_PREFIX } from './brand';
 import { readItem, writeItem } from './safe-storage';
+import { currentSpotId } from './spot-renames';
 
 /**
  * Which common spots the player has answered, kept in this browser the way the basics lessons
@@ -47,7 +48,9 @@ export function parseSpotsProgress(raw: string | null): SpotsProgress {
       for (const id of Object.keys(stored)) {
         if (Object.keys(done).length >= MAX_DONE) break;
         const at = Object.hasOwn(stored, id) ? stored[id] : undefined;
-        if (isSpotIdSyntax(id) && isIsoTime(at)) done[id] = at;
+        if (!isSpotIdSyntax(id) || !isIsoTime(at)) continue;
+        const current = currentSpotId(id);
+        if (!Object.hasOwn(done, current) || at < done[current]) done[current] = at;
       }
     }
     return { version: SPOTS_VERSION, done };
