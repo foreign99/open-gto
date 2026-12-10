@@ -63,14 +63,15 @@ test('answering by tap shows the reveal with the content headline frequency, and
   await expect(page.getByText(entry.title)).toHaveCount(0);
 
   await expect(page.getByRole('button', { name: 'Show the answer' })).toBeDisabled();
-  await tapAnswer(page, /^Bet 1\.82/);
+  await tapAnswer(page, /^Bet a third of the pot/);
   await page.getByRole('button', { name: 'Show the answer' }).click();
 
   await expect(reveal(page)).toBeFocused();
   await expect(reveal(page).getByRole('heading', { name: entry.title })).toBeVisible();
   const top = Math.round(100 * entry.answer.freq.main[entry.answer.mostFrequent]);
-  await expect(reveal(page).getByRole('img', { name: new RegExp(`Bet 1\\.82 ${top}%`) })).toBeVisible();
+  await expect(reveal(page).getByRole('img', { name: new RegExp(`Bet a third of the pot \\(1\\.8 bb\\) ${top}%`) })).toBeVisible();
   await expect(reveal(page)).toContainText('What the solve does most');
+  await expect(reveal(page)).toContainText('You picked bet a third of the pot.');
   await expect(reveal(page)).toContainText('Value gap');
   await expect(reveal(page)).toContainText(entry.explanation.text.slice(0, 40).replace(/[♠♥♦♣]/g, ''));
 });
@@ -92,7 +93,7 @@ test('answering by keyboard: a number picks, Enter confirms, and a rare pick is 
 test('an action the solve plays at least a quarter of the time is also played', async ({ page }) => {
   const entry = spot('flush-draw-facing-bet');
   await openSpot(page, entry.id);
-  await tapAnswer(page, /^Raise to 4\.55/);
+  await tapAnswer(page, /^Raise to 4\.6 bb/);
   await page.getByRole('button', { name: 'Show the answer' }).click();
   await expect(reveal(page)).toContainText('Also played');
   await expect(reveal(page)).toContainText('This is a close spot');
@@ -106,7 +107,7 @@ test('a variation swaps the board and the numbers in place', async ({ page }) =>
   await page.getByRole('button', { name: 'Show the answer' }).click();
   const panel = page.getByRole('tabpanel');
   await expect(panel.getByRole('img', { name: 'Board: king of spades, nine of spades, eight of diamonds' })).toBeVisible();
-  await expect(panel.getByRole('img', { name: /Bet 1\.82 57%/ })).toBeVisible();
+  await expect(panel.getByRole('img', { name: /Bet a third of the pot \(1\.8 bb\) 57%/ })).toBeVisible();
   await expect(panel).toContainText('this is a close decision');
 });
 
@@ -127,7 +128,7 @@ test('progress survives a reload', async ({ page }) => {
   await page.goto('/#/spots');
   await expect(page.locator('a.spot-card:has(.spot-card-done)')).toHaveCount(0);
   await openSpot(page, 'pair-under-the-board');
-  await tapAnswer(page, /^Bet 1\.82/);
+  await tapAnswer(page, /^Bet a third of the pot/);
   await page.getByRole('button', { name: 'Show the answer' }).click();
   await expect(reveal(page)).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), PROGRESS_KEY)).toContain('pair-under-the-board');

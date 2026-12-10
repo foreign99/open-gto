@@ -54,6 +54,14 @@ describe('the question', () => {
 });
 
 describe('grading', () => {
+  it('the most frequent action is graded best even under 50% (HJ against UTG, 66 folds 49.9%)', () => {
+    const q = questionFor(chart('HJ-vs-UTG-facing-open'), '66')!;
+    expect(q.shares.fold).toBeLessThan(50);
+    expect(q.mostFrequent).toBe('fold');
+    expect(gradeVsRaise(q, 'fold')).toMatchObject({ grade: 'best', correct: true });
+    expect(gradeVsRaise(q, 'call').grade).toBe('fine');
+  });
+
   it('a 60/40 call and three-bet hand: both are right, fold and all-in are wrong', () => {
     const q = questionFor(withMix(), 'A9s')!;
     expect(gradeVsRaise(q, 'call')).toMatchObject({ grade: 'best', correct: true, chosenPct: 60 });

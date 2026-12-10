@@ -7,7 +7,7 @@ import { SpotReveal } from '../components/spots/SpotReveal';
 import { WhatChangesIt } from '../components/spots/WhatChangesIt';
 import { HandCards, SuitText } from '../components/drill/PlayingCard';
 import { BoardBand } from '../components/explore/BoardBand';
-import { boardNumbers, faceOf, GENERAL_NOTE, getSpot, orderedSpots, seatWords, shortcutKeys, spotPlace, SPOTS } from '../lib/spots';
+import { boardNumbers, faceOf, GENERAL_NOTE, getSpot, namedOptions, orderedSpots, seatWords, shortcutKeys, spotPlace, SPOTS } from '../lib/spots';
 import { markSpotDone } from '../lib/spots-progress';
 import { navigate, routeHref } from '../shell/routes';
 import { usePageTitle } from '../shell/usePageTitle';
@@ -88,6 +88,7 @@ function SpotPage({ spot }: { spot: Spot }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [answered, setAnswered] = useState<string | null>(null);
   const revealRef = useRef<HTMLElement>(null);
+  const options = useMemo(() => namedOptions(spot.question.options, spot.potBb), [spot]);
   usePageTitle(`Spot ${place.number} of ${place.total}`);
 
   const confirm = () => {
@@ -119,7 +120,7 @@ function SpotPage({ spot }: { spot: Spot }) {
         <HandSoFar spot={spot} />
 
         {answered === null ? (
-          <AnswerChoice ask={spot.question.ask} options={spot.question.options} chosen={chosen} onChoose={setChosen} onConfirm={confirm} />
+          <AnswerChoice ask={spot.question.ask} options={options} chosen={chosen} onChoose={setChosen} onConfirm={confirm} />
         ) : (
           <>
             <p className="spot-asked">{spot.question.ask}</p>
@@ -128,7 +129,7 @@ function SpotPage({ spot }: { spot: Spot }) {
             <section aria-labelledby="spot-oh-h" className="spot-section">
               <h2 id="spot-oh-h">Other hands</h2>
               <p className="spot-lede">Hands that play this spot differently.</p>
-              <OtherHands hands={spot.otherHands} options={spot.question.options} headingId="spot-oh-h" />
+              <OtherHands hands={spot.otherHands} options={options} headingId="spot-oh-h" />
             </section>
           </>
         )}

@@ -1,9 +1,9 @@
-import type { SpotAnswer, SpotOption } from '@schema/spots.types';
-import { formatBb, labelOfAction, mostFrequentAction, shortLabel, valueGapOf, wholePercent } from '../../lib/spots';
+import type { SpotAnswer } from '@schema/spots.types';
+import { formatBb, mostFrequentAction, optionOf, valueGapOf, wholePercent, type NamedOption } from '../../lib/spots';
 import { FrequencyBar } from './FrequencyBar';
 
 interface AnswerNumbersProps {
-  options: readonly SpotOption[];
+  options: readonly NamedOption[];
   answer: SpotAnswer;
   pick?: string | null;
   /** Show the second run's split on a close spot. */
@@ -11,18 +11,18 @@ interface AnswerNumbersProps {
 }
 
 /** The sentence about the value gap between the two actions the solve plays most. */
-export function valueGapSentence(options: readonly SpotOption[], answer: SpotAnswer): string {
+export function valueGapSentence(options: readonly NamedOption[], answer: SpotAnswer): string {
   const gap = valueGapOf(answer);
-  const top = shortLabel(labelOfAction(options, gap.top));
-  const second = shortLabel(labelOfAction(options, gap.second));
+  const top = optionOf(options, gap.top)?.name ?? gap.top;
+  const second = optionOf(options, gap.second)?.inSentence ?? gap.second;
   const size = formatBb(gap.gapBb);
   const how = gap.gapBb === 0 ? `is worth the same as ${second}` : `is worth ${size} bb ${gap.gapBb > 0 ? 'more' : 'less'} than ${second}`;
   return `${top} ${how}.${gap.valuesAreClose ? ' The values are close.' : ''}`;
 }
 
-/** The second run's split as one line: "Check 46%, Bet 1.82 22%, Bet 4.13 31%". */
-export function secondRunLine(options: readonly SpotOption[], answer: SpotAnswer): string {
-  return options.map((option) => `${shortLabel(option.label)} ${wholePercent(answer.freq.sensA[option.action] ?? 0)}%`).join(', ');
+/** The second run's split as one line: "Check 46%, Bet a third of the pot 22%, Bet three quarters of the pot 31%". */
+export function secondRunLine(options: readonly NamedOption[], answer: SpotAnswer): string {
+  return options.map((option) => `${option.name} ${wholePercent(answer.freq.sensA[option.action] ?? 0)}%`).join(', ');
 }
 
 /**

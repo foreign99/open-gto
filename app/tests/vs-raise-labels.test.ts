@@ -93,3 +93,16 @@ describe('copy rule', () => {
     for (const text of texts) expect(text, text).not.toMatch(BANNED);
   });
 });
+
+describe('the out-of-range wording', () => {
+  it('describes the striped cell the chart draws, not a grey one', async () => {
+    const { NOT_IN_RANGE_DETAIL } = await import('../src/lib/vs-raise-labels');
+    expect(NOT_IN_RANGE_DETAIL).not.toMatch(/grey|gray/i);
+    expect(NOT_IN_RANGE_DETAIL).toMatch(/striped/);
+  });
+
+  it('the chart notes do not call those cells grey either', async () => {
+    const status = (await import('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.status.json')).default as { noteTexts: Record<string, string> };
+    for (const text of Object.values(status.noteTexts)) expect(text).not.toMatch(/\bgr[ae]y\b/i);
+  });
+});
