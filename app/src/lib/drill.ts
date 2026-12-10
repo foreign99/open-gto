@@ -43,7 +43,15 @@ export function gradeAnswer(
   foldPct?: number,
   isClose = false,
 ): Grade {
-  const chosen = answerFrequency(raisePct, answer, foldPct);
+  return gradeFrequency(answerFrequency(raisePct, answer, foldPct), isClose);
+}
+
+/**
+ * The grade of an answer from how often the solver takes the chosen action, 0 to 100. Shared
+ * by every drill: best at 50 and up, fine at 25 and up or on a close decision, rarely right
+ * at 5 and up, otherwise a mistake.
+ */
+export function gradeFrequency(chosen: number, isClose = false): Grade {
   if (chosen >= 50) return 'best';
   if (chosen >= 25 || isClose) return 'fine';
   if (chosen >= 5) return 'rarely';
