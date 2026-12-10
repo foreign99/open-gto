@@ -22,3 +22,6 @@ Thumbs.db
 .env.local
 .vscode/*
 !.vscode/extensions.json
+
+# Planning notes (kept local)
+docs/plans/
