@@ -87,16 +87,21 @@ export function resultText(hand: Hand, net: number | null): string {
 export type PotKind = 'Unopened' | 'Limped' | 'Single raised' | 'Three-bet' | 'Four-bet or more';
 export type ReachedKind = 'Preflop' | 'Flop' | 'Turn' | 'River' | 'Showdown';
 
+function preflopRaises(hand: Hand): number {
+  return (hand.streets.find((street) => street.street === 'preflop')?.actions ?? []).filter((action) => action.act === 'raise').length;
+}
+
 function potKindOf(hand: Hand): PotKind {
-  const actions = hand.streets.find((street) => street.street === 'preflop')?.actions ?? [];
-  const raises = actions.filter((action) => action.act === 'raise').length;
-  if (raises === 0) return actions.some((action) => action.act === 'call') ? 'Limped' : 'Unopened';
+  const raises = preflopRaises(hand);
+  if (raises === 0) return (hand.streets.find((street) => street.street === 'preflop')?.actions ?? []).some((action) => action.act === 'call') ? 'Limped' : 'Unopened';
   return raises === 1 ? 'Single raised' : raises === 2 ? 'Three-bet' : 'Four-bet or more';
 }
 
-function potWords(pot: PotKind): string {
+/** The pot in a title: "single raised pot", "five-bet pot". Empty for an unopened pot. */
+function potWords(pot: PotKind, raises: number): string {
   if (pot === 'Unopened') return '';
-  return pot === 'Four-bet or more' ? 'four-bet pot' : `${lower(pot)} pot`;
+  if (pot !== 'Four-bet or more') return `${lower(pot)} pot`;
+  return raises === 3 ? 'four-bet pot' : raises === 4 ? 'five-bet pot' : 'six-bet or bigger pot';
 }
 
 function reachedOf(hand: Hand, replay: ReturnType<typeof replayHand>): ReachedKind {
@@ -132,7 +137,7 @@ export function summarise(hand: Hand): HandSummary {
   const pot = potKindOf(hand);
   const flop = replay.states.find((state) => state.board.length >= 3);
   const flopCount = flop ? liveSeats(flop).length : 0;
-  const autoTitle = [seatLine, potWords(pot)].filter(Boolean).join(' · ');
+  const autoTitle = [seatLine, potWords(pot, preflopRaises(hand))].filter(Boolean).join(' · ');
   const results = computeResults(hand);
   const net = hero !== null && results?.resolved ? (results.players.find((player) => player.seat === hero)?.net ?? null) : null;
   return {

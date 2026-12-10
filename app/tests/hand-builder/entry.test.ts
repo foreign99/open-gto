@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildHand, draftHand, heroNet, phaseOf, playOf, setShown, setWinners, settlementOf, skip, act, newEntry, setupReady, newSetup, handSetupOf } from '../../src/lib/hand-builder/entry';
 import { madeTitle, summarise } from '../../src/lib/hand-builder/describe';
 import { potTotal, validateHand } from '../../src/lib/hands';
-import { HAND_A, HAND_B, play, setupAt } from './helpers';
+import { HAND_A, HAND_B, play, setupAt, type Move } from './helpers';
 
 const meta = { id: 'hand1', title: '', notes: '', tags: [] as string[], now: '2026-12-09T20:00:00.000Z' };
 
@@ -124,6 +124,24 @@ describe('titles and summaries', () => {
     const built = buildHand(play(setupAt(2, ['7h', '2d']), folds), meta);
     if (!built.ok) throw new Error(built.reason);
     expect(summarise(built.hand)).toMatchObject({ pot: 'Unopened', title: 'Big blind' });
+  });
+
+  it('names four-bet and five-bet pots for what they are', () => {
+    const raises = [
+      { skip: 5 },
+      { seat: 5, act: 'raise' as const, to: 2.5 },
+      { seat: 6, act: 'raise' as const, to: 7.5 },
+      { seat: 1, act: 'fold' as const },
+      { seat: 2, act: 'fold' as const },
+      { seat: 5, act: 'raise' as const, to: 20 },
+    ];
+    const titleAfter = (moves: Move[]) => {
+      const built = buildHand({ ...play(setupAt(6, ['Ah', 'Ad']), moves), stoppedEarly: true }, meta);
+      if (!built.ok) throw new Error(built.reason);
+      return summarise(built.hand);
+    };
+    expect(titleAfter([...raises, { seat: 6, act: 'call' }])).toMatchObject({ pot: 'Four-bet or more', title: 'Button against cutoff · four-bet pot' });
+    expect(titleAfter([...raises, { seat: 6, act: 'raise', to: 50 }, { seat: 5, act: 'call' }])).toMatchObject({ pot: 'Four-bet or more', title: 'Button against cutoff · five-bet pot' });
   });
 
   it('calls a pot limped only when someone limped', () => {
