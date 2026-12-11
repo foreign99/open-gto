@@ -20,18 +20,22 @@ import { ComboInspector } from '../ComboInspector';
 import { HandGroupsPanel } from '../HandGroupsPanel';
 import { PostflopMatrix } from '../PostflopMatrix';
 import { RunoutPicker } from '../RunoutPicker';
-import { BoardBand } from './BoardBand';
+import { useMediaQuery } from '../../shell/useMediaQuery';
+import { boardLabel, BoardStrip } from './BoardBand';
+import { MiniCards } from './Cards';
+import { ChartHeader } from '../preflop/PreflopShell';
 import { ALERT_CLASS, BUTTON_BASE, PANEL } from './cardStyle';
 import { DecisionPanel } from './DecisionPanel';
-import { GridLegend } from './GridLegend';
+import { colourKey, GridLegend } from './GridLegend';
+import { ActionKey } from './StrategyBar';
 import { LineBreadcrumb, type BreadcrumbStep } from './LineBreadcrumb';
 import { RunoutIntro } from './RunoutIntro';
-import { useWide } from './useWide';
-import { SelectedHandLine } from './SelectedHandLine';
-import { ViewControls, type ViewTab } from './ViewControls';
+import { ViewControls } from './ViewControls';
 import '../../styles/explore.css';
 
 type Street = 'flop' | 'turn' | 'river';
+
+const STACKED_QUERY = '(max-width: 1099px)';
 
 /** One opened flop, whatever it was loaded from. Amounts are in tenths of a big blind. */
 export interface WalkSpot {
@@ -72,7 +76,7 @@ function sortedFlop(board: number[]): number[] {
 export function Alert({ message, children }: { message: string; children?: ReactNode }) {
   return (
     <div role="alert" className={ALERT_CLASS}>
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--action-raise-big)]" strokeWidth={1.5} aria-hidden="true" />
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--act-raise-fill)]" strokeWidth={1.5} aria-hidden="true" />
       <div className="flex min-w-0 flex-col items-start gap-2">
         <span>{message}</span>
         {children}
@@ -129,10 +133,8 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
   const [nodeIdx, setNodeIdx] = useState<number>(0);
   const [trail, setTrail] = useState<BreadcrumbStep[]>([]);
 
-  const wide = useWide();
-  const [pickedTab, setViewTab] = useState<ViewTab>('groups');
-  // Side by side there is no tab: the grid is the main view and the groups sit beside it.
-  const viewTab: ViewTab = wide ? 'grid' : pickedTab;
+  // Below 1100px the layout stacks: settings, the grid, then the line and the decision.
+  const isStacked = useMediaQuery(STACKED_QUERY);
   const [isSimplifiedView, setIsSimplifiedView] = useState<boolean>(() => loadSimplifiedView());
   const [showGuides, setShowGuides] = useState<boolean>(true);
   const [selectedHand, setSelectedHand] = useState<string | null>(null);
@@ -309,158 +311,166 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
   const viewControls =
     spot && decisionNode ? (
       <ViewControls
-        viewTab={viewTab}
-        onViewTab={setViewTab}
+        viewTab="grid"
+        onViewTab={() => undefined}
         isSimplified={isSimplifiedView}
         onToggleSimplified={toggleSimplified}
         showGuides={showGuides}
         onShowGuides={setShowGuides}
-        showTabs={!wide}
+        showTabs={false}
       />
     ) : null;
   const boardMoves = trail.filter((step) => !step.cards).map((step) => step.label);
+  const lastMove = boardMoves.length > 0 ? boardMoves[boardMoves.length - 1].replace(/^./, (c) => c.toLowerCase()) : null;
+  const dimProps = { 'data-dimmed': dimmed || undefined, inert: dimmed };
+
+  const runoutPicker = spot && !turnLoading && flopChunk && (chanceNode || turnLeafNode || currentNode?.type === 'terminal');
+  const heading = !spot ? null : showDecision ? (
+    <BoardStrip
+      cards={boardCards}
+      street={street}
+      pot={currentNode && 'pot' in currentNode ? currentNode.pot : null}
+      lastMove={lastMove}
+    />
+  ) : (
+    <>
+      <h2 className="pf-heading explore-strip">
+        <span className="board-street">{street === 'flop' ? 'Flop' : street === 'turn' ? 'Turn' : 'River'}</span>
+        <span role="img" aria-label={boardLabel(boardCards)} className="explore-strip-cards">
+          <MiniCards cards={boardCards} />
+        </span>
+      </h2>
+    </>
+  );
+
+  // The line, the decision and the notes: in the left box on a wide screen, after the grid below 1100px.
+  const rail = spot ? (
+    <div className="explore-rail" {...dimProps}>
+      {trail.length > 0 && <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />}
+      {showDecision && (
+        <DecisionPanel
+          node={decisionNode}
+          actingSeat={actingSeat}
+          preflopLine={spot.preflopLine}
+          riverSolveMs={street === 'river' && riverSolver.result ? riverSolver.result.elapsedMs : null}
+          onTakeAction={handleTakeAction}
+        />
+      )}
+      {showDecision && (
+        <details className="explore-howto">
+          <summary className="focus-ring">How to read the grid</summary>
+          <GridLegend actions={decisionNode.actions} isSimplified={isSimplifiedView} showGuides={showGuides} />
+        </details>
+      )}
+      {footer}
+    </div>
+  ) : (
+    footer
+  );
 
   return (
-    <main className="page py-5 sm:py-8">
-      <div
-        className="explore-layout"
-        data-view={viewTab}
-        data-wide={wide}
-        data-side={wide && Boolean(spot && showDecision)}
-        aria-busy={dimmed || undefined}
-      >
-        {flopChunk && boardCards.length > 0 && (
-          <div className="explore-board" data-dimmed={dimmed || undefined} inert={dimmed}>
-            <BoardBand
-              cards={boardCards}
-              street={street}
-              pot={currentNode && 'pot' in currentNode ? currentNode.pot : null}
-              moves={boardMoves}
-              dealKey={spot?.key ?? ''}
-            />
-          </div>
-        )}
-        {controls && <div className="explore-controls-area">{controls}</div>}
-        <div className="explore-rail" data-dimmed={dimmed || undefined} inert={dimmed}>
-          <div className="panel">
-            {header}
-            {spot && trail.length > 0 && <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />}
-            {spot && showDecision && (
-              <DecisionPanel
-                node={decisionNode}
-                actingSeat={actingSeat}
-                preflopLine={spot.preflopLine}
-                riverSolveMs={street === 'river' && riverSolver.result ? riverSolver.result.elapsedMs : null}
-                onTakeAction={handleTakeAction}
-              />
+    <main className="page learn-page">
+      <div className="learn-layout pf-layout explore-shell" aria-busy={dimmed || undefined}>
+        <section aria-label="Spot settings" className="learn-inspector panel pf-side">
+          {header}
+          <div className="pf-side-scroll explore-side-scroll">
+            {controls}
+            {status}
+            {walkError && <Alert message={walkError} />}
+            {turnLoading && <LoadingLine>Loading this turn...</LoadingLine>}
+            {riverSolver.solving && (
+              <div role="status" className={PANEL}>
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-[var(--ink-primary)]">
+                  <span className="inline-flex items-center gap-2">
+                    <Cpu className="h-4 w-4 text-[var(--brand-primary)]" strokeWidth={1.5} aria-hidden="true" />
+                    Solving this river in your browser...
+                  </span>
+                  <button type="button" onClick={riverSolver.cancel} className={BUTTON_BASE}>
+                    <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    Cancel
+                  </button>
+                </div>
+              </div>
             )}
-            {footer}
+            {riverSolver.error && <Alert message={riverSolver.error} />}
+            {!isStacked && rail}
           </div>
-        </div>
+        </section>
 
-        <section aria-label="Strategy explorer" className="explore-main" data-dimmed={dimmed || undefined} inert={dimmed}>
-          {status}
-          {!wide && viewControls}
-
-          {walkError && <Alert message={walkError} />}
-
-          {turnLoading && <LoadingLine>Loading this turn...</LoadingLine>}
-
-          {riverSolver.solving && (
-            <div role="status" className={PANEL}>
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-[var(--ink-primary)]">
-                <span className="inline-flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-[var(--brand-primary)]" strokeWidth={1.5} aria-hidden="true" />
-                  Solving this river in your browser...
-                </span>
-                <button type="button" onClick={riverSolver.cancel} className={BUTTON_BASE}>
-                  <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-
-          {riverSolver.error && <Alert message={riverSolver.error} />}
-
-          {spot && showDecision && !wide && viewTab === 'groups' && (
-            <HandGroupsPanel groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
-          )}
-
-          {spot && showDecision && viewTab === 'grid' && (
-            <>
-              {/* Phones: the grid runs to the edges of the screen, as on Learn. */}
-              <div className="explore-grid">
-                <PostflopMatrix
-                  cells={matrixCells}
-                  actions={decisionNode.actions}
-                  isSimplifiedView={isSimplifiedView}
-                  showBeginnerGuides={showGuides}
-                  selectedHand={selectedHand}
-                  onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
-                />
-              </div>
-              {wide && viewControls}
-              <SelectedHandLine cell={selectedCell} actions={decisionNode.actions} />
-              <GridLegend actions={decisionNode.actions} isSimplified={isSimplifiedView} showGuides={showGuides} />
-            </>
-          )}
-
-          {spot && !turnLoading && chanceNode && flopChunk && (
-            <div className="flex flex-col gap-4">
-              <RunoutIntro title="The flop betting is over. Choose a turn card.">
-                {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
-              </RunoutIntro>
-              <RunoutPicker
-                title="Pick the turn card"
-                subtitle="Cards already on the board are greyed out."
-                deadCards={flopChunk.board}
-                selectedCard={activeTurnCard}
-                onSelectCard={handleSelectTurnCard}
+        <section aria-label="Strategy explorer" className="learn-chart pf-chart explore-main explore-board" {...dimProps}>
+          {spot && (
+            <div className="pf-fit">
+              <ChartHeader
+                heading={heading}
+                legend={
+                  showDecision ? (
+                    <ActionKey swatches={colourKey(decisionNode.actions, isSimplifiedView)} label="Grid colour key" />
+                  ) : undefined
+                }
+                view={viewControls}
               />
-            </div>
-          )}
-
-          {spot && !turnLoading && turnLeafNode && turnChunk && (
-            <div className="flex flex-col gap-4">
-              <RunoutIntro title="The turn betting is over. Choose a river card.">
-                {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
-              </RunoutIntro>
-              <RunoutPicker
-                title="Pick the river card"
-                subtitle="Cards already on the board are greyed out."
-                deadCards={turnChunk.board}
-                selectedCard={activeRiverCard}
-                disabled={riverSolver.solving}
-                onSelectCard={handleSelectRiverCard}
-              />
-            </div>
-          )}
-
-          {spot && !turnLoading && currentNode?.type === 'terminal' && (
-            <div className={PANEL}>
-              <RunoutIntro title="The hand ends here">
-                {`The pot is ${formatBlinds(currentNode.pot)}. Use the moves in the line to go back and try another action.`}
-              </RunoutIntro>
+              <div className="pf-grid-slot">
+                {showDecision && (
+                  <PostflopMatrix
+                    cells={matrixCells}
+                    actions={decisionNode.actions}
+                    isSimplifiedView={isSimplifiedView}
+                    showBeginnerGuides={showGuides}
+                    selectedHand={selectedHand}
+                    onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
+                  />
+                )}
+                {runoutPicker && chanceNode && (
+                  <div className="explore-runout">
+                    <RunoutIntro title="The flop betting is over. Choose a turn card.">
+                      {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
+                    </RunoutIntro>
+                    <RunoutPicker
+                      title="Pick the turn card"
+                      subtitle="Cards already on the board are greyed out."
+                      deadCards={flopChunk.board}
+                      selectedCard={activeTurnCard}
+                      onSelectCard={handleSelectTurnCard}
+                    />
+                  </div>
+                )}
+                {runoutPicker && turnLeafNode && turnChunk && (
+                  <div className="explore-runout">
+                    <RunoutIntro title="The turn betting is over. Choose a river card.">
+                      {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
+                    </RunoutIntro>
+                    <RunoutPicker
+                      title="Pick the river card"
+                      subtitle="Cards already on the board are greyed out."
+                      deadCards={turnChunk.board}
+                      selectedCard={activeRiverCard}
+                      disabled={riverSolver.solving}
+                      onSelectCard={handleSelectRiverCard}
+                    />
+                  </div>
+                )}
+                {runoutPicker && currentNode?.type === 'terminal' && (
+                  <div className={`${PANEL} explore-runout`}>
+                    <RunoutIntro title="The hand ends here">
+                      {`The pot is ${formatBlinds(currentNode.pot)}. Use the moves in the line to go back and try another action.`}
+                    </RunoutIntro>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </section>
 
-        {wide && spot && showDecision && (
-          <div className="explore-side" data-dimmed={dimmed || undefined} inert={dimmed}>
+        {spot && showDecision && (
+          <div className="learn-detail pf-detail explore-detail" {...dimProps}>
             <HandGroupsPanel groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
-            <div className="explore-detail" data-empty={selectedHand === null}>
+            <div data-empty={selectedHand === null}>
               <ComboInspector cell={selectedCell} actions={decisionNode.actions} onClose={() => setSelectedHand(null)} />
             </div>
           </div>
         )}
 
-        {!wide && spot && showDecision && viewTab === 'grid' && (
-          // Under the rail once a hand is picked; from 1280px a column of its own, always shown.
-          <div className="explore-detail" data-empty={selectedHand === null} data-dimmed={dimmed || undefined} inert={dimmed}>
-            <ComboInspector cell={selectedCell} actions={decisionNode.actions} onClose={() => setSelectedHand(null)} />
-          </div>
-        )}
+        {isStacked && rail && <div className="learn-chart panel explore-rail-below">{rail}</div>}
       </div>
     </main>
   );

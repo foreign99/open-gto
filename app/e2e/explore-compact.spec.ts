@@ -21,7 +21,7 @@ async function expectNoSidewaysScroll(page: Page): Promise<void> {
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
 }
 
-test('at 1440 wide the grid sits in the middle beside a compact hand-strength panel', async ({ page, isMobile }) => {
+test('at 1440 wide the controls are on the left, the grid in the middle and the hand strength on the right', async ({ page, isMobile }) => {
   test.skip(isMobile, 'sizes are set in the test');
   await open(page, 1440, 900);
 
@@ -32,15 +32,12 @@ test('at 1440 wide the grid sits in the middle beside a compact hand-strength pa
 
   const gridBox = (await grid.boundingBox())!;
   const panelBox = (await groups(page).boundingBox())!;
+  const sideBox = (await page.locator('.pf-side').boundingBox())!;
   expect(gridBox.width, 'the grid fills its column').toBeGreaterThanOrEqual(600);
-  expect(Math.abs(gridBox.y - panelBox.y), 'grid and panel start at the same height').toBeLessThanOrEqual(60);
-  const railBox = (await page.locator('.explore-rail').boundingBox())!;
-  const gridMid = gridBox.x + gridBox.width / 2;
-  expect(Math.abs(gridMid - 720), 'grid centre vs page centre').toBeLessThanOrEqual(1440 * 0.15);
-  expect(railBox.x + railBox.width, 'info column, then grid').toBeLessThanOrEqual(gridBox.x);
+  expect(sideBox.x + sideBox.width, 'controls, then grid').toBeLessThanOrEqual(gridBox.x);
   expect(gridBox.x + gridBox.width, 'grid, then hand-strength panel').toBeLessThanOrEqual(panelBox.x);
   expect(panelBox.width, 'the panel is a compact rectangle').toBeLessThanOrEqual(340);
-  expect(panelBox.height, 'the panel is shorter than the info column').toBeLessThan(railBox.height);
+  await expect(page.locator('.pf-side').getByRole('region', { name: 'Current decision' })).toBeVisible();
   await expectNoSidewaysScroll(page);
 });
 
@@ -54,23 +51,22 @@ test('the hand-strength rows keep their numbers as text', async ({ page, isMobil
   await expect(groups(page).getByText('Both hole cards pair the board')).toBeVisible();
 });
 
-test('at 1024 wide the tab switch picks between the groups and the grid', async ({ page, isMobile }) => {
+test('at 1024 wide the grid comes before the line and the decision, with no tab switch', async ({ page, isMobile }) => {
   test.skip(isMobile, 'sizes are set in the test');
   await open(page, 1024, 768);
-  await expect(groups(page)).toBeVisible();
-  await expect(page.getByRole('grid')).toBeHidden();
-  await tab(page, '13 by 13 grid').click();
+  await expect(tab(page, '13 by 13 grid')).toBeHidden();
   await expect(page.getByRole('grid')).toBeVisible();
-  await expect(groups(page)).toBeHidden();
+  await expect(groups(page)).toBeVisible();
+  const gridBox = (await page.getByRole('grid').boundingBox())!;
+  const decisionBox = (await decision(page).boundingBox())!;
+  expect(decisionBox.y, 'the decision is under the grid').toBeGreaterThanOrEqual(gridBox.y + gridBox.height - 1);
   await expectNoSidewaysScroll(page);
 });
 
 test('at 390 wide everything stacks without sideways scroll', async ({ page, isMobile }) => {
   test.skip(isMobile, 'sizes are set in the test');
   await open(page, 390, 844);
-  await expect(groups(page)).toBeVisible();
-  await expectNoSidewaysScroll(page);
-  await tab(page, '13 by 13 grid').click();
   await expect(page.getByRole('grid')).toBeVisible();
+  await expect(groups(page)).toBeVisible();
   await expectNoSidewaysScroll(page);
 });

@@ -245,7 +245,7 @@ const SIZES = [
 ];
 
 for (const { width, height } of SIZES) {
-  test(`the board leads, nothing scrolls sideways and targets are big enough at ${width} wide`, async ({ page, isMobile }) => {
+  test(`the controls lead, nothing scrolls sideways and targets are big enough at ${width} wide`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set in the test');
     await page.setViewportSize({ width, height });
     await openExplore(page);
@@ -257,14 +257,18 @@ for (const { width, height } of SIZES) {
       expect(scrollWidth, where).toBeLessThanOrEqual(innerWidth);
     };
 
-    // Order down the page: board, then the controls, then the rail.
-    const layout = (await page.locator('.explore-layout').boundingBox())!;
-    const boardBox = (await anyBoard(page).boundingBox())!;
+    // Order: the controls, then the board strip and grid, then (stacked) the line and decision.
     const pickerBox = (await picker(page).boundingBox())!;
+    const boardBox = (await anyBoard(page).boundingBox())!;
+    const gridBox = (await page.getByRole('grid').boundingBox())!;
     const railBox = (await page.locator('.explore-rail').boundingBox())!;
-    expect(boardBox.y - layout.y, 'board is the first thing in the content area').toBeLessThanOrEqual(2);
-    expect(boardBox.y + boardBox.height, 'controls are under the board').toBeLessThanOrEqual(pickerBox.y + 1);
-    expect(pickerBox.y + pickerBox.height, 'the rail is under the controls').toBeLessThanOrEqual(railBox.y + 1);
+    expect(boardBox.y + boardBox.height, 'the board strip is above the grid').toBeLessThanOrEqual(gridBox.y + 1);
+    if (width < 1100) {
+      expect(pickerBox.y + pickerBox.height, 'the grid is under the controls').toBeLessThanOrEqual(boardBox.y + 1);
+      expect(gridBox.y + gridBox.height, 'the rail is under the grid').toBeLessThanOrEqual(railBox.y + 1);
+    } else {
+      expect(pickerBox.x + pickerBox.width, 'the controls are left of the grid').toBeLessThanOrEqual(gridBox.x + 1);
+    }
     await noSideways('page');
 
     // Touch targets in the controls.
