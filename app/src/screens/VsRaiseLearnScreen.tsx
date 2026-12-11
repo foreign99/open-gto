@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
 import {
   RadioGroup,
@@ -9,7 +9,9 @@ import {
 } from '../components/vsraise/VsRaiseParts';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
-import { tableSizeWord } from '../components/table/TableSizeSwitch';
+import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
+import { WalkTable } from '../components/walk/WalkTable';
+import { useStoredFormat } from '../components/preflop/useStoredFormat';
 import { getSeatInfo } from '../lib/preflop';
 import {
   findVsRaiseChart,
@@ -21,9 +23,12 @@ import {
   type VsRaiseLibrary,
 } from '../lib/vs-raise';
 import { vsRaiseDescription, vsRaiseTitle } from '../lib/vs-raise-labels';
+import { spotMode } from '../lib/spot-modes';
+import { spotTableView, vsRaiseTableView } from '../lib/walk-view';
 import { pickOf, SITUATION_CHOICE_LABEL, settlePick, type Pick3 } from '../lib/vs-raise-view';
 import { routeHref, vsRaiseParam } from '../shell/routes';
 import { useReportShownFormat } from '../shell/shown-format';
+import { usePageTitle } from '../shell/usePageTitle';
 import '../styles/learn.css';
 import '../styles/vs-raise.css';
 
@@ -35,7 +40,7 @@ function showChartInAddress(chartId: string): void {
 function Loading() {
   return (
     <main className="page learn-page">
-      <h1 className="learn-title">Charts after a raise</h1>
+      <h1 className="learn-title">{spotMode('raise').label}</h1>
       <p role="status" className="learn-hint mt-3">
         Loading charts
       </p>
@@ -49,13 +54,14 @@ function Loading() {
  * data is loaded here, not with the rest of the app.
  */
 export function VsRaiseLearnScreen({ chartId }: { chartId?: string }) {
+  usePageTitle(spotMode('raise').label);
   const state = useVsRaiseLibrary();
   useReportShownFormat('6max');
   if (state.status === 'loading') return <Loading />;
   if (state.status === 'error') {
     return (
       <main className="page learn-page">
-        <h1 className="learn-title">Charts after a raise</h1>
+        <h1 className="learn-title">{spotMode('raise').label}</h1>
         <div className="learn-unavailable panel mt-4" role="alert">
           <p className="learn-unavailable-title">The charts did not load</p>
           <p className="learn-hint">Check your connection and try again.</p>
@@ -67,6 +73,36 @@ export function VsRaiseLearnScreen({ chartId }: { chartId?: string }) {
     );
   }
   return <Loaded library={state.library} chartId={chartId} />;
+}
+
+function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const NINE_IN_REVIEW = 'Nine-player charts for this view are in review.';
+
+/**
+ * The table size switch. These charts exist for six players only, so nine stays on the switch
+ * but cannot be chosen, with the reason where the raise size sits in the other views. A
+ * nine-player choice made elsewhere is kept, not overwritten.
+ */
+function RaiseTableSize({ library }: { library: VsRaiseLibrary }) {
+  const [, setStored] = useStoredFormat();
+  const noteId = useId();
+  return (
+    <div className="pf-settings-row">
+      <TableSizeSwitch
+        name="vr-table-size"
+        format={library.format}
+        onChange={setStored}
+        unavailable={['9max']}
+        noteId={noteId}
+      />
+      <p id={noteId} className="pf-size-note">
+        {NINE_IN_REVIEW}
+      </p>
+    </div>
+  );
 }
 
 function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: string }) {
@@ -102,8 +138,9 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
 
   return (
     <PreflopShell
-      title="Charts after a raise"
       current="raise"
+      settings={<RaiseTableSize library={library} />}
+      table={<WalkTable view={chart ? vsRaiseTableView(chart) : spotTableView(library.format, pick?.hero ?? null)} />}
       controls={
         pick && (
           <>
@@ -144,9 +181,8 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
       }
       about={
         <p className="learn-lede">
-          What to do when someone raised before you, or when you raised and got re-raised, in a{' '}
-          {tableSizeWord(library.format)} cash game with 100 big blinds each. The first raise is to{' '}
-          {library.openSizeBb} big blinds.
+          Includes spots where you raised and got re-raised. {capitalise(tableSizeWord(library.format))} cash
+          game, 100 big blinds each, first raise to {library.openSizeBb} big blinds.
         </p>
       }
       header={

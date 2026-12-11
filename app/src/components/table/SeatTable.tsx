@@ -42,6 +42,8 @@ export function SeatFace({ seat, detail, text = seat, dealer = true }: SeatFaceP
 
 interface SeatPickerProps<S extends string> {
   legend: string;
+  /** Keeps the legend for screen readers only, where the table is not given a visible label. */
+  isLegendHidden?: boolean;
   /** The radio group name. Must be unique on the page. */
   name: string;
   /** Every seat at the table in order of action, blinds last. */
@@ -65,6 +67,7 @@ interface SeatPickerProps<S extends string> {
  */
 export function SeatPicker<S extends string>({
   legend,
+  isLegendHidden = false,
   name,
   seats,
   value,
@@ -77,7 +80,7 @@ export function SeatPicker<S extends string>({
 }: SeatPickerProps<S>) {
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="eyebrow mb-2 p-0">{legend}</legend>
+      <legend className={isLegendHidden ? 'sr-only' : 'eyebrow mb-2 p-0'}>{legend}</legend>
       {beforeTable}
       <div className="seat-table-wrap">
         <div className="seat-table" data-seats={seats.length}>

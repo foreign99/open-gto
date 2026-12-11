@@ -38,6 +38,13 @@ export function parseLearnPrefs(raw: string | null): LearnPrefs {
   };
 }
 
+/** The prefs after a change of table size. A seat the new table lacks falls back to the default. */
+export function prefsWithFormat(prefs: LearnPrefs, format: TableFormat): LearnPrefs {
+  const seat = openingSeats(format).includes(prefs.seat) ? prefs.seat : DEFAULT_LEARN_PREFS.seat;
+  const { openSizeBb } = prefs;
+  return format === '9max' ? { seat, openSizeBb, format } : { seat, openSizeBb };
+}
+
 export function loadLearnPrefs(): LearnPrefs {
   try {
     return parseLearnPrefs(window.localStorage.getItem(LEARN_PREFS_KEY));
@@ -52,4 +59,9 @@ export function saveLearnPrefs(prefs: LearnPrefs): void {
   } catch {
     // Storage may be full or blocked; the choice just is not remembered.
   }
+}
+
+/** Remembers the table size from a screen that has no seat or raise size of its own to save. */
+export function saveFormatPref(format: TableFormat): void {
+  saveLearnPrefs(prefsWithFormat(loadLearnPrefs(), format));
 }
