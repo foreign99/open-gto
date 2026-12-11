@@ -191,20 +191,18 @@
   --felt-lo: #133429;
   --felt-rail: #2A2620;
 
-  /* Bets and raises in Explore, one red family from light to dark by bet size: the smallest bet
-     is the lightest and an all-in or an overbet the darkest. Learn's raise is the third step.
-     Each step has an ink (4.5:1 or better), checked in tests/contrast.test.ts. */
-  --act-bet-1: #ECB0AD;
+  /* Bets and raises in Explore and Common spots, by size, in three colours: up to 40% of the pot
+     red, 41% to 105% magenta, more than that and all in purple. Each has an ink (4.5:1 or better),
+     checked in tests/action-colours.test.ts. Change a colour here and every chart follows. */
+  --act-bet-1: #D4554D;
   --act-bet-1-ink: #1A0803;
-  --act-bet-2: #D47D78;
-  --act-bet-2-ink: #1A0803;
-  --act-bet-3: var(--act-raise-fill);
-  --act-bet-3-ink: var(--act-raise-ink);
-  --act-bet-4: #8D2936;
-  --act-bet-4-ink: #F7F4EC;
+  --act-bet-2: #B23C8E;
+  --act-bet-2-ink: #F7F4EC;
+  --act-bet-3: #6B41B3;
+  --act-bet-3-ink: #F7F4EC;
 
   /* Explore's action names, read from the one set above: fold is Learn's blue, check and call
-     are Learn's green, and the four bet sizes are the red ramp. */
+     are Learn's green, and the three bet sizes are the colours above. */
   --action-fold: var(--act-fold-fill);
   --action-fold-ink: var(--act-fold-ink);
   --action-call: var(--act-call-fill);
@@ -215,8 +213,6 @@
   --action-raise-mid-ink: var(--act-bet-2-ink);
   --action-raise-big: var(--act-bet-3);
   --action-raise-big-ink: var(--act-bet-3-ink);
-  --action-raise-over: var(--act-bet-4);
-  --action-raise-over-ink: var(--act-bet-4-ink);
 
   /* Card suits in running text (four-colour deck), each 4.5:1 or better on every surface.
      The suit is always also a symbol and part of the accessible name. */

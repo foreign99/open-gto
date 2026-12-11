@@ -174,16 +174,22 @@ export function LibraryExplore() {
   const turnsLoading = turns.progress !== null && turns.progress.loaded < turns.progress.total;
 
   const header = (
-    <header className="explore-group">
-      <span className="explore-chip">
-        <span aria-hidden="true" className="notice-dot" />
-        <span>Preview</span>
-      </span>
-      <h1 className="display mt-3 text-[1.625rem] text-[var(--ink-primary)]">Explore the flop, turn and river</h1>
-      <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
-        Each flop here comes from our own solve of two players. The reviews of these solves are still running, so treat
-        the answers as a preview.
+    <header className="explore-intro">
+      <h1 className="learn-title">Explore the flop, turn and river</h1>
+      <p className="explore-preview">
+        <span className="explore-chip">
+          <span aria-hidden="true" className="notice-dot" />
+          <span>Preview</span>
+        </span>
+        <span>Answers from our own solve, still in review.</span>
       </p>
+      <details className="explore-more">
+        <summary className="focus-ring">More</summary>
+        <p>
+          Each flop here comes from our own solve of two players. The reviews of these solves are still running, so
+          treat the answers as a preview.
+        </p>
+      </details>
     </header>
   );
 

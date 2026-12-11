@@ -4,7 +4,7 @@ import { DrillPlay, type Reveal } from '../components/drill/DrillPlay';
 import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
 import { PractiseHeadTools } from '../components/drill/PractiseHeadTools';
-import { tableSizeWord } from '../components/table/TableSizeSwitch';
+import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import {
   answer,
   buildReviewSession,
@@ -222,10 +222,13 @@ export function PractiseScreen() {
     if (dataset === null) return <p className="text-base text-[var(--ink-muted)]">Loading charts.</p>;
     if (!canDrillOn(dataset)) {
       return (
-        <p className="max-w-2xl text-base">
-          Drills on {tableSizeWord(format)} tables are switched off in this build because those
-          charts are placeholders. Drilling on them would teach wrong answers.
-        </p>
+        <div className="grid gap-4">
+          <TableSizeSwitch name="practise-table-size" format={format} onChange={(next) => handleChange(withFormat(storedSetup, next))} />
+          <p className="max-w-2xl text-base">
+            Drills on {tableSizeWord(format)} tables are switched off in this build because those  
+            charts are placeholders. Drilling on them would teach wrong answers.
+          </p>
+        </div>
       );
     }
     if (resuming) return <p className="text-base text-[var(--ink-muted)]">Loading charts.</p>;
@@ -236,6 +239,7 @@ export function PractiseScreen() {
           setup={setup}
           progress={progress}
           onChange={handleChange}
+          onFormat={(next) => handleChange(withFormat(storedSetup, next))}
           onStart={handleStart}
           onStartReview={handleReview}
           onOpenBasics={handleOpenBasics}
@@ -286,11 +290,7 @@ export function PractiseScreen() {
         <h1 className={isPlaying ? undefined : 'practise-title display'}>Practise</h1>
         {session === null && (
           // Outside body() so the switch, and keyboard focus on it, survives while charts load.
-          <PractiseHeadTools
-            current="opening"
-            format={format}
-            onFormat={(next) => handleChange(withFormat(storedSetup, next))}
-          />
+          <PractiseHeadTools current="opening" />
         )}
       </div>
       {!isPlaying && <PlaceholderBanner dataset={dataset} className="practise-notice-top" />}

@@ -18,8 +18,8 @@ async function openGridView(page: Page): Promise<void> {
   await showGrid(page);
 }
 
-for (const { width, height, minCard } of SIZES) {
-  test(`the board leads the scenario at ${width} wide`, async ({ page, isMobile }) => {
+for (const { width, height } of SIZES) {
+  test(`the board is a compact strip in the grid heading at ${width} wide`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set in the test');
     await page.setViewportSize({ width, height });
     await openGridView(page);
@@ -27,16 +27,11 @@ for (const { width, height, minCard } of SIZES) {
     const board = page.getByRole('img', { name: `Board: ${boardWords(DEFAULT_FLOP)}` });
     await expect(board).toBeVisible();
     const boardBox = (await board.boundingBox())!;
-    const area = (await page.locator('.explore-layout').boundingBox())!;
     const grid = (await page.getByRole('grid').boundingBox())!;
-
-    const boardMid = boardBox.x + boardBox.width / 2;
-    const areaMid = area.x + area.width / 2;
-    expect(Math.abs(boardMid - areaMid), 'board is centred in the content area').toBeLessThanOrEqual(8);
-    expect(boardBox.y + boardBox.height, 'board is above the grid').toBeLessThanOrEqual(grid.y);
-
-    const card = (await board.locator('.drill-card').first().boundingBox())!;
-    expect(card.width, 'card width').toBeGreaterThanOrEqual(minCard);
+    expect(boardBox.y + boardBox.height, 'the board is above the grid').toBeLessThanOrEqual(grid.y);
+    expect(boardBox.height, 'a strip, not a row of big cards').toBeLessThanOrEqual(48);
+    await expect(page.locator('.explore-strip-line')).toContainText(/^Pot \d+\.\d big blinds/);
+    await expect(page.locator('.board-card')).toHaveCount(0);
 
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -45,16 +40,6 @@ for (const { width, height, minCard } of SIZES) {
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 }
-
-test('empty turn and river slots keep the row the same size', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'sizes are set in the test');
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await openRoute(page, 'explore');
-  await expect(decision(page)).toBeVisible();
-  const row = page.locator('.board-row');
-  expect((await row.boundingBox())!.width).toBeGreaterThan(5 * 80);
-  await expect(row.locator('.board-slot')).toHaveCount(2);
-});
 
 for (const width of [390, 360]) {
   test(`the closest-flop notice fits at ${width} wide`, async ({ page, isMobile }) => {
@@ -67,7 +52,6 @@ for (const width of [390, 360]) {
     await typeFlop(page, pick.typed);
     await expect(notice(page)).toContainText('the closest solved flop');
     await expect(page.getByRole('img', { name: `Board: ${expectedView(DEFAULT_MATCHUP, pick.cards).board}` })).toBeVisible();
-    await page.getByRole('button', { name: '13 by 13 grid' }).click();
     await expect(page.getByRole('grid')).toBeVisible();
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

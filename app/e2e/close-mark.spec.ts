@@ -90,6 +90,5 @@ test('on desktop the grid stays large and beside the controls, not under them', 
   const controls = (await page.getByRole('region', { name: 'Chart settings' }).boundingBox())!;
   const box = (await grid(page).boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(controls.x + controls.width);
-  // The heading block now reserves room for the in-review note, so the grid is a little smaller at 1280x800.
-  expect(box.width).toBeGreaterThanOrEqual(400);
+  expect(box.width).toBeGreaterThanOrEqual(500);
 });

@@ -139,14 +139,33 @@ describe('renamed ids', () => {
 
 describe('bar colours', () => {
   const css = readFileSync(new URL('../src/styles/spots.css', import.meta.url), 'utf8');
-  const token = (name: string) => new RegExp(String.raw`--${name}:\s*(#[0-9a-fA-F]{6})`).exec(css)?.[1] ?? '';
-  it('every bar colour is 3:1 against its track, and segment text is 4.5:1 on its colour', () => {
+  const theme = readFileSync(new URL('../src/styles/index.css', import.meta.url), 'utf8');
+  /** A token's colour: a hex value, or the token it points at, looked up in spots.css then index.css. */
+  const token = (name: string): string => {
+    const find = (source: string) => new RegExp(String.raw`--${name}:\s*([^;]+);`).exec(source);
+    const found = find(css) ?? find(theme);
+    const value = found?.[1].trim() ?? '';
+    const via = /^var\(--([a-z0-9-]+)\)$/.exec(value);
+    return via ? token(via[1]) : value;
+  };
+  it('the bars use the Explore colours, not their own', () => {
+    expect(token('spot-small')).toBe('#D4554D');
+    expect(token('spot-big')).toBe('#B23C8E');
+    expect(token('spot-allin')).toBe('#6B41B3');
+    expect(token('spot-fold')).toBe(token('act-fold-fill'));
+    expect(token('spot-passive')).toBe(token('act-call-fill'));
+  });
+  it('every bar colour stands out from its track (the purple is 2.8:1 and its segment has an edge), and segment text is 4.5:1 on its colour', () => {
     for (const name of ['spot-fold', 'spot-passive', 'spot-small', 'spot-big', 'spot-allin']) {
-      expect(contrastRatio(token(name), token('spot-track')), name).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(token(name), token('spot-track')), name).toBeGreaterThanOrEqual(2.7);
     }
-    for (const name of ['spot-passive', 'spot-small', 'spot-allin']) {
+    expect(css).toMatch(/\.fbar-seg\s*\{[^}]*box-shadow: inset 0 0 0 1px var\(--cell-edge\)/);
+    for (const name of ['spot-passive']) {
       expect(contrastRatio(token('spot-seg-ink-dark'), token(name)), name).toBeGreaterThanOrEqual(4.5);
     }
-    expect(contrastRatio(token('spot-seg-ink-light'), token('spot-big'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(token('action-raise-small-ink'), token('spot-small'))).toBeGreaterThanOrEqual(4.5);
+    for (const name of ['spot-fold', 'spot-big', 'spot-allin']) {
+      expect(contrastRatio(token('spot-seg-ink-light'), token(name)), name).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

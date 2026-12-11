@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 're
 import { classifyOpen, raiseFrequency } from '../lib/charts';
 import { closeDecisionText, describeEvGap, isCloseHand } from '../lib/close-mark';
 import { explainHand } from '../lib/explain';
+import { evOf } from '../lib/ev-view';
 import { OPEN_STATE_LABEL } from '../lib/open-state-style';
 import {
   comboCount,
@@ -20,6 +21,7 @@ import { routeHref } from '../shell/routes';
 import { BasicsEntry } from './basics/BasicsEntry';
 import { exampleFaces, PlayingCard, SUIT_SYMBOL, SuitText } from './drill/PlayingCard';
 import { CloseSwatch, StateSwatch } from './learn/ChartLegend';
+import { EvNote, EvValue } from './preflop/EvValue';
 import '../styles/learn.css';
 
 /** The spot a hand is looked up in. */
@@ -108,6 +110,37 @@ function HandValue({ frequencies, thresholdBb }: { frequencies: HandFrequencies;
   );
 }
 
+/**
+ * What each action is worth for this hand, next to how often it is used: fold, the raise and,
+ * when the solve stored it, the all-in. Nothing for a chart or a hand that has no EV.
+ */
+function HandEv({ frequencies, raiseLabel }: { frequencies: HandFrequencies; raiseLabel: string }) {
+  const rows = [
+    { key: 'fold', label: 'Fold', share: frequencies.fold },
+    { key: 'raise', label: spellOutBigBlinds(raiseLabel), share: raiseFrequency(frequencies) },
+    { key: 'allin', label: 'Go all in', share: frequencies.allin ?? 0 },
+  ]
+    .map((row) => ({ ...row, ev: evOf(frequencies.evBb, row.key) }))
+    .filter((row) => row.ev !== null);
+  if (rows.length === 0) return null;
+  return (
+    <div className="learn-hand-ev">
+      <dl className="learn-ev-rows">
+        {rows.map((row) => (
+          <div key={row.key}>
+            <dt>{row.label}</dt>
+            <dd className="font-num">
+              {formatPercent(row.share)}
+              <EvValue value={row.ev as number} decimals={2} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <EvNote />
+    </div>
+  );
+}
+
 /** Opens Practise on this seat and raise size, by storing them as the drill setup first. */
 function PractiseLink({ spot }: { spot: HandSpot }) {
   const { format, seat, openSizeBb } = spot;
@@ -163,6 +196,7 @@ export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDet
           <p className="learn-hand-size">{spellOutBigBlinds(raiseLabel)}.</p>
         )}
         <HandValue frequencies={frequencies} thresholdBb={spot.closeThresholdBb} />
+        <HandEv frequencies={frequencies} raiseLabel={raiseLabel} />
       </div>
 
       <p className="learn-hand-why">

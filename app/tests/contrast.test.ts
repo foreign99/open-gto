@@ -94,7 +94,6 @@ const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
   ['--action-raise-small', '--action-raise-small-ink'],
   ['--action-raise-mid', '--action-raise-mid-ink'],
   ['--action-raise-big', '--action-raise-big-ink'],
-  ['--action-raise-over', '--action-raise-over-ink'],
 ];
 
 /** Non-text edges that must be visible (3:1, WCAG 1.4.11) against the surfaces they sit on. */

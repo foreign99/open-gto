@@ -622,12 +622,12 @@
 }
 
 /* ---- Setup and summary pages ---- */
-/* The title on the left, the mode switch and the table size on the right. Every Practise mode
+/* The title and the mode switch on one row. Every Practise mode
    fills it the same way, so the setup box below starts at the same place in all of them. */
 .practise-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1.25rem 2rem;
 }
@@ -975,7 +975,7 @@
 
   /* The box is as tall in every mode, with the start button at the foot. */
   .practise-setup-controls {
-    min-height: 38rem;
+    min-height: 44rem;
   }
 
   .practise-summary {

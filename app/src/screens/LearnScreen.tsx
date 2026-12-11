@@ -19,6 +19,9 @@ import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwi
 import { findOpenChart, listOpenSizes } from '../lib/charts';
 import { returnTo } from '../lib/basics-entry';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
+import { chartEvMax, chartHasEv, type ChartView } from '../lib/ev-view';
+import { useChartView } from '../lib/ev-view-store';
+import { EvViewToggle } from '../components/preflop/EvViewToggle';
 import { explainSeat } from '../lib/explain';
 import {
   learnFormat,
@@ -71,6 +74,7 @@ export function LearnScreen() {
   const format = learnFormat(prefs);
   const dataset = useOpeningDataset(format);
   const [showExact, setShowExact] = useState(false);
+  const [chartView, setChartView] = useChartView();
   const [selection, setSelection] = useState<HandSelection | null>(null);
   const returnFocusTo = useRef<HTMLButtonElement | null>(null);
   const hasPanel = useMediaQuery(PANEL_QUERY);
@@ -164,6 +168,8 @@ export function LearnScreen() {
           setSelection({ hand, shownIn: hasPanel ? 'panel' : 'dialog' });
         },
         notice: <PlaceholderBanner dataset={dataset} className="learn-notice" />,
+        view: chartView,
+        onView: setChartView,
       })}
       detail={hasPanel ? <HandDetailPanel hand={selectedHand} frequencies={frequencies} spot={spot} /> : null}
       notes={
@@ -196,11 +202,27 @@ interface ChartSectionProps {
   onSelectHand: (hand: string, cell: HTMLButtonElement) => void;
   /** The placeholder line, shown under the grid beside the switch. */
   notice: ReactNode;
+  view: ChartView;
+  onView: (view: ChartView) => void;
 }
 
 /** A share as the headline figure: whole numbers, "<1%" for a tiny share. */
 function headlinePercent(pct: number): string {
   return pct > 0 && pct < 1 ? '<1%' : `${Math.round(pct)}%`;
+}
+
+/** The same bar as the charts after a raise: how the 169 hands split between raising and folding. */
+function ShareBar({ chart }: { chart: PreflopChart }) {
+  const pct = Math.min(100, Math.max(0, openingPercentage(chart)));
+  return (
+    <div className="vr-totals">
+      <p className="eyebrow">Across all the starting hands</p>
+      <div className="vr-totals-bar" aria-hidden="true">
+        <i className="vr-fill" data-action="raise" style={{ flexBasis: `${pct}%` }} />
+        <i className="vr-fill" data-action="fold" style={{ flexBasis: `${100 - pct}%` }} />
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -239,6 +261,8 @@ function chartParts({
   opensDialog,
   onSelectHand,
   notice,
+  view,
+  onView,
 }: ChartSectionProps): { header: ReactNode; grid: ReactNode; foot: ReactNode } {
   if (isLoading) {
     return {
@@ -267,16 +291,21 @@ function chartParts({
     };
   }
   const hasClose = hasCloseHands(chart.hands);
+  const cells = Object.values(chart.hands).map((hand) => hand.evBb);
+  const hasEv = chartHasEv(cells);
+  const evShown = hasEv && view === 'ev';
   return {
     header: (
       <ChartHeader
         heading={<RaiseShare seat={seat} chart={chart} />}
         summary={<p className="pf-summary">{sizeSummary(seat, openSizeBb, chart.raiseLabel)}</p>}
-        legend={<ChartLegend showExact={showExact} />}
+        legend={evShown ? null : <><ShareBar chart={chart} /><ChartLegend showExact={showExact} /></>}
+        view={<EvViewToggle view={view} onChange={onView} available={hasEv} />}
       />
     ),
     grid: (
       <PreflopMatrix
+        evView={evShown ? { max: chartEvMax(cells) } : undefined}
         hands={chart.hands}
         showExact={showExact}
         selectedHand={selectedHand}
@@ -287,16 +316,20 @@ function chartParts({
     ),
     foot: (
       <div className="learn-chart-foot">
-        <label className="learn-switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={showExact}
-            onChange={(event) => onShowExact(event.target.checked)}
-            className="focus-ring"
-          />
-          Show exact percentages
-        </label>
+        {evShown ? (
+          <span />
+        ) : (
+          <label className="learn-switch">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={showExact}
+              onChange={(event) => onShowExact(event.target.checked)}
+              className="focus-ring"
+            />
+            Show exact percentages
+          </label>
+        )}
         {hasClose && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
         {notice}
       </div>
