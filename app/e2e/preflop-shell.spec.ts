@@ -10,6 +10,7 @@ const SCREENS = [
   { width: 1600, height: 900 },
   { width: 1440, height: 900 },
   { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
 ] as const;
 /** Library lines that change the heading and the legend: a taller header must not push the grid out. */
 const LIBRARY_STATES = [
@@ -272,3 +273,30 @@ test('on a phone the grid follows the table and the seat controls, and the readi
     }
   }
 });
+
+/** The grid fills the height and grows wider than tall; the left box and the grid use the width. */
+const WIDE = [
+  { width: 1366, height: 768, minGrid: 560, minSide: 390 },
+  { width: 1440, height: 900, minGrid: 600, minSide: 410 },
+  { width: 1600, height: 900, minGrid: 700, minSide: 430 },
+  { width: 1920, height: 1080, minGrid: 950, minSide: 430 },
+] as const;
+
+for (const screen of WIDE) {
+  test(`${screen.width}x${screen.height}: the grid is wider than tall, within 1.6 to 1, and the left box is wide`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop layout only');
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    for (const mode of MODES) {
+      await page.goto(mode.url);
+      await expectWholeGridInView(page, screen.height);
+      const box = await rectOf(grid(page));
+      expect(box.width, mode.name).toBeGreaterThanOrEqual(screen.minGrid);
+      expect(box.width / box.height, mode.name).toBeLessThanOrEqual(1.65);
+      const side = await rectOf(page.locator('.pf-side'));
+      expect(side.width, mode.name).toBeGreaterThanOrEqual(screen.minSide);
+      expect(side.x, mode.name).toBeLessThanOrEqual(34);
+      const cell = await rectOf(grid(page).locator('[role=gridcell]').first());
+      expect(cell.width / cell.height, mode.name).toBeLessThanOrEqual(1.6);
+    }
+  });
+}
