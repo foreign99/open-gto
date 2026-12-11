@@ -5,7 +5,7 @@ import { ladderIds } from '../../lib/basics';
 import { canShowFirstDrillNote } from '../../lib/basics-offer';
 import { loadBasicsProgress } from '../../lib/basics-progress';
 import type { EntryTarget } from '../../lib/basics-entry';
-import { drillSeats, type DrillChart, type SeatChoice } from '../../lib/drill';
+import { drillSeats, SESSION_SIZE, type DrillChart, type SeatChoice } from '../../lib/drill';
 import { getSeatInfo } from '../../lib/preflop';
 import {
   reviewForFormat,
@@ -15,6 +15,7 @@ import {
   type Progress,
 } from '../../lib/progress';
 import { BasicsEntry } from '../basics/BasicsEntry';
+import { TableSizeSwitch } from '../table/TableSizeSwitch';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
 import { PractiseStats } from './PractiseStats';
 import { ANSWER_LABEL } from './grade-text';
@@ -26,6 +27,7 @@ interface DrillSetupProps {
   setup: Setup;
   progress: Progress;
   onChange: (setup: Setup) => void;
+  onFormat: (format: TableFormat) => void;
   onStart: () => void;
   onStartReview: () => void;
   onOpenBasics: (target: EntryTarget) => void;
@@ -240,6 +242,7 @@ export function DrillSetup({
   setup,
   progress,
   onChange,
+  onFormat,
   onStart,
   onStartReview,
   onOpenBasics,
@@ -272,6 +275,7 @@ export function DrillSetup({
         />
 
         <div className="practise-fields">
+          <TableSizeSwitch name="practise-table-size" format={format} onChange={onFormat} />
           <OptionGroup<SeatChoice>
             legend="Seat"
             name="practise-seat"
@@ -305,7 +309,7 @@ export function DrillSetup({
           <Play className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           Start a 20 hand session
         </button>
-        <p className="practise-start-note">No daily limit. Play as many sessions as you like.</p>
+        <p className="practise-start-note">{SESSION_SIZE} hands per session.</p>
       </section>
 
       <div className="practise-setup-side">
