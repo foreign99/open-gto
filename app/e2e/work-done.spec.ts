@@ -32,7 +32,7 @@ test('the numbers are on the page and readable as text', async ({ page }) => {
 
 test('the About and What\'s next pages link to it, and it links back', async ({ page }) => {
   await openRoute(page, 'about');
-  await page.getByRole('link', { name: 'The work behind a chart' }).click();
+  await page.locator('section[aria-labelledby="about-study"]').getByRole('link', { name: 'The work behind a chart' }).click();
   await expect(page).toHaveURL(/#\/work$/);
   await page.getByRole('main').getByRole('link', { name: 'About the solver' }).click();
   await expect(page).toHaveURL(/#\/about$/);

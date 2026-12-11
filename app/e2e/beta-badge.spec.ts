@@ -91,3 +91,15 @@ test('the tab title carries Beta', async ({ page }) => {
   await openRoute(page, 'learn');
   await expect(page).toHaveTitle(/^First to act \| GTO Libre Beta$/);
 });
+
+for (const width of [320, 360, 375, 390]) {
+  test(`the wordmark keeps its shape and the header controls stay on screen at ${width} wide`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set in the test');
+    await page.setViewportSize({ width, height: 800 });
+    await openRoute(page, 'learn');
+    const logo = (await page.getByTestId('logo-rest').boundingBox())!;
+    expect(Math.abs(logo.width / logo.height - 140.2 / 32), 'the logo is not squeezed').toBeLessThan(0.05);
+    const actions = (await page.locator('.shell-actions').boundingBox())!;
+    expect(actions.x + actions.width).toBeLessThanOrEqual(width - 12);
+  });
+}
