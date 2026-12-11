@@ -26,6 +26,7 @@ function chartOf(d: VsRaiseDataset, id: string) {
 
 const BTN_VS_CO = 'cash-100bb-6max-BTN-vs-CO-facing-open-2.5';
 const UTG_VS_HJ_3BET = 'cash-100bb-6max-UTG-vs-HJ-facing-3bet-2.5';
+const UTG_VS_BB_3BET = 'cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5';
 
 function messages(result: { errors: { message: string }[] }): string {
   return result.errors.map((e) => e.message).join('\n');
@@ -46,12 +47,12 @@ describe('the committed facing-a-raise charts', () => {
 
   it('keep the solver provenance: engine commit, table version, iterations and the export file hash', () => {
     const p = dataset.source.provenance;
-    expect(p.engineCommit).toBe('5d31ac5a92a69ed8d915d57af3569a4e2b20e8b1');
-    expect(p.dampedTable.version).toBe('damped-r10-51b41ad6da04');
-    expect(p.iterations).toBe(20000);
+    expect(p.engineCommit).toBe('c276f4bc21c54b34ff97ac9e98e8205146f13b43');
+    expect(p.dampedTable.version).toBe('damped-r03-a01e7a6ff621');
+    expect(p.iterations).toBe(3000);
     expect(p.exportFile).toEqual({
       name: 'cash-6max-100bb-vs-raise-2.5.json',
-      sha256: '39ede3d436a22d6e5e9f2492c25f100bfe157587747b6736d66b158457fd42be',
+      sha256: '3c750814cf151545c00b9f36c732780514f65f4bb6a2a7e7176d09ed5789d4ce',
       exportVersion: 'v1-vs-raise-refined-1',
     });
   });
@@ -116,8 +117,15 @@ describe('the validator refuses broken charts', () => {
 
   it('a close flag that does not follow the 0.05 big blind gap', () => {
     const d = copy();
-    chartOf(d, BTN_VS_CO).hands['55'].close = false;
-    expect(messages(validateVsRaiseDataset(d))).toMatch(/55 close must follow gapBb < 0.05/);
+    chartOf(d, BTN_VS_CO).hands.A9s.close = false;
+    expect(messages(validateVsRaiseDataset(d))).toMatch(/A9s close must follow gapBb < 0.05/);
+  });
+
+  it('an evBb that is not a number or null, while the committed charts carry it', () => {
+    const d = copy();
+    expect(chartOf(d, BTN_VS_CO).hands.A9s).toHaveProperty('evBb');
+    Object.assign(chartOf(d, BTN_VS_CO).hands.A9s, { evBb: { fold: 0, call: 'x' } });
+    expect(messages(validateVsRaiseDataset(d))).toMatch(/A9s evBb call must be a finite number or null/);
   });
 
   it('an out-of-range cell with shares', () => {
@@ -147,15 +155,15 @@ describe('the validator refuses broken charts', () => {
 });
 
 describe('the status file', () => {
-  it('passes, with the 23 charts the review cleared ready and the rest held back', () => {
+  it('passes, with the 27 charts the in-review status marks ready and the rest held back', () => {
     expect(messages(validateVsRaiseStatus(status, dataset))).toBe('');
     expect(validateVsRaiseRelease(status).valid).toBe(true);
     const ready = dataset.charts.filter((c) => status.charts[c.id].ready);
-    expect(ready).toHaveLength(23);
+    expect(ready).toHaveLength(27);
     expect(ready.filter((c) => c.situation === 'facing-open')).toHaveLength(14);
     const held3bet = dataset.charts.filter((c) => c.situation === 'facing-3bet' && !status.charts[c.id].ready).map((c) => c.id);
     expect(held3bet).toEqual(
-      ['UTG-vs-HJ', 'UTG-vs-CO', 'UTG-vs-SB', 'HJ-vs-SB', 'HJ-vs-BB', 'BTN-vs-SB'].map((pair) => `cash-100bb-6max-${pair}-facing-3bet-2.5`),
+      ['UTG-vs-BB', 'HJ-vs-BB'].map((pair) => `cash-100bb-6max-${pair}-facing-3bet-2.5`),
     );
     expect(ready.some((c) => c.situation === 'facing-4bet-allin')).toBe(false);
   });
@@ -165,10 +173,12 @@ describe('the status file', () => {
     for (const c of dataset.charts.filter((chart) => chart.situation === 'facing-open')) {
       expect(status.charts[c.id].notes.slice(0, 3)).toEqual(['general', 'measured', 'facingOpenSplit']);
     }
-    for (const pair of ['SB-vs-UTG', 'SB-vs-HJ', 'SB-vs-BTN']) expect(notesOf(`${pair}-facing-open`)).toContain('smallBlind');
-    expect(notesOf('SB-vs-CO-facing-open')).not.toContain('smallBlind');
+    for (const pair of ['SB-vs-UTG', 'SB-vs-HJ', 'SB-vs-CO']) expect(notesOf(`${pair}-facing-open`)).toContain('smallBlind');
+    expect(notesOf('SB-vs-BTN-facing-open')).not.toContain('smallBlind');
     expect(notesOf('BTN-vs-BB-facing-3bet')).toContain('allinFourBet');
-    expect(notesOf('UTG-vs-BB-facing-3bet')).toContain('wheelAces');
+    expect(notesOf('UTG-vs-HJ-facing-3bet')).toContain('wheelAcesUtgHjThreeBet');
+    expect(notesOf('UTG-vs-CO-facing-3bet')).toContain('wheelAcesUtgCoThreeBet');
+    expect(notesOf('CO-vs-BB-facing-3bet')).toContain('wheelAcesCoBbThreeBet');
     expect(status.noteTexts.allinFourBet).toContain('75 to 81 big blinds');
     expect(status.noteTexts.measured).toContain('a called open or a called three-bet');
   });
@@ -190,12 +200,12 @@ describe('the status file', () => {
       else expect(status.noteTexts[entry.heldNote ?? ''], id).toMatch(/^Held because /);
     }
     const s = structuredClone(status);
-    s.charts[UTG_VS_HJ_3BET].heldNote = 'nope';
+    s.charts[UTG_VS_BB_3BET].heldNote = 'nope';
     s.charts[BTN_VS_CO].heldNote = 'general';
     const text = messages(validateVsRaiseStatus(s, dataset));
     expect(text).toMatch(/unknown note key "nope"/);
     expect(text).toMatch(/a ready chart cannot have a held note/);
-    delete s.charts[UTG_VS_HJ_3BET].heldNote;
+    delete s.charts[UTG_VS_BB_3BET].heldNote;
     expect(messages(validateVsRaiseRelease(s))).toMatch(/a held chart needs a held note/);
   });
 

@@ -79,11 +79,11 @@ function checkVsRaise({ state }: Visit, chart: VsRaiseChart) {
 
 describe('every reachable line', () => {
   it('visits the expected number of points', () => {
-    // Charts: 23 opening charts over the four tables and the 23 ready facing-a-raise charts.
-    // Held: the 6 held three-bet charts and the all-in after each of the 9 ready ones.
+    // Charts: 23 opening charts over the four tables and the 27 ready facing-a-raise charts.
+    // Held: the 2 held three-bet charts and the all-in after each of the 13 ready ones.
     const count = (status: WalkState['status']) => visits.filter((v) => v.state.status === status).length;
-    expect(visits.length).toBe(92);
-    expect([count('chart'), count('held'), count('no-chart'), count('ended'), count('not-solved')]).toEqual([46, 15, 1, 30, 0]);
+    expect(visits.length).toBe(104);
+    expect([count('chart'), count('held'), count('no-chart'), count('ended'), count('not-solved')]).toEqual([50, 15, 1, 38, 0]);
   });
 
   it.each(visits.map((v) => [`${v.src.format} ${v.src.openSizeBb}bb [${v.line.join(',')}]`, v] as const))('%s', (_name, v) => {

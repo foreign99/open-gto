@@ -171,6 +171,7 @@
                 "call": { "type": "number", "minimum": 0, "maximum": 100 },
                 "fold": { "type": "number", "minimum": 0, "maximum": 100 },
                 "evGapBb": { "type": ["number", "null"] },
+                "evBb": { "type": ["object", "null"], "additionalProperties": { "type": ["number", "null"] } },
                 "close": { "type": "boolean" }
               }
             }
