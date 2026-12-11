@@ -3,6 +3,16 @@
  * constants here, then follow "Renaming the product" in the README.
  */
 export const PRODUCT_NAME = 'GTO Libre';
+/**
+ * The release stage. 'beta' shows the Beta badge in the top bar, adds "Beta" to the browser tab
+ * title and shows the "This is a beta" section on the About page. For v1, change this one line to
+ * 'stable'.
+ */
+export type ReleaseStage = 'beta' | 'stable';
+export const RELEASE_STAGE: ReleaseStage = 'beta';
+export const IS_BETA = RELEASE_STAGE === 'beta';
+/** The name as it ends a browser tab title: "GTO Libre Beta" while in beta. */
+export const TITLE_NAME = IS_BETA ? `${PRODUCT_NAME} Beta` : PRODUCT_NAME;
 /** The line that goes with the logo. */
 export const TAGLINE = 'Find the equilibrium. Take the edge.';
 export const SOURCE_URL = 'https://github.com/foreign99/open-gto';

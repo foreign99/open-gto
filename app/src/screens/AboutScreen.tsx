@@ -4,7 +4,7 @@ import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/Abou
 import { ChartsSection } from '../components/about/ChartsSection';
 import { LibraryFigures } from '../components/about/LibraryFigures';
 import { EngineCredit } from '../components/about/EngineCredit';
-import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
+import { IS_BETA, ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 import { takeRequestedSection } from '../shell/pending-section';
@@ -18,7 +18,8 @@ const TRUST_CHECKS = [
   'Each seat’s opening percentage is to be compared with commonly published figures. This has not been done for the six-player or nine-player charts, because we found no verified free source. It is a warning light only: we never adjust charts to hit a target.',
 ] as const;
 
-const SECTIONS = [
+const ALL_SECTIONS = [
+  { id: 'beta', title: 'This is a beta' },
   { id: 'about-what', title: 'What this is' },
   { id: 'about-charts', title: 'About these charts' },
   { id: 'about-weak', title: 'What the model assumes, and where it is weak' },
@@ -29,10 +30,41 @@ const SECTIONS = [
   { id: 'about-study', title: 'Study tool only' },
 ] as const;
 
-type SectionId = (typeof SECTIONS)[number]['id'];
+type SectionId = (typeof ALL_SECTIONS)[number]['id'];
+
+/** The beta section is part of the page only while the release stage is beta (see lib/brand). */
+const SECTIONS = ALL_SECTIONS.filter((section) => section.id !== 'beta' || IS_BETA);
 
 const SECTION_NUMBER = Object.fromEntries(SECTIONS.map((s, idx) => [s.id, idx + 1])) as Record<SectionId, number>;
 const SECTION_TITLE = Object.fromEntries(SECTIONS.map((s) => [s.id, s.title])) as Record<SectionId, string>;
+
+/** What works today, checked against the charts and screens of this build. */
+const BETA_LISTS = [
+  {
+    title: 'Ready',
+    items: [
+      'Six-player charts for the first player to raise.',
+      'Nine-player charts for the first player to raise, at the 2.5 big blind raise size.',
+      'Practice sessions on those charts.',
+    ],
+  },
+  {
+    title: 'In review',
+    items: [
+      'Six-player charts for facing a raise and for re-raised pots. These carry an In review note and some hands will change as more solves finish. A few are held back while they are checked.',
+      'EV numbers. They are on the six-player charts with a 2.5 big blind raise and on the charts for facing a raise, and not yet on the others.',
+      'Explore, with solved flops for raised pots. It is marked as a preview.',
+    ],
+  },
+  {
+    title: 'Not ready yet',
+    items: [
+      'Nine-player charts for facing a raise.',
+      'Charts for facing an all-in four-bet.',
+      'A polished phone layout.',
+    ],
+  },
+] as const;
 
 const WEAK_POINTS = [
   {
@@ -165,6 +197,35 @@ export function AboutScreen() {
               How the answers in {PRODUCT_NAME} are computed, and where they are weak.
             </p>
           </header>
+
+          {IS_BETA && (
+          <Section id="beta">
+            <p>
+              {PRODUCT_NAME} is open for testing while the solves are still running. Here is what you can
+              rely on today and what is still being checked.
+            </p>
+            <div className="grid gap-6 sm:grid-cols-3">
+              {BETA_LISTS.map((list) => (
+                <div key={list.title}>
+                  <h3 className="eyebrow">{list.title}</h3>
+                  <ul className="mt-3 list-disc space-y-2 pl-5">
+                    {list.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p>
+              Found a chart that looks wrong? Tell us through the Feedback link at the bottom of any page. To see
+              how much computing stands behind a chart, read{' '}
+              <a href={routeHref('/work')} className={LINK_CLASS}>
+                The work behind a chart
+              </a>
+              .
+            </p>
+          </Section>
+          )}
 
           <Section id="about-what">
             <p>
