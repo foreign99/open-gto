@@ -75,7 +75,7 @@ describe('seat boxes', () => {
     const bb = bridge[5];
     expect(bb.status).toBe('acting');
     expect(bb.steps[0].options.map((o) => o.label)).toEqual(['Re-raise to 9bb']);
-    const heldBoxes = boxesFor(source6, 'rr');
+    const heldBoxes = boxesFor(source6, 'rffffr');
     expect(heldBoxes[0].status).toBe('acting');
     expect(heldBoxes[0].steps.at(-1)!.options).toEqual([]);
   });

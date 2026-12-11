@@ -121,6 +121,7 @@
         "raise": { "$ref": "#/$defs/share" },
         "allin": { "$ref": "#/$defs/share" },
         "ev": { "type": ["object", "null"], "propertyNames": { "$ref": "#/$defs/action" } },
+        "evBb": { "type": ["object", "null"], "additionalProperties": { "type": ["number", "null"] } },
         "gapBb": { "type": ["number", "null"], "minimum": 0 },
         "best": { "oneOf": [{ "$ref": "#/$defs/action" }, { "type": "null" }] },
         "close": { "type": "boolean" }

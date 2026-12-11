@@ -29,6 +29,18 @@ describe('preflop JSON schema v3 validator (Cash & MTT)', () => {
     });
   }
 
+  it('accepts the optional evBb on a cell, and refuses a value that is not a number or null', () => {
+    const chart = cash6Max.charts.find((c) => c.openSizeBb === 2.5)!;
+    expect(chart.hands.AA).toHaveProperty('evBb');
+    const ok = structuredClone(cash6Max);
+    Object.assign(ok.charts[0].hands.AA, { evBb: { fold: 0, raise: 1.2, allin: null } });
+    expect(validatePreflopDataset(ok).errors).toEqual([]);
+    const broken = structuredClone(cash6Max);
+    Object.assign(broken.charts[0].hands.AA, { evBb: { fold: 0, raise: 'x' } });
+    const result = validatePreflopDataset(broken);
+    expect(result.errors.map((e) => e.message)).toContain('Hand "AA" evBb raise must be a finite number or null');
+  });
+
   it('rejects any hand whose raise + allin + call + fold does not sum to 100%', () => {
     const broken = structuredClone(mtt6Max20);
     broken.charts[0].hands.AKs = { raise: 50, allin: 40, call: 0, fold: 5 };

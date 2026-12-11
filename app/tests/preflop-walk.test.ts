@@ -166,11 +166,14 @@ describe('facing a three-bet', () => {
   const heldThreeBet = dataset.charts.filter((c) => c.situation === 'facing-3bet' && heldIds.has(c.id));
   const allThreeBet = dataset.charts.filter((c) => c.situation === 'facing-3bet');
 
-  it('covers fifteen pairs, nine ready and six held', () => {
+  it('covers fifteen pairs, thirteen ready and two held', () => {
     expect(allThreeBet).toHaveLength(15);
-    expect(threeBetCharts).toHaveLength(9);
-    expect(heldThreeBet).toHaveLength(6);
+    expect(threeBetCharts).toHaveLength(13);
+    expect(heldThreeBet).toHaveLength(2);
   });
+
+  /** Ready three-bet charts whose four-bet raise takes at least 0.05% of the range, so the step offers it. */
+  const OFFERS_FOUR_BET = new Set(['UTG-vs-SB', 'BTN-vs-BB', 'SB-vs-BB'].map((pair) => `cash-100bb-6max-${pair}-facing-3bet-2.5`));
 
   /** Pairs reached through a facing-an-open chart; the small blind's line goes through a step with no chart. */
   const reachable = allThreeBet.filter((c) => c.heroSeat !== 'SB');
@@ -189,8 +192,13 @@ describe('facing a three-bet', () => {
     } else {
       expect(state.status).toBe('chart');
       expect(chartOf(state)).toMatchObject({ id, situation: 'facing-3bet' });
-      expect(state.options.map((o) => o.action)).toEqual(['fold', 'call', 'allin']);
-      expect(state.options.every((o) => o.enabled)).toBe(true);
+      expect(state.options.map((o) => o.action)).toEqual(OFFERS_FOUR_BET.has(id) ? ['fold', 'call', 'raise', 'allin'] : ['fold', 'call', 'allin']);
+      expect(state.options.filter((o) => o.action !== 'raise').every((o) => o.enabled)).toBe(true);
+      // The four-bet is greyed: only the all-in four-bet is solved.
+      for (const option of state.options.filter((o) => o.action === 'raise')) {
+        expect(option.enabled).toBe(false);
+        expect(option.reason).toMatch(/^Not solved yet\. /);
+      }
     }
     const seatsAfter = SEATS.length - 1 - SEATS.indexOf(bettor);
     expect(state.chips.filter((c) => c.actionIndex === null)).toHaveLength(seatsAfter);
@@ -213,9 +221,10 @@ describe('facing a three-bet', () => {
   });
 
   it('words a held line with the re-raise size from the chart before it', () => {
-    const state = walkLine(source6(), ['raise', 'raise']);
-    expect(state.heading).toBe('Under the gun raised to 2.5bb and the hijack re-raised to 7.5bb. Under the gun to act.');
-    expect(state.detail).toContain('A9s, A8s and A6s');
+    const state = walkLine(source6(), [...lineToFacingOpen('UTG', 'BB'), 'raise']);
+    expect(state.status).toBe('held');
+    expect(state.heading).toBe('Under the gun raised to 2.5bb and the big blind re-raised to 10bb. Under the gun to act.');
+    expect(state.detail).toContain('folds A8s here but calls with the weaker A6s, A4s and A3s');
   });
 
   it('ends on fold and call', () => {

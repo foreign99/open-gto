@@ -34,6 +34,11 @@ export interface HandFrequencies {
   evGapBb?: number | null;
   /** True when the absolute `evGapBb` is under the chart's close-mark threshold. */
   close?: boolean;
+  /**
+   * Opening charts from the r03 solve on. Big blinds per hand for each action the solve stored,
+   * relative to folding (fold is 0). Null when the hand was not stored. Not shown in the app yet.
+   */
+  evBb?: Partial<Record<'fold' | 'call' | 'raise' | 'allin', number | null>> | null;
 }
 
 /** The close-mark threshold, in big blinds, that the solved six-player charts use. */

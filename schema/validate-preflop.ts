@@ -83,6 +83,17 @@ function validateHand(
   validateHandValue(handKey, entry, path, errors);
 }
 
+/** `evBb`, when present, is null or an object whose values are each a finite number or null. */
+export function evBbIssues(value: unknown, path: string, label: string): ValidationIssue[] {
+  if (value === undefined || value === null) return [];
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    return [{ path, message: `${label} evBb must be an object or null` }];
+  }
+  return Object.entries(value)
+    .filter(([, v]) => v !== null && !(typeof v === 'number' && Number.isFinite(v)))
+    .map(([action]) => ({ path: `${path}.${action}`, message: `${label} evBb ${action} must be a finite number or null` }));
+}
+
 /** `evGapBb` is a finite number or null, `close` is a boolean, and a close hand has a gap. */
 function validateHandValue(
   handKey: string,
@@ -91,6 +102,7 @@ function validateHandValue(
   errors: ValidationIssue[],
 ): void {
   const { evGapBb, close } = entry;
+  errors.push(...evBbIssues(entry.evBb, `${path}.evBb`, `Hand "${handKey}"`));
   if (evGapBb !== undefined && evGapBb !== null && !Number.isFinite(evGapBb)) {
     errors.push({ path: `${path}.evGapBb`, message: `Hand "${handKey}" evGapBb must be a finite number or null` });
   }

@@ -15,7 +15,7 @@ const LIMITS_NOTE =
 
 /** The 2.5bb charts come from the solve with measured three-bet pots and carry its own limits note. */
 const LIMITS_NOTE_2_5 =
-  'These ranges come from our own computer solve with simplified rules (see About these charts). The model estimates what each hand wins after the flop from solves of sample flops, including pots where someone three-bets and the opener calls. Four-bet pots are simplified: the model four-bets all-in. Hands marked "close" are near-ties: raising and folding are less than 0.05 big blinds per hand apart, so either choice is fine. Learn the clear raises and clear folds first.';
+  'These ranges come from our own computer solve with simplified rules (see About these charts). The model estimates what each hand wins after the flop from solves of 39 sample flops, including pots where someone three-bets and the opener calls. Four-bet pots are simplified: the model four-bets all-in. These charts are in review: the measurement behind them has not settled, so a range can still move by a point or two. Hands marked "close" are near-ties: raising and folding are less than 0.05 big blinds per hand apart, so either choice is fine. Learn the clear raises and clear folds first.';
 
 /** Every 2bb and 3bb chart says that its three-bet pots are not measured yet. */
 const NOT_REMEASURED =
@@ -27,8 +27,6 @@ const NAMED_NOTES: Record<string, string> = {
   'cash-100bb-6max-CO-open-2': NOT_REMEASURED,
   'cash-100bb-6max-BTN-open-2': `65s and 54s are at the edge of this range. 65s is close: the solve raises it about three times in four. 54s is a fold by a small margin, about 0.08 big blinds per hand, so it is not marked close. ${NOT_REMEASURED}`,
   'cash-100bb-6max-SB-open-2': `96s shows as a fold between 86s and T6s, which are raised. All three are close to break even; treat 96s as a close call. ${NOT_REMEASURED}`,
-  'cash-100bb-6max-BTN-open-2.5':
-    'This solve folds 65s on the button (raising loses about 0.08 big blinds per hand) but raises 54s, which is a near-tie. You can fold 54s at no cost. Treat 65s as a marginal hand.',
   'cash-100bb-6max-UTG-open-3': NOT_REMEASURED,
   'cash-100bb-6max-HJ-open-3': NOT_REMEASURED,
   'cash-100bb-6max-CO-open-3': NOT_REMEASURED,
@@ -36,10 +34,10 @@ const NAMED_NOTES: Record<string, string> = {
   'cash-100bb-6max-SB-open-3': NOT_REMEASURED,
 };
 
-/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run; 2.5bb from threebet-cal2). */
+/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run; 2.5bb from the r03 solve). */
 const CLOSE_COUNTS: Record<string, [number, number]> = {
   'UTG@2': [20, 146], 'HJ@2': [18, 122], 'CO@2': [21, 148], 'BTN@2': [19, 148], 'SB@2': [15, 108],
-  'UTG@2.5': [27, 170], 'HJ@2.5': [24, 164], 'CO@2.5': [25, 158], 'BTN@2.5': [24, 168], 'SB@2.5': [11, 84],
+  'UTG@2.5': [30, 188], 'HJ@2.5': [25, 182], 'CO@2.5': [29, 190], 'BTN@2.5': [30, 200], 'SB@2.5': [18, 128],
   'UTG@3': [29, 208], 'HJ@3': [25, 184], 'CO@3': [23, 166], 'BTN@3': [27, 188], 'SB@3': [11, 84],
 };
 
@@ -56,7 +54,7 @@ describe('the shipped six-player charts', () => {
     }
   });
 
-  it('carry the named notes on eleven charts only, word for word', () => {
+  it('carry the named notes on the ten 2bb and 3bb charts only, word for word', () => {
     const named = dataset.charts.filter((c) => c.namedNote !== undefined).map((c) => c.id);
     expect(named.sort()).toEqual(Object.keys(NAMED_NOTES).sort());
     for (const [id, text] of Object.entries(NAMED_NOTES)) expect(chartById(id).namedNote, id).toBe(text);
@@ -76,7 +74,7 @@ describe('the shipped six-player charts', () => {
     expect(closeAt('cash-100bb-6max-BTN-open-3', '65s')).toBe(true);
     expect(closeAt('cash-100bb-6max-BTN-open-3', '54s')).toBe(true);
     expect(closeAt('cash-100bb-6max-BTN-open-2.5', '54s')).toBe(true);
-    expect(closeAt('cash-100bb-6max-BTN-open-2.5', '65s')).toBe(false);
+    expect(closeAt('cash-100bb-6max-BTN-open-2.5', '65s')).toBe(true);
     expect(closeAt('cash-100bb-6max-UTG-open-2', 'T9s')).toBe(true);
     expect(closeAt('cash-100bb-6max-BTN-open-2', '54s')).toBe(false);
     expect(chartById('cash-100bb-6max-BTN-open-3').hands['65s']).toMatchObject({ raise: 0, fold: 100, evGapBb: -0.047 });
