@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { previewHeaders } from './scripts/site-headers.mjs';
+import { TITLE_NAME } from './src/lib/brand';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -22,13 +23,21 @@ function dropOldChunks(): Plugin {
   };
 }
 
+/** Puts the same product name in the static page title that the app puts in the tab title, so a beta shows "Beta" before the app loads. */
+function pageTitle(): Plugin {
+  return {
+    name: 'page-title',
+    transformIndexHtml: (html) => html.replace('%TITLE_NAME%', TITLE_NAME),
+  };
+}
+
 const ISOLATION_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), dropOldChunks()],
+  plugins: [react(), tailwindcss(), pageTitle(), dropOldChunks()],
   resolve: {
     alias: {
       '@schema': path.resolve(__dirname, '../schema'),
