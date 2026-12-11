@@ -30,7 +30,7 @@ for (const { width, height } of SIZES) {
     const grid = (await page.getByRole('grid').boundingBox())!;
     expect(boardBox.y + boardBox.height, 'the board is above the grid').toBeLessThanOrEqual(grid.y);
     expect(boardBox.height, 'a strip, not a row of big cards').toBeLessThanOrEqual(48);
-    await expect(page.locator('.explore-strip-line')).toContainText(/^Pot d+.d big blinds/);
+    await expect(page.locator('.explore-strip-line')).toContainText(/^Pot \d+\.\d big blinds/);
     await expect(page.locator('.board-card')).toHaveCount(0);
 
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({
@@ -52,7 +52,6 @@ for (const width of [390, 360]) {
     await typeFlop(page, pick.typed);
     await expect(notice(page)).toContainText('the closest solved flop');
     await expect(page.getByRole('img', { name: `Board: ${expectedView(DEFAULT_MATCHUP, pick.cards).board}` })).toBeVisible();
-    await page.getByRole('button', { name: '13 by 13 grid' }).click();
     await expect(page.getByRole('grid')).toBeVisible();
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
