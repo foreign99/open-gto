@@ -4,8 +4,6 @@
 
 GTO Libre is a free, open source poker study app. Its preflop charts tell a player which starting hands to play from each seat. This page is for readers who do not play poker. It covers what the charts are, how they were computed, how much computing that took, what went wrong and where the charts are still weak.
 
-<!-- OWNER NOTE: this draft is written for docs/how-the-charts-were-made.md. Places that still need an answer are marked TO FILL. -->
-
 ## Summary
 
 - The six-player charts took 3,518 accepted flop solves over 22 rounds, plus at least 81 solves of the preflop game. Both are explained below.
@@ -13,7 +11,6 @@ GTO Libre is a free, open source poker study app. Its preflop charts tell a play
 - That came to about 118 hours of machine time over three days. My PC alone would have needed an estimated 84 hours of non-stop running for the flop solves.
 - The charts come from a simplified model of the game. Some checks on them failed, and they have not been compared with published charts.
 - The nine-player charts took another 2,160 flop solves. Their final solve ran on my PC for about 2.4 hours.
-<!-- 2,160 = 1,080 before the restart (LEDGER.csv L48, L49) + 540 in each of r05 and r06 (nine-calibration/NINE-STATUS2.md). 2.4 hours = 8,565.6 s solve time (nine-final/N8-REPORT.md, Time and memory). -->
 
 Every number here is traced to a source file in `SOURCES.md`.
 
@@ -131,8 +128,6 @@ Under the corrected rules four points still fail: the two-player test, the missi
 
 The sections above describe the first solve. The six-player 2.5 big blind charts in the app now come from a later solve. It also measures what hands win after a three-bet is called and after a raise is cold-called, on the same 20 sample flops. The rounds repeated until no chart share moved 2 points or more in two rounds in a row. These rounds are not in the totals above. With those pots measured, the opening ranges got tighter. The share of hands each seat raises went from 22.11% to 18.15% at UTG, 25.96% to 21.34% at HJ, 32.95% to 26.78% at CO, 44.15% to 42.42% at BTN and 44.43% to 44.42% at SB. The same solve gives the app's charts for facing a raise at 2.5 big blinds: 14 charts facing an open and 9 facing a three-bet are shown. The other 6 three-bet charts, every chart facing an all-in four-bet, and the big blind against a small blind open are held back. The 2 and 3 big blind charts and the nine-player charts have not been measured this way yet. At 2 and 3 big blinds, UTG, HJ and CO probably open a few points too wide, and those charts say so. Four-bet pots are still simplified: the model four-bets all-in.
 
-<!-- RFI 22.11/25.96/32.95/44.15/44.43 to 18.15/21.34/26.78/42.42/44.42, 20,000 iterations, 0.0011% pot, engine 5d31ac5: results/threebet-cal2/STATUS.md task 4. Stop rule: same file, task 3. Holds: results/threebet-cal2/final (review/REVIEW.md sections 3 and 6). -->
-
 ## Limits
 
 This is the reviewer's limits note for the charts, as written. "We" means the project.
@@ -173,23 +168,15 @@ A nine-seat preflop game has 277,759 decision points, about 15 times as many as 
 
 Only UTG, UTG+1 and UTG+2 had their own pots measured at nine players. The other five seats reuse part of the model from six players. How much of its equity each hand keeps after the flop was not measured at nine players for the pots those seats open. Where the six-player 2.5 big blind tables measured the same pot, those numbers are copied, with the six-player first seat standing in for LJ. The other pots, mostly when a later seat calls or three-bets, use a standard estimate. Counted by how often each pot comes up, the copied numbers cover 50.8% of the two-player flops LJ plays, 65.5% for HJ, 68.3% for CO, 92.1% for the button and all of them for the small blind.
 
-<!-- Reuse wording: nine-final/review/N9-REVIEW.md section 6 (corrected late-seat note). Shares 50.8 / 65.5 / 68.3 / 92.1 / 100: same review, sections 3 and 6. -->
-
 The three early seats needed their own calibration: 27 matchups, so 540 flop solves per round. Two rounds ran on GitHub first, with 1,080 flop solves and about 1,223 runner-minutes. The second missed the stop rule, with a step of 1.36 points against the limit of 1. The work was then paused, because the six-player fix changed the table the later seats reuse, and the rounds restarted from a new starting table, round 4. Rounds 5 and 6 each ran on 20 GitHub machines at once. Round 5 took 207 minutes of clock time and 527 runner-minutes, and round 6 took 181 and 517. Round 6 met the stop rule: no seat's opening share moved more than 0.35 points from round 5, and the new measurement was within 0.97 points of the blended table.
 
-<!-- r05 run 48367835440, r06 run 48408865449; wall, runner minutes, step 0.35 and gap 0.97: nine-calibration/NINE-STATUS2.md, rounds table and FINISHED line. Earlier rounds: LEDGER.csv L48 and L49 (SOURCES.md, Nine players). -->
-
 The final solve ran 10,000 iterations on the PC. It took 8,566 seconds, about 2.4 hours, and used at most 6.2 GB of memory. A repeat with 20,000 iterations took 17,961 seconds, about 5 hours. It moved no seat's opening share by more than 0.06 points and did not turn any hand from a raise into a fold or back.
-
-<!-- 8,565.6 s solve time (8,615.7 s wall), peak 6.20 GB, repeat 17,961.0 s wall: nine-final/N8-REPORT.md, Time and memory (mem-main.json, mem-rep-it20000.json). 0.06 and no main-action flips: nine-final/review/N9-REVIEW.md sections 1 and 5. -->
 
 These are the shares of all hands each nine-player chart raises, rounded.
 
 | Seat | UTG | UTG+1 | UTG+2 | LJ | HJ | CO | BTN | SB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Raise to 2.5bb | 13% | 15% | 17% | 22% | 26% | 33% | 44% | 44% |
-
-<!-- 13.06, 14.72, 16.62, 22.09, 25.97, 32.93, 44.14, 44.40: nine-final/review/N9-REVIEW.md section 1. -->
 
 LJ, HJ, CO, BTN and SB open within 0.03 points of the six-player 2.5 big blind charts as they were before the six-player three-bet pots were measured. The export's 10 built-in checks pass. A review, again done with an AI coding assistant, recomputed the numbers from the raw solver files and passed all eight charts for publication, each with notes. These are the oddities the notes name:
 
@@ -199,29 +186,23 @@ LJ, HJ, CO, BTN and SB open within 0.03 points of the six-player 2.5 big blind c
 
 Two of the run's checks failed at UTG and UTG+1: a shape check that catches the T9s and JTs order, and the 75% coverage check. Neither changed a chart. The repeat with a different number of threads was not run, and the nine-player charts have not been compared with published charts.
 
-<!-- Within 0.03 and the failed checks: nine-final/N8-REPORT.md, Late seats and Checks. 10 of 10 self-checks: nine-final/mem-main.out.txt. T9s 19.3 and 56.2, JTs -0.021 to -0.023 bb, coverage 72.0 and 74.3: N9-REVIEW.md sections 1 to 3. Verdict: N9-REVIEW.md, Verdict. -->
-
 | What | Total |
 | --- | --- |
 | Nine-player flop solves | 2,160: 1,080 before the restart and 540 in each of rounds 5 and 6 |
 | Nine-player calibration rounds | 2 before the restart, then rounds 5 and 6, all on GitHub |
-| Nine-player preflop solves | TO FILL |
+| Nine-player preflop solves | not counted |
 | GitHub runner-minutes | about 2,267: about 1,223 before the restart, 527 and 517 after it |
 | PC time (final solve and repeat) | about 7.4 hours: 8,616 seconds for the final solve and 17,961 for the repeat, both clock time |
 | Nine-player charts verified | 8 of 8 published with notes; 3 of 40 counted checks failed |
-
-<!-- TO FILL: the reports do not count nine-player preflop solves after the restart (merge and plan jobs, the reseed, the final and the repeat). PC time leaves out the reseed (about 79 minutes, NINE-STATUS2.md). 3 of 40: nine-final/N8-REPORT.md, Result. -->
 
 ## Reproducing the charts
 
 The six-player charts were made at commit `ac48c9f` of `foreign99/cfr-poker-lab`, on its `open-gto-actions` branch. The nine-player charts were made at commit `8b4ff34` of the same fork, on its `nine-seats` branch, from one 10,000 iteration export on the PC. Rounds run from the Precompute workflow in `.github/workflows/precompute.yml`, and `CONTRACT.md` in that repository describes the data format. The final charts come from a 10,000 iteration export on a PC, about 9 minutes per raise size. The six-player 2.5 big blind charts were made later at commit `5d31ac5` of the same fork, on its `threebet-cal` branch, from a 20,000 iteration export. The solves are deterministic, so the same table and settings give the same chart. When uploading data by hand, back up the fork's `data` release first and always pass the repository flag.
 
-Step-by-step instructions: TO FILL.
-
-<!-- TO FILL: a complete step-by-step list (seed commands, the export script's location in this repository, and the exact export command) is not written yet. The export script is export-open-charts.mjs in the trial folder and is planned to be added to this repository. The round dispatch command is in SOURCES.md, section 7. -->
+Step-by-step instructions are not written yet.
 
 ## Credits and licence
 
 - The preflop solver is `mortennordbye/cfr-poker-lab`, licensed under the GNU Affero General Public License. This project's fork is `foreign99/cfr-poker-lab`. It uses `b-inary/postflop-solver` (AGPL-3.0) to solve flops.
 - The two-player test used published results from `b-inary/poker-cfr`.
-- Licence of GTO Libre and of the chart data: TO FILL.
+- GTO Libre and its chart data are licensed under the GNU Affero General Public License v3.0 or later. See [LICENSE](../LICENSE).
