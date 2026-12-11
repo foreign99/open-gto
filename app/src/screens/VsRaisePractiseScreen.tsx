@@ -27,6 +27,7 @@ import {
   type VsRaiseResult,
   type VsRaiseSession,
 } from '../lib/vs-raise-drill';
+import { ReviewNote } from '../components/vsraise/ReviewNote';
 import { bigBlinds, formatShare, vsRaiseCloseText } from '../lib/vs-raise-labels';
 import {
   ANSWER_KEY,
@@ -252,6 +253,7 @@ function Setup({ library, setup, onChange, onStart }: SetupProps) {
           Someone raised before you, or you raised and got re-raised. Choose what to do, then see how often the solve plays
           each action with that hand. The first raise is to {library.openSizeBb} big blinds.
         </p>
+        <ReviewNote className="practise-review-note" />
         <div className="practise-fields">
           <RadioGroup<VsRaiseSituation>
             legend="Spot"

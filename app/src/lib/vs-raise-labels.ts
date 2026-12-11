@@ -12,6 +12,9 @@ import {
 } from '@schema/vs-raise.types';
 import { seatPhrase, spellOutBigBlinds } from './preflop';
 
+/** The note shown with every facing-a-raise chart while the solve behind them is being checked. */
+export const IN_REVIEW_NOTE = 'In review. These charts are from a solve that is still being checked, and some hands will change.';
+
 /** The seat as the subject at the start of a sentence: "Cutoff", "Under the gun". */
 const SEAT_SUBJECT: Record<Seat, string> = {
   UTG: 'Under the gun',
