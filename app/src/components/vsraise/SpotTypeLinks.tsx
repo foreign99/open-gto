@@ -1,28 +1,30 @@
+import { SPOT_MODES, type SpotKind } from '../../lib/spot-modes';
 import { LIBRARY_PARAM, routeHref, vsRaiseParam, type RoutePath } from '../../shell/routes';
 import '../../styles/vs-raise.css';
 
 interface SpotTypeLinksProps {
   base: Extract<RoutePath, '/learn' | '/practise'>;
-  current: 'opening' | 'raise' | 'library';
+  current: SpotKind;
 }
 
-/** Links that switch between the opening charts, the charts after a raise and, under Learn, the preflop library. */
+function hrefOf(base: SpotTypeLinksProps['base'], id: SpotKind): string {
+  if (id === 'opening') return routeHref(base);
+  return id === 'raise' ? routeHref(base, vsRaiseParam()) : routeHref(base, LIBRARY_PARAM);
+}
+
+/** Links that switch between the three ways to read a chart. Under Practise there is no "Any situation". */
 export function SpotTypeLinks({ base, current }: SpotTypeLinksProps) {
-  const items = [
-    { id: 'opening', label: 'Opening', href: routeHref(base) },
-    { id: 'raise', label: 'After a raise', href: routeHref(base, vsRaiseParam()) },
-    ...(base === '/learn' ? [{ id: 'library', label: 'Preflop library', href: routeHref(base, LIBRARY_PARAM) }] : []),
-  ] as const;
+  const modes = SPOT_MODES.filter((mode) => mode.id !== 'library' || base === '/learn');
   return (
     <nav aria-label="Kind of spot" className="vr-spot-links">
-      {items.map((item) => (
+      {modes.map((mode) => (
         <a
-          key={item.id}
-          href={item.href}
-          aria-current={item.id === current ? 'page' : undefined}
+          key={mode.id}
+          href={hrefOf(base, mode.id)}
+          aria-current={mode.id === current ? 'page' : undefined}
           className="vr-spot-link focus-ring"
         >
-          {item.label}
+          {mode.label}
         </a>
       ))}
     </nav>
