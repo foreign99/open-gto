@@ -217,7 +217,7 @@ export function AboutScreen() {
               ))}
             </div>
             <p>
-              Found a chart that looks wrong? Tell us through the Feedback link at the bottom of any page. To see
+              Found a chart that looks wrong? Tell us on Discord through the Feedback link at the bottom of any page. To see
               how much computing stands behind a chart, read{' '}
               <a href={routeHref('/work')} className={LINK_CLASS}>
                 The work behind a chart

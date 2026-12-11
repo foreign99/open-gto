@@ -1,4 +1,6 @@
 import { useEffect, useId, useState } from 'react';
+import { ChartReport } from '../components/ChartReport';
+import { reportForRaise } from '../lib/chart-report';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
 import {
   RadioGroup,
@@ -203,6 +205,19 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
             legend={evShown ? null : <VsRaiseKey chart={chart} />}
             note={<ReviewNote />}
             view={<EvViewToggle view={chartView} onChange={setChartView} available={hasEv} />}
+            report={
+              <ChartReport
+                buildReport={() =>
+                  reportForRaise({
+                    format: library.format,
+                    openSizeBb: library.openSizeBb,
+                    title: vsRaiseTitle(chart),
+                    hand: selectedHand,
+                    url: window.location.href,
+                  })
+                }
+              />
+            }
           />
         ) : null
       }

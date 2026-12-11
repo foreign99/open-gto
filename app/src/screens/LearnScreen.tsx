@@ -8,6 +8,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
+import { ChartReport } from '../components/ChartReport';
+import { reportForOpening } from '../lib/chart-report';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
@@ -157,6 +159,7 @@ export function LearnScreen() {
       {...chartParts({
         isLoading: dataset === null,
         chart,
+        format,
         seat,
         openSizeBb,
         showExact,
@@ -193,6 +196,7 @@ export function LearnScreen() {
 interface ChartSectionProps {
   isLoading: boolean;
   chart: PreflopChart | undefined;
+  format: TableFormat;
   seat: AnyOpeningSeat;
   openSizeBb: number;
   showExact: boolean;
@@ -253,6 +257,7 @@ function RaiseShare({ seat, chart }: { seat: AnyOpeningSeat; chart: PreflopChart
 function chartParts({
   isLoading,
   chart,
+  format,
   seat,
   openSizeBb,
   showExact,
@@ -301,6 +306,19 @@ function chartParts({
         summary={<p className="pf-summary">{sizeSummary(seat, openSizeBb, chart.raiseLabel)}</p>}
         legend={evShown ? null : <><ShareBar chart={chart} /><ChartLegend showExact={showExact} /></>}
         view={<EvViewToggle view={view} onChange={onView} available={hasEv} />}
+        report={
+          <ChartReport
+            buildReport={() =>
+              reportForOpening({
+                format,
+                openSizeBb,
+                seatPhrase: seatPhrase(seat),
+                hand: selectedHand,
+                url: window.location.href,
+              })
+            }
+          />
+        }
       />
     ),
     grid: (
