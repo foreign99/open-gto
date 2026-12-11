@@ -108,23 +108,26 @@ interface ChartHeaderProps {
   note?: ReactNode;
   /** The Strategy / EV switch, in the same row at the foot of the heading block in every mode. */
   view?: ReactNode;
+  /** The quiet "Report this chart" button. */
+  report?: ReactNode;
 }
 
 /** The block above the grid. All three screens fill it the same way: heading, one line, legend. */
-export function ChartHeader({ heading, summary, legend, note, view }: ChartHeaderProps) {
+export function ChartHeader({ heading, summary, legend, note, view, report }: ChartHeaderProps) {
   return (
     <div className="pf-head">
       <div className="pf-head-top">
         {heading}
         {summary}
       </div>
-      {(legend || view || note) && (
+      {(legend || view || note || report) && (
         <div className="pf-head-key">
           {legend}
-          {(view || note) && (
+          {(view || note || report) && (
             <div className="pf-head-controls">
               {view}
               {note}
+              {report}
             </div>
           )}
         </div>

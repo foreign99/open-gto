@@ -4,7 +4,7 @@ import { expectOnRoute, openRoute } from './helpers';
 test('the basics page has a heading, a page title and a link that works from the keyboard', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard order is checked on the desktop project');
   await openRoute(page, 'basics');
-  await expect(page).toHaveTitle('Start from the basics | GTO Libre');
+  await expect(page).toHaveTitle('Start from the basics | GTO Libre Beta');
 
   const back = page.getByRole('link', { name: 'Back to the charts' });
   for (let presses = 0; presses < 30 && !(await back.evaluate((el) => el === document.activeElement)); presses += 1) {

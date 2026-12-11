@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL, STORAGE_PREFIX } from '../src/lib/brand';
+import { ISSUES_URL, PRODUCT_NAME, SOURCE_URL, STORAGE_PREFIX, TITLE_NAME } from '../src/lib/brand';
 import { BASICS_STORAGE_KEY, RETURN_STORAGE_KEY } from '../src/lib/basics-progress';
 import { DRILL_PAUSE_KEY } from '../src/lib/drill-pause';
 import { LEARN_PREFS_KEY } from '../src/lib/learn-prefs';
@@ -15,7 +15,8 @@ describe('brand constants', () => {
 
   it('is named in index.html, which cannot import it', () => {
     const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
-    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
+    const rawTitle = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
+    const title = rawTitle.replace('%TITLE_NAME%', TITLE_NAME);
     const description = /<meta\s+name="description"\s+content="([^"]*)"/.exec(html)?.[1] ?? '';
     expect(title).toContain(PRODUCT_NAME);
     expect(description).toContain(PRODUCT_NAME);

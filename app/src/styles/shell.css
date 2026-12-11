@@ -402,3 +402,71 @@
     display: none !important;
   }
 }
+
+/* ---- The wordmark and the Beta badge ---- */
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.beta-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid rgb(214 188 139 / 0.45);
+  border-radius: 999px;
+  background: rgb(214 188 139 / 0.1);
+  color: var(--brand-primary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.beta-badge:hover {
+  background: rgb(214 188 139 / 0.18);
+}
+
+/* The wordmark keeps its shape: it never shrinks, the controls around it make room instead. */
+.shell-brand > .gl-brand {
+  flex: none;
+}
+
+.shell-brand .gl-rest {
+  flex: none;
+}
+
+@media (max-width: 420px) {
+  .shell-top-in {
+    gap: 0.25rem;
+  }
+
+  .shell-brand {
+    gap: 0.375rem;
+  }
+
+  .beta-badge {
+    padding: 0.0625rem 0.375rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+  }
+
+  .shell-top-in .shell-nav-link {
+    padding-inline: 0.5rem;
+  }
+
+  .shell-actions {
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .shell-brand > .gl-brand {
+    --logo-h: 32px;
+  }
+}
