@@ -12,14 +12,14 @@ A free poker study tool that runs in your browser. It is for people who know the
 
 ## Screenshots
 
-<img alt="GTO Libre home page. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat, next to a 13 by 13 chart of starting hands with the ones the small blind raises in red." src="./docs/screenshots/home.webp" width="100%" />
+<img alt="GTO Libre home page with the Beta badge. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat (under the gun 17%, hijack 20%, cutoff 26%, button 44%, small blind 43%), next to a 13 by 13 chart of starting hands for the button, which raises 44% of hands." src="./docs/screenshots/home.webp" width="100%" />
 
 | | |
 | --- | --- |
-| <img alt="Opening chart for the cutoff at a six-player table: 27% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Chart for the hijack facing a raise from under the gun: fold 90%, call 3%, three-bet 6%, with each hand coloured by action." src="./docs/screenshots/after-a-raise.webp" /> |
-| Learn: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn: a chart after a raise, with fold, call and three-bet shares. |
-| <img alt="Explore screen on a queen, nine, three flop, showing how often the button checks, bets a third of the pot or bets three quarters of the pot with each kind of hand." src="./docs/screenshots/explore.webp" /> | <img alt="Hand builder: a six-player table with the button seat selected and a grid of all 52 cards to pick from." src="./docs/screenshots/hands.webp" /> |
-| Explore: a solved flop, grouped by hand strength. | Hands: recording a hand you played. |
+| <img alt="Learn, First to act, for the cutoff at a six-player table with a 2.5 big blind raise: 26% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Learn, Facing a raise: the hijack facing a raise from under the gun. Fold 90%, call 4%, three-bet 6%, all-in under 1%, with each hand coloured by action and an In review note above the grid." src="./docs/screenshots/after-a-raise.webp" /> |
+| Learn, First to act: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn, Facing a raise: fold, call and three-bet shares. The In review note means the numbers will change. |
+| <img alt="Explore on a queen of clubs, nine of diamonds, three of hearts flop with the button raising and the big blind calling. The button bets 95% of hands, mostly small bets, shown on a 13 by 13 grid and grouped by hand strength." src="./docs/screenshots/explore.webp" /> | <img alt="Hands: a six-player table with the button seat selected and a grid of all 52 cards to pick the two hole cards from." src="./docs/screenshots/hands.webp" /> |
+| Explore: a solved flop, on the same grid layout as Learn, with the three bet sizes in their own colours. | Hands: recording a hand you played. |
 
 ## What is in this release
 
