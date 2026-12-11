@@ -1,5 +1,7 @@
 # How the charts were made
 
+> **Update, December 2026:** the six-player 2.5bb charts in the beta come from a newer calibration pass on 39 weighted flops with a measured blend. That pass has not finished; a full write-up will replace this section when it does.
+
 GTO Libre is a free, open source poker study app. Its preflop charts tell a player which starting hands to play from each seat. This page is for readers who do not play poker. It covers what the charts are, how they were computed, how much computing that took, what went wrong and where the charts are still weak.
 
 <!-- OWNER NOTE: this draft is written for docs/how-the-charts-were-made.md. Places that still need an answer are marked TO FILL. -->
