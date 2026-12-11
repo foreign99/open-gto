@@ -81,7 +81,7 @@ test('the About page shows the beta section with its three lists', async ({ page
     await expect(section.getByRole('heading', { level: 3, name: list, exact: true })).toBeVisible();
   }
   await expect(section).toContainText('Nine-player charts for facing a raise.');
-  await expect(section).toContainText('Found a chart that looks wrong? Tell us through the Feedback link at the bottom of any page.');
+  await expect(section).toContainText('Found a chart that looks wrong? Tell us on Discord through the Feedback link at the bottom of any page.');
   await expect(section.getByRole('link', { name: 'The work behind a chart' })).toBeVisible();
   const text = (await section.innerText()).replace(/\s+/g, ' ');
   expect(text).not.toMatch(/—|--/);

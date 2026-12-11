@@ -1,5 +1,5 @@
 import { LINK_CLASS } from '../components/about/AboutSection';
-import { ISSUES_URL } from '../lib/brand';
+import { FEEDBACK_LINK_LABEL, FEEDBACK_URL } from '../lib/brand';
 import { routeHref } from '../shell/routes';
 import whatsNext from '../content/whats-next.json';
 import { usePageTitle } from '../shell/usePageTitle';
@@ -16,7 +16,7 @@ function Closing() {
   return (
     <p className="max-w-[68ch] text-base leading-[1.7] text-[var(--ink-muted)]">
       {before}
-      <a href={ISSUES_URL} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+      <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" aria-label={FEEDBACK_LINK_LABEL} className={LINK_CLASS}>
         {closing.linkText}
       </a>
       {after}

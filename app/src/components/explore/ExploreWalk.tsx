@@ -24,6 +24,8 @@ import { useMediaQuery } from '../../shell/useMediaQuery';
 import { boardLabel, BoardStrip } from './BoardBand';
 import { MiniCards } from './Cards';
 import { ChartHeader } from '../preflop/PreflopShell';
+import { ChartReport } from '../ChartReport';
+import { reportForExplore } from '../../lib/chart-report';
 import { ALERT_CLASS, BUTTON_BASE, PANEL } from './cardStyle';
 import { DecisionPanel } from './DecisionPanel';
 import { colourKey, GridLegend } from './GridLegend';
@@ -408,6 +410,21 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
                   ) : undefined
                 }
                 view={viewControls}
+                report={
+                  <ChartReport
+                    buildReport={() =>
+                      reportForExplore({
+                        board: boardCards.map(cardToDisplay).join(' '),
+                        street: street === 'flop' ? 'Flop' : street === 'turn' ? 'Turn' : 'River',
+                        preflopLine: spot.preflopLine,
+                        moves: boardMoves,
+                        potBb: currentNode && 'pot' in currentNode ? currentNode.pot : null,
+                        hand: selectedHand,
+                        url: window.location.href,
+                      })
+                    }
+                  />
+                }
               />
               <div className="pf-grid-slot">
                 {showDecision && (
