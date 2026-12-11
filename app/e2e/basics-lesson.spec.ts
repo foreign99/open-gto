@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => {
 
 test('a lesson of text and choice steps is read and passed with the keyboard only', async ({ page }) => {
   await openLesson(page, LESSON);
-  await expect(page).toHaveTitle('Text and choice lesson | GTO Libre');
+  await expect(page).toHaveTitle('Text and choice lesson | GTO Libre Beta');
   await expect(page.getByText('Rules of the game')).toBeVisible();
   await readStepsByKeyboard(page);
 

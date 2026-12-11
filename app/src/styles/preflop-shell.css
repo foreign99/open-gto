@@ -585,3 +585,63 @@
   gap: 0 0.625rem;
   justify-content: flex-end;
 }
+
+/* ---- "Report this chart" ---- */
+.pf-report-button {
+  padding: 0.25rem 0.125rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pf-report-button:hover {
+  color: var(--ink-primary);
+}
+
+.report-body {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.report-body p {
+  margin: 0;
+}
+
+.report-text {
+  width: 100%;
+  resize: vertical;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.report-actions .practise-btn {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.report-status {
+  min-height: 1.25rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}

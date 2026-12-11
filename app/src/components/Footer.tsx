@@ -1,4 +1,4 @@
-import { ISSUES_URL, SOURCE_URL } from '../lib/brand';
+import { FEEDBACK_LINK_LABEL, FEEDBACK_URL, SOURCE_URL } from '../lib/brand';
 import { routeHref } from '../shell/routes';
 
 /**
@@ -22,7 +22,13 @@ export function Footer() {
             </a>
           </li>
           <li>
-            <a href={ISSUES_URL} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-10 items-center rounded">
+            <a
+              href={FEEDBACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={FEEDBACK_LINK_LABEL}
+              className="focus-ring inline-flex min-h-10 items-center rounded"
+            >
               Feedback
             </a>
           </li>

@@ -6,6 +6,8 @@ import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
+import { ChartReport } from '../components/ChartReport';
+import { reportForAnySituation } from '../lib/chart-report';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { ReviewNote } from '../components/vsraise/ReviewNote';
 import { SeatBoxes } from '../components/walk/SeatBoxes';
@@ -196,6 +198,19 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
           legend={evShown ? null : <HeaderLegend state={state} showExact={showExact} />}
           note={state.chart?.kind === 'vs-raise' ? <ReviewNote /> : null}
           view={state.chart ? <EvViewToggle view={chartView} onChange={setChartView} available={hasEv} /> : null}
+          report={
+            <ChartReport
+              buildReport={() =>
+                reportForAnySituation({
+                  format,
+                  openSizeBb,
+                  heading: state.heading,
+                  hand: selectedHand,
+                  url: window.location.href,
+                })
+              }
+            />
+          }
         />
       }
       grid={

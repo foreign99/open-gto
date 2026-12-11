@@ -2,41 +2,45 @@
 
 *Find the equilibrium. Take the edge.*
 
+Try it: https://gtolibre.app
+
 A free poker study tool that runs in your browser. It is for people who know the rules of No-Limit Hold'em, play micro-stakes online or home games, and have never used a solver. A solver is a program that works out how often each action should be used in a spot. GTO Libre shows the results in plain words. (The repository and its storage keys still carry the earlier working name, Open GTO.)
 
 > **Study tool notice:** GTO Libre is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
 
+> **Beta.** GTO Libre is open for testing while the solves are still running. Charts marked In review will change. Feedback and chart reports: https://discord.gg/E9R2HHGKnS
+
 ## Screenshots
 
-<img alt="GTO Libre home page. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat, next to a 13 by 13 chart of starting hands with the ones the small blind raises in red." src="./docs/screenshots/home.webp" width="100%" />
+<img alt="GTO Libre home page with the Beta badge. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat (under the gun 17%, hijack 20%, cutoff 26%, button 44%, small blind 43%), next to a 13 by 13 chart of starting hands for the button, which raises 44% of hands." src="./docs/screenshots/home.webp" width="100%" />
 
 | | |
 | --- | --- |
-| <img alt="Opening chart for the cutoff at a six-player table: 27% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Chart for the hijack facing a raise from under the gun: fold 90%, call 3%, three-bet 6%, with each hand coloured by action." src="./docs/screenshots/after-a-raise.webp" /> |
-| Learn: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn: a chart after a raise, with fold, call and three-bet shares. |
-| <img alt="Explore screen on a queen, nine, three flop, showing how often the button checks, bets a third of the pot or bets three quarters of the pot with each kind of hand." src="./docs/screenshots/explore.webp" /> | <img alt="Hand builder: a six-player table with the button seat selected and a grid of all 52 cards to pick from." src="./docs/screenshots/hands.webp" /> |
-| Explore: a solved flop, grouped by hand strength. | Hands: recording a hand you played. |
+| <img alt="Learn, First to act, for the cutoff at a six-player table with a 2.5 big blind raise: 26% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Learn, Facing a raise: the hijack facing a raise from under the gun. Fold 90%, call 4%, three-bet 6%, all-in under 1%, with each hand coloured by action and an In review note above the grid." src="./docs/screenshots/after-a-raise.webp" /> |
+| Learn, First to act: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn, Facing a raise: fold, call and three-bet shares. The In review note means the numbers will change. |
+| <img alt="Explore on a queen of clubs, nine of diamonds, three of hearts flop with the button raising and the big blind calling. The button bets 95% of hands, mostly small bets, shown on a 13 by 13 grid and grouped by hand strength." src="./docs/screenshots/explore.webp" /> | <img alt="Hands: a six-player table with the button seat selected and a grid of all 52 cards to pick the two hole cards from." src="./docs/screenshots/hands.webp" /> |
+| Explore: a solved flop, on the same grid layout as Learn, with the three bet sizes in their own colours. | Hands: recording a hand you played. |
 
 ## What is in this release
 
-Designed for phones first. The menu has Learn, Practise, Explore, Hands and About.
+This is a beta. The page header carries a Beta badge that opens the About page, where a section called "This is a beta" lists what is ready, what is in review and what is not ready yet. The menu has Learn, Practise, Explore and Hands. About and What's next are linked from the footer, and so is Feedback, which opens the Discord server. On a phone a short notice says the layout is still being worked on and is best seen on a larger screen.
 
 | Screen | What it does |
 | --- | --- |
-| Learn: opening charts | Which hands to raise when everyone before you has folded, in six-player and nine-player cash games with 100 big blind stacks. Pick a table size, a seat on the table and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. |
-| Learn: charts after a raise | Fold, call or re-raise when someone raised before you, and when you raised and got re-raised. Six-player tables, first raise to 2.5 big blinds. |
-| Learn: preflop library | Choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. |
+| Learn | One page with three modes and a table size switch (six players or nine players) that stays the same when you change mode. The table is shown in every mode. **First to act**: which hands to raise when everyone before you has folded. Pick a seat and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. **Facing a raise**: fold, call or re-raise when someone raised before you, and when you raised and got re-raised. **Any situation**: choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. Each chart has a Strategy / EV switch: Strategy shows how often each action is used, EV shows what the best action is worth in big blinds. Each chart also has a "Report this chart" button that makes a ready-to-paste note for the Discord server. |
 | Start from the basics | Two short interactive lessons, "Seats" and "How to read a chart". About five minutes together. |
 | Common spots | Eight situations after the flop that come up again and again, such as top pair on a dry board or a flush draw facing a bet. You pick an action, then see what the solve does. |
-| Practise | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise. Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. |
-| Explore | The solved flop library, shown as a preview. Pick who raised, type a flop, and see the strategy for the raiser against the big blind by hand strength or on the 13 by 13 grid, then follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
+| Practise | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise (six players only). Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. |
+| Explore | The solved flop library. Pick who raised, type a flop or choose one from the solved list, and see the strategy on the same grid layout as Learn. Three bet sizes have their own colours. Follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
 | Hands | Record a hand you played on a table, card by card and bet by bet, then save it and replay it. Hands are saved in your browser. |
-| About | How the answers are computed, what the model assumes, where it is weak, and the engine benchmark. |
+| About | How the answers are computed, what the model assumes, where it is weak, the engine benchmark, and the beta section. |
+| What's next | The plan for the next releases. |
 
-Included chart data:
+Included chart data (counts read from the data files in `app/src/data` and `app/public/library`):
 
-- Opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds), and for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds. The small blind raises half a big blind more. The big blind has no opening chart.
-- Charts after a raise for six-player tables at 2.5 big blinds: 14 for facing a raise and 9 for facing a three-bet. The other 6 three-bet charts, the charts for facing an all-in four-bet and the big blind against a small blind raise are held back until they pass review.
+- Opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds): 15 charts. Opening charts for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds: 8 charts. The small blind raises half a big blind more. The big blind has no opening chart.
+- Response charts for six-player tables at 2.5 big blinds: 44 in the data file, of which 27 are shown. Of these, 14 are for facing a raise and 13 for facing a three-bet. The other 17 are held back and shown as not ready: 2 three-bet charts and all 15 charts for facing an all-in four-bet. Nine-player response charts are not available.
+- The 27 response charts carry an "In review" note. They come from calibration round 3, which measures what each hand wins after the flop on a set of 39 sample flops, and that measurement has not settled yet. Read their shares as provisional: between the last two rounds some moved by up to 13 points.
 - A flop library of 400 solves: 100 flops for each of four match-ups (under the gun, hijack, cutoff or button raises and the big blind calls).
 
 The charts carry a "close" mark, a small dot, on hands where the two best actions are worth almost the same, and a note under each chart on how far to trust it.
@@ -44,6 +48,8 @@ The charts carry a "close" mark, a small dot, on hands where the two best action
 Not included: tournament modes are not in the interface. Some code and data files for them remain in the repository, but nothing in the app reaches them. There are no accounts and no streak counters. Progress and saved hands are stored in your browser only.
 
 ## How the charts are calculated
+
+> **Update, December 2026:** the six-player 2.5bb charts in the beta come from a newer calibration pass on 39 weighted flops with a measured blend. That pass has not finished; a full write-up will replace this section when it does.
 
 This is the short version. [`docs/how-the-charts-were-made.md`](./docs/how-the-charts-were-made.md) has the full account, with every number, the mistakes and the failed checks.
 
@@ -129,7 +135,7 @@ The same engine also solves the sample flops that feed the preflop charts. Chang
 
 ## What comes next
 
-Version 1 is a starting point. The project will keep changing, and the work already planned is:
+This is a beta. The project will keep changing, and the work already planned is:
 
 - Publish the charts that are held back, once they pass review.
 - Measure re-raised pots for the 2 and 3 big blind charts and for nine-player tables, the way the 2.5 big blind charts already are.
@@ -139,7 +145,7 @@ Version 1 is a starting point. The project will keep changing, and the work alre
 - Compare the charts with published ranges when a verified free source is available.
 - Keep developing the two postflop engine forks, since work on their upstream is suspended.
 
-Chart data will be replaced as the solves improve, so hands marked "close" can change from one update to the next. Bug reports and suggestions are welcome as GitHub issues.
+Chart data will be replaced as the solves improve, so hands marked "close" can change from one update to the next. Chart reports and feedback are welcome on [Discord](https://discord.gg/E9R2HHGKnS). Bug reports about the code are welcome as GitHub issues.
 
 ## Run it
 
@@ -148,7 +154,7 @@ You need Node.js 22 or later. All commands run from `app/`.
 ```bash
 cd app
 npm install
-npm run dev          # validates the chart data, then starts the dev server
+npm run dev          # validates the chart data and the lesson content, then starts the dev server
 ```
 
 Other commands:
@@ -160,6 +166,10 @@ Other commands:
 | `npm test` | Unit tests (Vitest). |
 | `npm run test:e2e` | Browser tests (Playwright). Locally use the Edge that is already installed: `PW_CHANNEL=msedge npm run test:e2e` (in PowerShell: `$env:PW_CHANNEL='msedge'; npm run test:e2e`). On a build server, run `npx playwright install --with-deps chromium` first. |
 | `npm run validate:ranges` | Checks every chart file against the schema. Runs before `dev` and `build`. |
+| `npm run validate:content` | Checks the lesson and notes text. Runs before `dev`. `validate:content:release` checks only what is marked ready and runs before `build`. |
+| `npm run check:library` | Checks the flop library in `app/public/library`. Runs before `build`. |
+| `npm run convert:vs-raise` | Converts a solver export into the charts after a raise and their status file. |
+| `npm run preview` | Serves the production build. |
 | `npm run convert:solver` | Converts a solver export file into the app's chart data and validates it (see "Where the charts come from"). |
 | `npm run build` | Typecheck, validate the charts, then a production build. |
 
