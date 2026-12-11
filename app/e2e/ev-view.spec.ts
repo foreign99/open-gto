@@ -118,3 +118,17 @@ for (const size of [
     }
   });
 }
+
+for (const width of [1366, 1440, 1600]) {
+  test(`the hand detail with EV rows fits its column at ${width}px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sized by the test');
+    await page.setViewportSize({ width, height: 900 });
+    await openCoOpen(page);
+    await grid(page).locator('[data-hand="AKs"]').click();
+    const fit = await page.evaluate(() => {
+      const el = document.querySelector('.pf-detail') as HTMLElement;
+      return { scroll: el.scrollWidth, client: el.clientWidth };
+    });
+    expect(fit.scroll).toBeLessThanOrEqual(fit.client);
+  });
+}

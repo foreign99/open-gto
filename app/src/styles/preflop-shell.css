@@ -559,3 +559,29 @@
 .pf-head .vr-totals {
   gap: 0.25rem;
 }
+
+/* The hand detail fits its column at every width: smaller cards and ring beside it, and the EV rows wrap. */
+.pf-detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pf-detail .learn-hand-cards {
+  --card-w: 4rem;
+}
+
+.pf-detail .learn-ring {
+  width: 4.75rem;
+  height: 4.75rem;
+}
+
+.learn-ev-rows > div {
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.learn-ev-rows dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.625rem;
+  justify-content: flex-end;
+}
