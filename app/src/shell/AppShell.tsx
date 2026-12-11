@@ -6,6 +6,7 @@ import type { AnyOpeningSeat } from '../lib/preflop';
 import '../styles/shell.css';
 import { CommandPalette } from './CommandPalette';
 import { MotionLogo } from './MotionLogo';
+import { PhoneNote } from './PhoneNote';
 import { StatusChip } from './StatusChip';
 import { NEW_HAND_PARAM, routeHref, type Route, type RoutePath } from './routes';
 
@@ -150,6 +151,8 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
           </div>
         </div>
       </header>
+
+      <PhoneNote />
 
       <div
         id={CONTENT_ID}
