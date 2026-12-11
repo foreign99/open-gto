@@ -254,7 +254,7 @@ test('on a phone every mode stacks and the grid is reachable', async ({ page, is
   }
 });
 
-const PHONE_GRID_TOP_LIMIT = { 'First to act': 844, 'Facing a raise': 1160, 'Any situation': 1160 } as const;
+const PHONE_GRID_TOP_LIMIT = { 'First to act': 844, 'Facing a raise': 1100, 'Any situation': 1100 } as const;
 
 test('on a phone the grid follows the table and the seat controls, and the reading comes after it', async ({ page, isMobile }) => {
   test.skip(isMobile, 'sized by the test');

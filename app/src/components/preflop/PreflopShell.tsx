@@ -106,18 +106,29 @@ interface ChartHeaderProps {
   legend?: ReactNode;
   /** A short note under the heading, such as the in-review note. */
   note?: ReactNode;
+  /** The Strategy / EV switch, in the same row at the foot of the heading block in every mode. */
+  view?: ReactNode;
 }
 
 /** The block above the grid. All three screens fill it the same way: heading, one line, legend. */
-export function ChartHeader({ heading, summary, legend, note }: ChartHeaderProps) {
+export function ChartHeader({ heading, summary, legend, note, view }: ChartHeaderProps) {
   return (
     <div className="pf-head">
       <div className="pf-head-top">
         {heading}
         {summary}
-        {note}
       </div>
-      {legend && <div className="pf-head-key">{legend}</div>}
+      {(legend || view || note) && (
+        <div className="pf-head-key">
+          {legend}
+          {(view || note) && (
+            <div className="pf-head-controls">
+              {view}
+              {note}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

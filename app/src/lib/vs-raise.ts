@@ -163,6 +163,8 @@ export interface VsRaiseCellView {
   shares: Partial<Record<VsRaiseAction, number>> | null;
   /** Value of each action in big blinds from this decision on. Null when not stored. */
   ev: Partial<Record<VsRaiseAction, number>> | null;
+  /** The same values to 0.01, for the EV view. Null when the chart has none or the hand is not stored. */
+  evBb: Partial<Record<VsRaiseAction, number | null>> | null;
   /** Best action value minus second-best, in big blinds. Null when not stored. */
   gapBb: number | null;
   /**
@@ -210,6 +212,7 @@ export function getVsRaiseCell(chart: VsRaiseChart, hand: string): VsRaiseCellVi
     inRange,
     shares,
     ev: cell.ev,
+    evBb: cell.evBb ?? null,
     gapBb: cell.gapBb,
     isClose: inRange && cell.close,
     best: cell.best,
