@@ -1,5 +1,6 @@
 import type { VsRaiseChart } from '@schema/vs-raise.types';
 import type { CSSProperties } from 'react';
+import { bestEv, evCellColours, formatEvShort, spokenEv } from '../../lib/ev-view';
 import { getVsRaiseCell } from '../../lib/vs-raise';
 import { cellAccessibleName, cellFills } from '../../lib/vs-raise-view';
 import { CloseMark } from '../grid/CloseMark';
@@ -11,6 +12,8 @@ interface VsRaiseGridProps {
   selectedHand: string | null;
   /** Called on tap, Enter, Space, and when arrow keys move focus onto a cell. */
   onSelectHand: (hand: string, cell: HTMLButtonElement) => void;
+  /** When set, each in-range cell shows the EV of its best action on one scale, up to `max` big blinds. */
+  evView?: { max: number; decimals: 1 | 2 };
 }
 
 const GREY_CELL_LABEL = 'Not in your range here';
@@ -20,7 +23,7 @@ const GREY_CELL_LABEL = 'Not in your range here';
  * left to right into one fill for each action the solve uses, as wide as that action's share.
  * A hand outside the hero's range is an empty hatched cell, never a fold.
  */
-export function VsRaiseGrid({ chart, selectedHand, onSelectHand }: VsRaiseGridProps) {
+export function VsRaiseGrid({ chart, selectedHand, onSelectHand, evView }: VsRaiseGridProps) {
   const cellFor = (hand: string): HandGridCell => {
     const cell = getVsRaiseCell(chart, hand);
     if (!cell || !cell.inRange) {
@@ -28,6 +31,26 @@ export function VsRaiseGrid({ chart, selectedHand, onSelectHand }: VsRaiseGridPr
         label: cell ? cellAccessibleName(chart, cell) : `${hand}: ${GREY_CELL_LABEL.toLowerCase()}`,
         style: {},
         className: 'vr-cell vr-cell-grey',
+      };
+    }
+    if (evView) {
+      const best = bestEv(cell.evBb);
+      const close = cell.isClose ? <CloseMark /> : null;
+      if (best === null) {
+        return { label: cellAccessibleName(chart, cell), style: {}, className: 'ev-cell ev-cell-none', marks: close };
+      }
+      return {
+        label: `${cellAccessibleName(chart, cell)}, EV of the best action ${spokenEv(best, evView.decimals)}`,
+        style: evCellColours(best, evView.max),
+        className: 'ev-cell hand-grid-cell-exact',
+        marks: (
+          <>
+            <span className="hand-grid-pct" aria-hidden="true">
+              {formatEvShort(best, evView.decimals)}
+            </span>
+            {close}
+          </>
+        ),
       };
     }
     const fills = cellFills(chart, cell);
