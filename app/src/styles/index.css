@@ -290,7 +290,7 @@
   width: 100%;
   max-width: 120rem;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+  padding-inline: clamp(1rem, 2vw, 2rem);
 }
 
 /* ---- Shared parts of the Private Room finish. In the components layer, so a Tailwind

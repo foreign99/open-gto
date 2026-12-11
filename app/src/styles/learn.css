@@ -18,7 +18,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 1.125rem;
   align-items: start;
-  max-width: 110rem;
+  max-width: none;
   margin-inline: auto;
 }
 

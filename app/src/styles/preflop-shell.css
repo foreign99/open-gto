@@ -94,7 +94,7 @@
 
 /* The table graphic is the same size in all three modes, whatever draws it. */
 .pf-side .pf-table .seat-table-wrap {
-  --seat-table-max: 15rem;
+  --seat-table-max: 17rem;
 }
 
 @media (max-width: 1099px) {
@@ -243,13 +243,16 @@
    the column width too. Nothing here assumes how tall the heading is. */
 @media (min-width: 1100px) {
   .learn-layout.pf-layout {
-    --pf-side-w: clamp(23.5rem, 25vw, 26rem);
-    --pf-detail-w: clamp(21rem, 24vw, 28rem);
+    /* The grid has first call on the width, then the detail, then the left box. */
+    --pf-side-w: clamp(24.5rem, 29vw, 27.5rem);
+    --pf-detail-w: clamp(17rem, 20vw, 26rem);
     --pf-head-min: 14rem;
     /* The window less the top bar, the page padding and a little air under the grid. */
     --pf-fit-h: calc(100dvh - var(--shell-top-h) - 1.75rem - 0.75rem);
     /* The column's width: the grid that fits under a heading block of the minimum height. */
-    --hand-grid-size: clamp(21rem, calc(var(--pf-fit-h) - var(--pf-head-min) - 0.875rem), 64rem);
+    /* The grid's own height: what is left under the heading block. */
+    --pf-avail-h: calc(var(--pf-fit-h) - var(--pf-head-min) - 0.875rem);
+    --hand-grid-size: clamp(21rem, var(--pf-avail-h), 64rem);
     grid-template-columns: var(--pf-side-w) minmax(0, 1fr);
     grid-template-areas:
       'side chart'
@@ -271,6 +274,18 @@
     min-height: var(--pf-head-min);
   }
 
+  /* The column is never wider than a grid at the widest cell shape (1.6 to 1), so the heading
+     block and the grid keep one width and one left edge on very wide windows. */
+  .pf-chart {
+    width: 100%;
+    max-width: calc(1.6 * max(21rem, var(--pf-avail-h)));
+    justify-self: center;
+  }
+
+  .pf-chart > * {
+    width: 100%;
+  }
+
   .pf-grid-slot {
     flex: 1 1 0;
     display: flex;
@@ -279,6 +294,48 @@
     min-height: 21rem;
     container-type: size;
     --hand-grid-size: min(100cqw, 100cqh);
+    /* The grid fills the height and grows in width into the free space. Cells are wider than
+       tall, up to 1.6 to 1. When the column is narrower than tall, the grid stays square. */
+    --pf-gw: min(100cqw, 160cqh);
+    --pf-gh: min(100cqh, var(--pf-gw));
+  }
+
+  .pf-grid-slot .hand-grid {
+    width: var(--pf-gw);
+    max-width: none;
+    height: var(--pf-gh);
+    container-type: size;
+  }
+
+  .pf-grid-slot .hand-grid-body {
+    display: grid;
+    height: 100%;
+    grid-template-rows: var(--hand-grid-head) repeat(13, minmax(0, 1fr));
+    row-gap: var(--hand-grid-gap);
+  }
+
+  .pf-grid-slot .hand-grid-row {
+    margin-top: 0;
+    min-height: 0;
+  }
+
+  .pf-grid-slot .hand-grid-slot {
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+
+  /* A name grows with the cell's height first and a little with its width. */
+  .pf-grid-slot .hand-grid-cell {
+    font-size: clamp(0.75rem, calc(1.725cqh + 0.575cqw), 1.375rem);
+  }
+
+  .pf-grid-slot .hand-grid-ring-layer {
+    bottom: 0;
+  }
+
+  .pf-grid-slot .hand-grid-ring {
+    height: calc((100% - 12 * var(--hand-grid-gap)) / 13);
+    aspect-ratio: auto;
   }
 
   /* The mode switch, table size and table stay put; only the seat controls below them scroll. */
