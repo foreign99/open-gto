@@ -20,7 +20,7 @@ interface PostflopMatrixProps {
 type ActionToken = ReturnType<typeof getPostflopActionToken>;
 
 const LIGHT_INK = 'var(--ink-primary)';
-const DARK_INK = 'var(--action-raise-mid-ink)';
+const DARK_INK = 'var(--action-raise-small-ink)';
 const LIGHT_INK_SHARE_PCT = 45;
 const CELL_EDGE = 'inset 0 0 0 1px var(--cell-edge)';
 

@@ -13,7 +13,7 @@ interface GridLegendProps {
   showGuides: boolean;
 }
 
-interface Swatch {
+export interface Swatch {
   key: string;
   label: string;
   fill: string;
@@ -23,11 +23,12 @@ interface Swatch {
 const SIMPLIFIED_NOTES: Record<keyof typeof SIMPLIFIED_BUCKET_TOKENS, string> = {
   fold: 'Fold',
   'check-call': 'Check or call',
-  'bet-small': 'Bet small (up to about two thirds of the pot)',
-  'bet-big': 'Bet big (more than two thirds of the pot)',
+  'bet-small': 'Bet small (up to 40% of the pot)',
+  'bet-mid': 'Bet medium (41% to the full pot)',
+  'bet-big': 'Bet big (more than the pot, or all in)',
 };
 
-function colourKey(actions: DecodedNodeAction[], isSimplified: boolean): Swatch[] {
+export function colourKey(actions: DecodedNodeAction[], isSimplified: boolean): Swatch[] {
   const used = actions.filter((a) => a.aggFreqPct >= 1);
   if (!isSimplified) {
     return used.map((a, idx) => ({

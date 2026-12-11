@@ -123,7 +123,8 @@ function hueOf(hex: string): number {
 }
 
 describe('Explore reads the same action colours as Learn', () => {
-  const STEPS = ['--act-bet-1', '--act-bet-2', '--act-bet-3', '--act-bet-4'] as const;
+  const STEPS = ['--act-bet-1', '--act-bet-2', '--act-bet-3'] as const;
+  const APPROVED = { '--act-bet-1': '#D4554D', '--act-bet-2': '#B23C8E', '--act-bet-3': '#6B41B3' } as const;
 
   it('fold is the Learn blue and check or call is the Learn green', () => {
     expect(get('--action-fold')).toBe(get('--act-fold-fill'));
@@ -132,29 +133,44 @@ describe('Explore reads the same action colours as Learn', () => {
     expect(get('--action-call-ink')).toBe(get('--act-call-ink'));
   });
 
-  it('bets run from the lightest red to the darkest, in four steps 1.5:1 or more apart', () => {
-    for (let i = 0; i < STEPS.length - 1; i++) {
-      expect(luminance(get(STEPS[i]))).toBeGreaterThan(luminance(get(STEPS[i + 1])));
-      expect(ratio(get(STEPS[i]), get(STEPS[i + 1]))).toBeGreaterThanOrEqual(1.5);
-    }
+  it('bets come in three sizes with the approved colours: small red, medium magenta, large purple', () => {
+    for (const step of STEPS) expect(get(step)).toBe(APPROVED[step]);
   });
 
-  it('every step is red, with no orange, and the third is the Learn raise', () => {
+  it('no step is orange or salmon: the hues are red, magenta and purple', () => {
+    const hues = STEPS.map((step) => hueOf(get(step)));
+    expect(hues[0] >= 345 || hues[0] <= 12, `small hue ${hues[0].toFixed(0)}`).toBe(true);
+    expect(hues[1], 'medium hue').toBeGreaterThan(300);
+    expect(hues[1], 'medium hue').toBeLessThan(345);
+    expect(hues[2], 'large hue').toBeGreaterThan(250);
+    expect(hues[2], 'large hue').toBeLessThan(290);
+  });
+
+  it('every step stands out from the page (the purple is 2.79:1, and cells carry a light edge) and the sizes are told apart by 1.25:1 or more', () => {
     for (const step of STEPS) {
-      const hue = hueOf(get(step));
-      expect(hue >= 345 || hue <= 12, `${step} hue ${hue.toFixed(0)}`).toBe(true);
+      expect(ratio(get(step), CANVAS), `${step} on the page`).toBeGreaterThanOrEqual(2.7);
     }
-    expect(get('--act-bet-3')).toBe(get('--act-raise-fill'));
+    expect(ratio(get('--act-bet-1'), get('--act-bet-2'))).toBeGreaterThanOrEqual(1.25);
+    expect(ratio(get('--act-bet-2'), get('--act-bet-3'))).toBeGreaterThanOrEqual(1.25);
   });
 
   it('the hand label reads 4.5:1 on every step', () => {
     for (const step of STEPS) expect(ratio(get(`${step}-ink`), get(step))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('the old Explore names point at the steps', () => {
+  it('the names Explore and Common spots use point at the steps, with no fourth size left', () => {
     expect(get('--action-raise-small')).toBe(get('--act-bet-1'));
     expect(get('--action-raise-mid')).toBe(get('--act-bet-2'));
     expect(get('--action-raise-big')).toBe(get('--act-bet-3'));
-    expect(get('--action-raise-over')).toBe(get('--act-bet-4'));
+    expect(t.has('--act-bet-4')).toBe(false);
+    expect(t.has('--action-raise-over')).toBe(false);
+  });
+
+  it('Common spots read the same tokens, so no orange or salmon is left in a chart', () => {
+    const spots = readFileSync(new URL('../src/styles/spots.css', import.meta.url), 'utf8');
+    expect(spots).toContain('--spot-small: var(--action-raise-small)');
+    expect(spots).toContain('--spot-big: var(--action-raise-mid)');
+    expect(spots).toContain('--spot-allin: var(--action-raise-big)');
+    expect(spots).not.toMatch(/#(f4a261|f2b15a|c8433a)/i);
   });
 });
