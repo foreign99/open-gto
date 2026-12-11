@@ -12,7 +12,7 @@ test('the footer link opens What\'s next with three headings in order and one h1
   const headings = await page.getByRole('heading', { level: 2 }).allTextContents();
   expect(headings).toEqual(['Being worked on now', 'Planned next', 'Ideas for later']);
   await expect(page.getByRole('heading', { level: 3 })).toHaveCount(10);
-  await expect(page.getByRole('link', { name: 'Feedback on Discord (opens in a new tab)' }).first()).toHaveAttribute('href', 'https://discord.gg/8Dt5fj4kv');
+  await expect(page.getByRole('link', { name: 'Feedback on Discord (opens in a new tab)' }).first()).toHaveAttribute('href', 'https://discord.gg/E9R2HHGKnS');
 });
 
 test('the About page links to What\'s next', async ({ page }) => {
