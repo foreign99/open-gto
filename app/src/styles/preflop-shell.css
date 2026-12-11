@@ -245,7 +245,7 @@
   .learn-layout.pf-layout {
     --pf-side-w: clamp(23.5rem, 25vw, 26rem);
     --pf-detail-w: clamp(21rem, 24vw, 28rem);
-    --pf-head-min: 8.5rem;
+    --pf-head-min: 14.5rem;
     /* The window less the top bar, the page padding and a little air under the grid. */
     --pf-fit-h: calc(100dvh - var(--shell-top-h) - 1.75rem - 0.75rem);
     /* The column's width: the grid that fits under a heading block of the minimum height. */

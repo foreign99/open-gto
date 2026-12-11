@@ -41,7 +41,7 @@
     {
       "kind": "text",
       "heading": "One chart per seat",
-      "text": "Every seat has its own chart. Change the seat and watch the red grow as you get closer to the button. Later seats raise more hands because fewer players are left to act behind them. The share beside each seat is how much of all starting hands its chart raises.",
+      "text": "Every seat has its own chart. Change the seat and watch the red grow as you get closer to the button. Later seats raise more hands because fewer players are left to act behind them. The small blind raises about as many as the button, and a little fewer. The share beside each seat is how much of all starting hands its chart raises.",
       "grid": { "seat": "player", "seatSwitch": true }
     },
     {
