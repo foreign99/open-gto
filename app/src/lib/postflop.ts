@@ -41,7 +41,7 @@ export function getPostflopActionToken(
     return {
       bg: 'var(--action-call)',
       ink: 'var(--action-call-ink)',
-      lightInk: true,
+      lightInk: false,
       simplifiedGroup: 'check-call',
       simplifiedLabel: kind === 'Check' ? 'Check' : 'Call',
     };
@@ -90,7 +90,7 @@ export const SIMPLIFIED_BUCKET_TOKENS: Record<
   'check-call': {
     bg: 'var(--action-call)',
     ink: 'var(--action-call-ink)',
-    lightInk: true,
+    lightInk: false,
     label: 'Check or call',
   },
   'bet-small': {

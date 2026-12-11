@@ -76,6 +76,11 @@ export interface VsRaiseCell {
   best: VsRaiseAction | null;
   /** True when `gapBb` is under the close threshold. */
   close: boolean;
+  /**
+   * The same values as `ev`, rounded to 0.01. Optional: added by the r03 export, null when the
+   * class is not in range. Not shown in the app yet.
+   */
+  evBb?: Partial<Record<VsRaiseAction, number | null>> | null;
 }
 
 export interface VsRaiseChart {

@@ -8,7 +8,7 @@ import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../components/drill/buttons';
 import { cardName, HandCards } from '../components/drill/PlayingCard';
 import { SessionHud } from '../components/drill/SessionHud';
 import { RadioGroup } from '../components/vsraise/VsRaiseParts';
-import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
+import { PractiseHeadTools } from '../components/drill/PractiseHeadTools';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
 import { SESSION_SIZE } from '../lib/drill';
 import { getSeatInfo } from '../lib/preflop';
@@ -27,6 +27,7 @@ import {
   type VsRaiseResult,
   type VsRaiseSession,
 } from '../lib/vs-raise-drill';
+import { ReviewNote } from '../components/vsraise/ReviewNote';
 import { bigBlinds, formatShare, vsRaiseCloseText } from '../lib/vs-raise-labels';
 import {
   ANSWER_KEY,
@@ -190,9 +191,13 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
       <div className={isPlaying ? 'sr-only' : 'practise-head'}>
         <h1 className={isPlaying ? undefined : 'practise-title display'}>Practise</h1>
         {!session && (
-          <div className="practise-head-tools">
-            <SpotTypeLinks base="/practise" current="raise" />
-          </div>
+          <PractiseHeadTools
+            current="raise"
+            format={library.format}
+            onFormat={() => undefined}
+            unavailable={['9max']}
+            noteId={SIZE_NOTE_ID}
+          />
         )}
       </div>
       {isHeld && !session && (
@@ -236,6 +241,9 @@ interface SetupProps {
 
 type SeatChoice = Seat | 'all';
 
+/** The sentence that says why nine players is greyed on the table size switch. */
+const SIZE_NOTE_ID = 'vr-practise-size-note';
+
 function Setup({ library, setup, onChange, onStart }: SetupProps) {
   const heroes = heroSeatsFor(library, setup.situation);
   const villains = villainOptions(library, setup.situation, setup.hero);
@@ -250,8 +258,10 @@ function Setup({ library, setup, onChange, onStart }: SetupProps) {
         </h2>
         <p className="practise-setup-lede">
           Someone raised before you, or you raised and got re-raised. Choose what to do, then see how often the solve plays
-          each action with that hand. The first raise is to {library.openSizeBb} big blinds.
+          each action with that hand. The first raise is to {library.openSizeBb} big blinds.{' '}
+          <span id={SIZE_NOTE_ID}>Nine-player charts for this view are in review.</span>
         </p>
+        <ReviewNote className="practise-review-note" />
         <div className="practise-fields">
           <RadioGroup<VsRaiseSituation>
             legend="Spot"

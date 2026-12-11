@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import cash6Max from '../src/data/preflop/cash-6max-100bb.json';
+import { stripEvBb } from './strip-ev-bb';
 import {
   convertFile,
   convertSolverExport,
@@ -14,7 +15,7 @@ import {
 
 /** What the solver's export file looks like: the app data plus keys the app does not keep. */
 function solverExport(): PreflopDataset {
-  const raw = structuredClone(cash6Max) as unknown as PreflopDataset;
+  const raw = structuredClone(stripEvBb(cash6Max)) as unknown as PreflopDataset;
   raw.source.clearedDate = null;
   Object.assign(raw.charts[0].hands.AA, { solverOnlyField: 12 });
   Object.assign(raw.charts[0], { solverOnlyField: 'x' });
@@ -34,7 +35,7 @@ afterEach(() => {
 describe('convertSolverExport', () => {
   it('returns the app data: every cell and the provenance as the solver wrote them', () => {
     const converted = convertSolverExport(solverExport());
-    expect(converted).toEqual(cash6Max);
+    expect(converted).toEqual(stripEvBb(cash6Max));
   });
 
   it('drops keys the app does not know, and clearedDate', () => {
@@ -117,7 +118,7 @@ describe('convertFile', () => {
     const { sha256 } = convertFile({ in: input, out: output, sha256: sha256Hex(bytes).toUpperCase() });
     expect(sha256).toBe(sha256Hex(bytes));
     const written = fs.readFileSync(output, 'utf8');
-    expect(JSON.parse(written)).toEqual(cash6Max);
+    expect(JSON.parse(written)).toEqual(stripEvBb(cash6Max));
     expect(datasetToText(convertSolverExport(JSON.parse(written)))).toBe(written);
   });
 

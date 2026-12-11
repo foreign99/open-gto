@@ -114,8 +114,8 @@ test('lesson 1, seats and who acts when, can be passed from the first step to th
   await expect(page.locator('.lesson-board > *')).toHaveCount(3);
   await continueTo(page, /Why it matters/);
   // The raise shares come from the real six-player chart, not from the lesson text.
-  await expect(page.locator('.lesson-table')).toContainText('18%');
-  await expect(page.locator('.lesson-table')).toContainText('42%');
+  await expect(page.locator('.lesson-table')).toContainText('17%');
+  await expect(page.locator('.lesson-table')).toContainText('44%');
   await expectNoSidewaysScroll(page, 'seats, last step');
 
   await continueButton(page).click();

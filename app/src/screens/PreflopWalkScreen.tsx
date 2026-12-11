@@ -7,6 +7,7 @@ import { ChartNotes } from '../components/learn/ChartNotes';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
+import { ReviewNote } from '../components/vsraise/ReviewNote';
 import { SeatBoxes } from '../components/walk/SeatBoxes';
 import { WalkTable } from '../components/walk/WalkTable';
 import { useWalkSource } from '../components/walk/useWalkSource';
@@ -185,6 +186,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
             </>
           }
           legend={<HeaderLegend state={state} showExact={showExact} />}
+          note={state.chart?.kind === 'vs-raise' ? <ReviewNote /> : null}
         />
       }
       grid={<ChartGrid state={state} showExact={showExact} selectedHand={selectedHand} onSelectHand={selectHand} />}
