@@ -20,10 +20,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { seatName } from '../components/drill/seat-info';
 import { getLesson, ladderIds } from '../lib/basics';
 import { openingSeats, type AnyOpeningSeat } from '../lib/preflop';
-import { routeHref, vsRaiseParam, type RoutePath } from './routes';
+import { LIBRARY_PARAM, routeHref, vsRaiseParam, type RoutePath } from './routes';
 
 export interface PaletteAction {
-  group: 'Go to' | 'Basics' | 'Common spots' | 'Opening charts' | 'Charts after a raise' | 'Help';
+  group: 'Go to' | 'Basics' | 'Common spots' | 'First to act' | 'Facing a raise' | 'Help';
   label: string;
   hint: string;
   Icon: LucideIcon;
@@ -43,10 +43,11 @@ type PageEntry = readonly [RoutePath, string | undefined, string, string, Lucide
 
 const PAGES: ReadonlyArray<PageEntry> = [
   ['/', undefined, 'Home', 'Page', Home],
-  ['/learn', undefined, 'Opening charts', 'Learn', BookOpen],
-  ['/learn', vsRaiseParam(), 'Charts after a raise: facing a raise, raised and re-raised', 'Learn', BookOpen],
+  ['/learn', undefined, 'First to act: what to open with', 'Learn', BookOpen],
+  ['/learn', vsRaiseParam(), 'Facing a raise: what to do after a raise or re-raise', 'Learn', BookOpen],
+  ['/learn', LIBRARY_PARAM, 'Any situation: build a spot seat by seat', 'Learn', BookOpen],
   ['/practise', undefined, 'Practise: start a drill', 'Practise', Target],
-  ['/practise', vsRaiseParam(), 'Practise: after a raise', 'Practise', Target],
+  ['/practise', vsRaiseParam(), 'Practise: facing a raise', 'Practise', Target],
   ['/spots', undefined, 'Common spots: situations after the flop', 'Learn', Layers],
   ['/explore', undefined, 'Explore the flop, turn and river', 'Explore', Compass],
   ['/hands', 'new', 'Record a hand', 'Hands', PlusCircle],
@@ -99,7 +100,7 @@ function buildActions(props: CommandPaletteProps, chartsAfterRaise: readonly Pal
   const charts = (['6max', '9max'] as const).flatMap((format) =>
     openingSeats(format).map(
       (seat): PaletteAction => ({
-        group: 'Opening charts',
+        group: 'First to act',
         label: `${seatName(seat)}, ${FORMAT_WORDS[format]}`,
         hint: seat,
         Icon: Grid3x3,

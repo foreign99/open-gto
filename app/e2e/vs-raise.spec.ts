@@ -16,7 +16,7 @@ const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 
 
 test('a facing-an-open chart: pickers work and a cell name matches the data', async ({ page }) => {
   await page.goto('/#/learn/raise');
-  await expect(page.getByRole('heading', { level: 1, name: 'Charts after a raise' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Facing a raise' })).toBeVisible();
   await page.getByRole('group', { name: 'Your seat' }).locator('label').filter({ hasText: 'BTN' }).click();
   await page.getByRole('group', { name: 'Their seat' }).locator('label').filter({ hasText: 'CO' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Button facing a raise from the cutoff' })).toBeVisible();

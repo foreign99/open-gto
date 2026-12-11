@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { matchesQuery } from '../src/shell/CommandPalette';
 
-const cutoff = { group: 'Opening charts', label: 'Cutoff, 6 players', hint: 'CO' } as const;
+const cutoff = { group: 'First to act', label: 'Cutoff, 6 players', hint: 'CO' } as const;
 
 describe('search palette matching', () => {
   it('shows everything for an empty query', () => {
@@ -17,6 +17,6 @@ describe('search palette matching', () => {
 
   it('matches the hint and the group as well as the label', () => {
     expect(matchesQuery(cutoff, 'co')).toBe(true);
-    expect(matchesQuery(cutoff, 'charts')).toBe(true);
+    expect(matchesQuery(cutoff, 'first')).toBe(true);
   });
 });

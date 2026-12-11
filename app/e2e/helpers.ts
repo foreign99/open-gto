@@ -18,7 +18,7 @@ export const ROUTE_HASH: Record<RouteName, string> = {
 /** The h1 (or the screen's own title) that proves a route has rendered. */
 export const ROUTE_HEADING: Record<RouteName, string> = {
   landing: 'Unlimited GTO practice. 100% free.',
-  learn: 'Opening charts',
+  learn: 'First to act',
   practise: 'Practise',
   explore: 'Explore the flop, turn and river',
   about: 'About the solver',

@@ -45,7 +45,7 @@ test.describe('Learn', () => {
     await expect(back).toBeVisible();
     await back.click();
     await expect(page).toHaveURL(/#\/learn$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Opening charts' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'First to act' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'BTN (button)' })).toBeChecked();
   });
 
@@ -78,7 +78,7 @@ test.describe('Learn', () => {
     await link.click();
     await expect(page).toHaveURL(/#\/basics\/chart$/);
     await page.getByRole('link', { name: 'Back to the charts' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Opening charts' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'First to act' })).toBeVisible();
   });
 
   test('does not scroll sideways at phone width', async ({ page, isMobile }) => {

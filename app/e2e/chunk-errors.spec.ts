@@ -10,7 +10,7 @@ test('a screen chunk that does not load shows a message, and Try again loads it'
   await expect(alert).toContainText('This page did not load');
   await page.unroute('**/VsRaiseLearnScreen*');
   await alert.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Charts after a raise' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Facing a raise' })).toBeVisible();
 });
 
 test('the spots chunk failing does not blank the app', async ({ page }) => {
