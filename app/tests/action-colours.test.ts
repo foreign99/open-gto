@@ -111,3 +111,50 @@ describe('action colours', () => {
     expect(ratio(get('--act-oor-edge'), TRAY)).toBeGreaterThanOrEqual(3);
   });
 });
+
+function hueOf(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
+describe('Explore reads the same action colours as Learn', () => {
+  const STEPS = ['--act-bet-1', '--act-bet-2', '--act-bet-3', '--act-bet-4'] as const;
+
+  it('fold is the Learn blue and check or call is the Learn green', () => {
+    expect(get('--action-fold')).toBe(get('--act-fold-fill'));
+    expect(get('--action-fold-ink')).toBe(get('--act-fold-ink'));
+    expect(get('--action-call')).toBe(get('--act-call-fill'));
+    expect(get('--action-call-ink')).toBe(get('--act-call-ink'));
+  });
+
+  it('bets run from the lightest red to the darkest, in four steps 1.5:1 or more apart', () => {
+    for (let i = 0; i < STEPS.length - 1; i++) {
+      expect(luminance(get(STEPS[i]))).toBeGreaterThan(luminance(get(STEPS[i + 1])));
+      expect(ratio(get(STEPS[i]), get(STEPS[i + 1]))).toBeGreaterThanOrEqual(1.5);
+    }
+  });
+
+  it('every step is red, with no orange, and the third is the Learn raise', () => {
+    for (const step of STEPS) {
+      const hue = hueOf(get(step));
+      expect(hue >= 345 || hue <= 12, `${step} hue ${hue.toFixed(0)}`).toBe(true);
+    }
+    expect(get('--act-bet-3')).toBe(get('--act-raise-fill'));
+  });
+
+  it('the hand label reads 4.5:1 on every step', () => {
+    for (const step of STEPS) expect(ratio(get(`${step}-ink`), get(step))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the old Explore names point at the steps', () => {
+    expect(get('--action-raise-small')).toBe(get('--act-bet-1'));
+    expect(get('--action-raise-mid')).toBe(get('--act-bet-2'));
+    expect(get('--action-raise-big')).toBe(get('--act-bet-3'));
+    expect(get('--action-raise-over')).toBe(get('--act-bet-4'));
+  });
+});
