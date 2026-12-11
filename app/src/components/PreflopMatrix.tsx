@@ -2,6 +2,7 @@ import type { HandFrequencies } from '@schema/preflop.types';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
 import { closeDecisionText, isCloseHand } from '../lib/close-mark';
 import { cellPercent, exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
+import { bestEv, evCellColours, formatEvShort, spokenEv } from '../lib/ev-view';
 import { formatPercent, handName } from '../lib/preflop';
 import { CloseMark } from './grid/CloseMark';
 import { HandGrid, type HandGridCell } from './grid/HandGrid';
@@ -28,6 +29,8 @@ interface PreflopMatrixProps {
    * threshold in big blinds that the chart was marked with. The page must also show the legend.
    */
   closeThresholdBb?: number;
+  /** When set, each cell shows the EV of its best action on a single scale, up to `max` big blinds. */
+  evView?: { max: number };
 }
 
 function cellName(hand: string, raisePct: number, showExact: boolean, closeText: string | null): string {
@@ -48,6 +51,7 @@ export function PreflopMatrix({
   selectsOnFocus = false,
   readOnly = false,
   closeThresholdBb,
+  evView,
 }: PreflopMatrixProps) {
   const cellFor = (hand: string): HandGridCell => {
     const frequencies = hands[hand] ?? NO_FREQUENCY;
@@ -55,6 +59,26 @@ export function PreflopMatrix({
     const isClose = closeThresholdBb !== undefined && isCloseHand(frequencies);
     const closeMark = isClose ? <CloseMark /> : null;
     const label = cellName(hand, raisePct, showExact, isClose ? closeDecisionText(closeThresholdBb) : null);
+    if (evView) {
+      const best = bestEv(frequencies.evBb);
+      if (best === null) {
+        return { label, style: {}, className: 'ev-cell ev-cell-none', marks: closeMark, isStatic: readOnly };
+      }
+      return {
+        label: `${label}, EV of the best action ${spokenEv(best, 2)}`,
+        style: evCellColours(best, evView.max),
+        className: 'ev-cell hand-grid-cell-exact',
+        marks: (
+          <>
+            <span className="hand-grid-pct" aria-hidden="true">
+              {formatEvShort(best, 2)}
+            </span>
+            {closeMark}
+          </>
+        ),
+        isStatic: readOnly,
+      };
+    }
     if (!showExact) {
       return { label, ...openStateStyle(classifyOpen(raisePct), raisePct), marks: closeMark, isStatic: readOnly };
     }

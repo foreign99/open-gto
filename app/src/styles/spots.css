@@ -4,13 +4,14 @@
 .spots-page,
 .spot-page {
   --spot-track: #121110;
-  --spot-fold: #6f6758;
-  --spot-passive: #8fe0cc;
-  --spot-small: #f4a261;
-  --spot-big: #c8433a;
-  --spot-allin: #f2b15a;
-  --spot-seg-ink-dark: #06201a;
-  --spot-seg-ink-light: #ffffff;
+  /* The same colours as Explore, read from the tokens in index.css. */
+  --spot-fold: var(--action-fold);
+  --spot-passive: var(--action-call);
+  --spot-small: var(--action-raise-small);
+  --spot-big: var(--action-raise-mid);
+  --spot-allin: var(--action-raise-big);
+  --spot-seg-ink-dark: var(--action-call-ink);
+  --spot-seg-ink-light: #F7F4EC;
 }
 
 /* ---- The list ---- */
@@ -441,7 +442,7 @@
 }
 
 .spot-grade[data-grade='also'] > svg {
-  color: var(--spot-allin);
+  color: var(--spot-big);
 }
 
 .spot-grade[data-grade='rare'] > svg {
@@ -535,6 +536,7 @@
 }
 
 .fbar-seg {
+  box-shadow: inset 0 0 0 1px var(--cell-edge);
   display: flex;
   min-width: 3px;
   align-items: center;
@@ -550,7 +552,7 @@
 }
 
 [data-tone='fold'] {
-  background: repeating-linear-gradient(135deg, var(--spot-fold) 0 4px, #4a443a 4px 8px);
+  background: var(--spot-fold);
 }
 
 .fbar-seg[data-tone='fold'] {
@@ -565,11 +567,16 @@
   background: var(--spot-small);
 }
 
+.fbar-seg[data-tone='small'] {
+  color: var(--action-raise-small-ink);
+}
+
 [data-tone='big'] {
   background: var(--spot-big);
 }
 
-.fbar-seg[data-tone='big'] {
+.fbar-seg[data-tone='big'],
+.fbar-seg[data-tone='allin'] {
   color: var(--spot-seg-ink-light);
 }
 

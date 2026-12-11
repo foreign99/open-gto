@@ -14,6 +14,9 @@ import { useWalkSource } from '../components/walk/useWalkSource';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
 import { VsRaiseHandDetail, VsRaiseKey, VsRaiseLegendNotes, VsRaiseNotes } from '../components/vsraise/VsRaiseParts';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
+import { chartEvMax, chartHasEv, type EvMap } from '../lib/ev-view';
+import { useChartView } from '../lib/ev-view-store';
+import { EvViewToggle } from '../components/preflop/EvViewToggle';
 import {
   actionsFromCodes,
   buildWalkQuery,
@@ -142,6 +145,11 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
   );
 
   const boxes = useMemo(() => seatBoxes(source, state), [source, state]);
+  const [chartView, setChartView] = useChartView();
+  const evCells = evCellsOf(state);
+  const hasEv = chartHasEv(evCells);
+  const evShown = hasEv && chartView === 'ev';
+  const evMax = chartEvMax(evCells);
   const table = useMemo(() => tableView(source, state), [source, state]);
 
   // A pick at an earlier seat changes that seat's action and drops everything after it.
@@ -185,12 +193,21 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
               </p>
             </>
           }
-          legend={<HeaderLegend state={state} showExact={showExact} />}
+          legend={evShown ? null : <HeaderLegend state={state} showExact={showExact} />}
           note={state.chart?.kind === 'vs-raise' ? <ReviewNote /> : null}
+          view={state.chart ? <EvViewToggle view={chartView} onChange={setChartView} available={hasEv} /> : null}
         />
       }
-      grid={<ChartGrid state={state} showExact={showExact} selectedHand={selectedHand} onSelectHand={selectHand} />}
-      foot={<ChartFoot state={state} showExact={showExact} onShowExact={setShowExact} />}
+      grid={
+        <ChartGrid
+          state={state}
+          showExact={showExact}
+          selectedHand={selectedHand}
+          onSelectHand={selectHand}
+          evMax={evShown ? evMax : null}
+        />
+      }
+      foot={<ChartFoot state={state} showExact={showExact} onShowExact={setShowExact} evShown={evShown} />}
       detail={state.chart ? <HandDetailFor state={state} hand={selectedHand} source={source} /> : null}
       notes={
         <>
@@ -247,24 +264,42 @@ function HeaderLegend({ state, showExact }: HeaderLegendProps) {
   return <VsRaiseKey chart={ref.chart} />;
 }
 
+/** The EV of every hand on the chart on screen, for the EV view and its scale. */
+function evCellsOf(state: WalkState): EvMap[] {
+  const ref = state.chart;
+  if (!ref) return [];
+  if (ref.kind === 'vs-raise') return Object.values(ref.chart.hands).map((cell) => cell.evBb);
+  return Object.values(ref.chart.hands).map((hand) => hand.evBb);
+}
+
 interface ChartGridProps {
   state: WalkState;
   showExact: boolean;
   selectedHand: string | null;
   onSelectHand: (hand: string) => void;
+  /** The top of the EV scale when the chart is drawn as EV; null for the strategy view. */
+  evMax: number | null;
 }
 
-function ChartGrid({ state, showExact, selectedHand, onSelectHand }: ChartGridProps) {
+function ChartGrid({ state, showExact, selectedHand, onSelectHand, evMax }: ChartGridProps) {
   const ref = state.chart;
   if (!ref) return <NoChartMessage state={state} />;
   if (ref.kind === 'vs-raise') {
-    return <VsRaiseGrid chart={ref.chart} selectedHand={selectedHand} onSelectHand={onSelectHand} />;
+    return (
+      <VsRaiseGrid
+        chart={ref.chart}
+        selectedHand={selectedHand}
+        onSelectHand={onSelectHand}
+        evView={evMax === null ? undefined : { max: evMax, decimals: 1 }}
+      />
+    );
   }
   const { chart } = ref;
   return (
     <PreflopMatrix
       hands={chart.hands}
       showExact={showExact}
+      evView={evMax === null ? undefined : { max: evMax }}
       selectedHand={selectedHand}
       opensDialog={false}
       onSelectHand={(hand) => onSelectHand(hand)}
@@ -278,10 +313,11 @@ interface ChartFootProps {
   state: WalkState;
   showExact: boolean;
   onShowExact: (value: boolean) => void;
+  evShown: boolean;
 }
 
 /** Right under the grid: the long legend lines of a facing-a-raise chart, or the exact percentages switch. */
-function ChartFoot({ state, showExact, onShowExact }: ChartFootProps) {
+function ChartFoot({ state, showExact, onShowExact, evShown }: ChartFootProps) {
   const ref = state.chart;
   if (!ref) return null;
   if (ref.kind === 'vs-raise') return <VsRaiseLegendNotes chart={ref.chart} />;
@@ -289,16 +325,20 @@ function ChartFoot({ state, showExact, onShowExact }: ChartFootProps) {
   const hasClose = hasCloseHands(chart.hands);
   return (
     <div className="learn-chart-foot">
-      <label className="learn-switch">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={showExact}
-          onChange={(event) => onShowExact(event.target.checked)}
-          className="focus-ring"
-        />
-        Show exact percentages
-      </label>
+      {evShown ? (
+        <span />
+      ) : (
+        <label className="learn-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={showExact}
+            onChange={(event) => onShowExact(event.target.checked)}
+            className="focus-ring"
+          />
+          Show exact percentages
+        </label>
+      )}
       {hasClose && <CloseLegend thresholdBb={closeThresholdOf(chart)} />}
     </div>
   );

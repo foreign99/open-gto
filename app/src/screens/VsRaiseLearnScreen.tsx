@@ -9,6 +9,10 @@ import {
 } from '../components/vsraise/VsRaiseParts';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { ReviewNote } from '../components/vsraise/ReviewNote';
+import { SeatsDisclosure } from '../components/vsraise/SeatsDisclosure';
+import { EvViewToggle } from '../components/preflop/EvViewToggle';
+import { chartEvMax, chartHasEv } from '../lib/ev-view';
+import { useChartView } from '../lib/ev-view-store';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import { WalkTable } from '../components/walk/WalkTable';
@@ -127,6 +131,11 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
 
   const situations = situationsWithCharts(library);
   const chart = pick && !isHeld ? findVsRaiseChart(library, pick.situation, pick.hero, pick.villain) : undefined;
+  const [chartView, setChartView] = useChartView();
+  const evCells = chart ? Object.values(chart.hands).map((cell) => cell.evBb) : [];
+  const hasEv = chartHasEv(evCells);
+  const evShown = hasEv && chartView === 'ev';
+  const evMax = chartEvMax(evCells);
 
   const choose = (want: Partial<Pick3> & { situation: Pick3['situation'] }) => {
     const next = settlePick(library, want);
@@ -144,7 +153,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
       table={<WalkTable view={chart ? vsRaiseTableView(chart) : spotTableView(library.format, pick?.hero ?? null)} />}
       controls={
         pick && (
-          <>
+          <SeatsDisclosure current={`${pick.hero} vs ${pick.villain}`}>
             <div className="learn-section">
               <RadioGroup
                 legend="Spot"
@@ -177,7 +186,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
                 onSelect={(villain) => choose({ ...pick, villain })}
               />
             </div>
-          </>
+          </SeatsDisclosure>
         )
       }
       about={
@@ -191,14 +200,20 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
           <ChartHeader
             heading={<h2 className="vr-title">{vsRaiseTitle(chart)}</h2>}
             summary={<p className="vr-desc">{vsRaiseDescription(chart)}</p>}
-            legend={<VsRaiseKey chart={chart} />}
+            legend={evShown ? null : <VsRaiseKey chart={chart} />}
             note={<ReviewNote />}
+            view={<EvViewToggle view={chartView} onChange={setChartView} available={hasEv} />}
           />
         ) : null
       }
       grid={
         chart ? (
-          <VsRaiseGrid chart={chart} selectedHand={selectedHand} onSelectHand={(hand) => setSelectedHand(hand)} />
+          <VsRaiseGrid
+            chart={chart}
+            selectedHand={selectedHand}
+            onSelectHand={(hand) => setSelectedHand(hand)}
+            evView={evShown ? { max: evMax, decimals: 1 } : undefined}
+          />
         ) : (
           <div className="learn-unavailable panel">
             <p className="learn-unavailable-title">Not available yet</p>

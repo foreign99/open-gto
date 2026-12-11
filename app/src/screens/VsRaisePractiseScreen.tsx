@@ -9,6 +9,7 @@ import { cardName, HandCards } from '../components/drill/PlayingCard';
 import { SessionHud } from '../components/drill/SessionHud';
 import { RadioGroup } from '../components/vsraise/VsRaiseParts';
 import { PractiseHeadTools } from '../components/drill/PractiseHeadTools';
+import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
 import { SESSION_SIZE } from '../lib/drill';
 import { getSeatInfo } from '../lib/preflop';
@@ -193,10 +194,6 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
         {!session && (
           <PractiseHeadTools
             current="raise"
-            format={library.format}
-            onFormat={() => undefined}
-            unavailable={['9max']}
-            noteId={SIZE_NOTE_ID}
           />
         )}
       </div>
@@ -263,6 +260,13 @@ function Setup({ library, setup, onChange, onStart }: SetupProps) {
         </p>
         <ReviewNote className="practise-review-note" />
         <div className="practise-fields">
+          <TableSizeSwitch
+            name="practise-table-size"
+            format={library.format}
+            onChange={() => undefined}
+            unavailable={['9max']}
+            noteId={SIZE_NOTE_ID}
+          />
           <RadioGroup<VsRaiseSituation>
             legend="Spot"
             name="vr-practise-situation"
@@ -294,7 +298,7 @@ function Setup({ library, setup, onChange, onStart }: SetupProps) {
           <PlayIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           Start a {SESSION_SIZE} hand session
         </button>
-        <p className="practise-start-note">No daily limit. Play as many sessions as you like.</p>
+        <p className="practise-start-note">{SESSION_SIZE} hands per session.</p>
       </section>
       <div className="practise-setup-side">
         <section aria-labelledby="vr-practise-grades" className="practise-card panel">

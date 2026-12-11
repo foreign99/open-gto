@@ -17,6 +17,9 @@ const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 
 test('a facing-an-open chart: pickers work and a cell name matches the data', async ({ page }) => {
   await page.goto('/#/learn/raise');
   await expect(page.getByRole('heading', { level: 1, name: 'Facing a raise' })).toBeVisible();
+  // On a phone the pickers are in a closed disclosure.
+  const changeSeats = page.locator('summary').filter({ hasText: 'Change seats' });
+  if (page.viewportSize()!.width < 1100) await changeSeats.click();
   await page.getByRole('group', { name: 'Your seat' }).locator('label').filter({ hasText: 'BTN' }).click();
   await page.getByRole('group', { name: 'Their seat' }).locator('label').filter({ hasText: 'CO' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Button facing a raise from the cutoff' })).toBeVisible();
@@ -191,7 +194,7 @@ for (const size of [
     const [firstBox, firstTools, raiseBox, raiseTools] = rects;
     for (const key of ['x', 'y', 'width'] as const) {
       expect(Math.abs(raiseBox[key] - firstBox[key]), `box ${key}`).toBeLessThanOrEqual(1);
-      expect(Math.abs(raiseTools[key] - firstTools[key]), `mode switch and table size ${key}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(raiseTools[key] - firstTools[key]), `mode switch ${key}`).toBeLessThanOrEqual(1);
     }
     if (size.width >= 1024) expect(Math.abs(raiseBox.height - firstBox.height)).toBeLessThanOrEqual(1);
   });

@@ -23,7 +23,7 @@ export interface ActionColorToken {
   ink: string;
   /** True when `ink` is a light colour, so the fill is dark enough for light text. */
   lightInk: boolean;
-  simplifiedGroup: 'fold' | 'check-call' | 'bet-small' | 'bet-big';
+  simplifiedGroup: 'fold' | 'check-call' | 'bet-small' | 'bet-mid' | 'bet-big';
   simplifiedLabel: string;
 }
 
@@ -46,16 +46,8 @@ export function getPostflopActionToken(
       simplifiedLabel: kind === 'Check' ? 'Check' : 'Call',
     };
   }
+  // Three sizes: up to 40% of the pot, 41% to 105%, and more than that or all in.
   if (kind === 'AllIn' || potPct >= 106) {
-    return {
-      bg: 'var(--action-raise-over)',
-      ink: 'var(--action-raise-over-ink)',
-      lightInk: true,
-      simplifiedGroup: 'bet-big',
-      simplifiedLabel: 'Bet big',
-    };
-  }
-  if (potPct >= 71) {
     return {
       bg: 'var(--action-raise-big)',
       ink: 'var(--action-raise-big-ink)',
@@ -68,9 +60,9 @@ export function getPostflopActionToken(
     return {
       bg: 'var(--action-raise-mid)',
       ink: 'var(--action-raise-mid-ink)',
-      lightInk: false,
-      simplifiedGroup: 'bet-small',
-      simplifiedLabel: 'Bet small',
+      lightInk: true,
+      simplifiedGroup: 'bet-mid',
+      simplifiedLabel: 'Bet medium',
     };
   }
   return {
@@ -94,10 +86,16 @@ export const SIMPLIFIED_BUCKET_TOKENS: Record<
     label: 'Check or call',
   },
   'bet-small': {
-    bg: 'var(--action-raise-mid)',
-    ink: 'var(--action-raise-mid-ink)',
+    bg: 'var(--action-raise-small)',
+    ink: 'var(--action-raise-small-ink)',
     lightInk: false,
     label: 'Bet small',
+  },
+  'bet-mid': {
+    bg: 'var(--action-raise-mid)',
+    ink: 'var(--action-raise-mid-ink)',
+    lightInk: true,
+    label: 'Bet medium',
   },
   'bet-big': {
     bg: 'var(--action-raise-big)',
@@ -184,6 +182,7 @@ export function aggregateMatrixCells(
       fold: 0,
       'check-call': 0,
       'bet-small': 0,
+      'bet-mid': 0,
       'bet-big': 0,
     };
     node.actions.forEach((act, idx) => {

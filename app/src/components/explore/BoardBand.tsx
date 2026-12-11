@@ -2,6 +2,7 @@ import { cardToDisplay } from '@schema/postflop-chunk';
 import type { CSSProperties } from 'react';
 import type { CardFace, Suit } from '../../lib/drill';
 import { cardName, PlayingCard } from '../drill/PlayingCard';
+import { MiniCards } from './Cards';
 
 const SYMBOL_SUIT: Record<string, Suit> = { '♠': 's', '♥': 'h', '♦': 'd', '♣': 'c' };
 const STREET_WORD = { flop: 'Flop', turn: 'Turn', river: 'River' } as const;
@@ -56,5 +57,33 @@ export function BoardBand({ cards, street, pot, moves, dealKey }: BoardBandProps
       </p>
       {moves.length > 0 && <p className="board-moves">{moves.join(', then ')}</p>}
     </section>
+  );
+}
+
+interface BoardStripProps {
+  cards: readonly number[];
+  street: keyof typeof STREET_WORD;
+  /** The pot in tenths of a big blind, or null when no node is open. */
+  pot: number | null;
+  /** The last move on this street, in words, such as "big blind checks". */
+  lastMove: string | null;
+}
+
+/**
+ * The board as one compact line in the grid heading: the street, small cards, the pot and the move
+ * that brought the line here. The cards are named in words for a screen reader.
+ */
+export function BoardStrip({ cards, street, pot, lastMove }: BoardStripProps) {
+  const detail = [pot !== null ? `pot ${(pot / 10).toFixed(1)} big blinds` : null, lastMove].filter(Boolean).join(', ');
+  return (
+    <>
+      <h2 className="pf-heading explore-strip">
+        <span className="board-street">{STREET_WORD[street]}</span>
+        <span role="img" aria-label={boardLabel(cards)} className="explore-strip-cards">
+          <MiniCards cards={cards} />
+        </span>
+      </h2>
+      {detail && <p className="pf-summary explore-strip-line">{detail.charAt(0).toUpperCase() + detail.slice(1)}</p>}
+    </>
   );
 }
