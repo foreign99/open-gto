@@ -402,3 +402,32 @@
     display: none !important;
   }
 }
+
+/* ---- The wordmark and the Beta badge ---- */
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.beta-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid rgb(214 188 139 / 0.45);
+  border-radius: 999px;
+  background: rgb(214 188 139 / 0.1);
+  color: var(--brand-primary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.beta-badge:hover {
+  background: rgb(214 188 139 / 0.18);
+}

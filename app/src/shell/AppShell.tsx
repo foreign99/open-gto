@@ -5,6 +5,7 @@ import { Footer } from '../components/Footer';
 import type { AnyOpeningSeat } from '../lib/preflop';
 import '../styles/shell.css';
 import { CommandPalette } from './CommandPalette';
+import { BetaBadge } from './BetaBadge';
 import { MotionLogo } from './MotionLogo';
 import { PhoneNote } from './PhoneNote';
 import { StatusChip } from './StatusChip';
@@ -105,7 +106,10 @@ export function AppShell({ route, onOpenGuide, onOpenChart, children }: AppShell
 
       <header className="shell-top">
         <div className="page shell-top-in">
-          <MotionLogo href={routeHref('/')} onLanding={route.path === '/'} />
+          <div className="shell-brand">
+            <MotionLogo href={routeHref('/')} onLanding={route.path === '/'} />
+            <BetaBadge />
+          </div>
 
           <nav aria-label="Main" className="shell-nav">
             {MODE_NAV.map(({ path, label }) => (
