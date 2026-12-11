@@ -1,5 +1,5 @@
 import { ALL_CANONICAL_HANDS, getComboCount, getSeatsForFormat, type Seat } from './preflop.types.ts';
-import type { ValidationIssue, ValidationResult } from './validate-preflop.ts';
+import { evBbIssues, type ValidationIssue, type ValidationResult } from './validate-preflop.ts';
 import {
   VS_RAISE_ACTIONS,
   VS_RAISE_CLOSE_THRESHOLD_BB,
@@ -198,6 +198,7 @@ function validateCell(hand: string, cell: unknown, chart: VsRaiseChart, path: st
     return;
   }
   const c = cell as unknown as VsRaiseCell;
+  errors.push(...evBbIssues(c.evBb, `${path}.evBb`, hand));
   if (typeof c.inRange !== 'boolean') errors.push({ path, message: `${hand} inRange must be true or false` });
   if (!isFiniteNumber(c.heroWeight) || c.heroWeight < 0 || c.heroWeight > 1) {
     errors.push({ path: `${path}.heroWeight`, message: `${hand} heroWeight must be between 0 and 1` });

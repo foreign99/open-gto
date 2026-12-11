@@ -8,14 +8,18 @@ import statusFile from '../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.status
 import { sha256Hex } from '../scripts/convert-solver-export.mjs';
 import { convertVsRaiseExport, convertVsRaiseFile, seedVsRaiseStatus } from '../scripts/convert-vs-raise.mjs';
 
+import { stripEvBb } from './strip-ev-bb';
+
 const committed = data as unknown as VsRaiseDataset;
 const committedStatus = statusFile as unknown as VsRaiseStatusFile;
 const NAME = 'cash-6max-100bb-vs-raise-2.5.json';
+/** The r03 status file no longer has a near-equal note, so the test export carries its own. */
+const NEAR_EQUAL_NOTE = 'Hands that are close to equal can change in a later update.';
 const SHA = committed.source.provenance.exportFile.sha256;
 
 /** The solver's export as it looks before conversion: the app data plus keys the app does not keep. */
 function solverExport(): Record<string, unknown> {
-  const raw = structuredClone(committed) as unknown as Record<string, unknown> & VsRaiseDataset;
+  const raw = structuredClone(stripEvBb(committed)) as unknown as Record<string, unknown> & VsRaiseDataset;
   const provenance = raw.source.provenance as Record<string, unknown>;
   delete provenance.exportFile;
   const out: Record<string, unknown> = {
@@ -26,7 +30,7 @@ function solverExport(): Record<string, unknown> {
     anteBb: raw.anteBb,
     rakeProfile: raw.rakeProfile,
     source: raw.source,
-    notes: { status: 'draft', general: committedStatus.noteTexts.general, allinFourBet: committedStatus.noteTexts.allinFourBet, nearEqual: committedStatus.noteTexts.nearEqual },
+    notes: { status: 'draft', general: committedStatus.noteTexts.general, allinFourBet: committedStatus.noteTexts.allinFourBet, nearEqual: NEAR_EQUAL_NOTE },
     isDevPlaceholder: false,
     charts: raw.charts.map((chart) => ({ ...chart, limitsNote: 'x', allinNote: 'y', solverOnly: 1 })),
   };
@@ -51,7 +55,7 @@ function writeExport(dir: string, value: unknown = solverExport()): string {
 
 describe('convertVsRaiseExport', () => {
   it('gives back the committed data: every share, weight and value as the solver wrote it', () => {
-    expect(convertVsRaiseExport(solverExport(), { name: NAME, sha256: SHA })).toEqual(committed);
+    expect(convertVsRaiseExport(solverExport(), { name: NAME, sha256: SHA })).toEqual(stripEvBb(committed));
   });
 
   it('keeps notes out of the chart data', () => {

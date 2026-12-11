@@ -8,6 +8,7 @@ import {
   VsRaiseNotes,
 } from '../components/vsraise/VsRaiseParts';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
+import { ReviewNote } from '../components/vsraise/ReviewNote';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import { WalkTable } from '../components/walk/WalkTable';
@@ -191,6 +192,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
             heading={<h2 className="vr-title">{vsRaiseTitle(chart)}</h2>}
             summary={<p className="vr-desc">{vsRaiseDescription(chart)}</p>}
             legend={<VsRaiseKey chart={chart} />}
+            note={<ReviewNote />}
           />
         ) : null
       }

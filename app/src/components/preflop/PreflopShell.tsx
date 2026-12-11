@@ -104,15 +104,18 @@ interface ChartHeaderProps {
   summary?: ReactNode;
   /** The summary bar and the legend, right above the grid. */
   legend?: ReactNode;
+  /** A short note under the heading, such as the in-review note. */
+  note?: ReactNode;
 }
 
 /** The block above the grid. All three screens fill it the same way: heading, one line, legend. */
-export function ChartHeader({ heading, summary, legend }: ChartHeaderProps) {
+export function ChartHeader({ heading, summary, legend, note }: ChartHeaderProps) {
   return (
     <div className="pf-head">
       <div className="pf-head-top">
         {heading}
         {summary}
+        {note}
       </div>
       {legend && <div className="pf-head-key">{legend}</div>}
     </div>

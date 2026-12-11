@@ -159,10 +159,10 @@ test('a line the data cannot follow falls back to its longest valid prefix', asy
 });
 
 test('a held chart shows why in place of the grid', async ({ page }) => {
-  await page.goto('/#/learn/library?t=6&s=2.5&a=r,r');
-  await expect(heading(page, 'Under the gun raised to 2.5bb and the hijack re-raised to 7.5bb. Under the gun to act.')).toBeVisible();
+  await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r');
+  await expect(heading(page, 'Under the gun raised to 2.5bb and the big blind re-raised to 10bb. Under the gun to act.')).toBeVisible();
   await expect(page.getByText('This chart is held back and is not shown yet.')).toBeVisible();
-  await expect(page.getByText(/^Held because the solve folds A9s, A8s and A6s here/)).toBeVisible();
+  await expect(page.getByText(/^Held because the solve folds A8s here but calls with the weaker A6s/)).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
   await expect(page.getByRole('group', { name: /to act$/ }).getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Under the gun to act' })).toContainText('Chart held back.');

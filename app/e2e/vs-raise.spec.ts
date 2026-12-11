@@ -71,10 +71,10 @@ test('tapping a cell shows its frequencies and the notes are on the page', async
 });
 
 test('a chart that is not ready cannot be opened', async ({ page }) => {
-  await page.goto('/#/learn/raise/cash-100bb-6max-UTG-vs-SB-facing-3bet-2.5');
+  await page.goto('/#/learn/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
   await expect(page.getByText('Not available yet')).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
-  await page.goto('/#/practise/raise/cash-100bb-6max-UTG-vs-SB-facing-3bet-2.5');
+  await page.goto('/#/practise/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
   await expect(page.getByText('That chart is not available yet')).toBeVisible();
 });
 
@@ -130,3 +130,69 @@ test('no dash punctuation in the visible text of the raise screens', async ({ pa
     expect(text.split('\n').filter((line) => /—|–| -- /.test(line)), hash).toEqual([]);
   }
 });
+
+const IN_REVIEW = 'In review. These charts are from a solve that is still being checked, and some hands will change.';
+
+test('facing-a-raise charts carry the in-review note once, and it is not a live region', async ({ page }) => {
+  await page.goto(`/#/learn/raise/${OPEN_ID}`);
+  const note = page.getByText(IN_REVIEW, { exact: true });
+  await expect(note).toHaveCount(1);
+  await expect(note).toBeVisible();
+  expect(await note.evaluate((el) => el.closest('[aria-live], [role="status"], [role="alert"]') === null)).toBe(true);
+  await page.goto(`/#/learn/raise/${REREAISE_ID}`);
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(1);
+});
+
+test('the in-review note shows in Any situation only on facing-a-raise charts', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
+  await expect(grid(page)).toBeVisible();
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(1);
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,r');
+  await expect(grid(page)).toBeVisible();
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(1);
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f');
+  await expect(grid(page)).toBeVisible();
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
+});
+
+test('first to act and held charts have no in-review note', async ({ page }) => {
+  await page.goto('/#/learn');
+  await expect(grid(page)).toBeVisible();
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
+  await page.goto('/#/learn/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
+  await expect(page.getByText('Not available yet')).toBeVisible();
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
+});
+
+test('the practise setup for facing a raise carries the in-review note', async ({ page }) => {
+  await page.goto('/#/practise/raise');
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(1);
+  await page.getByRole('button', { name: /Start a 20 hand session/ }).click();
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
+});
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`the practise setup box starts in the same place and has the same width in both modes at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sized by the test');
+    await page.setViewportSize(size);
+    const rects = [];
+    for (const url of ['/#/practise', '/#/practise/raise']) {
+      await page.goto(url);
+      const box = page.locator('.practise-setup-controls');
+      await expect(box).toBeVisible();
+      await page.waitForTimeout(300);
+      rects.push((await box.boundingBox())!);
+      const tools = page.locator('.practise-head-tools');
+      rects.push((await tools.boundingBox())!);
+    }
+    const [firstBox, firstTools, raiseBox, raiseTools] = rects;
+    for (const key of ['x', 'y', 'width'] as const) {
+      expect(Math.abs(raiseBox[key] - firstBox[key]), `box ${key}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(raiseTools[key] - firstTools[key]), `mode switch and table size ${key}`).toBeLessThanOrEqual(1);
+    }
+    if (size.width >= 1024) expect(Math.abs(raiseBox.height - firstBox.height)).toBeLessThanOrEqual(1);
+  });
+}

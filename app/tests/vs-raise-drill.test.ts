@@ -54,8 +54,8 @@ describe('the question', () => {
 });
 
 describe('grading', () => {
-  it('the most frequent action is graded best even under 50% (CO against HJ, ATo folds 46.9%)', () => {
-    const q = questionFor(chart('CO-vs-HJ-facing-open'), 'ATo')!;
+  it('the most frequent action is graded best even under 50% (CO against HJ, QTs folds 49.8%)', () => {
+    const q = questionFor(chart('CO-vs-HJ-facing-open'), 'QTs')!;
     expect(q.shares.fold).toBeLessThan(50);
     expect(q.mostFrequent).toBe('fold');
     expect(gradeVsRaise(q, 'fold')).toMatchObject({ grade: 'best', correct: true });
@@ -83,7 +83,7 @@ describe('grading', () => {
   });
 
   it('a close hand: the near-equal action is right even at 0.1%, an action far below the best is not', () => {
-    const q = questionFor(btnVsCo, 'A9o')!;
+    const q = questionFor(chart('SB-vs-HJ-facing-open'), '44')!;
     expect(q).toMatchObject({ isClose: true, best: 'fold' });
     expect(q.shares).toEqual({ fold: 99.9, call: 0.1, raise: 0, allin: 0 });
     expect(gradeVsRaise(q, 'call')).toMatchObject({ grade: 'fine', correct: true, rightBecauseClose: true });
@@ -92,21 +92,21 @@ describe('grading', () => {
   });
 
   it('a close 55/45 hand from the data: both near-equal actions are right', () => {
-    const q = questionFor(btnVsCo, '66')!;
+    const q = questionFor(btnVsCo, 'JJ')!;
     expect(gradeVsRaise(q, 'call').grade).toBe('best');
     expect(gradeVsRaise(q, 'raise').grade).toBe('fine');
   });
 
   it('facing an open, a close hand whose best action is a call: call and three-bet are both right, with both shares', () => {
-    const q = questionFor(chart('BB-vs-CO-facing-open'), '96s')!;
-    expect(q.shares).toEqual({ fold: 0.1, call: 94.4, raise: 5.5, allin: 0 });
+    const q = questionFor(chart('BB-vs-CO-facing-open'), 'A6s')!;
+    expect(q.shares).toEqual({ fold: 0, call: 97, raise: 3, allin: 0 });
     const raise = gradeVsRaise(q, 'raise');
     expect(raise).toMatchObject({ grade: 'fine', correct: true, rightBecauseClose: true });
-    expect(raise.callRaiseSplit).toEqual({ call: 94.4, raise: 5.5 });
+    expect(raise.callRaiseSplit).toEqual({ call: 97, raise: 3 });
   });
 
   it('facing an open, a fold stays wrong when the solve continues 75% or more, even on a close hand', () => {
-    const q = questionFor(chart('BB-vs-CO-facing-open'), '96s')!;
+    const q = questionFor(chart('BB-vs-CO-facing-open'), 'T6s')!;
     expect(q.ev.call! - q.ev.fold!).toBeLessThan(0.05);
     expect(gradeVsRaise(q, 'fold')).toMatchObject({ grade: 'mistake', correct: false, rightBecauseClose: false });
   });
@@ -119,23 +119,23 @@ describe('grading', () => {
   });
 
   it('follows the opening drill thresholds: 5% to under 25% is rarely right and counts as wrong', () => {
-    const q = questionFor(btnVsCo, 'K7s')!;
+    const q = questionFor(btnVsCo, 'A7s')!;
     const copy = { ...q, isClose: false };
-    expect(gradeVsRaise(copy, 'raise')).toMatchObject({ grade: 'rarely', correct: false, chosenPct: 16.5 });
+    expect(gradeVsRaise(copy, 'raise')).toMatchObject({ grade: 'rarely', correct: false, chosenPct: 13.5 });
   });
 });
 
 describe('hands outside the range', () => {
   it('are never made into a question: not stored, or stored under 0.05 weight', () => {
+    expect(questionFor(btnVsBb, 'J2s')).toBeNull();
+    expect(getVsRaiseCell(btnVsBb, 'Q2s')!.weight).toBeGreaterThan(0);
     expect(questionFor(btnVsBb, 'Q2s')).toBeNull();
-    expect(getVsRaiseCell(btnVsBb, 'J5s')!.weight).toBeGreaterThan(0);
-    expect(questionFor(btnVsBb, 'J5s')).toBeNull();
   });
 
   it('are never in the dealing pool and never dealt', () => {
     const pool = dealingPool(btnVsBb).map((c) => c.hand);
+    expect(pool).not.toContain('J2s');
     expect(pool).not.toContain('Q2s');
-    expect(pool).not.toContain('J5s');
     const session = buildVsRaiseSession([btnVsBb], 3, 200);
     for (const q of session.questions) expect(q.weight).toBeGreaterThanOrEqual(0.05);
   });
