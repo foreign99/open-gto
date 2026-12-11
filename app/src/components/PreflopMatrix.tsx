@@ -1,158 +1,112 @@
-import { RANKS, type HandFrequencies, type Situation } from '@schema/preflop.types';
-import { useRef, type KeyboardEvent } from 'react';
-import { classifyHandStrategy, type DominantAction } from '../lib/preflop';
+import type { HandFrequencies } from '@schema/preflop.types';
+import { classifyOpen, raiseFrequency } from '../lib/charts';
+import { closeDecisionText, isCloseHand } from '../lib/close-mark';
+import { cellPercent, exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
+import { bestEv, evCellColours, formatEvShort, spokenEv } from '../lib/ev-view';
+import { formatPercent, handName } from '../lib/preflop';
+import { CloseMark } from './grid/CloseMark';
+import { HandGrid, type HandGridCell } from './grid/HandGrid';
+
+const NO_FREQUENCY: HandFrequencies = { raise: 0, call: 0, fold: 100 };
 
 interface PreflopMatrixProps {
   hands: Record<string, HandFrequencies>;
-  situation: Situation;
-  raiseLabel: string;
-  allinLabel?: string;
-  isSimplifiedView: boolean;
-  showBeginnerGuides?: boolean;
+  /** False: three states (always, sometimes, never). True: every cell shows its exact raise share. */
+  showExact: boolean;
   selectedHand: string | null;
-  onSelectHand: (hand: string) => void;
-  onHoverHand?: (hand: string | null) => void;
+  /** True when choosing a hand opens the detail dialog; false when it changes the page itself. */
+  opensDialog: boolean;
+  /** Called on tap, Enter or Space. `cell` is the button, so the caller can return focus to it. */
+  onSelectHand: (hand: string, cell: HTMLButtonElement) => void;
+  /** The grid's name for a screen reader. */
+  label?: string;
+  /** True when moving with the arrow keys should also choose the hand. */
+  selectsOnFocus?: boolean;
+  /** True when the chart is only shown: its cells are named pictures, not buttons. */
+  readOnly?: boolean;
+  /**
+   * When set, hands marked close get the mark and say so in their name. The number is the
+   * threshold in big blinds that the chart was marked with. The page must also show the legend.
+   */
+  closeThresholdBb?: number;
+  /** When set, each cell shows the EV of its best action on a single scale, up to `max` big blinds. */
+  evView?: { max: number };
 }
 
-const ALLIN_STYLE = { bg: '#7F1D3A', ink: '#FFFFFF', isDark: true };
-
-const RAISE_COLORS: Record<Situation, { bg: string; ink: string; isDark: boolean }> = {
-  open: { bg: '#D8573B', ink: '#FFFFFF', isDark: true },
-  'facing-open': { bg: '#C83E37', ink: '#FFFFFF', isDark: true },
-  'facing-3bet': { bg: '#C83E37', ink: '#FFFFFF', isDark: true },
-};
-
-const CALL_STYLE = { bg: '#0E7C66', ink: '#FFFFFF', isDark: true };
-const FOLD_STYLE = { bg: '#DDE3EC', ink: '#334155', isDark: false };
-
-export function getPreflopRaiseColor(situation: Situation): { bg: string; ink: string } {
-  return RAISE_COLORS[situation];
+function cellName(hand: string, raisePct: number, showExact: boolean, closeText: string | null): string {
+  const state = OPEN_STATE_LABEL[classifyOpen(raisePct)].toLowerCase();
+  const base = `${handName(hand)}, ${state}`;
+  const named = showExact ? `${base}, raise ${formatPercent(raisePct)}` : base;
+  return closeText ? `${named}, ${closeText.toLowerCase()}` : named;
 }
 
-export function getPreflopAllinColor(): { bg: string; ink: string } {
-  return ALLIN_STYLE;
-}
-
-function getSolidStyle(
-  action: DominantAction,
-  situation: Situation,
-): { bg: string; ink: string; isDark: boolean } {
-  if (action === 'allin') return ALLIN_STYLE;
-  if (action === 'raise') return RAISE_COLORS[situation];
-  if (action === 'call') return CALL_STYLE;
-  return FOLD_STYLE;
-}
-
-function getHandKey(row: number, col: number): string {
-  if (row === col) return `${RANKS[row]}${RANKS[col]}`;
-  if (row < col) return `${RANKS[row]}${RANKS[col]}s`;
-  return `${RANKS[col]}${RANKS[row]}o`;
-}
-
+/** The opening chart for one seat and raise size, on the shared 13 by 13 grid. */
 export function PreflopMatrix({
   hands,
-  situation,
-  raiseLabel,
-  allinLabel = 'All-In',
-  isSimplifiedView,
-  showBeginnerGuides = true,
+  showExact,
   selectedHand,
+  opensDialog,
   onSelectHand,
-  onHoverHand,
+  label = 'Starting hands, 13 by 13',
+  selectsOnFocus = false,
+  readOnly = false,
+  closeThresholdBb,
+  evView,
 }: PreflopMatrixProps) {
-  const cellRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const raisePalette = RAISE_COLORS[situation];
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, row: number, col: number) => {
-    let nextRow = row;
-    let nextCol = col;
-    if (event.key === 'ArrowRight') nextCol = Math.min(12, col + 1);
-    else if (event.key === 'ArrowLeft') nextCol = Math.max(0, col - 1);
-    else if (event.key === 'ArrowDown') nextRow = Math.min(12, row + 1);
-    else if (event.key === 'ArrowUp') nextRow = Math.max(0, row - 1);
-    else return;
-
-    event.preventDefault();
-    cellRefs.current[nextRow * 13 + nextCol]?.focus();
+  const cellFor = (hand: string): HandGridCell => {
+    const frequencies = hands[hand] ?? NO_FREQUENCY;
+    const raisePct = raiseFrequency(frequencies);
+    const isClose = closeThresholdBb !== undefined && isCloseHand(frequencies);
+    const closeMark = isClose ? <CloseMark /> : null;
+    const label = cellName(hand, raisePct, showExact, isClose ? closeDecisionText(closeThresholdBb) : null);
+    if (evView) {
+      const best = bestEv(frequencies.evBb);
+      if (best === null) {
+        return { label, style: {}, className: 'ev-cell ev-cell-none', marks: closeMark, isStatic: readOnly };
+      }
+      return {
+        label: `${label}, EV of the best action ${spokenEv(best, 2)}`,
+        style: evCellColours(best, evView.max),
+        className: 'ev-cell hand-grid-cell-exact',
+        marks: (
+          <>
+            <span className="hand-grid-pct" aria-hidden="true">
+              {formatEvShort(best, 2)}
+            </span>
+            {closeMark}
+          </>
+        ),
+        isStatic: readOnly,
+      };
+    }
+    if (!showExact) {
+      return { label, ...openStateStyle(classifyOpen(raisePct), raisePct), marks: closeMark, isStatic: readOnly };
+    }
+    const look = exactFillStyle(raisePct);
+    return {
+      label,
+      style: look.style,
+      className: `${look.className} hand-grid-cell-exact`,
+      marks: (
+        <>
+          <span className="hand-grid-pct" aria-hidden="true">
+            {cellPercent(raisePct)}
+          </span>
+          {closeMark}
+        </>
+      ),
+      isStatic: readOnly,
+    };
   };
 
   return (
-    <div
-      className="w-full min-w-0 rounded-xl border border-[#2E3B4E] bg-[#1B2432] p-1 shadow-sm sm:p-1.5"
-      onMouseLeave={() => onHoverHand?.(null)}
-    >
-      <div
-        role="grid"
-        aria-label="13 by 13 starting hand matrix"
-        className="grid w-full min-w-0 grid-cols-13 gap-[1.5px] sm:gap-[2px]"
-      >
-        {RANKS.map((_, row) =>
-          RANKS.map((__, col) => {
-            const hand = getHandKey(row, col);
-            const isPair = row === col;
-            const freq = hands[hand] ?? { raise: 0, allin: 0, call: 0, fold: 100 };
-            const allinPct = freq.allin ?? 0;
-            const { dominant, isMixed } = classifyHandStrategy(freq);
-            const isSelected = selectedHand === hand;
-            const solid = getSolidStyle(dominant, situation);
-
-            const allinStop = allinPct;
-            const raiseStop = allinStop + freq.raise;
-            const callStop = raiseStop + freq.call;
-            const detailedBg = `linear-gradient(90deg, ${ALLIN_STYLE.bg} 0% ${allinStop}%, ${raisePalette.bg} ${allinStop}% ${raiseStop}%, ${CALL_STYLE.bg} ${raiseStop}% ${callStop}%, ${FOLD_STYLE.bg} ${callStop}% 100%)`;
-
-            const activeDarkFill = allinPct + freq.raise + freq.call >= 45;
-            const useLightInk = isSimplifiedView ? solid.isDark : activeDarkFill;
-            const inkColor = useLightInk ? '#FFFFFF' : '#1E293B';
-            const textShadowClass = useLightInk ? 'cell-text-shadow' : 'cell-light-shadow';
-
-            const ariaParts = [];
-            if (allinPct > 0) ariaParts.push(`${allinLabel} ${Math.round(allinPct)}%`);
-            ariaParts.push(`${raiseLabel} ${Math.round(freq.raise)}%`);
-            ariaParts.push(`Call ${Math.round(freq.call)}%`);
-            ariaParts.push(`Fold ${Math.round(freq.fold)}%`);
-
-            return (
-              <button
-                key={hand}
-                ref={(el) => {
-                  cellRefs.current[row * 13 + col] = el;
-                }}
-                type="button"
-                role="gridcell"
-                aria-label={`${hand}: ${ariaParts.join(', ')}`}
-                aria-pressed={isSelected}
-                onClick={() => onSelectHand(hand)}
-                onMouseEnter={() => onHoverHand?.(hand)}
-                onFocus={() => onHoverHand?.(hand)}
-                onKeyDown={(e) => handleKeyDown(e, row, col)}
-                style={{
-                  background: isSimplifiedView ? solid.bg : detailedBg,
-                  color: inkColor,
-                }}
-                className={`focus-ring font-mono-num ${textShadowClass} ${
-                  showBeginnerGuides && isPair ? 'diag-mark' : ''
-                } relative flex aspect-square min-w-0 items-center justify-center overflow-hidden rounded-[3px] text-[9.5px] font-bold tracking-tight leading-none transition-transform select-none sm:rounded-[4px] sm:text-xs lg:aspect-auto lg:h-[42px] lg:text-[14px] xl:h-[45px] ${
-                  isSelected
-                    ? 'z-10 scale-[1.03] ring-2 ring-white ring-offset-1 ring-offset-[#1B2432]'
-                    : 'hover:brightness-105'
-                }`}
-              >
-                <span>{hand}</span>
-
-                {isSimplifiedView && isMixed && (
-                  <span
-                    aria-hidden="true"
-                    title="Mixed frequency hand — tap for exact split"
-                    style={{ backgroundColor: inkColor }}
-                    className="absolute top-[2px] right-[2px] h-[4px] w-[4px] rounded-full opacity-90 sm:top-[3px] sm:right-[3px] sm:h-[5px] sm:w-[5px]"
-                  />
-                )}
-              </button>
-            );
-          }),
-        )}
-      </div>
-    </div>
+    <HandGrid
+      label={label}
+      selectedHand={selectedHand}
+      cellFor={cellFor}
+      onSelectHand={onSelectHand}
+      opensDialog={opensDialog}
+      selectsOnFocus={selectsOnFocus}
+    />
   );
 }

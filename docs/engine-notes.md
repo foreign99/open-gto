@@ -2,7 +2,7 @@
 
 ## Pinned Upstream Repositories
 
-Development of `b-inary/postflop-solver` and `b-inary/wasm-postflop` was suspended in October 2023. Open GTO forks and pins exact commits for reproducible builds and AGPL-3.0 compliance:
+Development of `b-inary/postflop-solver` and `b-inary/wasm-postflop` was suspended in October 2023. GTO Libre forks and pins exact commits for reproducible builds and AGPL-3.0 compliance:
 
 | Component | Upstream | Fork | Pinned Commit | License |
 | --- | --- | --- | --- | --- |

@@ -1,0 +1,83 @@
+/* Playing cards and suit symbols. Tokens only. */
+
+/* Ivory cards, four-colour deck: the suit is also a symbol and is named, so colour is never
+   the only cue. Every measure is a share of the card width (--card-w), so one rule sizes the
+   whole card. The big suit fills most of the lower half of the face. */
+.drill-card {
+  /* A parent sets --card-w to size the cards inside it, such as the table scene. */
+  --cw: var(--card-w, 4.75rem);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--cw);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(var(--cw) * 0.11);
+  background:
+    var(--noise),
+    linear-gradient(180deg, #FCF9F2 0%, var(--card-face) 100%);
+  background-blend-mode: soft-light, normal;
+  color: var(--card-spade);
+  line-height: 1;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.08),
+    0 1px 1px rgb(0 0 0 / 0.3),
+    0 14px 30px -8px rgb(0 0 0 / 0.7);
+}
+
+.drill-card-index {
+  position: absolute;
+  top: 6%;
+  left: 10%;
+  display: grid;
+  justify-items: center;
+}
+
+.drill-card-rank {
+  font-size: calc(var(--cw) * 0.3);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.drill-card-corner {
+  margin-top: 1px;
+  font-size: calc(var(--cw) * 0.27);
+}
+
+.drill-card-suit {
+  position: absolute;
+  right: 8%;
+  bottom: 4%;
+  font-size: calc(var(--cw) * 0.78);
+}
+
+/* Small cards for the missed-hands list. */
+.drill-hand-compact {
+  --card-w: 2.75rem;
+}
+
+.drill-card[data-suit='s'] {
+  color: var(--card-spade);
+}
+.drill-card[data-suit='h'] {
+  color: var(--card-heart);
+}
+.drill-card[data-suit='d'] {
+  color: var(--card-diamond);
+}
+.drill-card[data-suit='c'] {
+  color: var(--card-club);
+}
+
+/* Suit symbols in running text, on the dark surfaces. */
+.suit-s {
+  color: var(--suit-spade);
+}
+.suit-h {
+  color: var(--suit-heart);
+}
+.suit-d {
+  color: var(--suit-diamond);
+}
+.suit-c {
+  color: var(--suit-club);
+}

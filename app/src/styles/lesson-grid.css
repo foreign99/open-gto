@@ -1,0 +1,36 @@
+/* The grid of a lesson step: the shared hand grid (hand-grid.css) with a key and a readout
+   under it. A grid with no chart draws plain cells. Colours are tokens. */
+
+.lesson-grid-stage {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+  /* The grid stays large: it takes the stage's whole width up to the shared size rule. */
+  justify-items: start;
+}
+
+.lesson-grid-key {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.lesson-grid-readout {
+  min-height: 3rem;
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.lesson-read-hand {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* A cell with no chart behind it: the hand's name on a plain tile, with a hairline edge. */
+.hand-grid-cell.lesson-cell-plain {
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--cell-edge);
+  color: var(--ink-primary);
+}

@@ -1,0 +1,604 @@
+/* Facing-a-raise charts and practice. Classes are prefixed vr-. Colours come from the --vr-*
+   tokens in index.css. */
+
+/* ---- Fills: one for each action, left to right: fold, call, raise, all-in ---- */
+.vr-fill {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  flex: 0 0 auto;
+}
+
+/* A thin dark line where two fills meet, so neighbours that are close in lightness still part. */
+.vr-fill + .vr-fill {
+  border-left: 1px solid var(--act-divider);
+}
+
+/* The all-in has its own divider: a light line where it sits against a dark all-in fill. */
+.vr-fill + .vr-fill[data-action='allin'],
+.vr-fill[data-action='allin'] + .vr-fill {
+  border-left-color: var(--act-allin-divider);
+}
+
+.vr-fill[data-action='fold'] {
+  background: var(--act-fold-fill);
+}
+
+.vr-fill[data-action='call'] {
+  background: var(--act-call-fill);
+}
+
+.vr-fill[data-action='raise'] {
+  background: var(--act-reraise-fill);
+}
+
+/* The all-in is patterned as well as coloured, so it never depends on colour alone. */
+.vr-fill[data-action='allin'] {
+  background:
+    var(--act-allin-pattern),
+    var(--act-allin-fill);
+}
+
+/* In the summary bars the fills are the muted versions. */
+.vr-totals-bar .vr-fill[data-action='fold'],
+.vr-detail-bar .vr-fill[data-action='fold'] {
+  background: var(--act-fold-muted);
+}
+
+.vr-totals-bar .vr-fill[data-action='call'],
+.vr-detail-bar .vr-fill[data-action='call'] {
+  background: var(--act-call-muted);
+}
+
+.vr-totals-bar .vr-fill[data-action='raise'],
+.vr-detail-bar .vr-fill[data-action='raise'] {
+  background: var(--act-reraise-muted);
+}
+
+.vr-totals-bar .vr-fill[data-action='allin'],
+.vr-detail-bar .vr-fill[data-action='allin'] {
+  background:
+    var(--act-allin-pattern),
+    var(--act-allin-muted);
+}
+
+/* ---- Chart cells ---- */
+.hand-grid-cell.vr-cell {
+  background: var(--act-fold-fill);
+  color: var(--act-cell-ink);
+}
+
+.vr-fills {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+/* A hairline ring on top of the fills gives every cell the same crisp edge. */
+.hand-grid-cell.vr-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--act-cell-ring);
+  pointer-events: none;
+}
+
+.vr-cell .hand-grid-hand {
+  position: relative;
+  z-index: 2;
+}
+
+/* The name sits across two or three fills, so it is a soft off-white with a light dark halo
+   that holds on the green, the blue and the red. A cell with one action takes that action's
+   own label colour and no halo. */
+.vr-cell:not(.vr-cell-grey) .hand-grid-hand {
+  color: var(--act-cell-ink);
+  paint-order: stroke fill;
+  -webkit-text-stroke: var(--act-cell-halo);
+}
+
+.vr-cell-only-fold .hand-grid-hand,
+.vr-cell-only-call .hand-grid-hand,
+.vr-cell-only-raise .hand-grid-hand,
+.vr-cell-only-allin .hand-grid-hand {
+  -webkit-text-stroke: 0;
+}
+
+.vr-cell-only-fold .hand-grid-hand {
+  color: var(--act-fold-ink);
+}
+
+.vr-cell-only-call .hand-grid-hand {
+  color: var(--act-call-ink);
+}
+
+.vr-cell-only-raise .hand-grid-hand {
+  color: var(--act-reraise-ink);
+}
+
+.vr-cell-only-allin .hand-grid-hand {
+  color: var(--act-allin-ink);
+}
+
+/* A hand outside your range: empty and hatched with a dashed edge, never a fold. */
+.hand-grid-cell.vr-cell-grey {
+  border: 1px dashed var(--act-oor-edge);
+  background:
+    repeating-linear-gradient(135deg, var(--act-oor-stripe) 0 2px, transparent 2px 6px),
+    var(--matrix-tray);
+  color: var(--matrix-oor-ink);
+  font-weight: 500;
+}
+
+.hand-grid-cell.vr-cell-grey::after {
+  box-shadow: none;
+}
+
+/* ---- Swatches in the legend, the totals and the hand detail ---- */
+.vr-swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.25rem;
+  box-shadow: inset 0 0 0 1px var(--act-cell-ring);
+}
+
+.vr-swatch[data-kind='fold'] {
+  background: var(--act-fold-muted);
+}
+
+.vr-swatch[data-kind='call'] {
+  background: var(--act-call-muted);
+}
+
+.vr-swatch[data-kind='raise'] {
+  background: var(--act-reraise-muted);
+}
+
+.vr-swatch[data-kind='allin'] {
+  background:
+    var(--act-allin-pattern),
+    var(--act-allin-muted);
+}
+
+.vr-swatch[data-kind='not-in-range'] {
+  border: 1px dashed var(--act-oor-edge);
+  background:
+    repeating-linear-gradient(135deg, var(--act-oor-stripe) 0 2px, transparent 2px 6px),
+    var(--matrix-tray);
+  box-shadow: none;
+}
+
+.vr-legend {
+  row-gap: 0.5rem;
+}
+
+.vr-legend-detail {
+  color: var(--ink-faint);
+}
+
+/* ---- Chart column: heading, totals, grid, hand detail, legend, notes ---- */
+.vr-chart > .vr-head {
+  order: 1;
+}
+.vr-chart > .vr-totals-wrap {
+  order: 2;
+}
+.vr-chart > .vr-grid-wrap {
+  order: 3;
+}
+.vr-chart > .vr-detail-wrap {
+  order: 4;
+}
+.vr-chart > .vr-legend-wrap {
+  order: 5;
+}
+.vr-chart > .vr-notes-wrap {
+  order: 6;
+}
+
+.vr-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.vr-desc {
+  margin-top: 0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ---- Totals ---- */
+.vr-totals {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.vr-totals-bar,
+.vr-detail-bar {
+  display: flex;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--act-cell-ring);
+}
+
+.vr-totals-bar {
+  height: 0.625rem;
+}
+
+.vr-totals-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.vr-totals-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-muted);
+}
+
+.vr-legend b,
+.vr-totals-list b {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* ---- Hand detail ---- */
+.vr-detail {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.125rem 1.25rem;
+}
+
+.vr-detail-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.vr-detail-code {
+  margin-left: 0.375rem;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.vr-detail-bar {
+  height: 0.75rem;
+}
+
+.vr-detail-rows {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.vr-detail-rows > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.vr-detail-rows > div:last-child {
+  border-bottom: 0;
+}
+
+.vr-detail-rows dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+}
+
+.vr-detail-rows dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.vr-detail-rows > div[data-zero] {
+  color: var(--ink-muted);
+}
+
+.vr-detail-rows > div[data-zero] dd {
+  font-weight: 500;
+}
+
+.vr-detail-line {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.vr-detail-note,
+.vr-detail-empty {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---- Notes: printed in full under the chart ---- */
+.vr-notes {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 46rem;
+}
+
+.vr-notes ul {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0 0 0 1.125rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* ---- Opening or after a raise ---- */
+.vr-spot-links {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 0.1875rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.75rem;
+  background: #0B0B0A;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.vr-spot-link {
+  display: inline-flex;
+  min-height: 2.5rem;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.75rem;
+  border-radius: 0.5625rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.vr-spot-link:hover {
+  color: var(--ink-primary);
+}
+
+.vr-spot-link[aria-current='page'] {
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  font-weight: 600;
+  box-shadow: var(--brand-metal-shadow);
+}
+
+/* ---- Practice: a hand in play ---- */
+.vr-hand {
+  padding-block: 0.25rem;
+}
+
+.vr-prompt {
+  display: grid;
+  max-width: 38rem;
+  justify-items: center;
+  gap: 0.375rem;
+  text-align: center;
+}
+
+.vr-prompt .eyebrow {
+  margin: 0;
+}
+
+.vr-question {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* One button for each action the chart offers, in the fixed order, in the chart's own colours. */
+.vr-answers {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 0.75rem;
+  width: min(100%, 52rem);
+}
+
+.vr-answer {
+  position: relative;
+  display: flex;
+  min-height: 4.5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  overflow: hidden;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    filter 200ms ease,
+    opacity 300ms ease,
+    box-shadow 300ms ease,
+    transform 160ms var(--ease-pop);
+}
+
+.vr-answer[data-kind='fold'] {
+  background: linear-gradient(180deg, var(--act-fold-hi), var(--act-fold-fill));
+  color: var(--ink-primary);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--border-strong), var(--shadow-2);
+}
+
+.vr-answer[data-kind='call'] {
+  background: var(--act-call-fill);
+  color: var(--act-call-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+
+.vr-answer[data-kind='raise'] {
+  background: linear-gradient(180deg, var(--act-reraise-hi), var(--act-reraise-lo));
+  color: var(--act-reraise-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+
+.vr-answer[data-kind='allin'] {
+  background: var(--act-allin-pattern), var(--act-allin-fill);
+  color: var(--act-allin-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+
+@media (hover: hover) {
+  .vr-answer:enabled:hover {
+    filter: brightness(1.07);
+  }
+}
+
+.vr-answer:enabled:active {
+  transform: scale(0.98);
+}
+
+.vr-answer:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.vr-answer:disabled {
+  cursor: default;
+}
+
+/* The answers not chosen are dimmed by a dark layer under the text, not by opacity, so their
+   shares still read at 4.5:1 (opacity 0.6 took the three-bet's white text to 3.3:1). */
+.vr-answer[data-chosen='false'] {
+  box-shadow: inset 0 0 0 100vmax rgb(14 14 13 / 0.15), 0 0 0 1px rgb(0 0 0 / 0.4);
+}
+
+.vr-answer[data-chosen='true'] {
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--brand-hi), var(--shadow-2);
+}
+
+.vr-answer-pct {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The solve's share as a bar along the foot of the button. */
+.vr-answer-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--share);
+  height: 4px;
+  background: currentColor;
+  opacity: 0.85;
+  animation: practise-fill 700ms var(--ease-move) 120ms backwards;
+}
+
+.vr-split {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
+.vr-split b {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .vr-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+}
+
+/* The in-review note: a small, quiet strip in the existing warm notice colours. */
+.vr-review-note {
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--warn-border);
+  border-inline-start: 3px solid var(--warn-ink);
+  border-radius: 0.5rem;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  max-width: 40rem;
+}
+
+/* ---- The seat pickers in a closed disclosure on phones and tablets ---- */
+.pf-seats-disclosure {
+  border: 1px solid var(--control-edge);
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+}
+
+.pf-seats-disclosure > summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.875rem;
+  border-radius: 0.75rem;
+  color: var(--ink-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pf-seats-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pf-seats-disclosure > summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-right: 2px solid var(--ink-muted);
+  border-bottom: 2px solid var(--ink-muted);
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+
+.pf-seats-disclosure[open] > summary::after {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+
+.pf-seats-disclosure > summary > span:first-child {
+  flex: 1 1 auto;
+}
+
+.pf-seats-current {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.pf-seats-body {
+  display: grid;
+  gap: 0.875rem;
+  padding: 0.25rem 0.875rem 0.875rem;
+}

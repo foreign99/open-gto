@@ -1,256 +1,278 @@
 import { BookOpen, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import type { OpenState } from '../lib/charts';
+import { OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
+import { routeHref } from '../shell/routes';
+import { LINK_CLASS } from './about/AboutSection';
+import { BasicsEntry, useEntryTarget } from './basics/BasicsEntry';
+import { SpotsEntry } from './spots/SpotsEntry';
+import { GRADE_LABEL, GRADE_MEANING, GRADES } from './drill/grade-text';
+import '../styles/guide.css';
 
 interface QuickGuideDrawerProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const COLOR_RAMP = [
-  { label: 'Fold', bg: '#DDE3EC', ink: '#334155' },
-  { label: 'Check / Call', bg: '#0E7C66', ink: '#FFFFFF' },
-  { label: 'Bet 33% (Small)', bg: '#F4A261', ink: '#261405' },
-  { label: 'Bet 50–66%', bg: '#D8573B', ink: '#FFFFFF' },
-  { label: 'Bet 75% / 3-Bet', bg: '#C83E37', ink: '#FFFFFF' },
-  { label: 'Overbet / All-In', bg: '#7F1D3A', ink: '#FFFFFF' },
-] as const;
+interface ExampleCell {
+  hand: string;
+  kind: 'Pair' | 'Suited' | 'Offsuit';
+  state: OpenState;
+}
 
-const MINI_GRID = [
-  { hand: 'AA', sub: 'Pair (6)', bg: '#0E7C66', ink: '#FFFFFF', isPair: true },
-  { hand: 'AKs', sub: 'Suited (4)', bg: '#D8573B', ink: '#FFFFFF', isPair: false },
-  { hand: 'AQs', sub: 'Suited (4)', bg: '#D8573B', ink: '#FFFFFF', isPair: false },
-  { hand: 'AJs', sub: 'Suited (4)', bg: '#F4A261', ink: '#261405', isPair: false },
-  { hand: 'AKo', sub: 'Offsuit (12)', bg: '#DDE3EC', ink: '#334155', isPair: false },
-  { hand: 'KK', sub: 'Pair (6)', bg: '#0E7C66', ink: '#FFFFFF', isPair: true },
-  { hand: 'KQs', sub: 'Suited', bg: '#F4A261', ink: '#261405', isPair: false },
-  { hand: 'KJs', sub: 'Suited', bg: '#F4A261', ink: '#261405', isPair: false },
-] as const;
+/** A corner of the chart, three ranks by three. Illustration only. */
+const EXAMPLE_GRID: readonly ExampleCell[] = [
+  { hand: 'AA', kind: 'Pair', state: 'always' },
+  { hand: 'AKs', kind: 'Suited', state: 'always' },
+  { hand: 'AQs', kind: 'Suited', state: 'always' },
+  { hand: 'AKo', kind: 'Offsuit', state: 'always' },
+  { hand: 'KK', kind: 'Pair', state: 'always' },
+  { hand: 'KQs', kind: 'Suited', state: 'sometimes' },
+  { hand: 'AQo', kind: 'Offsuit', state: 'sometimes' },
+  { hand: 'KQo', kind: 'Offsuit', state: 'never' },
+  { hand: 'QQ', kind: 'Pair', state: 'always' },
+];
 
-const SEAT_STRIP = [
-  { label: 'UTG', tier: 'early' },
-  { label: 'UTG+1', tier: 'early' },
-  { label: 'UTG+2', tier: 'early' },
-  { label: 'LJ = 6m UTG', tier: 'bridge' },
-  { label: 'HJ', tier: 'shared' },
-  { label: 'CO', tier: 'shared' },
-  { label: 'BTN', tier: 'shared' },
-  { label: 'SB', tier: 'shared' },
-  { label: 'BB', tier: 'shared' },
-] as const;
+const STATE_MEANING: Record<OpenState, string> = {
+  always: 'The solver raises this hand almost every time.',
+  sometimes: 'The solver mixes: it raises this hand some of the time and folds the rest.',
+  never: 'The solver almost never raises this hand. Fold it.',
+};
+
+const WORDS: readonly { word: string; meaning: string }[] = [
+  { word: 'Suited', meaning: 'Both cards are the same suit, such as K♠T♠. This makes flushes possible.' },
+  { word: 'Offsuit', meaning: 'The two cards are different suits, such as K♠T♦.' },
+  { word: 'Top pair', meaning: 'A pair made with the highest card on the flop.' },
+  { word: 'Flush draw', meaning: 'Four cards of one suit, with one more needed to make a flush.' },
+  {
+    word: 'Big blinds (bb)',
+    meaning: 'The unit for bet sizes. A raise to 2.5bb is two and a half times the big blind.',
+  },
+];
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Keeps Tab inside the panel by wrapping from the last control to the first and back. */
+function trapTab(event: KeyboardEvent, panel: HTMLElement) {
+  const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !panel.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !panel.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function GuideSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="border-t border-[rgb(243_239_230/0.08)] py-6 first:border-t-0 first:pt-1"
+    >
+      <h3 id={id} className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+        {title}
+      </h3>
+      <div className="mt-2.5 space-y-3 text-sm leading-relaxed text-[var(--ink-muted)]">{children}</div>
+    </section>
+  );
+}
+
+function StateSwatch({ state }: { state: OpenState }) {
+  const { style, className } = openStateStyle(state);
+  return (
+    <span
+      aria-hidden="true"
+      style={style}
+      className={`inline-block h-10 w-10 shrink-0 rounded-lg ${className}`}
+    />
+  );
+}
+
+/** The first block of the guide: a way into the short lessons. Absent while there are none. */
+function BasicsBlock({ onClose }: { onClose: () => void }) {
+  const target = useEntryTarget('quick-guide');
+  if (!target) return null;
+  return (
+    <GuideSection id="guide-basics" title="Start from the basics">
+      <p>Prefer to learn by doing? The same ideas as short lessons.</p>
+      <BasicsEntry screen="quick-guide" variant="button" label="Open the lessons" onOpen={onClose} />
+    </GuideSection>
+  );
+}
 
 export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const opener = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
+      } else if (event.key === 'Tab' && panelRef.current) {
+        trapTab(event, panelRef.current);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previousFocusRef.current?.focus();
+      opener?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div
-      role="presentation"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-end bg-[#0F172A]/45 backdrop-blur-[1px]"
-    >
+    <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch sm:p-2">
+      <div aria-hidden="true" onClick={onClose} className="guide-backdrop absolute inset-0" />
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-guide-title"
-        onClick={(event) => event.stopPropagation()}
-        className="flex h-full w-full max-w-lg flex-col bg-white text-[#0F172A] shadow-2xl"
+        className="guide-sheet relative flex max-h-[90dvh] w-full flex-col rounded-t-[1.5rem] text-[var(--ink-primary)] sm:max-h-none sm:max-w-[30rem] sm:rounded-[1.25rem]"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#D5DEE9] px-5 py-4">
-          <div className="flex items-start gap-2.5">
+        <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--border-strong)] sm:hidden" />
+        <div className="flex items-start justify-between gap-3 px-6 pt-4 pb-5 sm:pt-6">
+          <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#1D4ED8]"
+              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[0.625rem] bg-[var(--brand-soft)] text-[var(--brand-primary)] shadow-[inset_0_0_0_1px_rgb(214_188_139/0.2)]"
             >
-              <BookOpen className="h-4 w-4" />
+              <BookOpen className="h-4 w-4" strokeWidth={1.5} />
             </span>
             <div>
-              <h2 id="quick-guide-title" className="text-base font-bold tracking-tight">
-                2-Minute Quick Guide
+              <h2 id="quick-guide-title" className="display text-[1.5rem]">
+                Quick guide
               </h2>
-              <p className="mt-0.5 text-xs text-[#475569]">
-                Read any Open GTO chart cleanly without prior solver experience.
-              </p>
+              <p className="mt-1.5 text-sm text-[var(--ink-muted)]">How to read the charts, in two minutes.</p>
             </div>
           </div>
-
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close Quick Guide"
-            className="focus-ring inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D5DEE9] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#475569] hover:border-[#1D4ED8] hover:text-[#0F172A]"
+            className="btn-quiet focus-ring inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[0.625rem] px-3 text-sm font-medium"
           >
             <span>Close</span>
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 text-xs">
-          {/* 1. 13x13 grid orientation */}
-          <section className="rounded-xl border border-[#D5DEE9] bg-[#F8FAFC] p-4">
-            <h3 className="text-sm font-bold text-[#0F172A]">1. How to read the 13×13 grid</h3>
-            <p className="mt-1 leading-relaxed text-[#475569]">
-              All 169 starting hand classes sit in one predictable map:
+        <div className="flex-1 overflow-y-auto border-t border-[rgb(243_239_230/0.08)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-6">
+          <BasicsBlock onClose={onClose} />
+          <GuideSection id="guide-spots" title="Common spots">
+            <p>Situations after the flop, one at a time. Pick an action, then see what our solve does.</p>
+            <SpotsEntry variant="button" label="Open the common spots" onOpen={onClose} />
+          </GuideSection>
+          <GuideSection id="guide-layout" title="How the chart is laid out">
+            <p>
+              Every starting hand has one square in a 13 by 13 grid. Pairs run down the diagonal
+              from the top left. Suited hands are above the diagonal. Offsuit hands are below it.
             </p>
-            <div className="mt-3 rounded-lg bg-[#1B2432] p-1.5">
-              <div className="grid grid-cols-4 gap-1 text-center font-mono-num">
-                {MINI_GRID.map((cell) => (
-                  <div
-                    key={cell.hand}
-                    style={{ backgroundColor: cell.bg, color: cell.ink }}
-                    className={`relative rounded-[4px] py-2 font-bold ${
-                      cell.isPair ? 'diag-mark' : ''
-                    }`}
-                  >
-                    <div className="text-[13px] leading-none">{cell.hand}</div>
-                    <div className="mt-1 font-sans text-[10px] font-medium opacity-90">
-                      {cell.sub}
+            <div className="rounded-xl bg-[var(--matrix-tray)] p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.03),0_0_0_1px_var(--matrix-tray-border)]" role="img" aria-label="A three by three corner of the chart: pairs on the diagonal, suited hands above it, offsuit hands below it.">
+              <div className="grid grid-cols-3 gap-1 text-center">
+                {EXAMPLE_GRID.map((cell) => {
+                  const { style, className } = openStateStyle(cell.state);
+                  return (
+                    <div
+                      key={cell.hand}
+                      style={style}
+                      className={`relative rounded-[6px] py-2.5 ${cell.kind === 'Pair' ? 'diag-mark' : ''} ${className}`}
+                    >
+                      <div className="font-num text-sm font-semibold leading-none">{cell.hand}</div>
+                      <div className="mt-1 text-xs font-medium">{cell.kind}</div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
-            <p className="mt-2.5 leading-relaxed text-[#475569]">
-              <strong className="text-[#0F172A]">Diagonal (corner tick) = Pocket Pairs</strong> ·{' '}
-              <strong className="text-[#0F172A]">Top-Right = Suited (s)</strong> ·{' '}
-              <strong className="text-[#0F172A]">Bottom-Left = Offsuit (o)</strong>.
+            <p>
+              The grid above is a made-up example of the top left corner, not real strategy. The
+              small corner mark shows a pair.
             </p>
-          </section>
+          </GuideSection>
+          <GuideSection id="guide-states" title="Always, sometimes and never">
+            <p>
+              The solver is a program that works out how often each action should be used. These are
+              its answers for each hand.
+            </p>
+            <ul className="space-y-3">
+              {(['always', 'sometimes', 'never'] as const).map((state) => (
+                <li key={state} className="flex items-center gap-3">
+                  <StateSwatch state={state} />
+                  <p>
+                    <strong className="text-[var(--ink-primary)]">{OPEN_STATE_LABEL[state]}.</strong>{' '}
+                    {STATE_MEANING[state]}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <strong className="text-[var(--ink-primary)]">What sometimes means for you:</strong>{' '}
+              both choices are close in value. Until you want more detail, pick the more common
+              one. You do not need a random number at the table.
+            </p>
+          </GuideSection>
 
-          {/* 2. Single-hue action ramp */}
-          <section className="rounded-xl border border-[#D5DEE9] bg-[#F8FAFC] p-4">
-            <h3 className="text-sm font-bold text-[#0F172A]">
-              2. Color ramp (&ldquo;Darker = Bigger&rdquo;)
-            </h3>
-            <p className="mt-1 leading-relaxed text-[#475569]">
-              Cool teal is passive (check/call); warm apricot-to-plum shows increasing aggression:
-            </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2 font-semibold sm:grid-cols-3">
-              {COLOR_RAMP.map((item) => (
-                <div
-                  key={item.label}
-                  style={{ backgroundColor: item.bg, color: item.ink }}
-                  className="rounded-lg px-2.5 py-2 text-center"
-                >
-                  {item.label}
+          <GuideSection id="guide-grades" title="How Practise grades you">
+            <dl className="space-y-2">
+              {GRADES.map((grade) => (
+                <div key={grade}>
+                  <dt className="inline font-semibold text-[var(--ink-primary)]">{GRADE_LABEL[grade]}: </dt>
+                  <dd className="inline">{GRADE_MEANING[grade]}</dd>
                 </div>
               ))}
-            </div>
-          </section>
-
-          {/* 3. Mixed frequencies */}
-          <section className="rounded-xl border border-[#D5DEE9] bg-[#F8FAFC] p-4">
-            <h3 className="text-sm font-bold text-[#0F172A]">
-              3. What mixed cells &amp; corner dots mean
-            </h3>
-            <p className="mt-1.5 leading-relaxed text-[#475569]">
-              When a cell splits two colors in Detailed View — or shows a small corner dot in
-              Simplified View — both actions earn nearly identical expected value.{' '}
-              <strong className="text-[#0F172A]">
-                You never need a randomizer at the table:
-              </strong>{' '}
-              play the primary color consistently until you want deeper nuance.
-            </p>
-          </section>
-
-          {/* 4. Seat mapping */}
-          <section className="rounded-xl border border-[#D5DEE9] bg-[#F8FAFC] p-4">
-            <h3 className="text-sm font-bold text-[#0F172A]">4. 6-Max vs 9-Max seat mapping</h3>
-            <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono-num text-[11px] font-semibold">
-              {SEAT_STRIP.map((seat) => (
-                <span
-                  key={seat.label}
-                  className={
-                    seat.tier === 'early'
-                      ? 'rounded-md border border-[#93C5FD] bg-[#EFF6FF] px-2 py-1 text-[#1E40AF]'
-                      : seat.tier === 'bridge'
-                        ? 'rounded-md bg-[#1D4ED8] px-2 py-1 text-white'
-                        : 'rounded-md border border-[#D5DEE9] bg-white px-2 py-1 text-[#0F172A]'
-                  }
-                >
-                  {seat.label}
-                </span>
-              ))}
-            </div>
-            <p className="mt-2 leading-relaxed text-[#475569]">
-              Blue-tinted early seats exist only in 9-max. Once they fold, the remaining 6 seats
-              align one-for-one with a 6-max table.
-            </p>
-          </section>
-
-          {/* 5. 10-minute routine + Glossary */}
-          <section className="rounded-xl border border-[#D5DEE9] bg-[#F8FAFC] p-4">
-            <h3 className="text-sm font-bold text-[#0F172A]">
-              5. Beginner routine &amp; plain-English glossary
-            </h3>
-            <ol className="mt-1.5 list-decimal space-y-1 pl-4 leading-relaxed text-[#475569]">
-              <li>
-                Start on <strong className="text-[#0F172A]">Preflop Opens</strong> in Simplified
-                View to learn rough seat boundaries.
-              </li>
-              <li>
-                Open <strong className="text-[#0F172A]">Postflop → Hand groups</strong> first so you
-                see how Top Pair, Draws, and Air behave before zooming into the 13×13 grid.
-              </li>
-              <li>
-                Deal Turn and River cards to watch board texture shift frequencies in real time.
-              </li>
-            </ol>
-
-            <dl className="mt-3 space-y-1.5 border-t border-[#E6EDF5] pt-3 leading-relaxed text-[#475569]">
-              <div>
-                <dt className="inline font-bold text-[#0F172A]">SRP / 3BP: </dt>
-                <dd className="inline">
-                  Single Raised Pot (one preflop raise) vs 3-Bet Pot (a preflop re-raise).
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-bold text-[#0F172A]">OOP / IP: </dt>
-                <dd className="inline">
-                  Out of Position (acts first postflop) vs In Position (acts last).
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-bold text-[#0F172A]">BBA: </dt>
-                <dd className="inline">
-                  Big Blind Ante — the BB posts 1 extra blind for the whole table in tournaments.
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-bold text-[#0F172A]">ChipEV vs ICM: </dt>
-                <dd className="inline">
-                  ChipEV maximizes chips (early/mid MTT). ICM adjusts for payout jumps near bubbles
-                  or final tables and is not modeled here.
-                </dd>
-              </div>
             </dl>
-          </section>
+          </GuideSection>
+
+          <GuideSection id="guide-words" title="Words in the explanations">
+            <dl className="space-y-2">
+              {WORDS.map((entry) => (
+                <div key={entry.word}>
+                  <dt className="inline font-semibold text-[var(--ink-primary)]">{entry.word}: </dt>
+                  <dd className="inline">{entry.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </GuideSection>
+
+          <GuideSection id="guide-size" title="The raise size setting">
+            <p>
+              Each raise size has its own chart, solved separately. Pick the size you really use at
+              your table. The small blind raises a little more than the other seats at every size.
+            </p>
+          </GuideSection>
+
+          <GuideSection id="guide-source" title="Where the answers come from">
+            <p>
+              <a href={routeHref('/about')} onClick={onClose} className={LINK_CLASS}>
+                How the answers are computed
+              </a>{' '}
+              explains the solver, its settings, the checks the charts pass and where the model is
+              weak.
+            </p>
+          </GuideSection>
         </div>
       </div>
     </div>

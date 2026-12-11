@@ -8,6 +8,7 @@ import {
   SEATS_9MAX,
 } from '../../schema/preflop.types.ts';
 import { validatePreflopDataset } from '../../schema/validate-preflop.ts';
+import { assertNotSolved, DEV_PLACEHOLDER_TARGETS } from './dev-preflop-guard.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, '../src/data/preflop');
@@ -213,8 +214,14 @@ function generateDataset(gameType, format, stackBb) {
   const isReused = (hero, villain) =>
     format === '9max' && !early9Max.has(hero) && (villain === null || !early9Max.has(villain));
 
-  const openSize = gameType === 'mtt' ? 'Min-raise 2bb' : 'Open 2.5bb';
-  const sbOpenSize = gameType === 'mtt' ? 'Raise 2.5bb' : 'Open 3bb';
+  const isCash6Max = gameType === 'cash' && format === '6max';
+  // Table raise sizes to emit per seat. The release dataset has three; the default (2.5) comes
+  // first so code that takes the first matching chart shows the default size.
+  const openSizes = isCash6Max ? [2.5, 2, 3] : [gameType === 'mtt' ? 2 : 2.5];
+  // Size of the opening raise that the facing-open and facing-3bet charts assume.
+  const facedOpenSizeBb = gameType === 'mtt' ? 2 : 2.5;
+  // A bigger raise needs a stronger hand: shift every cutoff by this much per big blind.
+  const CUTOFF_SHIFT_PER_BB = 6;
 
   for (const heroSeat of seats) {
     if (heroSeat === 'BB') continue;
@@ -225,18 +232,34 @@ function generateDataset(gameType, format, stackBb) {
           ? ' Zero rake plus the Big Blind Ante widens opens compared to cash games.'
           : '';
 
-    charts.push({
-      id: `${gameType}-${stackBb}bb-${format}-${heroSeat.toLowerCase()}-open`,
-      format,
-      heroSeat,
-      villainSeat: null,
-      situation: 'open',
-      raiseLabel: heroSeat === 'SB' ? sbOpenSize : openSize,
-      ...(stackBb === 20 ? { allinLabel: 'Shove 20bb' } : {}),
-      isReusedApproximation: isReused(heroSeat, null),
-      summaryNote: `${OPEN_NOTES[heroSeat]}${noteSuffix}`,
-      hands: buildOpenHands(openCutoffs[heroSeat], stackBb),
-    });
+    for (const openSizeBb of openSizes) {
+      const raiseTo = heroSeat === 'SB' ? openSizeBb + 0.5 : openSizeBb;
+      const raiseLabel = isCash6Max
+        ? `Raise to ${raiseTo}bb`
+        : heroSeat === 'SB'
+          ? gameType === 'mtt'
+            ? 'Raise 2.5bb'
+            : 'Open 3bb'
+          : gameType === 'mtt'
+            ? 'Min-raise 2bb'
+            : 'Open 2.5bb';
+      const idSuffix = isCash6Max ? `-${openSizeBb}` : '';
+      const cutoff = openCutoffs[heroSeat] + (openSizeBb - 2.5) * CUTOFF_SHIFT_PER_BB;
+
+      charts.push({
+        id: `${gameType}-${stackBb}bb-${format}-${heroSeat.toLowerCase()}-open${idSuffix}`,
+        format,
+        heroSeat,
+        villainSeat: null,
+        situation: 'open',
+        openSizeBb,
+        raiseLabel,
+        ...(stackBb === 20 ? { allinLabel: 'Shove 20bb' } : {}),
+        isReusedApproximation: isReused(heroSeat, null),
+        summaryNote: `${OPEN_NOTES[heroSeat]}${noteSuffix}`,
+        hands: buildOpenHands(cutoff, stackBb),
+      });
+    }
   }
 
   for (let hIdx = 1; hIdx < seats.length; hIdx++) {
@@ -268,6 +291,7 @@ function generateDataset(gameType, format, stackBb) {
         heroSeat,
         villainSeat,
         situation: 'facing-open',
+        openSizeBb: facedOpenSizeBb,
         raiseLabel:
           gameType === 'mtt'
             ? isBB || isSB
@@ -295,7 +319,7 @@ function generateDataset(gameType, format, stackBb) {
 
       const summaryNote =
         gameType === 'mtt'
-          ? `At ${stackBb}bb ChipEV against ${villainSeat}'s 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands ${inPosition ? 'in position' : 'selectively out of position'}.`
+          ? `At ${stackBb}bb ChipEV against ${villainSeat}'s 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands ${inPosition ? 'in position' : 'selectively out of position'}.`
           : inPosition
             ? `You have position after the flop against ${villainSeat}'s 3-bet: defend strong suited hands and medium pairs by calling, and 4-bet premiums plus select suited-ace blockers.`
             : `Out of position versus ${villainSeat}'s 3-bet: tighten calls to high-equity hands that realize well, and 4-bet top value hands aggressively.`;
@@ -306,6 +330,7 @@ function generateDataset(gameType, format, stackBb) {
         heroSeat,
         villainSeat,
         situation: 'facing-3bet',
+        openSizeBb: facedOpenSizeBb,
         raiseLabel: gameType === 'mtt' ? '4-Bet' : '4-Bet 22bb',
         ...(gameType === 'mtt' ? { allinLabel: `4-Bet Jam ${stackBb}bb` } : {}),
         isReusedApproximation: isReused(heroSeat, villainSeat),
@@ -316,7 +341,7 @@ function generateDataset(gameType, format, stackBb) {
   }
 
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     gameType,
     format,
     stackBb,
@@ -344,24 +369,14 @@ function generateDataset(gameType, format, stackBb) {
             },
     source: {
       status: 'dev-placeholder',
-      label: 'Synthetic dev placeholder charts — replace once preflop range source is cleared',
-      clearedDate: null,
+      label: 'Synthetic placeholder charts, to be replaced by solved charts',
     },
     isDevPlaceholder: true,
     charts,
   };
 }
 
-const TARGETS = [
-  ['cash', '6max', 100],
-  ['cash', '9max', 100],
-  ['mtt', '6max', 40],
-  ['mtt', '9max', 40],
-  ['mtt', '6max', 20],
-  ['mtt', '9max', 20],
-];
-
-for (const [gameType, format, stackBb] of TARGETS) {
+for (const [gameType, format, stackBb] of DEV_PLACEHOLDER_TARGETS) {
   const dataset = generateDataset(gameType, format, stackBb);
   const validation = validatePreflopDataset(dataset);
   if (!validation.valid) {
@@ -369,6 +384,7 @@ for (const [gameType, format, stackBb] of TARGETS) {
     process.exit(1);
   }
   const fileName = `${gameType}-${format}-${stackBb}bb.json`;
+  assertNotSolved(outDir, fileName);
   const outPath = path.join(outDir, fileName);
   fs.writeFileSync(outPath, JSON.stringify(dataset, null, 2));
   console.log(`Wrote ${fileName} (${dataset.charts.length} charts)`);

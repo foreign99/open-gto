@@ -1,10 +1,35 @@
+import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { previewHeaders } from './scripts/site-headers.mjs';
+import { TITLE_NAME } from './src/lib/brand';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Vite copies everything under public/ into dist. The old precomputed flop chunks used to live
+ * in public/chunks, Explore no longer reads them, and a local copy of that folder must not ship.
+ */
+function dropOldChunks(): Plugin {
+  return {
+    name: 'drop-old-chunks',
+    apply: 'build',
+    closeBundle() {
+      rmSync(path.resolve(__dirname, 'dist/chunks'), { recursive: true, force: true });
+    },
+  };
+}
+
+/** Puts the same product name in the static page title that the app puts in the tab title, so a beta shows "Beta" before the app loads. */
+function pageTitle(): Plugin {
+  return {
+    name: 'page-title',
+    transformIndexHtml: (html) => html.replace('%TITLE_NAME%', TITLE_NAME),
+  };
+}
 
 const ISOLATION_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -12,7 +37,7 @@ const ISOLATION_HEADERS = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), pageTitle(), dropOldChunks()],
   resolve: {
     alias: {
       '@schema': path.resolve(__dirname, '../schema'),
@@ -24,8 +49,10 @@ export default defineConfig({
       allow: [path.resolve(__dirname, '..')],
     },
   },
+  // The preview sends the live site's headers from public/_headers, CSP included, so the
+  // Playwright suite fails on anything the live CSP would block.
   preview: {
-    headers: ISOLATION_HEADERS,
+    headers: previewHeaders(path.resolve(__dirname, 'public/_headers')),
   },
   worker: {
     format: 'es',

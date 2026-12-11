@@ -1,0 +1,4508 @@
+{
+ "schema": "common-spots-content-v1",
+ "builtFrom": {
+  "facts": "results/spot-ranges/spots-final.json",
+  "factsSha256": "8ec8c9dff95b3a5bccc642db78ec15b1e864f9725b6be5c2e2541e62905b0365",
+  "builder": "scripts/s5/build-common-spots.js",
+  "review": "results/spot-ranges/S5-REVIEW.md"
+ },
+ "generalNote": "These answers come from our own solves, with our preflop ranges, two bet sizes on the flop and a fixed tree, so real games and other solvers will differ in the details.",
+ "closenessRule": "clear: both runs pick the same action at 75% or more, no older tree changes it, and the value order of the top two actions does not flip between runs. close: otherwise. smallValueGap: the top two actions differ by under 0.05 bb in the main run.",
+ "groups": [
+  {
+   "id": "raiser-on-the-flop",
+   "title": "You raised: bet or check the flop",
+   "spots": [
+    "ak-top-pair",
+    "ak-misses-dry-flop",
+    "pair-under-the-board",
+    "straight-draw-as-raiser"
+   ]
+  },
+  {
+   "id": "big-blind-facing-a-flop-bet",
+   "title": "Big blind facing a flop bet",
+   "spots": [
+    "middle-pair-facing-bet",
+    "flush-draw-facing-bet"
+   ]
+  },
+  {
+   "id": "the-turn",
+   "title": "The turn",
+   "spots": [
+    "top-pair-on-the-turn",
+    "middle-pair-facing-turn-bet"
+   ]
+  }
+ ],
+ "held": [
+  {
+   "spotId": "top-pair-on-the-turn",
+   "variation": "blank-turn",
+   "reason": "The 2♦ gives K♦3♦ a diamond flush draw, so it does not show a blank turn; suited K3 hands without the draw bet 46% as a class. Used only as a contrast inside turn-flush-card."
+  }
+ ],
+ "spots": [
+  {
+   "id": "ak-top-pair",
+   "planSpot": 2,
+   "order": 1,
+   "group": "raiser-on-the-flop",
+   "verdict": "publish",
+   "truth": "solver",
+   "lessons": [
+    "made-hands",
+    "equity"
+   ],
+   "title": "Button bets small with top pair on a dry king-high flop",
+   "setup": "You raised on the button with A♥K♥ and the big blind called. The flop gives you top pair and the big blind checks.",
+   "line": [
+    "You raise to 2.5 on the button.",
+    "The big blind calls.",
+    "Flop K♠7♦2♣.",
+    "The big blind checks."
+   ],
+   "node": "btn-vs-bb/Ks7d2c/x",
+   "matchup": {
+    "heroSeat": "BTN",
+    "villainSeat": "BB",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "Ah",
+    "Kh"
+   ],
+   "board": [
+    "Ks",
+    "7d",
+    "2c"
+   ],
+   "street": "flop",
+   "potBb": 5.5,
+   "toCallBb": 0,
+   "stacksBb": {
+    "BB": 97.5,
+    "BTN": 97.5
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.9997
+    }
+   ],
+   "question": {
+    "ask": "Check or bet?",
+    "options": [
+     {
+      "label": "Check",
+      "action": "Check",
+      "type": "check",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Bet 1.82 (a third of the pot)",
+      "action": "Bet 1.82",
+      "type": "bet",
+      "amountBb": 1.82,
+      "pctPot": 33.09
+     },
+     {
+      "label": "Bet 4.13 (three quarters of the pot)",
+      "action": "Bet 4.13",
+      "type": "bet",
+      "amountBb": 4.13,
+      "pctPot": 75.09
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Bet 1.82",
+    "mostFrequentSensA": "Bet 1.82",
+    "secondByFrequency": "Check",
+    "freq": {
+     "main": {
+      "Check": 0.0069,
+      "Bet 1.82": 0.9925,
+      "Bet 4.13": 0.0006
+     },
+     "sensA": {
+      "Check": 0,
+      "Bet 1.82": 0.9975,
+      "Bet 4.13": 0.0025
+     }
+    },
+    "evBb": {
+     "main": {
+      "Check": 7.097,
+      "Bet 1.82": 7.116,
+      "Bet 4.13": 7.103
+     },
+     "sensA": {
+      "Check": 7.236,
+      "Bet 1.82": 7.266,
+      "Bet 4.13": 7.252
+     }
+    },
+    "valueGapBb": 0.019,
+    "valueGapSensABb": 0.03,
+    "valueGapNote": "value of Bet 1.82 minus value of Check, bb, from the decision on",
+    "spreadAllActionsBb": 0.019,
+    "smallValueGap": true,
+    "closeness": "clear",
+    "heroEquity": {
+     "main": 0.9003,
+     "sensA": 0.9098
+    },
+    "heroWeight": {
+     "main": 1,
+     "sensA": 1
+    },
+    "rangeFreqMain": {
+     "Check": 0.0063,
+     "Bet 1.82": 0.9913,
+     "Bet 4.13": 0.0024
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Bet 1.82",
+      "pctPot": 33.1,
+      "freq": {
+       "Fold": 0.4193,
+       "Call 1.82": 0.4028,
+       "Raise 4.55": 0.1778
+      }
+     },
+     {
+      "heroAction": "Bet 4.13",
+      "pctPot": 75.1,
+      "freq": {
+       "Fold": 0.5492,
+       "Call 4.13": 0.4029,
+       "Raise 10.33": 0.0479
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.9997,
+     "sensA": 0.9996
+    }
+   },
+   "explanation": {
+    "text": "Our solve bets a third of the pot with A♥K♥ 99% of the time, and the button bets small with 99% of all its hands here. A♥K♥ has top pair, a pair made with the highest card on the board, and 90% equity against the big blind's checking hands. Equity is the share of the pot a hand would win if all the cards were dealt with no more betting. Against the small bet the big blind folds 42%, calls 40% and raises 18%. Checking is worth only 0.02 bb less, so a check costs very little.",
+    "sources": [
+     "spots-final.json rows[ak-top-pair/base].runs.main.heroFreq",
+     "spots-final.json rows[ak-top-pair/base].runs.main.rangeFreq",
+     "results/spot-solves-cap2/btn-vs-bb__Ks7d2c__final__default-cap2.json spots[ak-top-pair/base/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[ak-top-pair/base].runs.main.villainResponses",
+     "spots-final.json rows[ak-top-pair/base].runs.main.heroEvBb"
+    ],
+    "words": 97
+   },
+   "whatChangesIt": [
+    {
+     "kind": "variation",
+     "variation": "wet-flop",
+     "label": "Wet flop",
+     "published": true,
+     "node": "btn-vs-bb/Ks9s8d/x",
+     "matchup": {
+      "heroSeat": "BTN",
+      "villainSeat": "BB",
+      "text": "Button against the big blind"
+     },
+     "hero": [
+      "Ah",
+      "Kh"
+     ],
+     "board": [
+      "Ks",
+      "9s",
+      "8d"
+     ],
+     "street": "flop",
+     "potBb": 5.5,
+     "toCallBb": 0,
+     "stacksBb": {
+      "BB": 97.5,
+      "BTN": 97.5
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.9992
+      }
+     ],
+     "question": {
+      "ask": "Check or bet?",
+      "options": [
+       {
+        "label": "Check",
+        "action": "Check",
+        "type": "check",
+        "amountBb": 0,
+        "pctPot": null
+       },
+       {
+        "label": "Bet 1.82 (a third of the pot)",
+        "action": "Bet 1.82",
+        "type": "bet",
+        "amountBb": 1.82,
+        "pctPot": 33.09
+       },
+       {
+        "label": "Bet 4.13 (three quarters of the pot)",
+        "action": "Bet 4.13",
+        "type": "bet",
+        "amountBb": 4.13,
+        "pctPot": 75.09
+       }
+      ]
+     },
+     "answer": {
+      "mostFrequent": "Bet 1.82",
+      "mostFrequentSensA": "Check",
+      "secondByFrequency": "Check",
+      "freq": {
+       "main": {
+        "Check": 0.2306,
+        "Bet 1.82": 0.5719,
+        "Bet 4.13": 0.1974
+       },
+       "sensA": {
+        "Check": 0.4623,
+        "Bet 1.82": 0.2236,
+        "Bet 4.13": 0.314
+       }
+      },
+      "evBb": {
+       "main": {
+        "Check": 5.498,
+        "Bet 1.82": 5.497,
+        "Bet 4.13": 5.492
+       },
+       "sensA": {
+        "Check": 5.551,
+        "Bet 1.82": 5.54,
+        "Bet 4.13": 5.551
+       }
+      },
+      "valueGapBb": -0.001,
+      "valueGapSensABb": -0.011,
+      "valueGapNote": "value of Bet 1.82 minus value of Check, bb, from the decision on",
+      "spreadAllActionsBb": 0.006,
+      "smallValueGap": true,
+      "closeness": "close",
+      "heroEquity": {
+       "main": 0.8029,
+       "sensA": 0.8055
+      },
+      "heroWeight": {
+       "main": 1,
+       "sensA": 1
+      },
+      "rangeFreqMain": {
+       "Check": 0.2265,
+       "Bet 1.82": 0.5336,
+       "Bet 4.13": 0.2399
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Bet 1.82",
+        "pctPot": 33.1,
+        "freq": {
+         "Fold": 0.362,
+         "Call 1.82": 0.5,
+         "Raise 4.55": 0.138
+        }
+       },
+       {
+        "heroAction": "Bet 4.13",
+        "pctPot": 75.1,
+        "freq": {
+         "Fold": 0.5197,
+         "Call 4.13": 0.4195,
+         "Raise 10.33": 0.0608
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.9992,
+       "sensA": 0.9972
+      }
+     },
+     "text": "On K♠9♠8♦, a flop with straight and flush draws, A♥K♥ still has 80% equity, but our solve splits it: bet small 57%, check 23%, bet big 20%. The second run checks most often (46%). All three choices are worth within 0.01 bb of each other, so this is a close decision.",
+     "sources": [
+      "spots-final.json rows[ak-top-pair/wet-flop].runs.main.heroFreq",
+      "spots-final.json rows[ak-top-pair/wet-flop].runs.sens-a.heroFreq",
+      "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__final__default-cap2.json spots[ak-top-pair/wet-flop/main].hero.equity (equity against the opponent's range at the node)",
+      "spots-final.json rows[ak-top-pair/wet-flop].runs.main.heroEvBb"
+     ],
+     "caveat": "Close decision. Our two runs pick different actions, and an older solve with a bet of 125% of the pot allowed used that size 61% of the time.",
+     "caveatData": {
+      "olderTree": {
+       "file": "results/spot-solves/btn-vs-bb__Ks9s8d__final__rich-flop.json",
+       "run": "sens-b",
+       "tree": {
+        "flopBets": "25,33,50,75,125",
+        "raiseCap": 1
+       },
+       "freq": {
+        "Check": 0.3002,
+        "Bet 1.82": 0.0023,
+        "Bet 2.75": 0.0052,
+        "Bet 4.13": 0.0856,
+        "Bet 6.88": 0.6066
+       }
+      }
+     },
+     "caveatSources": [
+      "spots-final.json rows[ak-top-pair/wet-flop].runs.sens-a.heroFreq",
+      "results/spot-solves/btn-vs-bb__Ks9s8d__final__rich-flop.json (older tree, see S4-RESULTS.md)"
+     ],
+     "otherHands": [
+      {
+       "hand": "66",
+       "freq": {
+        "Check": 0.7341,
+        "Bet 1.82": 0.1412,
+        "Bet 4.13": 0.1247
+       },
+       "clause": "a pair below the board: checks 73%",
+       "source": "spots-final.json rows[ak-top-pair/wet-flop].otherHandsMain"
+      },
+      {
+       "hand": "88",
+       "freq": {
+        "Check": 0,
+        "Bet 1.82": 0.0396,
+        "Bet 4.13": 0.9604
+       },
+       "clause": "three eights: bets three quarters 96%",
+       "source": "spots-final.json rows[ak-top-pair/wet-flop].otherHandsMain"
+      }
+     ],
+     "provenance": {
+      "main": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__final__default-cap2.json",
+       "solveFileSha256": "8a42e9c34d74a17776855f6611a7c3952fde11549280dbc48998736f73353905",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "raw/extract-10000it.json",
+        "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+        "rangesHash": "339b02a920a3",
+        "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2779,
+        "targetPctPot": 0.3,
+        "iterations": 125
+       },
+       "solvedAt": "2026-12-10T05:43:01.201Z"
+      },
+      "sens-a": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__r09-planning__default-cap2.json",
+       "solveFileSha256": "05fcc38a8b9e08576f7e757a353bd4c82e8c54c9f5212a7e02084c070161301b",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+        "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+        "rangesHash": "afbe5b792fbb",
+        "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2836,
+        "targetPctPot": 0.3,
+        "iterations": 135
+       },
+       "solvedAt": "2026-12-10T05:49:02.251Z"
+      }
+     }
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "A6s",
+     "freq": {
+      "Check": 0.0836,
+      "Bet 1.82": 0.8331,
+      "Bet 4.13": 0.0832
+     },
+     "clause": "ace high, no pair: checks 8% and bets three quarters 8%",
+     "source": "spots-final.json rows[ak-top-pair/base].otherHandsMain"
+    },
+    {
+     "hand": "Q8s",
+     "freq": {
+      "Check": 0.0471,
+      "Bet 1.82": 0.9456,
+      "Bet 4.13": 0.0074
+     },
+     "clause": "queen high: checks 5%",
+     "source": "spots-final.json rows[ak-top-pair/base].otherHandsMain"
+    },
+    {
+     "hand": "A8s",
+     "freq": {
+      "Check": 0.0409,
+      "Bet 1.82": 0.9591,
+      "Bet 4.13": 0
+     },
+     "clause": "ace high: checks 4%",
+     "source": "spots-final.json rows[ak-top-pair/base].otherHandsMain"
+    },
+    {
+     "hand": "QQ",
+     "freq": {
+      "Check": 0.0296,
+      "Bet 1.82": 0.9704,
+      "Bet 4.13": 0
+     },
+     "clause": "a pair below the king: checks 3%",
+     "source": "spots-final.json rows[ak-top-pair/base].otherHandsMain"
+    }
+   ],
+   "caveat": null,
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks7d2c__final__default-cap2.json",
+     "solveFileSha256": "5966bdeac68e7c3ad9e62dffeb0b990ebc375ce3cc50fc2954234313c131f725",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.285,
+      "targetPctPot": 0.3,
+      "iterations": 130
+     },
+     "solvedAt": "2026-12-10T03:17:32.985Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks7d2c__r09-planning__default-cap2.json",
+     "solveFileSha256": "e3c71a85b4b5408c90a7cee8645cdf57d94d8e1be84bbce5b9ee23754f41cfc8",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2783,
+      "targetPctPot": 0.3,
+      "iterations": 125
+     },
+     "solvedAt": "2026-12-10T04:42:02.892Z"
+    }
+   }
+  },
+  {
+   "id": "ak-misses-dry-flop",
+   "planSpot": 1,
+   "order": 2,
+   "group": "raiser-on-the-flop",
+   "verdict": "publish",
+   "truth": "solver",
+   "lessons": [
+    "equity",
+    "fold-equity",
+    "cbet"
+   ],
+   "title": "Button bets small with ace-king on a dry queen-high flop",
+   "setup": "You raised on the button with A♥K♥ and the big blind called. The flop misses you and the big blind checks.",
+   "line": [
+    "You raise to 2.5 on the button.",
+    "The big blind calls.",
+    "Flop Q♠7♦2♣.",
+    "The big blind checks."
+   ],
+   "node": "btn-vs-bb/Qs7d2c/x",
+   "matchup": {
+    "heroSeat": "BTN",
+    "villainSeat": "BB",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "Ah",
+    "Kh"
+   ],
+   "board": [
+    "Qs",
+    "7d",
+    "2c"
+   ],
+   "street": "flop",
+   "potBb": 5.5,
+   "toCallBb": 0,
+   "stacksBb": {
+    "BB": 97.5,
+    "BTN": 97.5
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.9998
+    }
+   ],
+   "question": {
+    "ask": "Check or bet?",
+    "options": [
+     {
+      "label": "Check",
+      "action": "Check",
+      "type": "check",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Bet 1.82 (a third of the pot)",
+      "action": "Bet 1.82",
+      "type": "bet",
+      "amountBb": 1.82,
+      "pctPot": 33.09
+     },
+     {
+      "label": "Bet 4.13 (three quarters of the pot)",
+      "action": "Bet 4.13",
+      "type": "bet",
+      "amountBb": 4.13,
+      "pctPot": 75.09
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Bet 1.82",
+    "mostFrequentSensA": "Bet 1.82",
+    "secondByFrequency": "Check",
+    "freq": {
+     "main": {
+      "Check": 0.015,
+      "Bet 1.82": 0.9849,
+      "Bet 4.13": 0.0001
+     },
+     "sensA": {
+      "Check": 0,
+      "Bet 1.82": 1,
+      "Bet 4.13": 0
+     }
+    },
+    "evBb": {
+     "main": {
+      "Check": 2.371,
+      "Bet 1.82": 2.371,
+      "Bet 4.13": 2.321
+     },
+     "sensA": {
+      "Check": 2.837,
+      "Bet 1.82": 2.855,
+      "Bet 4.13": 2.809
+     }
+    },
+    "valueGapBb": 0,
+    "valueGapSensABb": 0.018,
+    "valueGapNote": "value of Bet 1.82 minus value of Check, bb, from the decision on",
+    "spreadAllActionsBb": 0.05,
+    "smallValueGap": true,
+    "closeness": "clear",
+    "heroEquity": {
+     "main": 0.5692,
+     "sensA": 0.6096
+    },
+    "heroWeight": {
+     "main": 1,
+     "sensA": 1
+    },
+    "rangeFreqMain": {
+     "Check": 0.0374,
+     "Bet 1.82": 0.9596,
+     "Bet 4.13": 0.003
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Bet 1.82",
+      "pctPot": 33.1,
+      "freq": {
+       "Fold": 0.3914,
+       "Call 1.82": 0.3917,
+       "Raise 4.55": 0.2169
+      }
+     },
+     {
+      "heroAction": "Bet 4.13",
+      "pctPot": 75.1,
+      "freq": {
+       "Fold": 0.5207,
+       "Call 4.13": 0.4008,
+       "Raise 10.33": 0.0785
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.9998,
+     "sensA": 0.9996
+    }
+   },
+   "explanation": {
+    "text": "Our solve bets a third of the pot with A♥K♥ 98% of the time, even with no pair. The button bets small with 96% of all its hands on this flop. A♥K♥ still has 57% equity against the big blind's checking hands, meaning it would win that share of the pot if all the cards were dealt with no more betting. The small bet also often wins the pot at once: the big blind folds 39% of the time. In our main run checking is worth the same 2.37 bb, so a check costs almost nothing.",
+    "sources": [
+     "spots-final.json rows[ak-misses-dry-flop/base].runs.main.heroFreq",
+     "spots-final.json rows[ak-misses-dry-flop/base].runs.main.rangeFreq",
+     "results/spot-solves-cap2/btn-vs-bb__Qs7d2c__final__default-cap2.json spots[ak-misses-dry-flop/base/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[ak-misses-dry-flop/base].runs.main.villainResponses",
+     "spots-final.json rows[ak-misses-dry-flop/base].runs.main.heroEvBb"
+    ],
+    "words": 96
+   },
+   "whatChangesIt": [
+    {
+     "kind": "variation",
+     "variation": "wet-flop",
+     "label": "Wet flop",
+     "published": true,
+     "node": "btn-vs-bb/9s8s6d/x",
+     "matchup": {
+      "heroSeat": "BTN",
+      "villainSeat": "BB",
+      "text": "Button against the big blind"
+     },
+     "hero": [
+      "Ah",
+      "Kh"
+     ],
+     "board": [
+      "9s",
+      "8s",
+      "6d"
+     ],
+     "street": "flop",
+     "potBb": 5.5,
+     "toCallBb": 0,
+     "stacksBb": {
+      "BB": 97.5,
+      "BTN": 97.5
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.9469
+      }
+     ],
+     "question": {
+      "ask": "Check or bet?",
+      "options": [
+       {
+        "label": "Check",
+        "action": "Check",
+        "type": "check",
+        "amountBb": 0,
+        "pctPot": null
+       },
+       {
+        "label": "Bet 1.82 (a third of the pot)",
+        "action": "Bet 1.82",
+        "type": "bet",
+        "amountBb": 1.82,
+        "pctPot": 33.09
+       },
+       {
+        "label": "Bet 4.13 (three quarters of the pot)",
+        "action": "Bet 4.13",
+        "type": "bet",
+        "amountBb": 4.13,
+        "pctPot": 75.09
+       }
+      ]
+     },
+     "answer": {
+      "mostFrequent": "Check",
+      "mostFrequentSensA": "Check",
+      "secondByFrequency": "Bet 1.82",
+      "freq": {
+       "main": {
+        "Check": 0.9243,
+        "Bet 1.82": 0.0701,
+        "Bet 4.13": 0.0057
+       },
+       "sensA": {
+        "Check": 0.8181,
+        "Bet 1.82": 0.1504,
+        "Bet 4.13": 0.0314
+       }
+      },
+      "evBb": {
+       "main": {
+        "Check": 1.192,
+        "Bet 1.82": 1.185,
+        "Bet 4.13": 1.187
+       },
+       "sensA": {
+        "Check": 1.291,
+        "Bet 1.82": 1.274,
+        "Bet 4.13": 1.283
+       }
+      },
+      "valueGapBb": 0.007,
+      "valueGapSensABb": 0.017,
+      "valueGapNote": "value of Check minus value of Bet 1.82, bb, from the decision on",
+      "spreadAllActionsBb": 0.007,
+      "smallValueGap": true,
+      "closeness": "clear",
+      "heroEquity": {
+       "main": 0.4123,
+       "sensA": 0.4401
+      },
+      "heroWeight": {
+       "main": 1,
+       "sensA": 1
+      },
+      "rangeFreqMain": {
+       "Check": 0.3592,
+       "Bet 1.82": 0.4083,
+       "Bet 4.13": 0.2325
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Bet 1.82",
+        "pctPot": 33.1,
+        "freq": {
+         "Fold": 0.2802,
+         "Call 1.82": 0.5609,
+         "Raise 4.55": 0.159
+        }
+       },
+       {
+        "heroAction": "Bet 4.13",
+        "pctPot": 75.1,
+        "freq": {
+         "Fold": 0.478,
+         "Call 4.13": 0.401,
+         "Raise 10.33": 0.1209
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.9469,
+       "sensA": 0.989
+      }
+     },
+     "text": "On 9♠8♠6♦, a flop full of straight and flush draws, our solve checks A♥K♥ 92% of the time (82% in the second run). Its equity drops to 41%, and against the small bet the big blind folds only 28% and raises 16%.",
+     "sources": [
+      "spots-final.json rows[ak-misses-dry-flop/wet-flop].runs.main.heroFreq",
+      "spots-final.json rows[ak-misses-dry-flop/wet-flop].runs.sens-a.heroFreq",
+      "results/spot-solves-cap2/btn-vs-bb__9s8s6d__final__default-cap2.json spots[ak-misses-dry-flop/wet-flop/main].hero.equity (equity against the opponent's range at the node)",
+      "spots-final.json rows[ak-misses-dry-flop/wet-flop].runs.main.villainResponses"
+     ],
+     "caveat": null,
+     "otherHands": [
+      {
+       "hand": "A5o",
+       "freq": {
+        "Check": 0.086,
+        "Bet 1.82": 0.6848,
+        "Bet 4.13": 0.2293
+       },
+       "clause": "ace high: bets a third 68%",
+       "source": "spots-final.json rows[ak-misses-dry-flop/wet-flop].otherHandsMain"
+      },
+      {
+       "hand": "TT",
+       "freq": {
+        "Check": 0,
+        "Bet 1.82": 0.3662,
+        "Bet 4.13": 0.6338
+       },
+       "clause": "an overpair, a pair above every board card: bets three quarters 63%",
+       "source": "spots-final.json rows[ak-misses-dry-flop/wet-flop].otherHandsMain"
+      }
+     ],
+     "provenance": {
+      "main": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__9s8s6d__final__default-cap2.json",
+       "solveFileSha256": "5bd364a2d36a141d3d8079bd31957af94ac408fa91c22a5a50f272a521ace21d",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "raw/extract-10000it.json",
+        "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+        "rangesHash": "339b02a920a3",
+        "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2855,
+        "targetPctPot": 0.3,
+        "iterations": 140
+       },
+       "solvedAt": "2026-12-10T02:58:58.625Z"
+      },
+      "sens-a": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__9s8s6d__r09-planning__default-cap2.json",
+       "solveFileSha256": "25ea02ee4b441a1c77475a67861ab6694932f81a280e1eff4fe579221b0e9473",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+        "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+        "rangesHash": "afbe5b792fbb",
+        "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2848,
+        "targetPctPot": 0.3,
+        "iterations": 140
+       },
+       "solvedAt": "2026-12-10T04:20:34.758Z"
+      }
+     }
+    },
+    {
+     "kind": "variation",
+     "variation": "tighter-raiser",
+     "label": "Tighter raiser",
+     "published": true,
+     "node": "utg-vs-bb/Qs7d2c/x",
+     "matchup": {
+      "heroSeat": "UTG",
+      "villainSeat": "BB",
+      "text": "Under the gun against the big blind"
+     },
+     "hero": [
+      "Ah",
+      "Kh"
+     ],
+     "board": [
+      "Qs",
+      "7d",
+      "2c"
+     ],
+     "street": "flop",
+     "potBb": 5.5,
+     "toCallBb": 0,
+     "stacksBb": {
+      "BB": 97.5,
+      "UTG": 97.5
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.9999
+      }
+     ],
+     "question": {
+      "ask": "Check or bet?",
+      "options": [
+       {
+        "label": "Check",
+        "action": "Check",
+        "type": "check",
+        "amountBb": 0,
+        "pctPot": null
+       },
+       {
+        "label": "Bet 1.82 (a third of the pot)",
+        "action": "Bet 1.82",
+        "type": "bet",
+        "amountBb": 1.82,
+        "pctPot": 33.09
+       },
+       {
+        "label": "Bet 4.13 (three quarters of the pot)",
+        "action": "Bet 4.13",
+        "type": "bet",
+        "amountBb": 4.13,
+        "pctPot": 75.09
+       }
+      ]
+     },
+     "answer": {
+      "mostFrequent": "Bet 1.82",
+      "mostFrequentSensA": "Bet 1.82",
+      "secondByFrequency": "Check",
+      "freq": {
+       "main": {
+        "Check": 0.0003,
+        "Bet 1.82": 0.9997,
+        "Bet 4.13": 0
+       },
+       "sensA": {
+        "Check": 0.0022,
+        "Bet 1.82": 0.9976,
+        "Bet 4.13": 0.0002
+       }
+      },
+      "evBb": {
+       "main": {
+        "Check": 1.954,
+        "Bet 1.82": 1.958,
+        "Bet 4.13": 1.944
+       },
+       "sensA": {
+        "Check": 1.922,
+        "Bet 1.82": 1.924,
+        "Bet 4.13": 1.903
+       }
+      },
+      "valueGapBb": 0.004,
+      "valueGapSensABb": 0.002,
+      "valueGapNote": "value of Bet 1.82 minus value of Check, bb, from the decision on",
+      "spreadAllActionsBb": 0.014,
+      "smallValueGap": true,
+      "closeness": "clear",
+      "heroEquity": {
+       "main": 0.5367,
+       "sensA": 0.5295
+      },
+      "heroWeight": {
+       "main": 1,
+       "sensA": 1
+      },
+      "rangeFreqMain": {
+       "Check": 0.0087,
+       "Bet 1.82": 0.99,
+       "Bet 4.13": 0.0013
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Bet 1.82",
+        "pctPot": 33.1,
+        "freq": {
+         "Fold": 0.3848,
+         "Call 1.82": 0.3993,
+         "Raise 4.55": 0.2159
+        }
+       },
+       {
+        "heroAction": "Bet 4.13",
+        "pctPot": 75.1,
+        "freq": {
+         "Fold": 0.5261,
+         "Call 4.13": 0.3783,
+         "Raise 10.33": 0.0956
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.9999,
+       "sensA": 0.9998
+      }
+     },
+     "text": "When you raise under the gun instead of on the button, the big blind calls with different hands. Our solve bets small with A♥K♥ 100% of the time here, with 54% equity, and the raiser bets small with 99% of its hands.",
+     "sources": [
+      "spots-final.json rows[ak-misses-dry-flop/tighter-raiser].runs.main.heroFreq",
+      "results/spot-solves-cap2/utg-vs-bb__Qs7d2c__final__default-cap2.json spots[ak-misses-dry-flop/tighter-raiser/main].hero.equity (equity against the opponent's range at the node)",
+      "spots-final.json rows[ak-misses-dry-flop/tighter-raiser].runs.main.rangeFreq",
+      "results/spot-ranges/S2-OWNER-PAGE.md (the big blind calls 42.4% against the button and 27.7% against under the gun)"
+     ],
+     "caveat": null,
+     "line": [
+      "You raise to 2.5 under the gun.",
+      "Everyone folds to the big blind, who calls.",
+      "Flop Q♠7♦2♣.",
+      "The big blind checks."
+     ],
+     "provenance": {
+      "main": {
+       "solveFile": "results/spot-solves-cap2/utg-vs-bb__Qs7d2c__final__default-cap2.json",
+       "solveFileSha256": "c48db2e9558b6e9a6e25948607cbc4b6fec44131e67908f0d4ea657b44fd5098",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "raw/extract-10000it.json",
+        "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+        "rangesHash": "791b8cf12eeb",
+        "rangesSha256": "8172a64d539efcf4e5e18a7eb8f08c8e36d5bbd1430fa8348961384dc27ba158"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2784,
+        "targetPctPot": 0.3,
+        "iterations": 140
+       },
+       "solvedAt": "2026-12-10T03:06:42.056Z"
+      },
+      "sens-a": {
+       "solveFile": "results/spot-solves-cap2/utg-vs-bb__Qs7d2c__r09-planning__default-cap2.json",
+       "solveFileSha256": "73415be0d87a0bcf303b43a65cfb2b448d9d91a1a8b0af4d8157e79d2bcfb4d3",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "../final2/data/realization-samples/6max-2aff7447f57e/38d476fb4ac5/7c6s2c.json",
+        "sourceSha256": "24ada7a46ef6df129ace12bfe521e62310d86ab7181e831977100a5eb6dcaa22",
+        "rangesHash": "9cce3ac0afe6",
+        "rangesSha256": "30c26f75fca2627c4a84ed913bdc7c18c74c3f24a97c2722d226145a9d89e2aa"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.288,
+        "targetPctPot": 0.3,
+        "iterations": 160
+       },
+       "solvedAt": "2026-12-10T04:30:16.598Z"
+      }
+     }
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "A6s",
+     "freq": {
+      "Check": 0.3063,
+      "Bet 1.82": 0.6892,
+      "Bet 4.13": 0.0045
+     },
+     "clause": "ace high with a lower side card: checks 31%",
+     "source": "spots-final.json rows[ak-misses-dry-flop/base].otherHandsMain"
+    },
+    {
+     "hand": "87s",
+     "freq": {
+      "Check": 0.23,
+      "Bet 1.82": 0.7693,
+      "Bet 4.13": 0.0007
+     },
+     "clause": "a pair of sevens: checks 23%",
+     "source": "spots-final.json rows[ak-misses-dry-flop/base].otherHandsMain"
+    },
+    {
+     "hand": "K6s",
+     "freq": {
+      "Check": 0.159,
+      "Bet 1.82": 0.7955,
+      "Bet 4.13": 0.0455
+     },
+     "clause": "king high: checks 16%",
+     "source": "spots-final.json rows[ak-misses-dry-flop/base].otherHandsMain"
+    },
+    {
+     "hand": "97s",
+     "freq": {
+      "Check": 0.1931,
+      "Bet 1.82": 0.8017,
+      "Bet 4.13": 0.0052
+     },
+     "clause": "a pair of sevens: checks 19%",
+     "source": "spots-final.json rows[ak-misses-dry-flop/base].otherHandsMain"
+    }
+   ],
+   "caveat": null,
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Qs7d2c__final__default-cap2.json",
+     "solveFileSha256": "6e36c90c5771d3a8345a24e40d40f1b1ef2f2fbe41fd7d21953d339d17dfcbfc",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2925,
+      "targetPctPot": 0.3,
+      "iterations": 150
+     },
+     "solvedAt": "2026-12-10T02:52:34.072Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Qs7d2c__r09-planning__default-cap2.json",
+     "solveFileSha256": "55c6acad41f293ab649e158f67456c9fa51d8a00f2ec11b8a596d261b992e440",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2944,
+      "targetPctPot": 0.3,
+      "iterations": 125
+     },
+     "solvedAt": "2026-12-10T04:12:54.655Z"
+    }
+   }
+  },
+  {
+   "id": "pair-under-the-board",
+   "planSpot": 3,
+   "order": 3,
+   "group": "raiser-on-the-flop",
+   "verdict": "publish",
+   "truth": "solver",
+   "lessons": [
+    "equity",
+    "fold-equity"
+   ],
+   "title": "Button bets small with a pair of nines below the queen",
+   "setup": "You raised on the button with 9♥9♦ and the big blind called. A queen comes on the flop and the big blind checks.",
+   "line": [
+    "You raise to 2.5 on the button.",
+    "The big blind calls.",
+    "Flop Q♠7♦2♣.",
+    "The big blind checks."
+   ],
+   "node": "btn-vs-bb/Qs7d2c/x",
+   "matchup": {
+    "heroSeat": "BTN",
+    "villainSeat": "BB",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "9h",
+    "9d"
+   ],
+   "board": [
+    "Qs",
+    "7d",
+    "2c"
+   ],
+   "street": "flop",
+   "potBb": 5.5,
+   "toCallBb": 0,
+   "stacksBb": {
+    "BB": 97.5,
+    "BTN": 97.5
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.9998
+    }
+   ],
+   "question": {
+    "ask": "Check or bet?",
+    "options": [
+     {
+      "label": "Check",
+      "action": "Check",
+      "type": "check",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Bet 1.82 (a third of the pot)",
+      "action": "Bet 1.82",
+      "type": "bet",
+      "amountBb": 1.82,
+      "pctPot": 33.09
+     },
+     {
+      "label": "Bet 4.13 (three quarters of the pot)",
+      "action": "Bet 4.13",
+      "type": "bet",
+      "amountBb": 4.13,
+      "pctPot": 75.09
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Bet 1.82",
+    "mostFrequentSensA": "Bet 1.82",
+    "secondByFrequency": "Check",
+    "freq": {
+     "main": {
+      "Check": 0.0145,
+      "Bet 1.82": 0.9854,
+      "Bet 4.13": 0.0001
+     },
+     "sensA": {
+      "Check": 0,
+      "Bet 1.82": 1,
+      "Bet 4.13": 0
+     }
+    },
+    "evBb": {
+     "main": {
+      "Check": 4.348,
+      "Bet 1.82": 4.349,
+      "Bet 4.13": 4.313
+     },
+     "sensA": {
+      "Check": 4.145,
+      "Bet 1.82": 4.187,
+      "Bet 4.13": 4.124
+     }
+    },
+    "valueGapBb": 0.001,
+    "valueGapSensABb": 0.042,
+    "valueGapNote": "value of Bet 1.82 minus value of Check, bb, from the decision on",
+    "spreadAllActionsBb": 0.036,
+    "smallValueGap": true,
+    "closeness": "clear",
+    "heroEquity": {
+     "main": 0.7256,
+     "sensA": 0.7249
+    },
+    "heroWeight": {
+     "main": 1,
+     "sensA": 1
+    },
+    "rangeFreqMain": {
+     "Check": 0.0374,
+     "Bet 1.82": 0.9596,
+     "Bet 4.13": 0.003
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Bet 1.82",
+      "pctPot": 33.1,
+      "freq": {
+       "Fold": 0.3914,
+       "Call 1.82": 0.3917,
+       "Raise 4.55": 0.2169
+      }
+     },
+     {
+      "heroAction": "Bet 4.13",
+      "pctPot": 75.1,
+      "freq": {
+       "Fold": 0.5207,
+       "Call 4.13": 0.4008,
+       "Raise 10.33": 0.0785
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.9998,
+     "sensA": 0.9996
+    }
+   },
+   "explanation": {
+    "text": "Our solve bets a third of the pot with 9♥9♦ 99% of the time. The queen on the board is higher than the nines, but 9♥9♦ still has 73% equity against the big blind's checking hands: it would win that share of the pot if all the cards were dealt with no more betting. It plays like the rest of the button's hands here, which bet small 96% of the time. Against that bet the big blind folds 39%, calls 39% and raises 22%. Checking is worth 0.001 bb less, almost exactly the same.",
+    "sources": [
+     "spots-final.json rows[pair-under-the-board/base].runs.main.heroFreq",
+     "results/spot-solves-cap2/btn-vs-bb__Qs7d2c__final__default-cap2.json spots[pair-under-the-board/base/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[pair-under-the-board/base].runs.main.rangeFreq",
+     "spots-final.json rows[pair-under-the-board/base].runs.main.villainResponses",
+     "spots-final.json rows[pair-under-the-board/base].runs.main.heroEvBb"
+    ],
+    "words": 94
+   },
+   "whatChangesIt": [
+    {
+     "kind": "variation",
+     "variation": "ace-high-flop",
+     "label": "Ace-high flop",
+     "published": true,
+     "node": "btn-vs-bb/As7d2c/x",
+     "matchup": {
+      "heroSeat": "BTN",
+      "villainSeat": "BB",
+      "text": "Button against the big blind"
+     },
+     "hero": [
+      "9h",
+      "9d"
+     ],
+     "board": [
+      "As",
+      "7d",
+      "2c"
+     ],
+     "street": "flop",
+     "potBb": 5.5,
+     "toCallBb": 0,
+     "stacksBb": {
+      "BB": 97.5,
+      "BTN": 97.5
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.9992
+      }
+     ],
+     "question": {
+      "ask": "Check or bet?",
+      "options": [
+       {
+        "label": "Check",
+        "action": "Check",
+        "type": "check",
+        "amountBb": 0,
+        "pctPot": null
+       },
+       {
+        "label": "Bet 1.82 (a third of the pot)",
+        "action": "Bet 1.82",
+        "type": "bet",
+        "amountBb": 1.82,
+        "pctPot": 33.09
+       },
+       {
+        "label": "Bet 4.13 (three quarters of the pot)",
+        "action": "Bet 4.13",
+        "type": "bet",
+        "amountBb": 4.13,
+        "pctPot": 75.09
+       }
+      ]
+     },
+     "answer": {
+      "mostFrequent": "Bet 1.82",
+      "mostFrequentSensA": "Bet 1.82",
+      "secondByFrequency": "Check",
+      "freq": {
+       "main": {
+        "Check": 0,
+        "Bet 1.82": 1,
+        "Bet 4.13": 0
+       },
+       "sensA": {
+        "Check": 0,
+        "Bet 1.82": 1,
+        "Bet 4.13": 0
+       }
+      },
+      "evBb": {
+       "main": {
+        "Check": 3.696,
+        "Bet 1.82": 3.707,
+        "Bet 4.13": 3.666
+       },
+       "sensA": {
+        "Check": 3.678,
+        "Bet 1.82": 3.696,
+        "Bet 4.13": 3.661
+       }
+      },
+      "valueGapBb": 0.011,
+      "valueGapSensABb": 0.018,
+      "valueGapNote": "value of Bet 1.82 minus value of Check, bb, from the decision on",
+      "spreadAllActionsBb": 0.041,
+      "smallValueGap": true,
+      "closeness": "clear",
+      "heroEquity": {
+       "main": 0.6936,
+       "sensA": 0.6968
+      },
+      "heroWeight": {
+       "main": 1,
+       "sensA": 1
+      },
+      "rangeFreqMain": {
+       "Check": 0.1533,
+       "Bet 1.82": 0.8337,
+       "Bet 4.13": 0.013
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Bet 1.82",
+        "pctPot": 33.1,
+        "freq": {
+         "Fold": 0.4634,
+         "Call 1.82": 0.4075,
+         "Raise 4.55": 0.1291
+        }
+       },
+       {
+        "heroAction": "Bet 4.13",
+        "pctPot": 75.1,
+        "freq": {
+         "Fold": 0.5947,
+         "Call 4.13": 0.3768,
+         "Raise 10.33": 0.0285
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.9992,
+       "sensA": 0.9999
+      }
+     },
+     "text": "On A♠7♦2♣ the ace is above the nines instead. Our solve still bets small with 9♥9♦ 100% of the time in both runs, with 69% equity, and the big blind folds 46% to that bet.",
+     "sources": [
+      "spots-final.json rows[pair-under-the-board/ace-high-flop].runs.main.heroFreq",
+      "spots-final.json rows[pair-under-the-board/ace-high-flop].runs.sens-a.heroFreq",
+      "results/spot-solves-cap2/btn-vs-bb__As7d2c__final__default-cap2.json spots[pair-under-the-board/ace-high-flop/main].hero.equity (equity against the opponent's range at the node)",
+      "spots-final.json rows[pair-under-the-board/ace-high-flop].runs.main.villainResponses"
+     ],
+     "caveat": null,
+     "otherHands": [
+      {
+       "hand": "KQo",
+       "freq": {
+        "Check": 0.6114,
+        "Bet 1.82": 0.3886,
+        "Bet 4.13": 0
+       },
+       "clause": "king high: checks 61%",
+       "source": "spots-final.json rows[pair-under-the-board/ace-high-flop].otherHandsMain"
+      },
+      {
+       "hand": "KK",
+       "freq": {
+        "Check": 0.9492,
+        "Bet 1.82": 0.0508,
+        "Bet 4.13": 0
+       },
+       "clause": "a bigger pair below the ace: checks 95%",
+       "source": "spots-final.json rows[pair-under-the-board/ace-high-flop].otherHandsMain"
+      },
+      {
+       "hand": "QQ",
+       "freq": {
+        "Check": 0.5956,
+        "Bet 1.82": 0.4044,
+        "Bet 4.13": 0
+       },
+       "clause": "a bigger pair below the ace: checks 60%",
+       "source": "spots-final.json rows[pair-under-the-board/ace-high-flop].otherHandsMain"
+      }
+     ],
+     "provenance": {
+      "main": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__As7d2c__final__default-cap2.json",
+       "solveFileSha256": "1985cc0354d87e1ad126a7eda6650337df614cbbb39d5c5d966883937fcce105",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "raw/extract-10000it.json",
+        "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+        "rangesHash": "339b02a920a3",
+        "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2848,
+        "targetPctPot": 0.3,
+        "iterations": 160
+       },
+       "solvedAt": "2026-12-10T03:33:09.798Z"
+      },
+      "sens-a": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__As7d2c__r09-planning__default-cap2.json",
+       "solveFileSha256": "a491e942e90ed067ab900b25a85ccd34e7d492d95bac77374a87040edb3c4745",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+        "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+        "rangesHash": "afbe5b792fbb",
+        "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2762,
+        "targetPctPot": 0.3,
+        "iterations": 125
+       },
+       "solvedAt": "2026-12-10T05:00:32.051Z"
+      }
+     }
+    },
+    {
+     "kind": "related-row",
+     "spotId": "ak-misses-dry-flop",
+     "variation": "base",
+     "label": "Same flop, no pair",
+     "published": true,
+     "text": "On the same Q♠7♦2♣ flop, A♥K♥ with no pair also bets small, 98% of the time.",
+     "numbers": {
+      "freq": {
+       "Check": 0.015,
+       "Bet 1.82": 0.9849,
+       "Bet 4.13": 0.0001
+      }
+     },
+     "sources": [
+      "spots-final.json rows[ak-misses-dry-flop/base].runs.main.heroFreq"
+     ]
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "A6s",
+     "freq": {
+      "Check": 0.3063,
+      "Bet 1.82": 0.6892,
+      "Bet 4.13": 0.0045
+     },
+     "clause": "ace high: checks 31%",
+     "source": "spots-final.json rows[pair-under-the-board/base].otherHandsMain"
+    },
+    {
+     "hand": "87s",
+     "freq": {
+      "Check": 0.23,
+      "Bet 1.82": 0.7693,
+      "Bet 4.13": 0.0007
+     },
+     "clause": "a pair of sevens: checks 23%",
+     "source": "spots-final.json rows[pair-under-the-board/base].otherHandsMain"
+    },
+    {
+     "hand": "K6s",
+     "freq": {
+      "Check": 0.159,
+      "Bet 1.82": 0.7955,
+      "Bet 4.13": 0.0455
+     },
+     "clause": "king high: checks 16%",
+     "source": "spots-final.json rows[pair-under-the-board/base].otherHandsMain"
+    },
+    {
+     "hand": "97s",
+     "freq": {
+      "Check": 0.1931,
+      "Bet 1.82": 0.8017,
+      "Bet 4.13": 0.0052
+     },
+     "clause": "a pair of sevens: checks 19%",
+     "source": "spots-final.json rows[pair-under-the-board/base].otherHandsMain"
+    }
+   ],
+   "caveat": null,
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Qs7d2c__final__default-cap2.json",
+     "solveFileSha256": "6e36c90c5771d3a8345a24e40d40f1b1ef2f2fbe41fd7d21953d339d17dfcbfc",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2925,
+      "targetPctPot": 0.3,
+      "iterations": 150
+     },
+     "solvedAt": "2026-12-10T02:52:34.072Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Qs7d2c__r09-planning__default-cap2.json",
+     "solveFileSha256": "55c6acad41f293ab649e158f67456c9fa51d8a00f2ec11b8a596d261b992e440",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2944,
+      "targetPctPot": 0.3,
+      "iterations": 125
+     },
+     "solvedAt": "2026-12-10T04:12:54.655Z"
+    }
+   }
+  },
+  {
+   "id": "straight-draw-as-raiser",
+   "planSpot": 4,
+   "order": 4,
+   "group": "raiser-on-the-flop",
+   "verdict": "publish-with-caveat",
+   "truth": "solver",
+   "lessons": [
+    "outs",
+    "fold-equity"
+   ],
+   "title": "Button bets an open-ended straight draw",
+   "setup": "You raised on the button with J♥T♥ and the big blind called. The flop gives you a straight draw and the big blind checks.",
+   "line": [
+    "You raise to 2.5 on the button.",
+    "The big blind calls.",
+    "Flop 9♠8♦2♣.",
+    "The big blind checks."
+   ],
+   "node": "btn-vs-bb/9s8d2c/x",
+   "matchup": {
+    "heroSeat": "BTN",
+    "villainSeat": "BB",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "Jh",
+    "Th"
+   ],
+   "board": [
+    "9s",
+    "8d",
+    "2c"
+   ],
+   "street": "flop",
+   "potBb": 5.5,
+   "toCallBb": 0,
+   "stacksBb": {
+    "BB": 97.5,
+    "BTN": 97.5
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.998
+    }
+   ],
+   "question": {
+    "ask": "Check or bet?",
+    "options": [
+     {
+      "label": "Check",
+      "action": "Check",
+      "type": "check",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Bet 1.82 (a third of the pot)",
+      "action": "Bet 1.82",
+      "type": "bet",
+      "amountBb": 1.82,
+      "pctPot": 33.09
+     },
+     {
+      "label": "Bet 4.13 (three quarters of the pot)",
+      "action": "Bet 4.13",
+      "type": "bet",
+      "amountBb": 4.13,
+      "pctPot": 75.09
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Bet 1.82",
+    "mostFrequentSensA": "Bet 1.82",
+    "secondByFrequency": "Bet 4.13",
+    "freq": {
+     "main": {
+      "Check": 0.0143,
+      "Bet 1.82": 0.8042,
+      "Bet 4.13": 0.1815
+     },
+     "sensA": {
+      "Check": 0.0255,
+      "Bet 1.82": 0.7902,
+      "Bet 4.13": 0.1843
+     }
+    },
+    "evBb": {
+     "main": {
+      "Check": 4.974,
+      "Bet 1.82": 5.041,
+      "Bet 4.13": 5.021
+     },
+     "sensA": {
+      "Check": 4.912,
+      "Bet 1.82": 5.013,
+      "Bet 4.13": 4.976
+     }
+    },
+    "valueGapBb": 0.02,
+    "valueGapSensABb": 0.037,
+    "valueGapNote": "value of Bet 1.82 minus value of Bet 4.13, bb, from the decision on",
+    "spreadAllActionsBb": 0.067,
+    "smallValueGap": true,
+    "closeness": "close",
+    "heroEquity": {
+     "main": 0.52,
+     "sensA": 0.5122
+    },
+    "heroWeight": {
+     "main": 1,
+     "sensA": 0.9998
+    },
+    "rangeFreqMain": {
+     "Check": 0.0492,
+     "Bet 1.82": 0.8659,
+     "Bet 4.13": 0.0849
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Bet 1.82",
+      "pctPot": 33.1,
+      "freq": {
+       "Fold": 0.3677,
+       "Call 1.82": 0.4465,
+       "Raise 4.55": 0.1858
+      }
+     },
+     {
+      "heroAction": "Bet 4.13",
+      "pctPot": 75.1,
+      "freq": {
+       "Fold": 0.5002,
+       "Call 4.13": 0.4283,
+       "Raise 10.33": 0.0715
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.998,
+     "sensA": 0.997
+    }
+   },
+   "explanation": {
+    "text": "Our solve bets J♥T♥ almost every time: a third of the pot 80% of the time, three quarters 18%, and it checks only 1%. J♥T♥ has an open-ended straight draw: four cards in a row, so any queen or seven makes a straight. Its equity is 52%: that is its share of the pot if all the cards were dealt with no more betting. A bet can also win at once: the big blind folds 37% to the small bet and 50% to the big one. The small bet is worth 0.02 bb more than the big one.",
+    "sources": [
+     "spots-final.json rows[straight-draw-as-raiser/base].runs.main.heroFreq",
+     "the cards themselves",
+     "results/spot-solves-cap2/btn-vs-bb__9s8d2c__final__default-cap2.json spots[straight-draw-as-raiser/base/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[straight-draw-as-raiser/base].runs.main.villainResponses",
+     "spots-final.json rows[straight-draw-as-raiser/base].runs.main.heroEvBb"
+    ],
+    "words": 98
+   },
+   "whatChangesIt": [
+    {
+     "kind": "variation",
+     "variation": "two-spades",
+     "label": "Two spades on the flop",
+     "published": true,
+     "node": "btn-vs-bb/9s8s2d/x",
+     "matchup": {
+      "heroSeat": "BTN",
+      "villainSeat": "BB",
+      "text": "Button against the big blind"
+     },
+     "hero": [
+      "Jh",
+      "Th"
+     ],
+     "board": [
+      "9s",
+      "8s",
+      "2d"
+     ],
+     "street": "flop",
+     "potBb": 5.5,
+     "toCallBb": 0,
+     "stacksBb": {
+      "BB": 97.5,
+      "BTN": 97.5
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.998
+      }
+     ],
+     "question": {
+      "ask": "Check or bet?",
+      "options": [
+       {
+        "label": "Check",
+        "action": "Check",
+        "type": "check",
+        "amountBb": 0,
+        "pctPot": null
+       },
+       {
+        "label": "Bet 1.82 (a third of the pot)",
+        "action": "Bet 1.82",
+        "type": "bet",
+        "amountBb": 1.82,
+        "pctPot": 33.09
+       },
+       {
+        "label": "Bet 4.13 (three quarters of the pot)",
+        "action": "Bet 4.13",
+        "type": "bet",
+        "amountBb": 4.13,
+        "pctPot": 75.09
+       }
+      ]
+     },
+     "answer": {
+      "mostFrequent": "Bet 1.82",
+      "mostFrequentSensA": "Bet 1.82",
+      "secondByFrequency": "Bet 4.13",
+      "freq": {
+       "main": {
+        "Check": 0.0347,
+        "Bet 1.82": 0.817,
+        "Bet 4.13": 0.1483
+       },
+       "sensA": {
+        "Check": 0.0239,
+        "Bet 1.82": 0.7971,
+        "Bet 4.13": 0.179
+       }
+      },
+      "evBb": {
+       "main": {
+        "Check": 4.345,
+        "Bet 1.82": 4.35,
+        "Bet 4.13": 4.342
+       },
+       "sensA": {
+        "Check": 4.346,
+        "Bet 1.82": 4.35,
+        "Bet 4.13": 4.342
+       }
+      },
+      "valueGapBb": 0.008,
+      "valueGapSensABb": 0.008,
+      "valueGapNote": "value of Bet 1.82 minus value of Bet 4.13, bb, from the decision on",
+      "spreadAllActionsBb": 0.008,
+      "smallValueGap": true,
+      "closeness": "close",
+      "heroEquity": {
+       "main": 0.4983,
+       "sensA": 0.4908
+      },
+      "heroWeight": {
+       "main": 1,
+       "sensA": 0.9998
+      },
+      "rangeFreqMain": {
+       "Check": 0.1247,
+       "Bet 1.82": 0.7019,
+       "Bet 4.13": 0.1734
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Bet 1.82",
+        "pctPot": 33.1,
+        "freq": {
+         "Fold": 0.3408,
+         "Call 1.82": 0.4855,
+         "Raise 4.55": 0.1737
+        }
+       },
+       {
+        "heroAction": "Bet 4.13",
+        "pctPot": 75.1,
+        "freq": {
+         "Fold": 0.4931,
+         "Call 4.13": 0.4286,
+         "Raise 10.33": 0.0783
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.998,
+       "sensA": 0.9979
+      }
+     },
+     "text": "With two spades on 9♠8♠2♦, the big blind can have a flush draw (four spades) and J♥T♥ cannot. Our solve barely changes: bet small 82%, bet big 15%, check 3%, and the equity is 50% instead of 52%.",
+     "sources": [
+      "spots-final.json rows[straight-draw-as-raiser/two-spades].runs.main.heroFreq",
+      "results/spot-solves-cap2/btn-vs-bb__9s8s2d__final__default-cap2.json spots[straight-draw-as-raiser/two-spades/main].hero.equity (equity against the opponent's range at the node)",
+      "results/spot-solves-cap2/btn-vs-bb__9s8d2c__final__default-cap2.json spots[straight-draw-as-raiser/base/main].hero.equity (equity against the opponent's range at the node)"
+     ],
+     "caveat": "Betting is the stable part; the size is not. In an older solve that allowed one raise per street, our solve bet three quarters of the pot with J♥T♥ 78% of the time on this flop.",
+     "caveatData": {
+      "olderTree": {
+       "file": "results/spot-solves/btn-vs-bb__9s8s2d__final__default.json",
+       "run": "main",
+       "tree": {
+        "flopBets": "33,75",
+        "raiseCap": 1
+       },
+       "freq": {
+        "Check": 0.136,
+        "Bet 1.82": 0.087,
+        "Bet 4.13": 0.777
+       }
+      }
+     },
+     "caveatSources": [
+      "results/spot-solves/btn-vs-bb__9s8s2d__final__default.json (older tree, see S4-RESULTS.md)"
+     ],
+     "otherHands": [
+      {
+       "hand": "22",
+       "freq": {
+        "Check": 0,
+        "Bet 1.82": 0.1141,
+        "Bet 4.13": 0.8859
+       },
+       "clause": "three twos: bets three quarters 89%",
+       "source": "spots-final.json rows[straight-draw-as-raiser/two-spades].otherHandsMain"
+      },
+      {
+       "hand": "77",
+       "freq": {
+        "Check": 0.4385,
+        "Bet 1.82": 0.5615,
+        "Bet 4.13": 0
+       },
+       "clause": "a pair below the board: checks 44%",
+       "source": "spots-final.json rows[straight-draw-as-raiser/two-spades].otherHandsMain"
+      }
+     ],
+     "provenance": {
+      "main": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__9s8s2d__final__default-cap2.json",
+       "solveFileSha256": "cc2debe000d35464d770213077e20ed735b0071b0dc14970dd1b8bf6855c6e0a",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "raw/extract-10000it.json",
+        "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+        "rangesHash": "339b02a920a3",
+        "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2857,
+        "targetPctPot": 0.3,
+        "iterations": 115
+       },
+       "solvedAt": "2026-12-10T03:46:36.905Z"
+      },
+      "sens-a": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__9s8s2d__r09-planning__default-cap2.json",
+       "solveFileSha256": "cea80d6f2a1754c3d21e9f5ba0a91e6b40ba2f6d82410ea7e56b72e078c488d8",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+        "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+        "rangesHash": "afbe5b792fbb",
+        "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2919,
+        "targetPctPot": 0.3,
+        "iterations": 120
+       },
+       "solvedAt": "2026-12-10T05:18:10.064Z"
+      }
+     }
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "A4s",
+     "freq": {
+      "Check": 0.1933,
+      "Bet 1.82": 0.3704,
+      "Bet 4.13": 0.4363
+     },
+     "clause": "ace high: bets three quarters 44%",
+     "source": "spots-final.json rows[straight-draw-as-raiser/base].otherHandsMain"
+    },
+    {
+     "hand": "A3s",
+     "freq": {
+      "Check": 0.1562,
+      "Bet 1.82": 0.3772,
+      "Bet 4.13": 0.4665
+     },
+     "clause": "ace high: bets three quarters 47%",
+     "source": "spots-final.json rows[straight-draw-as-raiser/base].otherHandsMain"
+    },
+    {
+     "hand": "Q7s",
+     "freq": {
+      "Check": 0.2315,
+      "Bet 1.82": 0.4187,
+      "Bet 4.13": 0.3498
+     },
+     "clause": "queen high: checks 23%",
+     "source": "spots-final.json rows[straight-draw-as-raiser/base].otherHandsMain"
+    },
+    {
+     "hand": "22",
+     "freq": {
+      "Check": 0,
+      "Bet 1.82": 0.4584,
+      "Bet 4.13": 0.5416
+     },
+     "clause": "three twos: bets three quarters 54%",
+     "source": "spots-final.json rows[straight-draw-as-raiser/base].otherHandsMain"
+    }
+   ],
+   "caveat": "Betting is the stable part; the size is not. In an older solve that allowed one raise per street, our solve bet three quarters of the pot 67% of the time, and with a bet of 125% of the pot allowed it used that size 74% of the time.",
+   "caveatData": {
+    "oneRaise": {
+     "file": "results/spot-solves/btn-vs-bb__9s8d2c__final__default.json",
+     "run": "main",
+     "tree": {
+      "flopBets": "33,75",
+      "raiseCap": 1
+     },
+     "freq": {
+      "Check": 0.0879,
+      "Bet 1.82": 0.2463,
+      "Bet 4.13": 0.6659
+     }
+    },
+    "moreSizes": {
+     "file": "results/spot-solves/btn-vs-bb__9s8d2c__final__rich-flop.json",
+     "run": "sens-b",
+     "tree": {
+      "flopBets": "25,33,50,75,125",
+      "raiseCap": 1
+     },
+     "freq": {
+      "Check": 0.1221,
+      "Bet 1.82": 0.1387,
+      "Bet 2.75": 0.0023,
+      "Bet 4.13": 0.0009,
+      "Bet 6.88": 0.7359
+     }
+    }
+   },
+   "caveatSources": [
+    "results/spot-solves/btn-vs-bb__9s8d2c__final__default.json (older tree, see S4-RESULTS.md)",
+    "results/spot-solves/btn-vs-bb__9s8d2c__final__rich-flop.json (older tree, see S4-RESULTS.md)"
+   ],
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__9s8d2c__final__default-cap2.json",
+     "solveFileSha256": "69241e2eb4f03396ea1315679c005e9c38044fef6ca02f7ac8fb4608ab8ecf28",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.291,
+      "targetPctPot": 0.3,
+      "iterations": 130
+     },
+     "solvedAt": "2026-12-10T03:41:47.215Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__9s8d2c__r09-planning__default-cap2.json",
+     "solveFileSha256": "afa2884de2c4032980e0fd5c8b9b0f61d41803821ee29789e7962e08811bc218",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2991,
+      "targetPctPot": 0.3,
+      "iterations": 165
+     },
+     "solvedAt": "2026-12-10T05:12:39.643Z"
+    }
+   }
+  },
+  {
+   "id": "middle-pair-facing-bet",
+   "planSpot": 5,
+   "order": 5,
+   "group": "big-blind-facing-a-flop-bet",
+   "verdict": "publish-with-caveat",
+   "truth": "solver",
+   "lessons": [
+    "pot-odds",
+    "mdf"
+   ],
+   "title": "Big blind calls a small bet with middle pair",
+   "setup": "The button raised and you called in the big blind with 8♥7♥. You pair the eight on the flop, check, and the button bets a third of the pot.",
+   "line": [
+    "The button raises to 2.5.",
+    "You call in the big blind.",
+    "Flop K♠8♦3♣.",
+    "You check.",
+    "The button bets 1.82."
+   ],
+   "node": "btn-vs-bb/Ks8d3c/x-b33",
+   "matchup": {
+    "heroSeat": "BB",
+    "villainSeat": "BTN",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "8h",
+    "7h"
+   ],
+   "board": [
+    "Ks",
+    "8d",
+    "3c"
+   ],
+   "street": "flop",
+   "potBb": 7.32,
+   "toCallBb": 1.82,
+   "stacksBb": {
+    "BB": 97.5,
+    "BTN": 95.68
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.9999
+    },
+    {
+     "seat": "BTN",
+     "action": "bet",
+     "amountBb": 1.82,
+     "pctPot": 33.1,
+     "potAfterBb": 7.32,
+     "rangeFreqOfAction": 0.9739
+    }
+   ],
+   "question": {
+    "ask": "Fold, call or raise?",
+    "options": [
+     {
+      "label": "Fold",
+      "action": "Fold",
+      "type": "fold",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Call 1.82",
+      "action": "Call 1.82",
+      "type": "call",
+      "amountBb": 1.82,
+      "pctPot": null
+     },
+     {
+      "label": "Raise to 4.55",
+      "action": "Raise 4.55",
+      "type": "raise",
+      "amountBb": 4.55,
+      "pctPot": 62.16
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Call 1.82",
+    "mostFrequentSensA": "Call 1.82",
+    "secondByFrequency": "Raise 4.55",
+    "freq": {
+     "main": {
+      "Fold": 0,
+      "Call 1.82": 0.9264,
+      "Raise 4.55": 0.0736
+     },
+     "sensA": {
+      "Fold": 0,
+      "Call 1.82": 0.9998,
+      "Raise 4.55": 0.0002
+     }
+    },
+    "evBb": {
+     "main": {
+      "Fold": 0,
+      "Call 1.82": 1.382,
+      "Raise 4.55": 1.381
+     },
+     "sensA": {
+      "Fold": 0,
+      "Call 1.82": 1.596,
+      "Raise 4.55": 1.58
+     }
+    },
+    "valueGapBb": 0.001,
+    "valueGapSensABb": 0.016,
+    "valueGapNote": "value of Call 1.82 minus value of Raise 4.55, bb, from the decision on",
+    "spreadAllActionsBb": 1.382,
+    "smallValueGap": true,
+    "closeness": "close",
+    "heroEquity": {
+     "main": 0.5721,
+     "sensA": 0.5691
+    },
+    "heroWeight": {
+     "main": 0.9998,
+     "sensA": 0.9996
+    },
+    "rangeFreqMain": {
+     "Fold": 0.4482,
+     "Call 1.82": 0.3938,
+     "Raise 4.55": 0.158
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Raise 4.55",
+      "pctPot": 62.2,
+      "freq": {
+       "Fold": 0.3575,
+       "Call 2.73": 0.2719,
+       "Raise 11.38": 0.3706
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.9738,
+     "sensA": 0.8841
+    },
+    "price": {
+     "toCallBb": 1.82,
+     "potIfCalledBb": 9.14,
+     "breakEvenShare": 0.199,
+     "note": "call / (pot + call), before rake; the rake of 5% (cap 3 bb) raises it slightly"
+    }
+   },
+   "explanation": {
+    "text": "Our solve calls with 8♥7♥ 93% of the time, raises 7% and never folds. 8♥7♥ has middle pair: it pairs the second highest card on the board. The call costs 1.82 bb and makes the pot 9.14 bb, so it needs to win about 20% of the time to break even. The button bets 97% of its hands here, and against those hands 8♥7♥ has 57% equity, its share of the pot if all the cards were dealt with no more betting. That is far more than it needs. Raising is worth the same as calling, 1.381 bb against 1.382 bb.",
+    "sources": [
+     "spots-final.json rows[middle-pair-facing-bet/base].runs.main.heroFreq",
+     "the cards themselves",
+     "spots-final.json rows[middle-pair-facing-bet/base].decision.potBb, toCallBb (price = toCall / (pot + toCall))",
+     "spots-final.json rows[middle-pair-facing-bet/base].lineSoFar",
+     "results/spot-solves-cap2/btn-vs-bb__Ks8d3c__final__default-cap2.json spots[middle-pair-facing-bet/base/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[middle-pair-facing-bet/base].runs.main.heroEvBb"
+    ],
+    "words": 101
+   },
+   "whatChangesIt": [
+    {
+     "kind": "related-row",
+     "spotId": "flush-draw-facing-bet",
+     "variation": "base",
+     "label": "A flush draw instead",
+     "published": true,
+     "text": "With 7♠6♠ on K♠9♠3♦, a flush draw (four spades) facing the same bet, our solve raises much more: it calls 57% and raises 43%.",
+     "numbers": {
+      "freq": {
+       "Fold": 0,
+       "Call 1.82": 0.5675,
+       "Raise 4.55": 0.4325
+      }
+     },
+     "sources": [
+      "spots-final.json rows[flush-draw-facing-bet/base].runs.main.heroFreq"
+     ]
+    },
+    {
+     "kind": "related-row",
+     "spotId": "middle-pair-facing-turn-bet",
+     "variation": "base",
+     "label": "The same hand on the turn",
+     "published": true,
+     "text": "One street later, after the 5♥ turn is checked and the button bets two thirds of the pot, 8♥7♥ is a close call: our main run folds it 56% of the time and the second run calls 71%.",
+     "numbers": {
+      "main": {
+       "combo": "8h7h",
+       "weight": 0.9262,
+       "freq": {
+        "Fold": 0.5592,
+        "Call 6.03": 0.4403,
+        "Allin 95.68": 0.0005
+       },
+       "evBb": {
+        "Fold": 0,
+        "Call 6.03": -0.043,
+        "Allin 95.68": -1.033
+       }
+      },
+      "sensA": {
+       "combo": "8h7h",
+       "weight": 0.9995,
+       "freq": {
+        "Fold": 0.2926,
+        "Call 6.03": 0.7074,
+        "Allin 95.68": 0
+       },
+       "evBb": {
+        "Fold": 0,
+        "Call 6.03": 0.016,
+        "Allin 95.68": -2.075
+       }
+      }
+     },
+     "sources": [
+      "results/spot-solves-cap2/probe/btn-vs-bb__Ks8d3c__final__default-cap2.probe.json details[turn-bluff-catcher/base].combos[8h7h]",
+      "results/spot-solves-cap2/probe/btn-vs-bb__Ks8d3c__r09-planning__default-cap2.probe.json details[turn-bluff-catcher/base].combos[8h7h]"
+     ]
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "Q6o",
+     "freq": {
+      "Fold": 1,
+      "Call 1.82": 0,
+      "Raise 4.55": 0
+     },
+     "clause": "queen high: folds 100%",
+     "source": "spots-final.json rows[middle-pair-facing-bet/base].otherHandsMain"
+    },
+    {
+     "hand": "Q7o",
+     "freq": {
+      "Fold": 1,
+      "Call 1.82": 0,
+      "Raise 4.55": 0
+     },
+     "clause": "queen high: folds 100%",
+     "source": "spots-final.json rows[middle-pair-facing-bet/base].otherHandsMain"
+    },
+    {
+     "hand": "K8o",
+     "freq": {
+      "Fold": 0,
+      "Call 1.82": 0.0001,
+      "Raise 4.55": 0.9999
+     },
+     "clause": "two pair, kings and eights: raises 100%",
+     "source": "spots-final.json rows[middle-pair-facing-bet/base].otherHandsMain"
+    },
+    {
+     "hand": "33",
+     "freq": {
+      "Fold": 0,
+      "Call 1.82": 0,
+      "Raise 4.55": 1
+     },
+     "clause": "three threes: raises 100%",
+     "source": "spots-final.json rows[middle-pair-facing-bet/base].otherHandsMain"
+    }
+   ],
+   "caveat": "How often to raise depends on the betting rules in the model. In an older solve that allowed only one raise on each street, our solve raised 8♥7♥ 57% of the time. When the big blind raises here, the button raises again 37% of the time.",
+   "caveatData": {
+    "olderTree": {
+     "file": "results/spot-solves/btn-vs-bb__Ks8d3c__final__default.json",
+     "run": "main",
+     "tree": {
+      "flopBets": "33,75",
+      "raiseCap": 1
+     },
+     "freq": {
+      "Fold": 0,
+      "Call 1.82": 0.4336,
+      "Raise 4.55": 0.5664
+     }
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Raise 4.55",
+      "pctPot": 62.2,
+      "freq": {
+       "Fold": 0.3575,
+       "Call 2.73": 0.2719,
+       "Raise 11.38": 0.3706
+      }
+     }
+    ]
+   },
+   "caveatSources": [
+    "results/spot-solves/btn-vs-bb__Ks8d3c__final__default.json (older tree, see S4-RESULTS.md)",
+    "spots-final.json rows[middle-pair-facing-bet/base].runs.main.villainResponses"
+   ],
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks8d3c__final__default-cap2.json",
+     "solveFileSha256": "d97a4e847c675268bebc0b32a8574f29c122349eeb4a8d7a51fdfc61e1cd5329",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2817,
+      "targetPctPot": 0.3,
+      "iterations": 130
+     },
+     "solvedAt": "2026-12-10T05:57:05.211Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks8d3c__r09-planning__default-cap2.json",
+     "solveFileSha256": "a219eb860338cc9d7557844ef5072b7c38581bfe87a081682db1e6a8c96f0f4f",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2908,
+      "targetPctPot": 0.3,
+      "iterations": 145
+     },
+     "solvedAt": "2026-12-10T06:07:28.592Z"
+    }
+   }
+  },
+  {
+   "id": "flush-draw-facing-bet",
+   "planSpot": 6,
+   "order": 6,
+   "group": "big-blind-facing-a-flop-bet",
+   "verdict": "publish-with-caveat",
+   "truth": "solver",
+   "lessons": [
+    "outs",
+    "pot-odds",
+    "fold-equity"
+   ],
+   "title": "Big blind with a flush draw facing a small bet",
+   "setup": "The button raised and you called in the big blind with 7♠6♠. The flop brings two spades, you check, and the button bets a third of the pot.",
+   "line": [
+    "The button raises to 2.5.",
+    "You call in the big blind.",
+    "Flop K♠9♠3♦.",
+    "You check.",
+    "The button bets 1.82."
+   ],
+   "node": "btn-vs-bb/Ks9s3d/x-b33",
+   "matchup": {
+    "heroSeat": "BB",
+    "villainSeat": "BTN",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "7s",
+    "6s"
+   ],
+   "board": [
+    "Ks",
+    "9s",
+    "3d"
+   ],
+   "street": "flop",
+   "potBb": 7.32,
+   "toCallBb": 1.82,
+   "stacksBb": {
+    "BB": 97.5,
+    "BTN": 95.68
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.9994
+    },
+    {
+     "seat": "BTN",
+     "action": "bet",
+     "amountBb": 1.82,
+     "pctPot": 33.1,
+     "potAfterBb": 7.32,
+     "rangeFreqOfAction": 0.7365
+    }
+   ],
+   "question": {
+    "ask": "Fold, call or raise?",
+    "options": [
+     {
+      "label": "Fold",
+      "action": "Fold",
+      "type": "fold",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Call 1.82",
+      "action": "Call 1.82",
+      "type": "call",
+      "amountBb": 1.82,
+      "pctPot": null
+     },
+     {
+      "label": "Raise to 4.55",
+      "action": "Raise 4.55",
+      "type": "raise",
+      "amountBb": 4.55,
+      "pctPot": 62.16
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Call 1.82",
+    "mostFrequentSensA": "Call 1.82",
+    "secondByFrequency": "Raise 4.55",
+    "freq": {
+     "main": {
+      "Fold": 0,
+      "Call 1.82": 0.5675,
+      "Raise 4.55": 0.4325
+     },
+     "sensA": {
+      "Fold": 0,
+      "Call 1.82": 0.6352,
+      "Raise 4.55": 0.3648
+     }
+    },
+    "evBb": {
+     "main": {
+      "Fold": 0,
+      "Call 1.82": 2.666,
+      "Raise 4.55": 2.687
+     },
+     "sensA": {
+      "Fold": 0,
+      "Call 1.82": 2.678,
+      "Raise 4.55": 2.691
+     }
+    },
+    "valueGapBb": -0.021,
+    "valueGapSensABb": -0.013,
+    "valueGapNote": "value of Call 1.82 minus value of Raise 4.55, bb, from the decision on",
+    "spreadAllActionsBb": 2.687,
+    "smallValueGap": true,
+    "closeness": "close",
+    "heroEquity": {
+     "main": 0.4563,
+     "sensA": 0.4482
+    },
+    "heroWeight": {
+     "main": 0.9984,
+     "sensA": 0.9613
+    },
+    "rangeFreqMain": {
+     "Fold": 0.4032,
+     "Call 1.82": 0.4559,
+     "Raise 4.55": 0.1409
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Raise 4.55",
+      "pctPot": 62.2,
+      "freq": {
+       "Fold": 0.3867,
+       "Call 2.73": 0.0691,
+       "Raise 11.38": 0.5442
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.7361,
+     "sensA": 0.5117
+    },
+    "price": {
+     "toCallBb": 1.82,
+     "potIfCalledBb": 9.14,
+     "breakEvenShare": 0.199,
+     "note": "call / (pot + call), before rake; the rake of 5% (cap 3 bb) raises it slightly"
+    }
+   },
+   "explanation": {
+    "text": "Our solve never folds 7♠6♠ here. It calls 57% of the time and raises 43%. 7♠6♠ has a flush draw: four spades, so any of the nine spades left in the deck makes a flush. Against the button's betting hands its equity, its share of the pot if all the cards were dealt with no more betting, is 46%. The call needs only about 20% to break even. Calling and raising are worth almost the same; the raise is ahead by 0.02 bb in our main run. Against the raise the button folds 39% and raises again 54%.",
+    "sources": [
+     "spots-final.json rows[flush-draw-facing-bet/base].runs.main.heroFreq",
+     "the cards themselves",
+     "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__final__default-cap2.json spots[flush-draw-facing-bet/base/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[flush-draw-facing-bet/base].decision.potBb, toCallBb (price = toCall / (pot + toCall))",
+     "spots-final.json rows[flush-draw-facing-bet/base].runs.main.heroEvBb",
+     "spots-final.json rows[flush-draw-facing-bet/base].runs.main.villainResponses"
+    ],
+    "words": 98
+   },
+   "whatChangesIt": [
+    {
+     "kind": "variation",
+     "variation": "bigger-bet",
+     "label": "Bigger bet",
+     "published": true,
+     "node": "btn-vs-bb/Ks9s3d/x-b75",
+     "matchup": {
+      "heroSeat": "BB",
+      "villainSeat": "BTN",
+      "text": "Button against the big blind"
+     },
+     "hero": [
+      "7s",
+      "6s"
+     ],
+     "board": [
+      "Ks",
+      "9s",
+      "3d"
+     ],
+     "street": "flop",
+     "potBb": 9.63,
+     "toCallBb": 4.13,
+     "stacksBb": {
+      "BB": 97.5,
+      "BTN": 93.37
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.9994
+      },
+      {
+       "seat": "BTN",
+       "action": "bet",
+       "amountBb": 4.13,
+       "pctPot": 75.1,
+       "potAfterBb": 9.63,
+       "rangeFreqOfAction": 0.1444
+      }
+     ],
+     "question": {
+      "ask": "Fold, call or raise?",
+      "options": [
+       {
+        "label": "Fold",
+        "action": "Fold",
+        "type": "fold",
+        "amountBb": 0,
+        "pctPot": null
+       },
+       {
+        "label": "Call 4.13",
+        "action": "Call 4.13",
+        "type": "call",
+        "amountBb": 4.13,
+        "pctPot": null
+       },
+       {
+        "label": "Raise to 10.33",
+        "action": "Raise 10.33",
+        "type": "raise",
+        "amountBb": 10.33,
+        "pctPot": 107.27
+       }
+      ]
+     },
+     "answer": {
+      "mostFrequent": "Call 4.13",
+      "mostFrequentSensA": "Call 4.13",
+      "secondByFrequency": "Raise 10.33",
+      "freq": {
+       "main": {
+        "Fold": 0,
+        "Call 4.13": 0.7019,
+        "Raise 10.33": 0.2981
+       },
+       "sensA": {
+        "Fold": 0,
+        "Call 4.13": 0.7227,
+        "Raise 10.33": 0.2773
+       }
+      },
+      "evBb": {
+       "main": {
+        "Fold": 0,
+        "Call 4.13": 2.096,
+        "Raise 10.33": 2.1
+       },
+       "sensA": {
+        "Fold": 0,
+        "Call 4.13": 2.256,
+        "Raise 10.33": 2.276
+       }
+      },
+      "valueGapBb": -0.004,
+      "valueGapSensABb": -0.02,
+      "valueGapNote": "value of Call 4.13 minus value of Raise 10.33, bb, from the decision on",
+      "spreadAllActionsBb": 2.1,
+      "smallValueGap": true,
+      "closeness": "close",
+      "heroEquity": {
+       "main": 0.4467,
+       "sensA": 0.4437
+      },
+      "heroWeight": {
+       "main": 0.9984,
+       "sensA": 0.9613
+      },
+      "rangeFreqMain": {
+       "Fold": 0.5441,
+       "Call 4.13": 0.4091,
+       "Raise 10.33": 0.0468
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Raise 10.33",
+        "pctPot": 107.3,
+        "freq": {
+         "Fold": 0.4301,
+         "Call 6.2": 0.4065,
+         "Raise 25.83": 0.1634
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.1443,
+       "sensA": 0.1548
+      }
+     },
+     "text": "If the button bets three quarters of the pot (4.13 bb) instead, our solve calls 70% and raises 30%. The price rises to about 30%, still below the 45% equity. The button bets this big only 14% of the time on this flop.",
+     "sources": [
+      "spots-final.json rows[flush-draw-facing-bet/bigger-bet].runs.main.heroFreq",
+      "spots-final.json rows[flush-draw-facing-bet/bigger-bet].decision.potBb, toCallBb (price = toCall / (pot + toCall))",
+      "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__final__default-cap2.json spots[flush-draw-facing-bet/bigger-bet/main].hero.equity (equity against the opponent's range at the node)",
+      "spots-final.json rows[flush-draw-facing-bet/bigger-bet].lineSoFar"
+     ],
+     "caveat": "Close decision: calling and raising are worth within 0.02 bb of each other in both runs.",
+     "caveatSources": [
+      "spots-final.json rows[flush-draw-facing-bet/bigger-bet].runs.main.heroEvBb",
+      "spots-final.json rows[flush-draw-facing-bet/bigger-bet].runs.sens-a.heroEvBb"
+     ],
+     "price": {
+      "toCallBb": 4.13,
+      "potIfCalledBb": 13.76,
+      "breakEvenShare": 0.3,
+      "note": "call / (pot + call), before rake; the rake of 5% (cap 3 bb) raises it slightly"
+     },
+     "line": [
+      "The button raises to 2.5.",
+      "You call in the big blind.",
+      "Flop K♠9♠3♦.",
+      "You check.",
+      "The button bets 4.13."
+     ],
+     "provenance": {
+      "main": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__final__default-cap2.json",
+       "solveFileSha256": "3358375c72b4d101a13abd388a9c3bb7ad4accb6bc09972d1a9df884e1080bb4",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "raw/extract-10000it.json",
+        "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+        "rangesHash": "339b02a920a3",
+        "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2751,
+        "targetPctPot": 0.3,
+        "iterations": 130
+       },
+       "solvedAt": "2026-12-10T04:01:35.738Z"
+      },
+      "sens-a": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__r09-planning__default-cap2.json",
+       "solveFileSha256": "2990776dcfd9fa8b876948357c359323a277a300b6b0c08902332279f5f21d7f",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+        "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+        "rangesHash": "afbe5b792fbb",
+        "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2871,
+        "targetPctPot": 0.3,
+        "iterations": 145
+       },
+       "solvedAt": "2026-12-10T05:34:56.428Z"
+      }
+     }
+    },
+    {
+     "kind": "variation",
+     "variation": "different-draw",
+     "label": "A different draw",
+     "published": true,
+     "node": "btn-vs-bb/Ks9s3d/x-b33",
+     "matchup": {
+      "heroSeat": "BB",
+      "villainSeat": "BTN",
+      "text": "Button against the big blind"
+     },
+     "hero": [
+      "Qs",
+      "8s"
+     ],
+     "board": [
+      "Ks",
+      "9s",
+      "3d"
+     ],
+     "street": "flop",
+     "potBb": 7.32,
+     "toCallBb": 1.82,
+     "stacksBb": {
+      "BB": 97.5,
+      "BTN": 95.68
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.9994
+      },
+      {
+       "seat": "BTN",
+       "action": "bet",
+       "amountBb": 1.82,
+       "pctPot": 33.1,
+       "potAfterBb": 7.32,
+       "rangeFreqOfAction": 0.7365
+      }
+     ],
+     "question": {
+      "ask": "Fold, call or raise?",
+      "options": [
+       {
+        "label": "Fold",
+        "action": "Fold",
+        "type": "fold",
+        "amountBb": 0,
+        "pctPot": null
+       },
+       {
+        "label": "Call 1.82",
+        "action": "Call 1.82",
+        "type": "call",
+        "amountBb": 1.82,
+        "pctPot": null
+       },
+       {
+        "label": "Raise to 4.55",
+        "action": "Raise 4.55",
+        "type": "raise",
+        "amountBb": 4.55,
+        "pctPot": 62.16
+       }
+      ]
+     },
+     "answer": {
+      "mostFrequent": "Call 1.82",
+      "mostFrequentSensA": "Call 1.82",
+      "secondByFrequency": "Raise 4.55",
+      "freq": {
+       "main": {
+        "Fold": 0,
+        "Call 1.82": 0.5015,
+        "Raise 4.55": 0.4985
+       },
+       "sensA": {
+        "Fold": 0,
+        "Call 1.82": 0.6012,
+        "Raise 4.55": 0.3988
+       }
+      },
+      "evBb": {
+       "main": {
+        "Fold": 0,
+        "Call 1.82": 2.814,
+        "Raise 4.55": 2.825
+       },
+       "sensA": {
+        "Fold": 0,
+        "Call 1.82": 2.827,
+        "Raise 4.55": 2.824
+       }
+      },
+      "valueGapBb": -0.011,
+      "valueGapSensABb": 0.003,
+      "valueGapNote": "value of Call 1.82 minus value of Raise 4.55, bb, from the decision on",
+      "spreadAllActionsBb": 2.825,
+      "smallValueGap": true,
+      "closeness": "close",
+      "heroEquity": {
+       "main": 0.5124,
+       "sensA": 0.5009
+      },
+      "heroWeight": {
+       "main": 0.9976,
+       "sensA": 0.9613
+      },
+      "rangeFreqMain": {
+       "Fold": 0.4032,
+       "Call 1.82": 0.4559,
+       "Raise 4.55": 0.1409
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Raise 4.55",
+        "pctPot": 62.2,
+        "freq": {
+         "Fold": 0.3867,
+         "Call 2.73": 0.0691,
+         "Raise 11.38": 0.5442
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.7361,
+       "sensA": 0.5117
+      }
+     },
+     "text": "With Q♠8♠, a flush draw with a higher queen, our solve calls 50% and raises 50%, and the second run calls 60%. Its equity is 51%.",
+     "sources": [
+      "spots-final.json rows[flush-draw-facing-bet/different-draw].runs.main.heroFreq",
+      "spots-final.json rows[flush-draw-facing-bet/different-draw].runs.sens-a.heroFreq",
+      "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__final__default-cap2.json spots[flush-draw-facing-bet/different-draw/main].hero.equity (equity against the opponent's range at the node)"
+     ],
+     "caveat": "Close decision: calling and raising are worth within 0.02 bb of each other in both runs.",
+     "caveatSources": [
+      "spots-final.json rows[flush-draw-facing-bet/different-draw].runs.main.heroEvBb",
+      "spots-final.json rows[flush-draw-facing-bet/different-draw].runs.sens-a.heroEvBb"
+     ],
+     "price": {
+      "toCallBb": 1.82,
+      "potIfCalledBb": 9.14,
+      "breakEvenShare": 0.199,
+      "note": "call / (pot + call), before rake; the rake of 5% (cap 3 bb) raises it slightly"
+     },
+     "provenance": {
+      "main": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__final__default-cap2.json",
+       "solveFileSha256": "3358375c72b4d101a13abd388a9c3bb7ad4accb6bc09972d1a9df884e1080bb4",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "raw/extract-10000it.json",
+        "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+        "rangesHash": "339b02a920a3",
+        "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2751,
+        "targetPctPot": 0.3,
+        "iterations": 130
+       },
+       "solvedAt": "2026-12-10T04:01:35.738Z"
+      },
+      "sens-a": {
+       "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__r09-planning__default-cap2.json",
+       "solveFileSha256": "2990776dcfd9fa8b876948357c359323a277a300b6b0c08902332279f5f21d7f",
+       "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+       "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+       "engine": {
+        "kind": "postflop",
+        "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+        "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+        "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+       },
+       "ranges": {
+        "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+        "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+        "rangesHash": "afbe5b792fbb",
+        "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+       },
+       "tree": {
+        "flopBets": "33,75",
+        "flopRaises": "2.5x",
+        "turnBets": "66",
+        "turnRaises": "allin",
+        "riverBets": "75",
+        "riverRaises": "2.5x",
+        "donkBets": "none",
+        "raiseCap": 2,
+        "allinSpr": 1.5,
+        "forceAllinSpr": 0.15,
+        "mergeThreshold": 0.1
+       },
+       "rake": {
+        "pct": 5,
+        "capBb": 3
+       },
+       "accuracy": {
+        "reachedPctPot": 0.2871,
+        "targetPctPot": 0.3,
+        "iterations": 145
+       },
+       "solvedAt": "2026-12-10T05:34:56.428Z"
+      }
+     }
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "87o",
+     "freq": {
+      "Fold": 1,
+      "Call 1.82": 0,
+      "Raise 4.55": 0
+     },
+     "clause": "eight high: folds 100%",
+     "source": "spots-final.json rows[flush-draw-facing-bet/base].otherHandsMain"
+    },
+    {
+     "hand": "Q8o",
+     "freq": {
+      "Fold": 0.9969,
+      "Call 1.82": 0,
+      "Raise 4.55": 0.0031
+     },
+     "clause": "queen high: folds 100%",
+     "source": "spots-final.json rows[flush-draw-facing-bet/base].otherHandsMain"
+    },
+    {
+     "hand": "K9o",
+     "freq": {
+      "Fold": 0,
+      "Call 1.82": 0,
+      "Raise 4.55": 1
+     },
+     "clause": "two pair, kings and nines: raises 100%",
+     "source": "spots-final.json rows[flush-draw-facing-bet/base].otherHandsMain"
+    },
+    {
+     "hand": "KTo",
+     "freq": {
+      "Fold": 0,
+      "Call 1.82": 0.3427,
+      "Raise 4.55": 0.6573
+     },
+     "clause": "a pair of kings: raises 66%",
+     "source": "spots-final.json rows[flush-draw-facing-bet/base].otherHandsMain"
+    }
+   ],
+   "caveat": "The split between calling and raising depends on the betting rules. In an older solve that allowed one raise per street, our solve raised 7♠6♠ 72% of the time. In this model the button's second raise is the last raise allowed on the flop.",
+   "caveatData": {
+    "olderTree": {
+     "file": "results/spot-solves/btn-vs-bb__Ks9s3d__final__default.json",
+     "run": "main",
+     "tree": {
+      "flopBets": "33,75",
+      "raiseCap": 1
+     },
+     "freq": {
+      "Fold": 0,
+      "Call 1.82": 0.2781,
+      "Raise 4.55": 0.7219
+     }
+    },
+    "raiseCap": 2
+   },
+   "caveatSources": [
+    "results/spot-solves/btn-vs-bb__Ks9s3d__final__default.json (older tree, see S4-RESULTS.md)",
+    "spots-final.json rows[flush-draw-facing-bet/base].provenance.main.tree.raiseCap (2 raises after the first bet, cfr-spots/engines/postflop/README.md)"
+   ],
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__final__default-cap2.json",
+     "solveFileSha256": "3358375c72b4d101a13abd388a9c3bb7ad4accb6bc09972d1a9df884e1080bb4",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2751,
+      "targetPctPot": 0.3,
+      "iterations": 130
+     },
+     "solvedAt": "2026-12-10T04:01:35.738Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s3d__r09-planning__default-cap2.json",
+     "solveFileSha256": "2990776dcfd9fa8b876948357c359323a277a300b6b0c08902332279f5f21d7f",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2871,
+      "targetPctPot": 0.3,
+      "iterations": 145
+     },
+     "solvedAt": "2026-12-10T05:34:56.428Z"
+    }
+   }
+  },
+  {
+   "id": "top-pair-on-the-turn",
+   "planSpot": 7,
+   "order": 7,
+   "group": "the-turn",
+   "verdict": "publish-with-caveat",
+   "truth": "solver",
+   "lessons": [
+    "equity",
+    "outs"
+   ],
+   "title": "Top pair checks when the turn brings a third spade",
+   "setup": "You raised on the button with K♦3♦, bet a third of the pot with top pair on the flop and the big blind called. The turn is the 4♠ and the big blind checks.",
+   "line": [
+    "You raise to 2.5 on the button.",
+    "The big blind calls.",
+    "Flop K♠9♠8♦.",
+    "The big blind checks.",
+    "You bet 1.82.",
+    "The big blind calls.",
+    "Turn 4♠.",
+    "The big blind checks."
+   ],
+   "node": "btn-vs-bb/Ks9s8d4s/x-b33-c/x",
+   "matchup": {
+    "heroSeat": "BTN",
+    "villainSeat": "BB",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "Kd",
+    "3d"
+   ],
+   "board": [
+    "Ks",
+    "9s",
+    "8d",
+    "4s"
+   ],
+   "street": "turn",
+   "potBb": 9.14,
+   "toCallBb": 0,
+   "stacksBb": {
+    "BB": 95.68,
+    "BTN": 95.68
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.9992
+    },
+    {
+     "seat": "BTN",
+     "action": "bet",
+     "amountBb": 1.82,
+     "pctPot": 33.1,
+     "potAfterBb": 7.32,
+     "rangeFreqOfAction": 0.5336
+    },
+    {
+     "seat": "BB",
+     "action": "call",
+     "amountBb": 1.82,
+     "potAfterBb": 9.14,
+     "rangeFreqOfAction": 0.5
+    },
+    {
+     "deal": "4s"
+    },
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 1
+    }
+   ],
+   "question": {
+    "ask": "Check or bet?",
+    "options": [
+     {
+      "label": "Check",
+      "action": "Check",
+      "type": "check",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Bet 6.03 (two thirds of the pot)",
+      "action": "Bet 6.03",
+      "type": "bet",
+      "amountBb": 6.03,
+      "pctPot": 65.97
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Check",
+    "mostFrequentSensA": "Check",
+    "secondByFrequency": "Bet 6.03",
+    "freq": {
+     "main": {
+      "Check": 1,
+      "Bet 6.03": 0
+     },
+     "sensA": {
+      "Check": 1,
+      "Bet 6.03": 0
+     }
+    },
+    "evBb": {
+     "main": {
+      "Check": 5.664,
+      "Bet 6.03": 5.628
+     },
+     "sensA": {
+      "Check": 5.35,
+      "Bet 6.03": 5.297
+     }
+    },
+    "valueGapBb": 0.036,
+    "valueGapSensABb": 0.053,
+    "valueGapNote": "value of Check minus value of Bet 6.03, bb, from the decision on",
+    "spreadAllActionsBb": 0.036,
+    "smallValueGap": true,
+    "closeness": "clear",
+    "heroEquity": {
+     "main": 0.6622,
+     "sensA": 0.6463
+    },
+    "heroWeight": {
+     "main": 0.7473,
+     "sensA": 0.5345
+    },
+    "rangeFreqMain": {
+     "Check": 0.5467,
+     "Bet 6.03": 0.4533
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Bet 6.03",
+      "pctPot": 66,
+      "freq": {
+       "Fold": 0.4307,
+       "Call 6.03": 0.5167,
+       "Allin 95.68": 0.0525
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.2666,
+     "sensA": 0.1597
+    }
+   },
+   "explanation": {
+    "text": "Our solve checks K♦3♦ every time on this turn, in both runs. The 4♠ puts a third spade on the board, so any two spades now make a flush. K♦3♦ has top pair, a pair with the highest board card, and a weak kicker, the side card that decides between two equal pairs. Its equity, its share of the pot if all the cards were dealt with no more betting, is 66%, against 82% if the turn had been the 2♦. The button still bets 45% of all its hands here, but K♦3♦ is one of the hands that check. Checking is worth 0.04 bb more than betting.",
+    "sources": [
+     "spots-final.json rows[turn-flush-card/base].runs.main.heroFreq",
+     "spots-final.json rows[turn-flush-card/base].runs.sens-a.heroFreq",
+     "the cards themselves",
+     "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__final__default-cap2.json spots[turn-flush-card/base/main].hero.equity (equity against the opponent's range at the node)",
+     "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__final__default-cap2.json spots[turn-flush-card/blank-turn/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[turn-flush-card/base].runs.main.rangeFreq",
+     "spots-final.json rows[turn-flush-card/base].runs.main.heroEvBb"
+    ],
+    "words": 108
+   },
+   "whatChangesIt": [
+    {
+     "kind": "related-row",
+     "spotId": "top-pair-on-the-turn",
+     "variation": "blank-turn",
+     "label": "The 2♦ turn instead",
+     "published": false,
+     "node": "btn-vs-bb/Ks9s8d2d/x-b33-c/x",
+     "matchup": {
+      "heroSeat": "BTN",
+      "villainSeat": "BB",
+      "text": "Button against the big blind"
+     },
+     "hero": [
+      "Kd",
+      "3d"
+     ],
+     "board": [
+      "Ks",
+      "9s",
+      "8d",
+      "2d"
+     ],
+     "street": "turn",
+     "potBb": 9.14,
+     "toCallBb": 0,
+     "stacksBb": {
+      "BB": 95.68,
+      "BTN": 95.68
+     },
+     "lineSoFarData": [
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 0.9992
+      },
+      {
+       "seat": "BTN",
+       "action": "bet",
+       "amountBb": 1.82,
+       "pctPot": 33.1,
+       "potAfterBb": 7.32,
+       "rangeFreqOfAction": 0.5336
+      },
+      {
+       "seat": "BB",
+       "action": "call",
+       "amountBb": 1.82,
+       "potAfterBb": 9.14,
+       "rangeFreqOfAction": 0.5
+      },
+      {
+       "deal": "2d"
+      },
+      {
+       "seat": "BB",
+       "action": "check",
+       "rangeFreqOfAction": 1
+      }
+     ],
+     "answer": {
+      "mostFrequent": "Bet 6.03",
+      "mostFrequentSensA": "Bet 6.03",
+      "secondByFrequency": "Check",
+      "freq": {
+       "main": {
+        "Check": 0,
+        "Bet 6.03": 1
+       },
+       "sensA": {
+        "Check": 0,
+        "Bet 6.03": 1
+       }
+      },
+      "evBb": {
+       "main": {
+        "Check": 10.187,
+        "Bet 6.03": 10.432
+       },
+       "sensA": {
+        "Check": 9.619,
+        "Bet 6.03": 9.845
+       }
+      },
+      "valueGapBb": 0.245,
+      "valueGapSensABb": 0.226,
+      "valueGapNote": "value of Bet 6.03 minus value of Check, bb, from the decision on",
+      "spreadAllActionsBb": 0.245,
+      "smallValueGap": false,
+      "closeness": "clear",
+      "heroEquity": {
+       "main": 0.82,
+       "sensA": 0.8034
+      },
+      "heroWeight": {
+       "main": 0.7473,
+       "sensA": 0.5345
+      },
+      "rangeFreqMain": {
+       "Check": 0.4023,
+       "Bet 6.03": 0.5977
+      },
+      "villainResponsesMain": [
+       {
+        "heroAction": "Bet 6.03",
+        "pctPot": 66,
+        "freq": {
+         "Fold": 0.3966,
+         "Call 6.03": 0.5766,
+         "Allin 95.68": 0.0268
+        }
+       }
+      ],
+      "wholeLineFreq": {
+       "main": 0.2666,
+       "sensA": 0.1597
+      }
+     },
+     "text": "On the 2♦ turn instead, our solve bets K♦3♦ every time and its equity is 82%. That card also gives K♦3♦ four diamonds, a flush draw, so the two turns differ in more than the spades. As a group, suited K3 hands bet only 46% of the time on the 2♦.",
+     "numbers": {
+      "k3sClassMain": {
+       "hand": "K3s",
+       "weightedCombos": 1.6149,
+       "freq": {
+        "Check": 0.5372,
+        "Bet 6.03": 0.4628
+       },
+       "evBb": {
+        "Check": 9.1587,
+        "Bet 6.03": 9.2141
+       }
+      }
+     },
+     "sources": [
+      "spots-final.json rows[turn-flush-card/blank-turn].runs.main.heroFreq",
+      "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__final__default-cap2.json spots[turn-flush-card/blank-turn/main].hero.equity (equity against the opponent's range at the node)",
+      "the cards themselves",
+      "results/spot-solves-cap2/probe/btn-vs-bb__Ks9s8d__final__default-cap2.probe.json details[turn-flush-card/blank-turn].classes[K3s]"
+     ],
+     "note": "Held as its own question (S5-REVIEW.md): the 2♦ is not a blank for K♦3♦. Shown only as this contrast."
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "A2o",
+     "freq": {
+      "Check": 0.0382,
+      "Bet 6.03": 0.9618
+     },
+     "clause": "ace high: bets 96%",
+     "source": "spots-final.json rows[turn-flush-card/base].otherHandsMain"
+    },
+    {
+     "hand": "A3o",
+     "freq": {
+      "Check": 0.0581,
+      "Bet 6.03": 0.9419
+     },
+     "clause": "ace high: bets 94%",
+     "source": "spots-final.json rows[turn-flush-card/base].otherHandsMain"
+    },
+    {
+     "hand": "A4o",
+     "freq": {
+      "Check": 0,
+      "Bet 6.03": 1
+     },
+     "clause": "a pair of fours: bets 100%",
+     "source": "spots-final.json rows[turn-flush-card/base].otherHandsMain"
+    },
+    {
+     "hand": "AA",
+     "freq": {
+      "Check": 0,
+      "Bet 6.03": 1
+     },
+     "clause": "a pair of aces: bets 100%",
+     "source": "spots-final.json rows[turn-flush-card/base].otherHandsMain"
+    }
+   ],
+   "caveat": "In our model the big blind cannot bet first on the turn, so it checks every hand, its strongest included. The model also has one turn bet size, two thirds of the pot, so we cannot say whether a smaller bet would be used here.",
+   "caveatSources": [
+    "results/spot-solves-cap2/probe/btn-vs-bb__Ks9s8d__final__default-cap2.probe.json lines[turn-flush-card/base].steps[4].labels (only Check)",
+    "spots-final.json rows[turn-flush-card/base].provenance.main.tree (turnBets 66, donkBets none)"
+   ],
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__final__default-cap2.json",
+     "solveFileSha256": "8a42e9c34d74a17776855f6611a7c3952fde11549280dbc48998736f73353905",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2779,
+      "targetPctPot": 0.3,
+      "iterations": 125
+     },
+     "solvedAt": "2026-12-10T05:43:01.201Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks9s8d__r09-planning__default-cap2.json",
+     "solveFileSha256": "05fcc38a8b9e08576f7e757a353bd4c82e8c54c9f5212a7e02084c070161301b",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2836,
+      "targetPctPot": 0.3,
+      "iterations": 135
+     },
+     "solvedAt": "2026-12-10T05:49:02.251Z"
+    }
+   }
+  },
+  {
+   "id": "middle-pair-facing-turn-bet",
+   "planSpot": 8,
+   "order": 8,
+   "group": "the-turn",
+   "verdict": "publish-with-caveat",
+   "truth": "solver",
+   "lessons": [
+    "pot-odds",
+    "bluff-ratio",
+    "mdf"
+   ],
+   "title": "Middle pair facing a big turn bet",
+   "setup": "You called a small flop bet in the big blind with 9♥8♠, a pair of eights. The turn is the 5♥, you check, and the button bets two thirds of the pot.",
+   "line": [
+    "The button raises to 2.5.",
+    "You call in the big blind.",
+    "Flop K♠8♦3♣.",
+    "You check.",
+    "The button bets 1.82.",
+    "You call.",
+    "Turn 5♥.",
+    "You check.",
+    "The button bets 6.03."
+   ],
+   "node": "btn-vs-bb/Ks8d3c5h/x-b33-c/x-b66",
+   "matchup": {
+    "heroSeat": "BB",
+    "villainSeat": "BTN",
+    "text": "Button against the big blind"
+   },
+   "hero": [
+    "9h",
+    "8s"
+   ],
+   "board": [
+    "Ks",
+    "8d",
+    "3c",
+    "5h"
+   ],
+   "street": "turn",
+   "potBb": 15.17,
+   "toCallBb": 6.03,
+   "stacksBb": {
+    "BB": 95.68,
+    "BTN": 89.65
+   },
+   "lineSoFarData": [
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 0.9999
+    },
+    {
+     "seat": "BTN",
+     "action": "bet",
+     "amountBb": 1.82,
+     "pctPot": 33.1,
+     "potAfterBb": 7.32,
+     "rangeFreqOfAction": 0.9739
+    },
+    {
+     "seat": "BB",
+     "action": "call",
+     "amountBb": 1.82,
+     "potAfterBb": 9.14,
+     "rangeFreqOfAction": 0.3938
+    },
+    {
+     "deal": "5h"
+    },
+    {
+     "seat": "BB",
+     "action": "check",
+     "rangeFreqOfAction": 1
+    },
+    {
+     "seat": "BTN",
+     "action": "bet",
+     "amountBb": 6.03,
+     "pctPot": 66,
+     "potAfterBb": 15.17,
+     "rangeFreqOfAction": 0.3991
+    }
+   ],
+   "question": {
+    "ask": "Fold, call or go all-in?",
+    "options": [
+     {
+      "label": "Fold",
+      "action": "Fold",
+      "type": "fold",
+      "amountBb": 0,
+      "pctPot": null
+     },
+     {
+      "label": "Call 6.03",
+      "action": "Call 6.03",
+      "type": "call",
+      "amountBb": 6.03,
+      "pctPot": null
+     },
+     {
+      "label": "All-in 95.68",
+      "action": "Allin 95.68",
+      "type": "allin",
+      "amountBb": 95.68,
+      "pctPot": 630.72
+     }
+    ]
+   },
+   "answer": {
+    "mostFrequent": "Call 6.03",
+    "mostFrequentSensA": "Call 6.03",
+    "secondByFrequency": "Fold",
+    "freq": {
+     "main": {
+      "Fold": 0.008,
+      "Call 6.03": 0.9915,
+      "Allin 95.68": 0.0005
+     },
+     "sensA": {
+      "Fold": 0.3463,
+      "Call 6.03": 0.6537,
+      "Allin 95.68": 0
+     }
+    },
+    "evBb": {
+     "main": {
+      "Fold": 0,
+      "Call 6.03": 0.188,
+      "Allin 95.68": -1.01
+     },
+     "sensA": {
+      "Fold": 0,
+      "Call 6.03": -0.098,
+      "Allin 95.68": -2.392
+     }
+    },
+    "valueGapBb": 0.188,
+    "valueGapSensABb": -0.098,
+    "valueGapNote": "value of Call 6.03 minus value of Fold, bb, from the decision on",
+    "spreadAllActionsBb": 1.198,
+    "smallValueGap": false,
+    "closeness": "close",
+    "heroEquity": {
+     "main": 0.4386,
+     "sensA": 0.429
+    },
+    "heroWeight": {
+     "main": 0.9275,
+     "sensA": 0.9953
+    },
+    "rangeFreqMain": {
+     "Fold": 0.4068,
+     "Call 6.03": 0.5875,
+     "Allin 95.68": 0.0057
+    },
+    "villainResponsesMain": [
+     {
+      "heroAction": "Allin 95.68",
+      "pctPot": 630.7,
+      "freq": {
+       "Fold": 0.8383,
+       "Call 89.65": 0.1617
+      }
+     }
+    ],
+    "wholeLineFreq": {
+     "main": 0.153,
+     "sensA": 0.1448
+    },
+    "price": {
+     "toCallBb": 6.03,
+     "potIfCalledBb": 21.2,
+     "breakEvenShare": 0.284,
+     "note": "call / (pot + call), before rake; the rake of 5% (cap 3 bb) raises it slightly"
+    }
+   },
+   "explanation": {
+    "text": "Our solve calls with 9♥8♠ 99% of the time in the main run but 65% in the second, so this is a close decision. 9♥8♠ has middle pair, a pair of the second highest board card. The call costs 6.03 bb and makes the pot 21.2 bb, so it needs about 28% to break even. Its equity against the button's betting hands is 44%, its share of the pot if all the cards were dealt with no more betting, but the river still has betting to come. Calling is worth 0.19 bb more than folding in the main run and 0.10 bb less in the second.",
+    "sources": [
+     "spots-final.json rows[turn-bluff-catcher/base].runs.main.heroFreq",
+     "spots-final.json rows[turn-bluff-catcher/base].runs.sens-a.heroFreq",
+     "the cards themselves",
+     "spots-final.json rows[turn-bluff-catcher/base].decision.potBb, toCallBb (price = toCall / (pot + toCall))",
+     "results/spot-solves-cap2/btn-vs-bb__Ks8d3c__final__default-cap2.json spots[turn-bluff-catcher/base/main].hero.equity (equity against the opponent's range at the node)",
+     "spots-final.json rows[turn-bluff-catcher/base].runs.main.heroEvBb",
+     "spots-final.json rows[turn-bluff-catcher/base].runs.sens-a.heroEvBb"
+    ],
+    "words": 106
+   },
+   "whatChangesIt": [
+    {
+     "kind": "related-row",
+     "spotId": "middle-pair-facing-turn-bet",
+     "variation": "base",
+     "label": "A lower kicker",
+     "published": true,
+     "text": "With 8♥7♥, the same pair with a lower kicker (the side card), our main run folds 56% of the time and the second run calls 71%.",
+     "numbers": {
+      "main": {
+       "combo": "8h7h",
+       "weight": 0.9262,
+       "freq": {
+        "Fold": 0.5592,
+        "Call 6.03": 0.4403,
+        "Allin 95.68": 0.0005
+       },
+       "evBb": {
+        "Fold": 0,
+        "Call 6.03": -0.043,
+        "Allin 95.68": -1.033
+       }
+      },
+      "sensA": {
+       "combo": "8h7h",
+       "weight": 0.9995,
+       "freq": {
+        "Fold": 0.2926,
+        "Call 6.03": 0.7074,
+        "Allin 95.68": 0
+       },
+       "evBb": {
+        "Fold": 0,
+        "Call 6.03": 0.016,
+        "Allin 95.68": -2.075
+       }
+      }
+     },
+     "sources": [
+      "results/spot-solves-cap2/probe/btn-vs-bb__Ks8d3c__final__default-cap2.probe.json details[turn-bluff-catcher/base].combos[8h7h]",
+      "results/spot-solves-cap2/probe/btn-vs-bb__Ks8d3c__r09-planning__default-cap2.probe.json details[turn-bluff-catcher/base].combos[8h7h]"
+     ]
+    },
+    {
+     "kind": "related-row",
+     "spotId": "middle-pair-facing-bet",
+     "variation": "base",
+     "label": "The flop before",
+     "published": true,
+     "text": "On the flop, facing a bet of a third of the pot, the same kind of hand is an easy call: 8♥7♥ calls 93% and never folds.",
+     "numbers": {
+      "freq": {
+       "Fold": 0,
+       "Call 1.82": 0.9264,
+       "Raise 4.55": 0.0736
+      }
+     },
+     "sources": [
+      "spots-final.json rows[middle-pair-facing-bet/base].runs.main.heroFreq"
+     ]
+    }
+   ],
+   "otherHands": [
+    {
+     "hand": "A9o",
+     "freq": {
+      "Fold": 0.9998,
+      "Call 6.03": 0.0001,
+      "Allin 95.68": 0.0001
+     },
+     "clause": "ace high: folds 100%",
+     "source": "results/spot-solves-cap2/probe/btn-vs-bb__Ks8d3c__final__default-cap2.probe.json details[turn-bluff-catcher/base].classes[A9o]"
+    },
+    {
+     "hand": "66",
+     "freq": {
+      "Fold": 0.9987,
+      "Call 6.03": 0.0012,
+      "Allin 95.68": 0.0001
+     },
+     "clause": "a pair below the eight: folds 100%",
+     "source": "results/spot-solves-cap2/probe/btn-vs-bb__Ks8d3c__final__default-cap2.probe.json details[turn-bluff-catcher/base].classes[66]"
+    },
+    {
+     "hand": "87o",
+     "freq": {
+      "Fold": 0.4999,
+      "Call 6.03": 0.4994,
+      "Allin 95.68": 0.0007
+     },
+     "clause": "a pair of eights with a weaker kicker: folds 50%",
+     "source": "results/spot-solves-cap2/probe/btn-vs-bb__Ks8d3c__final__default-cap2.probe.json details[turn-bluff-catcher/base].classes[87o]"
+    }
+   ],
+   "caveat": "Our two runs disagree on how often to call (99% and 65%) and on whether calling beats folding. In our model the big blind cannot bet first on the turn, and its only raise is all-in, betting every chip, more than six times the pot; our solve almost never uses it with this hand.",
+   "caveatData": {
+    "allinPctPot": 630.72
+   },
+   "caveatSources": [
+    "spots-final.json rows[turn-bluff-catcher/base].runs.main.heroFreq",
+    "spots-final.json rows[turn-bluff-catcher/base].runs.sens-a.heroFreq",
+    "spots-final.json rows[turn-bluff-catcher/base].runs.sens-a.heroEvBb",
+    "spots-final.json rows[turn-bluff-catcher/base].decision.actions[2].pctPot",
+    "spots-final.json rows[turn-bluff-catcher/base].provenance.main.tree (turnRaises allin, donkBets none)"
+   ],
+   "provenance": {
+    "main": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks8d3c__final__default-cap2.json",
+     "solveFileSha256": "d97a4e847c675268bebc0b32a8574f29c122349eeb4a8d7a51fdfc61e1cd5329",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "raw/extract-10000it.json",
+      "sourceSha256": "668243350ee729a441916ae4a4fe46fc0687b25fbbaae8866ba92bce09f3b4d9",
+      "rangesHash": "339b02a920a3",
+      "rangesSha256": "c7c2bbfa0aa0dec1e38039f3d807ca65b43e9ce70a45792dbb4933c2cc5c96ce"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2817,
+      "targetPctPot": 0.3,
+      "iterations": 130
+     },
+     "solvedAt": "2026-12-10T05:57:05.211Z"
+    },
+    "sens-a": {
+     "solveFile": "results/spot-solves-cap2/btn-vs-bb__Ks8d3c__r09-planning__default-cap2.json",
+     "solveFileSha256": "a219eb860338cc9d7557844ef5072b7c38581bfe87a081682db1e6a8c96f0f4f",
+     "toolCommit": "6882fc9650660abfe325bf2acb708f5185be0868",
+     "toolSha256AtStart": "2edaff006b6ac9024d2e83ffe2edbfe49fac100564512c51f18fc8a22775c3b8",
+     "engine": {
+      "kind": "postflop",
+      "postflopSolverRev": "9d1509fe5077d019825f833eed04b16d342dfda1",
+      "binary": "../../cfr-spots/engines/postflop/rs/target/release/postflop-engine.exe",
+      "binarySha256": "fd098bbc33df5b09408735dcc691b8f56fcaf3bd5a8a1b47b829998acdd895f1"
+     },
+     "ranges": {
+      "source": "../final2/data/realization-samples/6max-2aff7447f57e/8988589bf2bd/7c6s2c.json",
+      "sourceSha256": "659cd63837e0563487c10bba3146aa964cbd96dc15e44739b3217b8e4b934dfb",
+      "rangesHash": "afbe5b792fbb",
+      "rangesSha256": "d81f982f88c6ad7532f0844a7ed24867a85d97a89f3e804a4d8528aeb444da5f"
+     },
+     "tree": {
+      "flopBets": "33,75",
+      "flopRaises": "2.5x",
+      "turnBets": "66",
+      "turnRaises": "allin",
+      "riverBets": "75",
+      "riverRaises": "2.5x",
+      "donkBets": "none",
+      "raiseCap": 2,
+      "allinSpr": 1.5,
+      "forceAllinSpr": 0.15,
+      "mergeThreshold": 0.1
+     },
+     "rake": {
+      "pct": 5,
+      "capBb": 3
+     },
+     "accuracy": {
+      "reachedPctPot": 0.2908,
+      "targetPctPot": 0.3,
+      "iterations": 145
+     },
+     "solvedAt": "2026-12-10T06:07:28.592Z"
+    }
+   }
+  }
+ ]
+}

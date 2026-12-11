@@ -1,7 +1,7 @@
-Open GTO — Third-Party Notices and Attribution
-===============================================
+GTO Libre — Third-Party Notices and Attribution
+================================================
 
-Open GTO is licensed under the GNU Affero General Public License v3.0 or later
+GTO Libre (formerly Open GTO) is licensed under the GNU Affero General Public License v3.0 or later
 (AGPL-3.0-or-later). See LICENSE for the complete license text.
 
 This project incorporates and adapts open-source solver engine and WebAssembly
@@ -20,6 +20,16 @@ wrapper code from the following upstream projects:
    - Forked Repository: https://github.com/foreign99/wasm-postflop
    - Pinned Commit: 97360db7644329b1c23a7adf06e9aa59406e4d4b (2023-10-01)
    - License: AGPL-3.0-or-later
+
+3. cfr-poker-lab (used to compute the preflop opening charts; the solver code is not part of
+   this repository, only its output)
+   - Author: Morten Victor Nordbye
+   - Upstream Repository: https://github.com/mortennordbye/cfr-poker-lab
+   - Upstream Pinned Commit: 9477fde18f95bda2115c33ac51a279de1a2a2e7f
+   - Forked Repository: https://github.com/foreign99/cfr-poker-lab
+   - Fork Commit used for the six-player charts: ac48c9f01f49ef261428e43c3da8d87d0fe3660d
+     (https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f)
+   - License: AGPL-3.0
 
 All original copyright notices and license headers from upstream components are
 retained. Source code for this application, including any modifications to the

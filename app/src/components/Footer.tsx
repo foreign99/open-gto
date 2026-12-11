@@ -1,49 +1,43 @@
-interface FooterProps {
-  onOpenGuide: () => void;
-  onOpenBenchmark: () => void;
-}
+import { FEEDBACK_LINK_LABEL, FEEDBACK_URL, SOURCE_URL } from '../lib/brand';
+import { routeHref } from '../shell/routes';
 
-export function Footer({ onOpenGuide, onOpenBenchmark }: FooterProps) {
+/**
+ * Page footer: one quiet line. The study-only note on the left; About, what's next, feedback and the source
+ * link on the right. The source link stays on every page because the app is AGPL-3.0.
+ */
+export function Footer() {
   return (
-    <footer className="mt-8 w-full border-t border-[#D5DEE9] bg-white">
-      <div className="flex w-full flex-col gap-2 px-4 py-4 text-xs text-[#475569] sm:flex-row sm:items-center sm:justify-between sm:px-6 xl:px-8">
-        <p>
-          Study tool only — never use during live or online play. Heads-up baselines only; MTT mode
-          is ChipEV (no ICM adjustment).
-        </p>
-        <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={onOpenGuide}
-            className="focus-ring font-medium text-[#1D4ED8] underline decoration-[#1D4ED8]/40 underline-offset-2 hover:decoration-[#1D4ED8]"
-          >
-            Quick Guide
-          </button>
-          <button
-            type="button"
-            onClick={onOpenBenchmark}
-            className="focus-ring font-medium text-[#475569] underline decoration-[#475569]/40 underline-offset-2 hover:text-[#0F172A] hover:decoration-[#0F172A]"
-          >
-            Engine Benchmark
-          </button>
-          <span>Licensed under AGPL-3.0</span>
-          <a
-            href="https://github.com/foreign99/open-gto"
-            target="_blank"
-            rel="noreferrer"
-            className="focus-ring font-medium text-[#1D4ED8] underline decoration-[#1D4ED8]/40 underline-offset-2 hover:decoration-[#1D4ED8]"
-          >
-            Source on GitHub
-          </a>
-          <a
-            href="https://github.com/foreign99/open-gto/issues"
-            target="_blank"
-            rel="noreferrer"
-            className="focus-ring font-medium text-[#1D4ED8] underline decoration-[#1D4ED8]/40 underline-offset-2 hover:decoration-[#1D4ED8]"
-          >
-            Feedback &amp; Issues
-          </a>
-        </div>
+    <footer className="shell-foot mt-10 w-full border-t border-[var(--border-hairline)]">
+      <div className="page flex flex-col gap-2 py-5 text-[0.8125rem] text-[var(--ink-faint)] sm:flex-row sm:items-center sm:justify-between">
+        <p>Study tool only. Do not use it during live or online play.</p>
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <li>
+            <a href={routeHref('/about')} className="focus-ring inline-flex min-h-10 items-center rounded">
+              How the answers are computed
+            </a>
+          </li>
+          <li>
+            <a href={routeHref('/next')} className="focus-ring inline-flex min-h-10 items-center rounded">
+              What's next
+            </a>
+          </li>
+          <li>
+            <a
+              href={FEEDBACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={FEEDBACK_LINK_LABEL}
+              className="focus-ring inline-flex min-h-10 items-center rounded"
+            >
+              Feedback
+            </a>
+          </li>
+          <li>
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="focus-ring inline-flex min-h-10 items-center rounded">
+              Source (AGPL-3.0)
+            </a>
+          </li>
+        </ul>
       </div>
     </footer>
   );

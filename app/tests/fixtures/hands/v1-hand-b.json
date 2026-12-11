@@ -1,0 +1,45 @@
+{
+  "format": "gto-libre-hand",
+  "schemaVersion": 1,
+  "minReaderVersion": 1,
+  "id": "6d1c9a52-0e47-4b0e-8f3a-5b9d3c2e1f10",
+  "rev": 2,
+  "createdAt": "2026-12-07T20:00:00.000Z",
+  "updatedAt": "2026-12-07T20:03:00.000Z",
+  "status": "complete",
+  "kind": "played",
+  "playedOn": "2026-12-07",
+  "title": "Three-bet pot",
+  "game": {
+    "variant": "nlhe",
+    "tableSize": 6,
+    "unit": "bb",
+    "smallBlind": 0.5,
+    "bigBlind": 1,
+    "ante": { "type": "none", "amount": 0 },
+    "straddle": null,
+    "stakesLabel": ""
+  },
+  "button": 4,
+  "seats": [
+    { "seat": 1, "stack": 100 },
+    { "seat": 2, "stack": 100 },
+    { "seat": 3, "stack": 100 },
+    { "seat": 4, "stack": 100, "hero": true, "cards": ["As", "Qs"] },
+    { "seat": 5, "stack": 100 },
+    { "seat": 6, "stack": 100 }
+  ],
+  "streets": [
+    { "street": "preflop", "actions": [
+      { "seat": 1, "act": "fold" }, { "seat": 2, "act": "fold" }, { "seat": 3, "act": "raise", "to": 2.5 },
+      { "seat": 4, "act": "raise", "to": 7.5 }, { "seat": 5, "act": "fold" }, { "seat": 6, "act": "fold" },
+      { "seat": 3, "act": "call" } ] },
+    { "street": "flop", "cards": ["Kh", "8c", "3d"], "actions": [
+      { "seat": 3, "act": "check" }, { "seat": 4, "act": "bet", "to": 5.4 }, { "seat": 3, "act": "fold" } ] }
+  ],
+  "showdown": { "shown": [], "winners": [] },
+  "notes": "",
+  "actionNotes": [],
+  "tags": ["review"],
+  "links": { "lessons": [], "spots": [] }
+}

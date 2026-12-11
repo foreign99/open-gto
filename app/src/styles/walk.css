@@ -1,0 +1,380 @@
+/* The preflop library: the seat list in the left column, the table and the heading above the
+   chart. The frame around them is shared with the other preflop screens (preflop-shell.css).
+   Colours are the app's own tokens; nothing new is defined here. */
+
+.pw-heading:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.pw-message {
+  padding: 1.25rem;
+}
+
+/* ---- Seat list: one compact row for each seat ---- */
+.pw-row {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.pw-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pw-row .pw-row-head button.pw-start-over {
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.pw-start-over:hover {
+  background: var(--bg-raised);
+}
+
+.pw-intro {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.78125rem;
+  line-height: 1.45;
+}
+
+.pw-boxes {
+  display: grid;
+  gap: 0.3125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The seat's name and state on one line, its actions as small buttons under it, wrapping inside the row. */
+.pw-box {
+  display: grid;
+  align-items: start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.3125rem 0.4375rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.5rem;
+  background: var(--bg-raised);
+}
+
+.pw-box[data-status='acting'] {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 2px rgb(214 188 139 / 0.18);
+}
+
+/* Seats still to come, and seats the charts fold for you, stay one quiet line: no buttons. */
+.pw-box[data-status='waiting'],
+.pw-box[data-status='not-reached'],
+.pw-box[data-status='assumed'] {
+  padding-block: 0.1875rem;
+  border-style: dashed;
+  background: transparent;
+}
+
+.pw-box-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.pw-box-name {
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.pw-box[data-status='acting'] .pw-box-status {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.pw-box-status,
+.pw-box-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.pw-box-steps {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.pw-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.pw-step[hidden] {
+  display: none;
+}
+
+.pw-option {
+  display: grid;
+  max-width: 100%;
+}
+
+/* A small contained button: the label, then the share. */
+.pw-action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.375rem;
+  min-height: 1.75rem;
+  max-width: 100%;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--brand-primary);
+  border-radius: 0.4375rem;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-action-pct {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+/* The touch rule in index.css sets 40px on every button; a seat button is 44px on a phone. */
+@media (max-width: 860px), (pointer: coarse) {
+  .pw-row .pw-box button.pw-action,
+  .pw-row .pw-box button.pw-fold-toggle,
+  .pw-row .pw-row-head button.pw-start-over {
+    min-height: 44px;
+  }
+}
+
+.pw-action:hover {
+  background: var(--bg-overlay);
+}
+
+/* A seat that has acted: its choice is filled, the other actions are quiet but still work. */
+.pw-step:not([data-acting]) .pw-action {
+  border-color: var(--control-edge);
+  color: var(--ink-muted);
+}
+
+.pw-step:not([data-acting]) .pw-action[data-chosen] {
+  border-color: var(--brand-lo);
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+.pw-step:not([data-acting]) .pw-action[data-chosen] .pw-action-pct {
+  color: var(--brand-ink);
+}
+
+/* A greyed action stays in the tab order so its reason can be read on focus. */
+.pw-action[aria-disabled='true'] {
+  border-style: dashed;
+  border-color: var(--control-edge);
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.pw-action[aria-disabled='true'] .pw-action-pct {
+  color: var(--ink-faint);
+}
+
+/* The first step of a seat that acts twice, folded to what it chose. */
+.pw-fold-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--brand-lo);
+  border-radius: 0.4375rem;
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-fold-toggle[aria-expanded='true'] .pw-fold-chevron {
+  rotate: 180deg;
+}
+
+.pw-hint {
+  min-height: 1.125rem;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+/* ---- Table ---- */
+.walk-table-wrap {
+  --seat-table-max: 22rem;
+}
+
+.walk-table {
+  max-width: var(--seat-table-max);
+}
+
+.walk-table .seat-table-felt {
+  gap: 0.0625rem;
+}
+
+.walk-pot-label {
+  color: var(--ink-muted);
+  font-size: clamp(0.625rem, 2.4cqw, 0.75rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.walk-pot {
+  font-size: clamp(1rem, 5.5cqw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* The seat to act is ringed. A folded seat is faded back by the shared table style. */
+.walk-seat[data-acting] {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgb(214 188 139 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.7);
+}
+
+.walk-seat[data-acting] .seat-table-name {
+  color: var(--brand-primary);
+}
+
+/* Chips in front of a seat: a small pill that sits toward the middle of the felt. */
+.walk-bet {
+  position: absolute;
+  left: var(--seat-x);
+  top: var(--seat-y);
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 0.125rem 0.4375rem;
+  border: 1px solid var(--brand-lo);
+  border-radius: 9999px;
+  background: var(--bg-canvas);
+  color: var(--brand-primary);
+  font-size: clamp(0.625rem, 2.3cqw, 0.8125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.walk-bet[data-folded] {
+  border-color: var(--control-edge);
+  color: var(--ink-muted);
+}
+
+/* ---- Library seat boxes and table chips, coloured by action ----
+   A thin edge in the action's colour on every button, and the action's fill when it is the
+   one chosen. The champagne stays on the tabs, the settings and the seat to act. */
+.pw-row .pw-action,
+.pw-row .pw-fold-toggle {
+  --k-fill: var(--act-fold-fill);
+  --k-ink: var(--act-fold-ink);
+  --k-edge: var(--act-fold-edge);
+  --k-pattern: none;
+}
+
+.pw-row .pw-action[data-kind='call'],
+.pw-row .pw-fold-toggle[data-kind='call'] {
+  --k-fill: var(--act-call-fill);
+  --k-ink: var(--act-call-ink);
+  --k-edge: var(--act-call-edge);
+}
+
+.pw-row .pw-action[data-kind='raise'],
+.pw-row .pw-fold-toggle[data-kind='raise'] {
+  --k-fill: var(--act-raise-fill);
+  --k-ink: var(--act-raise-ink);
+  --k-edge: var(--act-raise-edge);
+}
+
+.pw-row .pw-action[data-kind='reraise'],
+.pw-row .pw-fold-toggle[data-kind='reraise'] {
+  --k-fill: var(--act-reraise-fill);
+  --k-ink: var(--act-reraise-ink);
+  --k-edge: var(--act-reraise-edge);
+}
+
+.pw-row .pw-action[data-kind='allin'],
+.pw-row .pw-fold-toggle[data-kind='allin'] {
+  --k-fill: var(--act-allin-fill);
+  --k-ink: var(--act-allin-ink);
+  --k-edge: var(--act-allin-edge);
+  --k-pattern: var(--act-allin-pattern);
+}
+
+.pw-row .pw-action {
+  border-color: var(--control-edge);
+  border-left: 0.3125rem solid var(--k-edge);
+  padding-left: 0.375rem;
+}
+
+.pw-row .pw-step:not([data-acting]) .pw-action[data-chosen],
+.pw-row .pw-fold-toggle[data-kind] {
+  border-color: var(--k-edge);
+  border-left-width: 0.3125rem;
+  background: var(--k-pattern), var(--k-fill);
+  color: var(--k-ink);
+  font-weight: 600;
+}
+
+/* The chosen action also gets a ring, so a dark fold fill still reads as chosen. */
+.pw-row .pw-step:not([data-acting]) .pw-action[data-chosen] {
+  box-shadow: inset 0 0 0 1px var(--k-edge);
+}
+
+.pw-row .pw-step:not([data-acting]) .pw-action[data-chosen] .pw-action-pct {
+  color: var(--k-ink);
+}
+
+/* A greyed action is not an action yet: neutral, dashed, no colour. */
+.pw-row .pw-action[aria-disabled='true'] {
+  border-left-style: dashed;
+  border-left-color: var(--control-edge);
+}
+
+.walk-bet[data-kind='call'] {
+  border-color: var(--act-call-edge);
+  color: var(--act-call-text);
+}
+
+.walk-bet[data-kind='raise'] {
+  border-color: var(--act-raise-edge);
+  color: var(--act-raise-text);
+}
+
+.walk-bet[data-kind='reraise'] {
+  border-color: var(--act-reraise-edge);
+  color: var(--act-reraise-text);
+}
+
+.walk-bet[data-kind='allin'] {
+  border-color: var(--act-allin-edge);
+  color: var(--act-allin-text);
+}

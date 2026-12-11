@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/foreign99/open-gto/schema/preflop.schema.json",
-  "title": "Open GTO Preflop Dataset (v2 — Cash & MTT ChipEV)",
+  "title": "Open GTO Preflop Dataset (v3, Cash and MTT ChipEV)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,7 @@
     "charts"
   ],
   "properties": {
-    "schemaVersion": { "const": 2 },
+    "schemaVersion": { "const": 3 },
     "gameType": { "enum": ["cash", "mtt"] },
     "format": { "enum": ["6max", "9max"] },
     "stackBb": { "enum": [20, 40, 60, 100] },
@@ -36,11 +36,78 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "label", "clearedDate"],
+      "required": ["status", "label"],
       "properties": {
-        "status": { "enum": ["dev-placeholder", "cleared"] },
+        "status": { "enum": ["dev-placeholder", "solved"] },
         "label": { "type": "string", "minLength": 1 },
-        "clearedDate": { "type": ["string", "null"] }
+        "clearedDate": { "type": ["string", "null"] },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "engineCommit",
+            "params",
+            "iterations",
+            "exploitabilityPctPot",
+            "realization",
+            "rake",
+            "solvedAt",
+            "checks"
+          ],
+          "properties": {
+            "engine": { "type": "string", "minLength": 1 },
+            "engineCommit": { "type": "string", "minLength": 1 },
+            "params": { "type": "object" },
+            "iterations": { "type": "number", "exclusiveMinimum": 0 },
+            "exploitabilityPctPot": { "type": "number", "minimum": 0 },
+            "realization": { "enum": ["flat", "calibrated"] },
+            "rake": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["percentage", "capBb"],
+                  "properties": {
+                    "percentage": { "type": "number", "minimum": 0 },
+                    "capBb": { "type": "number", "minimum": 0 }
+                  }
+                }
+              ]
+            },
+            "solvedAt": { "type": "string", "minLength": 1 },
+            "solvedAtSource": { "type": "string" },
+            "forkCommit": { "type": "string", "minLength": 1 },
+            "forkBranch": { "type": "string", "minLength": 1 },
+            "releaseAsset": { "type": "string" },
+            "samplesFolder": { "type": "string" },
+            "closeMark": {
+              "type": "object",
+              "required": ["thresholdBb"],
+              "properties": {
+                "thresholdBb": { "type": "number", "exclusiveMinimum": 0 },
+                "rule": { "type": "string" },
+                "thresholdSource": { "type": "string" }
+              }
+            },
+            "engineWorktree": { "type": "object" },
+            "rebuiltFromRaw": { "type": "object" },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "passed", "detail"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "passed": { "type": "boolean" },
+                  "detail": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "charts": {
@@ -55,6 +122,7 @@
           "heroSeat",
           "villainSeat",
           "situation",
+          "openSizeBb",
           "raiseLabel",
           "isReusedApproximation",
           "summaryNote",
@@ -66,10 +134,29 @@
           "heroSeat": { "type": "string" },
           "villainSeat": { "type": ["string", "null"] },
           "situation": { "enum": ["open", "facing-open", "facing-3bet"] },
+          "openSizeBb": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
           "raiseLabel": { "type": "string", "minLength": 1 },
           "allinLabel": { "type": "string", "minLength": 1 },
           "isReusedApproximation": { "type": "boolean" },
           "summaryNote": { "type": "string", "minLength": 1 },
+          "limitsNote": { "type": "string", "minLength": 1 },
+          "namedNote": { "type": "string", "minLength": 1 },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "closeMark": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["thresholdBb", "closeHandClasses", "closeCombos"],
+                "properties": {
+                  "thresholdBb": { "type": "number", "exclusiveMinimum": 0 },
+                  "closeHandClasses": { "type": "integer", "minimum": 0, "maximum": 169 },
+                  "closeCombos": { "type": "integer", "minimum": 0, "maximum": 1326 },
+                  "namedNoteHandsNotMarkedClose": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          },
           "hands": {
             "type": "object",
             "minProperties": 169,
@@ -82,7 +169,10 @@
                 "raise": { "type": "number", "minimum": 0, "maximum": 100 },
                 "allin": { "type": "number", "minimum": 0, "maximum": 100 },
                 "call": { "type": "number", "minimum": 0, "maximum": 100 },
-                "fold": { "type": "number", "minimum": 0, "maximum": 100 }
+                "fold": { "type": "number", "minimum": 0, "maximum": 100 },
+                "evGapBb": { "type": ["number", "null"] },
+                "evBb": { "type": ["object", "null"], "additionalProperties": { "type": ["number", "null"] } },
+                "close": { "type": "boolean" }
               }
             }
           }

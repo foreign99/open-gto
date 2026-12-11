@@ -1,71 +1,405 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/jetbrains-mono/600.css";
-@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/geist-sans/latin-400.css";
+@import "@fontsource/geist-sans/latin-500.css";
+@import "@fontsource/geist-sans/latin-600.css";
+@import "@fontsource/geist-sans/latin-700.css";
+@import "@fontsource/geist-mono/latin-500.css";
+/* Plex Mono is kept only for the GTO LIBRE wordmark, as drawn in the logo. */
+@import "@fontsource/ibm-plex-mono/latin-600.css";
 @import "tailwindcss";
 
 :root {
-  /* Nordic Teal & Coral — Daylight Studio Tokens */
-  --bg-canvas: #F4F6FA;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
-  --border-hairline: #D5DEE9;
-  --border-soft: #E6EDF5;
-  --ink-primary: #0F172A;
-  --ink-muted: #475569;
-  --brand-primary: #1D4ED8;
-  --brand-hover: #1E40AF;
-  --brand-soft: #EFF6FF;
+  /* Graphite & Champagne, "Private Room" finish: warm dark, champagne used as metal, depth
+     from tone steps, a top highlight and soft shadow rather than outlines. Change colours here
+     and nowhere else. Every text token is contrast-tested against the surfaces it sits on in
+     tests/contrast.test.ts; add new tokens to the pair list there. */
+  color-scheme: dark;
+
+  /* Surfaces, darkest to lightest */
+  --bg-canvas: #0E0E0D;
+  --bg-surface: #161513;
+  --bg-subtle: #1A1917;
+  --bg-raised: #1D1C19;
+  /* Popovers, the search palette, sheets */
+  --bg-overlay: #24221F;
+
+  /* Borders: quiet lines between groups. Boxes get their edge from --edge-highlight and
+     --shadow-* instead. */
+  --border-hairline: #24221E;
+  --border-strong: #3B3832;
+  /* Outline of a control that is told apart from the page by its outline alone (seats,
+     segmented tracks, option buttons): 3:1 or better on every page surface. */
+  --control-edge: #746C5D;
+
+  /* Text */
+  --ink-primary: #F3EFE6;
+  --ink-muted: #B4AD9F;
+  /* Faintest text that is still allowed on any surface (4.5:1 or better). */
+  --ink-faint: #9C9587;
+
+  /* Accent (champagne). --brand-ink is the text colour to put on a --brand-primary fill, and
+     on every stop of --brand-metal. */
+  --brand-primary: #D6BC8B;
+  --brand-hover: #E3CDA3;
+  --brand-hi: #EAD9B5;
+  --brand-lo: #BFA06C;
+  --brand-soft: #2B2418;
+  --brand-ink: #1A1711;
+  --focus-ring: #F0DFBD;
+  --brand-metal: linear-gradient(180deg, var(--brand-hi) 0%, var(--brand-primary) 55%, var(--brand-lo) 100%);
+  --brand-metal-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.5), 0 10px 28px -10px rgb(214 188 139 / 0.4);
+
+  /* Depth */
+  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.045);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.65);
+  --shadow-3: 0 2px 4px rgb(0 0 0 / 0.4), 0 30px 70px -20px rgb(0 0 0 / 0.8);
+
+  /* Motion */
+  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  /* Fine grain laid over the canvas, the felt and the card faces. */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Notices (placeholder line and chip, warnings) */
+  --warn-bg: #1F1A10;
+  --warn-border: #5C4718;
+  --warn-ink: #F2C66D;
+
+  /* Bottom mode dock on phones: a floating pill 3.75rem tall sitting 0.75rem above the edge.
+     Content keeps this much padding (plus the safe area) so nothing sits under it. */
+  --bottom-bar-height: 5.25rem;
+
+  /* How wide the 13 by 13 hand grid gets wherever the page has room for it. It takes the
+     height of the window less the top bar and the line above the grid, so the whole grid
+     fills the screen. Learn, the landing page, Explore and the drill's chart all use it. */
+  --hand-grid-size: clamp(30rem, calc(100dvh - var(--shell-top-h) - 6.5rem), 64rem);
 
   /* Matrix framing tray */
-  --matrix-tray: #1B2432;
-  --matrix-tray-border: #2E3B4E;
-  --matrix-oor-bg: #253143;
-  --matrix-oor-ink: #7C8DA3;
+  --matrix-tray: #121110;
+  --matrix-tray-border: #24221E;
+  --matrix-oor-bg: #1B1A17;
+  --matrix-oor-ink: #A59E90;
+  /* Hairline edge of a chart cell (3:1 on the canvas, the surface and the tray), so a fold
+     cell still reads as a cell. Out-of-range cells use the quiet one. */
+  --cell-edge: #6F6758;
+  --matrix-oor-edge: #38342D;
 
-  /* Felt table signature tokens (Seat Selector) */
-  --felt-surface: #0F5C4D;
-  --felt-rail: #1B2432;
+  /* Action colours. One set for every chart and control that shows a poker action: the opening
+     chart, the facing-a-raise charts, the library seat boxes and the table chips. Raise is a
+     soft red, call a soft green, fold a muted slate blue that sits back, all-in a deep crimson
+     with a light stripe. Each action has five tokens:
+       -fill   the cell or button fill
+       -ink    the label on that fill (4.5:1 or better)
+       -edge   an outline that holds 3:1 against a seat box
+       -muted  the fill as drawn in summary bars and legend swatches
+       -text   the action as text on the dark page (chip amounts), 4.5:1 or better
+     "raise" is the first raise of a hand (open); "reraise" is every raise after it (three-bet
+     and up), and has the same colours. The names --open-*, --vr-* and --close-mark below are
+     kept for the code that already uses them and point here. Checked in tests/contrast.test.ts,
+     tests/vs-raise-colours.test.ts and tests/action-colours.test.ts. */
+  --act-fold-fill: #4C6283;
+  --act-fold-hi: #536B8D;
+  --act-fold-ink: #E0E6F0;
+  --act-fold-edge: #7F96B5;
+  --act-fold-muted: #4C6283;
+  --act-fold-text: #9DB3D1;
 
-  /* Semantic colorblind-friendly action palette (WCAG AA+ paired inks) */
-  --action-fold: #DDE3EC;
-  --action-fold-ink: #334155;
-  --action-call: #0E7C66;
-  --action-call-ink: #FFFFFF;
-  --action-raise-small: #F4A261;
-  --action-raise-small-ink: #261405;
-  --action-raise-mid: #D8573B;
-  --action-raise-mid-ink: #FFFFFF;
-  --action-raise-big: #C83E37;
-  --action-raise-big-ink: #FFFFFF;
-  --action-raise-over: #7F1D3A;
-  --action-raise-over-ink: #FFFFFF;
+  --act-call-fill: #5A9C7C;
+  --act-call-ink: #030705;
+  --act-call-edge: #5A9C7C;
+  --act-call-muted: #5A9C7C;
+  --act-call-text: #5A9C7C;
 
-  /* 9-max early seats (UTG, UTG+1, UTG+2) distinct tint */
-  --early-seat-bg: #EFF6FF;
-  --early-seat-border: #93C5FD;
-  --early-seat-ink: #1E40AF;
+  /* A full raise cell is lit top to bottom, --act-raise-hi to --act-raise-lo. The raise ink also
+     sits on the fold fill, over the blue part of a mixed opening cell. */
+  --act-raise-fill: #AE524B;
+  --act-raise-hi: #B0544D;
+  --act-raise-lo: #A64D46;
+  --act-raise-ink: #F7F4EC;
+  --act-raise-edge: #AE524B;
+  --act-raise-muted: #AE524B;
+  --act-raise-text: #DE8C85;
+
+  --act-reraise-fill: var(--act-raise-fill);
+  --act-reraise-hi: var(--act-raise-hi);
+  --act-reraise-lo: var(--act-raise-lo);
+  --act-reraise-ink: var(--act-raise-ink);
+  --act-reraise-edge: var(--act-raise-edge);
+  --act-reraise-muted: var(--act-raise-muted);
+  --act-reraise-text: var(--act-raise-text);
+
+  /* The all-in is patterned as well as coloured, so it never depends on colour alone.
+     --act-allin-pattern is drawn over the fill. It is darker than the cells beside it, so a
+     light line (--act-allin-divider) parts it from them. */
+  --act-allin-fill: #4F1B28;
+  --act-allin-ink: #F7F4EC;
+  --act-allin-edge: #DE8794;
+  --act-allin-muted: #4F1B28;
+  --act-allin-text: #E39AA5;
+  --act-allin-stripe: #A9606E;
+  --act-allin-pattern: repeating-linear-gradient(135deg, var(--act-allin-stripe) 0 2px, transparent 2px 5px);
+  --act-allin-divider: #E9D3D7;
+
+  /* Between two fills of a mixed cell: a thin line that parts neighbours close in lightness.
+     --act-open-seam is its width in a mixed opening cell. */
+  --act-divider: #0E0E0D;
+  --act-open-seam: 1px;
+
+  /* The hairline round a cell, so the grid reads as one surface. */
+  --act-cell-ring: rgb(255 255 255 / 0.06);
+
+  /* The hand name in a cell that mixes actions: a soft off-white with a light dark halo, so it
+     holds on green, blue and red alike. Single-action cells use that action's own ink. */
+  --act-cell-ink: #F4F1EA;
+  --act-cell-halo: 2px rgb(14 14 13 / 0.55);
+
+  /* A hand outside your range: a dashed edge (3:1 against the tray) and a faint stripe on the
+     tray, so it reads as empty and never as a fold. */
+  --act-oor-edge: #6C6558;
+  --act-oor-stripe: #211F1B;
+
+  /* The close-decision mark: a small dot with a ring, drawn over the cell. */
+  --act-close-fill: #F4F1EA;
+  --act-close-edge: #0E0E0D;
+
+  /* Names used by the code that existed before the set above. */
+  --open-raise: var(--act-raise-fill);
+  --open-raise-hi: var(--act-raise-hi);
+  --open-raise-lo: var(--act-raise-lo);
+  --open-raise-ink: var(--act-raise-ink);
+  --open-fold: var(--act-fold-fill);
+  --open-fold-ink: var(--act-fold-ink);
+  --open-fold-edge: var(--act-fold-edge);
+  --close-mark: var(--act-close-fill);
+  --close-mark-edge: var(--act-close-edge);
+  --vr-fold: var(--act-fold-fill);
+  --vr-fold-edge: var(--act-fold-edge);
+  --vr-call: var(--act-call-fill);
+  --vr-call-ink: var(--act-call-ink);
+  --vr-raise: var(--act-reraise-fill);
+  --vr-allin: var(--act-allin-fill);
+  --vr-allin-ink: var(--act-allin-ink);
+  --vr-divider: var(--act-divider);
+  --vr-oor-edge: var(--act-oor-edge);
+
+  /* The poker table. Green is used for the felt and nowhere else in the opening charts. The
+     felt is lit from above: --felt-hi in the middle to --felt-lo at the rail. */
+  --felt-surface: #1F4D3F;
+  --felt-hi: #2B6654;
+  --felt-lo: #133429;
+  --felt-rail: #2A2620;
+
+  /* Bets and raises in Explore and Common spots, by size, in three colours: up to 40% of the pot
+     red, 41% to 105% magenta, more than that and all in purple. Each has an ink (4.5:1 or better),
+     checked in tests/action-colours.test.ts. Change a colour here and every chart follows. */
+  --act-bet-1: #D4554D;
+  --act-bet-1-ink: #1A0803;
+  --act-bet-2: #B23C8E;
+  --act-bet-2-ink: #F7F4EC;
+  --act-bet-3: #6B41B3;
+  --act-bet-3-ink: #F7F4EC;
+
+  /* Explore's action names, read from the one set above: fold is Learn's blue, check and call
+     are Learn's green, and the three bet sizes are the colours above. */
+  --action-fold: var(--act-fold-fill);
+  --action-fold-ink: var(--act-fold-ink);
+  --action-call: var(--act-call-fill);
+  --action-call-ink: var(--act-call-ink);
+  --action-raise-small: var(--act-bet-1);
+  --action-raise-small-ink: var(--act-bet-1-ink);
+  --action-raise-mid: var(--act-bet-2);
+  --action-raise-mid-ink: var(--act-bet-2-ink);
+  --action-raise-big: var(--act-bet-3);
+  --action-raise-big-ink: var(--act-bet-3-ink);
+
+  /* Card suits in running text (four-colour deck), each 4.5:1 or better on every surface.
+     The suit is always also a symbol and part of the accessible name. */
+  --suit-spade: #F3EFE6;
+  --suit-heart: #F08A80;
+  --suit-diamond: #8AB8EE;
+  --suit-club: #7CC798;
+
+  /* Playing cards: an ivory face with darker suit inks, each 4.5:1 or better on the face. */
+  --card-face: #F7F3EA;
+  --card-spade: #1A1711;
+  --card-heart: #B3261E;
+  --card-diamond: #1D5FA8;
+  --card-club: #1E6B3A;
 }
 
 @layer base {
   html {
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Geist Sans", "Geist", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "ss01";
     background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    /* The glow layers of the hero and the drill stage may reach past the side of the window;
+       they must never make the page scroll sideways. */
+    overflow-x: clip;
+    /* Keep a focused control clear of the sticky header and, on phones, the bottom dock. */
+    scroll-padding-top: calc(var(--shell-top-h) + 0.5rem);
+    scroll-padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    /* A soft champagne light from the top of the window onto the warm dark canvas. */
+    background:
+      radial-gradient(1100px 520px at 50% -8%, rgb(214 188 139 / 0.075), transparent 62%) no-repeat,
+      var(--bg-canvas);
     color: var(--ink-primary);
   }
 
-  .font-mono-num {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Fine grain over everything, so the dark reads as a material and not a flat fill. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background-image: var(--noise);
+    opacity: 0.035;
+  }
+
+  ::selection {
+    background: rgb(214 188 139 / 0.3);
+  }
+
+  /* Numbers: tabular figures in the interface face, so columns of numbers line up. */
+  .font-num {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Key hints and other fixed-width marks. */
+  .font-mono {
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .font-wordmark {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+}
+
+/* Page container: the full width of the window with a fluid gutter, so wide screens are used
+   and the header, the content and the footer share one left edge. */
+.page {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2vw, 2rem);
+}
+
+/* ---- Shared parts of the Private Room finish. In the components layer, so a Tailwind
+   utility on the same element (such as hidden or a margin) wins. ---- */
+@layer components {
+
+  /* A raised panel: one tone up from the page, a light top edge and a soft shadow. Use it for
+     a group of controls or a block of content; never put a panel inside a panel. */
+  .panel {
+    border-radius: 1.25rem;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(255 255 255 / 0) 40%),
+      var(--bg-surface);
+    box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline), var(--shadow-2);
+  }
+
+  /* Small capitals over a group, such as "Table size". */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* Big display text: titles and headline numbers. Geist set tight. */
+  .display {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+
+  /* The one main action of a view, in brushed champagne. */
+  .btn-metal {
+    background: var(--brand-metal);
+    color: var(--brand-ink);
+    box-shadow: var(--brand-metal-shadow);
+    transition: filter 200ms ease, transform 160ms var(--ease-pop);
+  }
+
+  .btn-metal:hover {
+    filter: brightness(1.05);
+  }
+
+  /* A secondary action: a raised graphite face, no outline. */
+  .btn-quiet {
+    background: var(--bg-raised);
+    color: var(--ink-primary);
+    box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-strong), var(--shadow-1);
+    transition: background-color 200ms ease, transform 160ms var(--ease-pop);
+  }
+
+  .btn-quiet:hover {
+    background: var(--bg-overlay);
+  }
+
+  .btn-metal:active,
+  .btn-quiet:active {
+    transform: scale(0.98);
+  }
+
+  /* A key hint such as F, R or Space, drawn as a small key. */
+  .keycap {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding: 0 0.375rem;
+    border-radius: 0.375rem;
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-muted);
+    background: linear-gradient(180deg, #2A2824, #201E1B);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 0 #0A0A09, 0 0 0 1px rgb(0 0 0 / 0.4);
+  }
+
+  .btn-metal .keycap {
+    color: var(--brand-ink);
+    background: rgb(26 23 17 / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(26 23 17 / 0.25);
+  }
+
+  /* The slim placeholder notice: an amber dot and one line of text. */
+  .notice-dot {
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 9999px;
+    background: var(--warn-ink);
+    box-shadow: 0 0 0 3px rgb(242 198 109 / 0.16);
+  }
+
+  /* The quiet dot of a note about a chart, in place of the amber warning. */
+  .notice-dot-info {
+    background: var(--ink-faint);
+    box-shadow: 0 0 0 3px rgb(156 149 135 / 0.16);
   }
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #1D4ED8;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -75,6 +409,44 @@
 
 .cell-light-shadow {
   text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+/* Opening chart cell: red from the left for the share of the time the hand is raised, dark
+   for the rest. The share arrives inline as --cell-fill, so the grid's first-draw rule
+   (hand-grid.css) can still start the drawn share, --cell-raise, at 0. --cell-raise is
+   registered so a new seat or size slides the fill across instead of snapping. */
+@property --cell-raise {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.open-cell {
+  --cell-raise: var(--cell-fill, 0%);
+  /* The width of the line between the raise and fold colours of a mixed cell; 0 where they
+     already stand 3:1 apart. */
+  --cell-seam: 0px;
+  /* A soft light from the top over the red share and the dark rest. */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 55%),
+    linear-gradient(
+      to right,
+      var(--open-raise) calc(var(--cell-raise) - var(--cell-seam) / 2),
+      var(--act-divider) calc(var(--cell-raise) - var(--cell-seam) / 2) calc(var(--cell-raise) + var(--cell-seam) / 2),
+      var(--open-fold) calc(var(--cell-raise) + var(--cell-seam) / 2)
+    );
+  box-shadow: inset 0 0 0 1px var(--act-cell-ring);
+  transition:
+    --cell-raise 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 200ms ease,
+    color 200ms ease;
+}
+
+/* An all-red cell needs no edge: the fill itself stands out from the tray. A light top edge
+   makes it read as a lacquered tile. Its fill stays the gradient above so a seat change still
+   slides the red across. */
+.open-cell-full {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px var(--open-raise);
 }
 
 .diag-mark::after {
@@ -96,4 +468,26 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Touch: every button and summary is at least 40px square. Chart and card cells are exempt
+   (they are allowed down to 24px, see their own classes). */
+@media (pointer: coarse) {
+  button:not(.hand-grid-cell):not(.runout-cell),
+  summary {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

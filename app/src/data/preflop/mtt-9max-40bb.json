@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "gameType": "mtt",
   "format": "9max",
   "stackBb": 40,
@@ -12,8 +12,7 @@
   },
   "source": {
     "status": "dev-placeholder",
-    "label": "Synthetic dev placeholder charts — replace once preflop range source is cleared",
-    "clearedDate": null
+    "label": "Synthetic placeholder charts, to be replaced by solved charts"
   },
   "isDevPlaceholder": true,
   "charts": [
@@ -23,24 +22,25 @@
       "heroSeat": "UTG",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "isReusedApproximation": false,
       "summaryNote": "Tight early-position baseline: prioritize big pairs, strong suited broadways, and high-card equity. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
       "hands": {
         "22": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "33": {
-          "raise": 30,
+          "raise": 65,
           "call": 0,
-          "fold": 70
+          "fold": 35
         },
         "44": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "55": {
           "raise": 100,
@@ -93,14 +93,14 @@
           "fold": 0
         },
         "A9s": {
+          "raise": 50,
+          "call": 0,
+          "fold": 50
+        },
+        "A8s": {
           "raise": 15,
           "call": 0,
           "fold": 85
-        },
-        "A8s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A7s": {
           "raise": 0,
@@ -158,9 +158,9 @@
           "fold": 0
         },
         "K9s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "K8s": {
           "raise": 0,
@@ -223,9 +223,9 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "Q8s": {
           "raise": 0,
@@ -288,9 +288,9 @@
           "fold": 0
         },
         "J9s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "J8s": {
           "raise": 0,
@@ -328,24 +328,24 @@
           "fold": 100
         },
         "ATo": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "KTo": {
-          "raise": 60,
+          "raise": 95,
           "call": 0,
-          "fold": 40
+          "fold": 5
         },
         "QTo": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "JTo": {
-          "raise": 45,
+          "raise": 80,
           "call": 0,
-          "fold": 55
+          "fold": 20
         },
         "TT": {
           "raise": 100,
@@ -353,9 +353,9 @@
           "fold": 0
         },
         "T9s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "T8s": {
           "raise": 0,
@@ -880,19 +880,20 @@
       "heroSeat": "UTG+1",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "isReusedApproximation": false,
       "summaryNote": "Very tight 9-max open range: almost identical to UTG with a few extra suited connectors. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
       "hands": {
         "22": {
-          "raise": 5,
+          "raise": 45,
           "call": 0,
-          "fold": 95
+          "fold": 55
         },
         "33": {
-          "raise": 55,
+          "raise": 90,
           "call": 0,
-          "fold": 45
+          "fold": 10
         },
         "44": {
           "raise": 100,
@@ -950,14 +951,14 @@
           "fold": 0
         },
         "A9s": {
+          "raise": 75,
+          "call": 0,
+          "fold": 25
+        },
+        "A8s": {
           "raise": 40,
           "call": 0,
           "fold": 60
-        },
-        "A8s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A7s": {
           "raise": 0,
@@ -970,9 +971,9 @@
           "fold": 100
         },
         "A5s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "A4s": {
           "raise": 0,
@@ -1015,14 +1016,14 @@
           "fold": 0
         },
         "K9s": {
+          "raise": 50,
+          "call": 0,
+          "fold": 50
+        },
+        "K8s": {
           "raise": 10,
           "call": 0,
           "fold": 90
-        },
-        "K8s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K7s": {
           "raise": 0,
@@ -1080,9 +1081,9 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 25,
+          "raise": 60,
           "call": 0,
-          "fold": 75
+          "fold": 40
         },
         "Q8s": {
           "raise": 0,
@@ -1145,9 +1146,9 @@
           "fold": 0
         },
         "J9s": {
-          "raise": 10,
+          "raise": 50,
           "call": 0,
-          "fold": 90
+          "fold": 50
         },
         "J8s": {
           "raise": 0,
@@ -1185,24 +1186,24 @@
           "fold": 100
         },
         "ATo": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "KTo": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "QTo": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "JTo": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "TT": {
           "raise": 100,
@@ -1210,9 +1211,9 @@
           "fold": 0
         },
         "T9s": {
-          "raise": 10,
+          "raise": 45,
           "call": 0,
-          "fold": 90
+          "fold": 55
         },
         "T8s": {
           "raise": 0,
@@ -1737,19 +1738,20 @@
       "heroSeat": "UTG+2",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "isReusedApproximation": false,
       "summaryNote": "Still early in a 9-handed ring: stay disciplined and avoid dominated offsuit broadways. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
       "hands": {
         "22": {
-          "raise": 40,
+          "raise": 75,
           "call": 0,
-          "fold": 60
+          "fold": 25
         },
         "33": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "44": {
           "raise": 100,
@@ -1807,19 +1809,19 @@
           "fold": 0
         },
         "A9s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "A8s": {
           "raise": 70,
           "call": 0,
           "fold": 30
         },
-        "A8s": {
+        "A7s": {
           "raise": 30,
           "call": 0,
           "fold": 70
-        },
-        "A7s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A6s": {
           "raise": 0,
@@ -1827,14 +1829,14 @@
           "fold": 100
         },
         "A5s": {
+          "raise": 45,
+          "call": 0,
+          "fold": 55
+        },
+        "A4s": {
           "raise": 10,
           "call": 0,
           "fold": 90
-        },
-        "A4s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A3s": {
           "raise": 0,
@@ -1872,19 +1874,19 @@
           "fold": 0
         },
         "K9s": {
+          "raise": 80,
+          "call": 0,
+          "fold": 20
+        },
+        "K8s": {
           "raise": 40,
           "call": 0,
           "fold": 60
         },
-        "K8s": {
+        "K7s": {
           "raise": 5,
           "call": 0,
           "fold": 95
-        },
-        "K7s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K6s": {
           "raise": 0,
@@ -1937,14 +1939,14 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 55,
+          "raise": 95,
           "call": 0,
-          "fold": 45
+          "fold": 5
         },
         "Q8s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "Q7s": {
           "raise": 0,
@@ -2002,14 +2004,14 @@
           "fold": 0
         },
         "J9s": {
-          "raise": 40,
+          "raise": 80,
           "call": 0,
-          "fold": 60
+          "fold": 20
         },
         "J8s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "J7s": {
           "raise": 0,
@@ -2067,14 +2069,14 @@
           "fold": 0
         },
         "T9s": {
-          "raise": 40,
+          "raise": 80,
           "call": 0,
-          "fold": 60
+          "fold": 20
         },
         "T8s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "T7s": {
           "raise": 0,
@@ -2132,9 +2134,9 @@
           "fold": 100
         },
         "98s": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "97s": {
           "raise": 0,
@@ -2594,14 +2596,15 @@
       "heroSeat": "LJ",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "isReusedApproximation": true,
       "summaryNote": "First seat that mirrors 6-max UTG: open a solid core of pairs, suited aces, and top broadways. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
       "hands": {
         "22": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "33": {
           "raise": 100,
@@ -2669,29 +2672,29 @@
           "fold": 0
         },
         "A8s": {
-          "raise": 65,
+          "raise": 100,
           "call": 0,
-          "fold": 35
+          "fold": 0
         },
         "A7s": {
-          "raise": 25,
+          "raise": 60,
           "call": 0,
-          "fold": 75
+          "fold": 40
         },
         "A6s": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "A5s": {
+          "raise": 80,
+          "call": 0,
+          "fold": 20
+        },
+        "A4s": {
           "raise": 40,
           "call": 0,
           "fold": 60
-        },
-        "A4s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "A3s": {
           "raise": 0,
@@ -2729,19 +2732,19 @@
           "fold": 0
         },
         "K9s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "K8s": {
           "raise": 75,
           "call": 0,
           "fold": 25
         },
-        "K8s": {
+        "K7s": {
           "raise": 35,
           "call": 0,
           "fold": 65
-        },
-        "K7s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K6s": {
           "raise": 0,
@@ -2794,19 +2797,19 @@
           "fold": 0
         },
         "Q9s": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "Q8s": {
-          "raise": 10,
+          "raise": 45,
           "call": 0,
-          "fold": 90
+          "fold": 55
         },
         "Q7s": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "Q6s": {
           "raise": 0,
@@ -2859,14 +2862,14 @@
           "fold": 0
         },
         "J9s": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "J8s": {
-          "raise": 20,
+          "raise": 60,
           "call": 0,
-          "fold": 80
+          "fold": 40
         },
         "J7s": {
           "raise": 0,
@@ -2924,14 +2927,14 @@
           "fold": 0
         },
         "T9s": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "T8s": {
-          "raise": 5,
+          "raise": 45,
           "call": 0,
-          "fold": 95
+          "fold": 55
         },
         "T7s": {
           "raise": 0,
@@ -2964,34 +2967,34 @@
           "fold": 100
         },
         "A9o": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "K9o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "Q9o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "J9o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "T9o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "98s": {
           "raise": 5,
           "call": 0,
           "fold": 95
+        },
+        "Q9o": {
+          "raise": 20,
+          "call": 0,
+          "fold": 80
+        },
+        "J9o": {
+          "raise": 5,
+          "call": 0,
+          "fold": 95
+        },
+        "T9o": {
+          "raise": 5,
+          "call": 0,
+          "fold": 95
+        },
+        "98s": {
+          "raise": 40,
+          "call": 0,
+          "fold": 60
         },
         "97s": {
           "raise": 0,
@@ -3451,6 +3454,7 @@
       "heroSeat": "HJ",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "isReusedApproximation": true,
       "summaryNote": "Middle-to-late position: begin widening suited connectors, medium pairs, and suited kings. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
@@ -3531,14 +3535,14 @@
           "fold": 0
         },
         "A7s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "A6s": {
           "raise": 85,
           "call": 0,
           "fold": 15
-        },
-        "A6s": {
-          "raise": 45,
-          "call": 0,
-          "fold": 55
         },
         "A5s": {
           "raise": 100,
@@ -3546,19 +3550,19 @@
           "fold": 0
         },
         "A4s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "A3s": {
           "raise": 65,
           "call": 0,
           "fold": 35
         },
-        "A3s": {
+        "A2s": {
           "raise": 25,
           "call": 0,
           "fold": 75
-        },
-        "A2s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "AKo": {
           "raise": 100,
@@ -3596,19 +3600,19 @@
           "fold": 0
         },
         "K7s": {
+          "raise": 95,
+          "call": 0,
+          "fold": 5
+        },
+        "K6s": {
           "raise": 60,
           "call": 0,
           "fold": 40
         },
-        "K6s": {
+        "K5s": {
           "raise": 20,
           "call": 0,
           "fold": 80
-        },
-        "K5s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K4s": {
           "raise": 0,
@@ -3656,19 +3660,19 @@
           "fold": 0
         },
         "Q8s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "Q7s": {
           "raise": 70,
           "call": 0,
           "fold": 30
         },
-        "Q7s": {
+        "Q6s": {
           "raise": 30,
           "call": 0,
           "fold": 70
-        },
-        "Q6s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "Q5s": {
           "raise": 0,
@@ -3721,19 +3725,19 @@
           "fold": 0
         },
         "J8s": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "J7s": {
+          "raise": 40,
+          "call": 0,
+          "fold": 60
+        },
+        "J6s": {
           "raise": 5,
           "call": 0,
           "fold": 95
-        },
-        "J6s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "J5s": {
           "raise": 0,
@@ -3786,14 +3790,14 @@
           "fold": 0
         },
         "T8s": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "T7s": {
-          "raise": 15,
+          "raise": 55,
           "call": 0,
-          "fold": 85
+          "fold": 45
         },
         "T6s": {
           "raise": 0,
@@ -3821,39 +3825,39 @@
           "fold": 100
         },
         "A9o": {
-          "raise": 60,
+          "raise": 95,
           "call": 0,
-          "fold": 40
+          "fold": 5
         },
         "K9o": {
-          "raise": 30,
-          "call": 0,
-          "fold": 70
-        },
-        "Q9o": {
-          "raise": 45,
-          "call": 0,
-          "fold": 55
-        },
-        "J9o": {
-          "raise": 30,
-          "call": 0,
-          "fold": 70
-        },
-        "T9o": {
-          "raise": 30,
-          "call": 0,
-          "fold": 70
-        },
-        "98s": {
           "raise": 65,
           "call": 0,
           "fold": 35
         },
-        "97s": {
-          "raise": 5,
+        "Q9o": {
+          "raise": 80,
           "call": 0,
-          "fold": 95
+          "fold": 20
+        },
+        "J9o": {
+          "raise": 65,
+          "call": 0,
+          "fold": 35
+        },
+        "T9o": {
+          "raise": 65,
+          "call": 0,
+          "fold": 35
+        },
+        "98s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "97s": {
+          "raise": 40,
+          "call": 0,
+          "fold": 60
         },
         "96s": {
           "raise": 0,
@@ -3881,14 +3885,14 @@
           "fold": 100
         },
         "A8o": {
-          "raise": 20,
+          "raise": 55,
           "call": 0,
-          "fold": 80
+          "fold": 45
         },
         "K8o": {
-          "raise": 0,
+          "raise": 30,
           "call": 0,
-          "fold": 100
+          "fold": 70
         },
         "Q8o": {
           "raise": 0,
@@ -3896,9 +3900,9 @@
           "fold": 100
         },
         "J8o": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "T8o": {
           "raise": 0,
@@ -3911,9 +3915,9 @@
           "fold": 100
         },
         "87s": {
-          "raise": 0,
+          "raise": 40,
           "call": 0,
-          "fold": 100
+          "fold": 60
         },
         "86s": {
           "raise": 0,
@@ -3941,9 +3945,9 @@
           "fold": 100
         },
         "A7o": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "K7o": {
           "raise": 0,
@@ -4308,6 +4312,7 @@
       "heroSeat": "CO",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "isReusedApproximation": true,
       "summaryNote": "Cutoff pressure spot: open wide with only the Button and blinds left to act. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
@@ -4413,9 +4418,9 @@
           "fold": 0
         },
         "A2s": {
-          "raise": 60,
+          "raise": 100,
           "call": 0,
-          "fold": 40
+          "fold": 0
         },
         "AKo": {
           "raise": 100,
@@ -4458,24 +4463,24 @@
           "fold": 0
         },
         "K6s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "K5s": {
           "raise": 95,
           "call": 0,
           "fold": 5
         },
-        "K5s": {
+        "K4s": {
           "raise": 55,
           "call": 0,
           "fold": 45
         },
-        "K4s": {
+        "K3s": {
           "raise": 15,
           "call": 0,
           "fold": 85
-        },
-        "K3s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "K2s": {
           "raise": 0,
@@ -4523,19 +4528,19 @@
           "fold": 0
         },
         "Q6s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "Q5s": {
           "raise": 65,
           "call": 0,
           "fold": 35
         },
-        "Q5s": {
-          "raise": 30,
-          "call": 0,
-          "fold": 70
-        },
         "Q4s": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "Q3s": {
           "raise": 0,
@@ -4583,19 +4588,19 @@
           "fold": 0
         },
         "J7s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "J6s": {
           "raise": 80,
           "call": 0,
           "fold": 20
         },
-        "J6s": {
+        "J5s": {
           "raise": 40,
           "call": 0,
           "fold": 60
-        },
-        "J5s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "J4s": {
           "raise": 0,
@@ -4648,19 +4653,19 @@
           "fold": 0
         },
         "T7s": {
-          "raise": 90,
+          "raise": 100,
           "call": 0,
-          "fold": 10
+          "fold": 0
         },
         "T6s": {
-          "raise": 15,
+          "raise": 50,
           "call": 0,
-          "fold": 85
+          "fold": 50
         },
         "T5s": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "T4s": {
           "raise": 0,
@@ -4708,14 +4713,14 @@
           "fold": 0
         },
         "97s": {
-          "raise": 80,
+          "raise": 100,
           "call": 0,
-          "fold": 20
+          "fold": 0
         },
         "96s": {
-          "raise": 25,
+          "raise": 65,
           "call": 0,
-          "fold": 75
+          "fold": 35
         },
         "95s": {
           "raise": 0,
@@ -4738,44 +4743,44 @@
           "fold": 100
         },
         "A8o": {
-          "raise": 95,
+          "raise": 100,
           "call": 0,
-          "fold": 5
+          "fold": 0
         },
         "K8o": {
-          "raise": 65,
+          "raise": 100,
           "call": 0,
-          "fold": 35
+          "fold": 0
         },
         "Q8o": {
-          "raise": 40,
-          "call": 0,
-          "fold": 60
-        },
-        "J8o": {
-          "raise": 50,
-          "call": 0,
-          "fold": 50
-        },
-        "T8o": {
-          "raise": 40,
-          "call": 0,
-          "fold": 60
-        },
-        "98o": {
-          "raise": 35,
-          "call": 0,
-          "fold": 65
-        },
-        "87s": {
           "raise": 75,
           "call": 0,
           "fold": 25
         },
-        "86s": {
-          "raise": 10,
+        "J8o": {
+          "raise": 90,
           "call": 0,
-          "fold": 90
+          "fold": 10
+        },
+        "T8o": {
+          "raise": 75,
+          "call": 0,
+          "fold": 25
+        },
+        "98o": {
+          "raise": 75,
+          "call": 0,
+          "fold": 25
+        },
+        "87s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "86s": {
+          "raise": 50,
+          "call": 0,
+          "fold": 50
         },
         "85s": {
           "raise": 0,
@@ -4798,44 +4803,44 @@
           "fold": 100
         },
         "A7o": {
-          "raise": 55,
+          "raise": 95,
           "call": 0,
-          "fold": 45
+          "fold": 5
         },
         "K7o": {
-          "raise": 30,
+          "raise": 65,
           "call": 0,
-          "fold": 70
+          "fold": 35
         },
         "Q7o": {
-          "raise": 0,
+          "raise": 40,
           "call": 0,
-          "fold": 100
+          "fold": 60
         },
         "J7o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "T7o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "97o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "87o": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
-        },
-        "76s": {
           "raise": 10,
           "call": 0,
           "fold": 90
+        },
+        "T7o": {
+          "raise": 20,
+          "call": 0,
+          "fold": 80
+        },
+        "97o": {
+          "raise": 10,
+          "call": 0,
+          "fold": 90
+        },
+        "87o": {
+          "raise": 10,
+          "call": 0,
+          "fold": 90
+        },
+        "76s": {
+          "raise": 45,
+          "call": 0,
+          "fold": 55
         },
         "75s": {
           "raise": 0,
@@ -4858,14 +4863,14 @@
           "fold": 100
         },
         "A6o": {
-          "raise": 15,
+          "raise": 55,
           "call": 0,
-          "fold": 85
+          "fold": 45
         },
         "K6o": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "Q6o": {
           "raise": 0,
@@ -4918,9 +4923,9 @@
           "fold": 100
         },
         "A5o": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "K5o": {
           "raise": 0,
@@ -5165,6 +5170,7 @@
       "heroSeat": "BTN",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Min-raise 2bb",
       "isReusedApproximation": true,
       "summaryNote": "Best seat at the table: open aggressively with position guaranteed postflop. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
@@ -5330,14 +5336,14 @@
           "fold": 0
         },
         "K3s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "K2s": {
           "raise": 90,
           "call": 0,
           "fold": 10
-        },
-        "K2s": {
-          "raise": 55,
-          "call": 0,
-          "fold": 45
         },
         "AQo": {
           "raise": 100,
@@ -5395,14 +5401,14 @@
           "fold": 0
         },
         "Q3s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "Q2s": {
           "raise": 65,
           "call": 0,
           "fold": 35
-        },
-        "Q2s": {
-          "raise": 25,
-          "call": 0,
-          "fold": 75
         },
         "AJo": {
           "raise": 100,
@@ -5455,19 +5461,19 @@
           "fold": 0
         },
         "J4s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "J3s": {
           "raise": 75,
           "call": 0,
           "fold": 25
         },
-        "J3s": {
+        "J2s": {
           "raise": 35,
           "call": 0,
           "fold": 65
-        },
-        "J2s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "ATo": {
           "raise": 100,
@@ -5515,24 +5521,24 @@
           "fold": 0
         },
         "T5s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "T4s": {
           "raise": 85,
           "call": 0,
           "fold": 15
         },
-        "T4s": {
-          "raise": 50,
-          "call": 0,
-          "fold": 50
-        },
         "T3s": {
-          "raise": 10,
+          "raise": 45,
           "call": 0,
-          "fold": 90
+          "fold": 55
         },
         "T2s": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "A9o": {
           "raise": 100,
@@ -5575,19 +5581,19 @@
           "fold": 0
         },
         "95s": {
+          "raise": 95,
+          "call": 0,
+          "fold": 5
+        },
+        "94s": {
           "raise": 60,
           "call": 0,
           "fold": 40
         },
-        "94s": {
+        "93s": {
           "raise": 20,
           "call": 0,
           "fold": 80
-        },
-        "93s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "92s": {
           "raise": 0,
@@ -5635,14 +5641,14 @@
           "fold": 0
         },
         "85s": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "84s": {
-          "raise": 0,
+          "raise": 30,
           "call": 0,
-          "fold": 100
+          "fold": 70
         },
         "83s": {
           "raise": 0,
@@ -5670,24 +5676,24 @@
           "fold": 0
         },
         "J7o": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "T7o": {
-          "raise": 95,
+          "raise": 100,
           "call": 0,
-          "fold": 5
+          "fold": 0
         },
         "97o": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "87o": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "76s": {
           "raise": 100,
@@ -5695,14 +5701,14 @@
           "fold": 0
         },
         "75s": {
-          "raise": 60,
+          "raise": 95,
           "call": 0,
-          "fold": 40
+          "fold": 5
         },
         "74s": {
-          "raise": 5,
+          "raise": 40,
           "call": 0,
-          "fold": 95
+          "fold": 60
         },
         "73s": {
           "raise": 0,
@@ -5725,44 +5731,44 @@
           "fold": 0
         },
         "Q6o": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "J6o": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "T6o": {
-          "raise": 20,
-          "call": 0,
-          "fold": 80
-        },
-        "96o": {
-          "raise": 30,
-          "call": 0,
-          "fold": 70
-        },
-        "86o": {
-          "raise": 20,
-          "call": 0,
-          "fold": 80
-        },
-        "76o": {
-          "raise": 15,
-          "call": 0,
-          "fold": 85
-        },
-        "65s": {
           "raise": 55,
           "call": 0,
           "fold": 45
         },
-        "64s": {
-          "raise": 0,
+        "96o": {
+          "raise": 70,
           "call": 0,
-          "fold": 100
+          "fold": 30
+        },
+        "86o": {
+          "raise": 55,
+          "call": 0,
+          "fold": 45
+        },
+        "76o": {
+          "raise": 55,
+          "call": 0,
+          "fold": 45
+        },
+        "65s": {
+          "raise": 95,
+          "call": 0,
+          "fold": 5
+        },
+        "64s": {
+          "raise": 30,
+          "call": 0,
+          "fold": 70
         },
         "63s": {
           "raise": 0,
@@ -5775,29 +5781,29 @@
           "fold": 100
         },
         "A5o": {
-          "raise": 90,
+          "raise": 100,
           "call": 0,
-          "fold": 10
+          "fold": 0
         },
         "K5o": {
-          "raise": 65,
+          "raise": 100,
           "call": 0,
-          "fold": 35
+          "fold": 0
         },
         "Q5o": {
-          "raise": 35,
+          "raise": 75,
           "call": 0,
-          "fold": 65
+          "fold": 25
         },
         "J5o": {
-          "raise": 10,
+          "raise": 45,
           "call": 0,
-          "fold": 90
+          "fold": 55
         },
         "T5o": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "95o": {
           "raise": 0,
@@ -5805,9 +5811,9 @@
           "fold": 100
         },
         "85o": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "75o": {
           "raise": 0,
@@ -5820,9 +5826,9 @@
           "fold": 100
         },
         "54s": {
-          "raise": 0,
+          "raise": 30,
           "call": 0,
-          "fold": 100
+          "fold": 70
         },
         "53s": {
           "raise": 0,
@@ -5835,24 +5841,24 @@
           "fold": 100
         },
         "A4o": {
-          "raise": 50,
+          "raise": 90,
           "call": 0,
-          "fold": 50
+          "fold": 10
         },
         "K4o": {
-          "raise": 25,
+          "raise": 60,
           "call": 0,
-          "fold": 75
+          "fold": 40
         },
         "Q4o": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "J4o": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "T4o": {
           "raise": 0,
@@ -5895,14 +5901,14 @@
           "fold": 100
         },
         "A3o": {
-          "raise": 15,
+          "raise": 50,
           "call": 0,
-          "fold": 85
+          "fold": 50
         },
         "K3o": {
-          "raise": 0,
+          "raise": 25,
           "call": 0,
-          "fold": 100
+          "fold": 75
         },
         "Q3o": {
           "raise": 0,
@@ -5955,9 +5961,9 @@
           "fold": 100
         },
         "A2o": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "K2o": {
           "raise": 0,
@@ -6022,6 +6028,7 @@
       "heroSeat": "SB",
       "villainSeat": null,
       "situation": "open",
+      "openSizeBb": 2,
       "raiseLabel": "Raise 2.5bb",
       "isReusedApproximation": true,
       "summaryNote": "Blind-versus-blind battle: attack the Big Blind wide, mixing weak offsuit hands. Zero rake plus the Big Blind Ante widens opens compared to cash games.",
@@ -6187,14 +6194,14 @@
           "fold": 0
         },
         "K3s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "K2s": {
           "raise": 80,
           "call": 0,
           "fold": 20
-        },
-        "K2s": {
-          "raise": 40,
-          "call": 0,
-          "fold": 60
         },
         "AQo": {
           "raise": 100,
@@ -6247,19 +6254,19 @@
           "fold": 0
         },
         "Q4s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "Q3s": {
           "raise": 90,
           "call": 0,
           "fold": 10
         },
-        "Q3s": {
+        "Q2s": {
           "raise": 50,
           "call": 0,
           "fold": 50
-        },
-        "Q2s": {
-          "raise": 15,
-          "call": 0,
-          "fold": 85
         },
         "AJo": {
           "raise": 100,
@@ -6312,19 +6319,19 @@
           "fold": 0
         },
         "J4s": {
-          "raise": 65,
+          "raise": 100,
           "call": 0,
-          "fold": 35
+          "fold": 0
         },
         "J3s": {
+          "raise": 60,
+          "call": 0,
+          "fold": 40
+        },
+        "J2s": {
           "raise": 25,
           "call": 0,
           "fold": 75
-        },
-        "J2s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "ATo": {
           "raise": 100,
@@ -6372,19 +6379,19 @@
           "fold": 0
         },
         "T5s": {
+          "raise": 100,
+          "call": 0,
+          "fold": 0
+        },
+        "T4s": {
           "raise": 75,
           "call": 0,
           "fold": 25
         },
-        "T4s": {
+        "T3s": {
           "raise": 35,
           "call": 0,
           "fold": 65
-        },
-        "T3s": {
-          "raise": 0,
-          "call": 0,
-          "fold": 100
         },
         "T2s": {
           "raise": 0,
@@ -6432,19 +6439,19 @@
           "fold": 0
         },
         "95s": {
+          "raise": 85,
+          "call": 0,
+          "fold": 15
+        },
+        "94s": {
           "raise": 45,
           "call": 0,
           "fold": 55
         },
-        "94s": {
-          "raise": 10,
-          "call": 0,
-          "fold": 90
-        },
         "93s": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "92s": {
           "raise": 0,
@@ -6492,14 +6499,14 @@
           "fold": 0
         },
         "85s": {
-          "raise": 60,
+          "raise": 95,
           "call": 0,
-          "fold": 40
+          "fold": 5
         },
         "84s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "83s": {
           "raise": 0,
@@ -6527,24 +6534,24 @@
           "fold": 0
         },
         "J7o": {
-          "raise": 75,
+          "raise": 100,
           "call": 0,
-          "fold": 25
+          "fold": 0
         },
         "T7o": {
-          "raise": 85,
+          "raise": 100,
           "call": 0,
-          "fold": 15
+          "fold": 0
         },
         "97o": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "87o": {
-          "raise": 70,
+          "raise": 100,
           "call": 0,
-          "fold": 30
+          "fold": 0
         },
         "76s": {
           "raise": 100,
@@ -6552,14 +6559,14 @@
           "fold": 0
         },
         "75s": {
-          "raise": 45,
+          "raise": 85,
           "call": 0,
-          "fold": 55
+          "fold": 15
         },
         "74s": {
-          "raise": 0,
+          "raise": 30,
           "call": 0,
-          "fold": 100
+          "fold": 70
         },
         "73s": {
           "raise": 0,
@@ -6577,49 +6584,49 @@
           "fold": 0
         },
         "K6o": {
-          "raise": 90,
+          "raise": 100,
           "call": 0,
-          "fold": 10
+          "fold": 0
         },
         "Q6o": {
-          "raise": 60,
+          "raise": 100,
           "call": 0,
-          "fold": 40
+          "fold": 0
         },
         "J6o": {
-          "raise": 35,
+          "raise": 70,
           "call": 0,
-          "fold": 65
+          "fold": 30
         },
         "T6o": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
-        },
-        "96o": {
-          "raise": 20,
-          "call": 0,
-          "fold": 80
-        },
-        "86o": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
-        },
-        "76o": {
-          "raise": 5,
-          "call": 0,
-          "fold": 95
-        },
-        "65s": {
           "raise": 45,
           "call": 0,
           "fold": 55
         },
-        "64s": {
-          "raise": 0,
+        "96o": {
+          "raise": 55,
           "call": 0,
-          "fold": 100
+          "fold": 45
+        },
+        "86o": {
+          "raise": 45,
+          "call": 0,
+          "fold": 55
+        },
+        "76o": {
+          "raise": 40,
+          "call": 0,
+          "fold": 60
+        },
+        "65s": {
+          "raise": 80,
+          "call": 0,
+          "fold": 20
+        },
+        "64s": {
+          "raise": 15,
+          "call": 0,
+          "fold": 85
         },
         "63s": {
           "raise": 0,
@@ -6632,29 +6639,29 @@
           "fold": 100
         },
         "A5o": {
-          "raise": 80,
+          "raise": 100,
           "call": 0,
-          "fold": 20
+          "fold": 0
         },
         "K5o": {
-          "raise": 50,
+          "raise": 90,
           "call": 0,
-          "fold": 50
+          "fold": 10
         },
         "Q5o": {
-          "raise": 25,
+          "raise": 60,
           "call": 0,
-          "fold": 75
+          "fold": 40
         },
         "J5o": {
-          "raise": 0,
+          "raise": 35,
           "call": 0,
-          "fold": 100
+          "fold": 65
         },
         "T5o": {
-          "raise": 0,
+          "raise": 5,
           "call": 0,
-          "fold": 100
+          "fold": 95
         },
         "95o": {
           "raise": 0,
@@ -6677,9 +6684,9 @@
           "fold": 100
         },
         "54s": {
-          "raise": 0,
+          "raise": 15,
           "call": 0,
-          "fold": 100
+          "fold": 85
         },
         "53s": {
           "raise": 0,
@@ -6692,19 +6699,19 @@
           "fold": 100
         },
         "A4o": {
-          "raise": 40,
+          "raise": 75,
           "call": 0,
-          "fold": 60
+          "fold": 25
         },
         "K4o": {
-          "raise": 10,
+          "raise": 50,
           "call": 0,
-          "fold": 90
+          "fold": 50
         },
         "Q4o": {
-          "raise": 0,
+          "raise": 20,
           "call": 0,
-          "fold": 100
+          "fold": 80
         },
         "J4o": {
           "raise": 0,
@@ -6752,14 +6759,14 @@
           "fold": 100
         },
         "A3o": {
-          "raise": 0,
+          "raise": 40,
           "call": 0,
-          "fold": 100
+          "fold": 60
         },
         "K3o": {
-          "raise": 0,
+          "raise": 10,
           "call": 0,
-          "fold": 100
+          "fold": 90
         },
         "Q3o": {
           "raise": 0,
@@ -6879,6 +6886,7 @@
       "heroSeat": "UTG+1",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -7736,6 +7744,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -8593,6 +8602,7 @@
       "heroSeat": "UTG+2",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+1: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -9450,6 +9460,7 @@
       "heroSeat": "LJ",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -10307,6 +10318,7 @@
       "heroSeat": "LJ",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+1: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -11164,6 +11176,7 @@
       "heroSeat": "LJ",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+2: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -12021,6 +12034,7 @@
       "heroSeat": "HJ",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -12878,6 +12892,7 @@
       "heroSeat": "HJ",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+1: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -13735,6 +13750,7 @@
       "heroSeat": "HJ",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+2: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -14592,6 +14608,7 @@
       "heroSeat": "HJ",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": true,
       "summaryNote": "Play disciplined and position-aware versus LJ: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -15449,6 +15466,7 @@
       "heroSeat": "CO",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -16306,6 +16324,7 @@
       "heroSeat": "CO",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+1: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -17163,6 +17182,7 @@
       "heroSeat": "CO",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+2: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -18020,6 +18040,7 @@
       "heroSeat": "CO",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": true,
       "summaryNote": "Play disciplined and position-aware versus LJ: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -18877,6 +18898,7 @@
       "heroSeat": "CO",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": true,
       "summaryNote": "Play disciplined and position-aware versus HJ: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -19734,6 +19756,7 @@
       "heroSeat": "BTN",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -20591,6 +20614,7 @@
       "heroSeat": "BTN",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+1: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -21448,6 +21472,7 @@
       "heroSeat": "BTN",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": false,
       "summaryNote": "Play disciplined and position-aware versus UTG+2: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -22305,6 +22330,7 @@
       "heroSeat": "BTN",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": true,
       "summaryNote": "Play disciplined and position-aware versus LJ: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -23162,6 +23188,7 @@
       "heroSeat": "BTN",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": true,
       "summaryNote": "Play disciplined and position-aware versus HJ: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -24019,6 +24046,7 @@
       "heroSeat": "BTN",
       "villainSeat": "CO",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 6bb",
       "isReusedApproximation": true,
       "summaryNote": "Play disciplined and position-aware versus CO: 3-bet top hands for value and mix suited broadways and pairs.",
@@ -24876,6 +24904,7 @@
       "heroSeat": "SB",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": false,
       "summaryNote": "Mostly 3-bet or fold from the Small Blind versus UTG to avoid playing out of position with the Big Blind behind.",
@@ -25733,6 +25762,7 @@
       "heroSeat": "SB",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": false,
       "summaryNote": "Mostly 3-bet or fold from the Small Blind versus UTG+1 to avoid playing out of position with the Big Blind behind.",
@@ -26590,6 +26620,7 @@
       "heroSeat": "SB",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": false,
       "summaryNote": "Mostly 3-bet or fold from the Small Blind versus UTG+2 to avoid playing out of position with the Big Blind behind.",
@@ -27447,6 +27478,7 @@
       "heroSeat": "SB",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Mostly 3-bet or fold from the Small Blind versus LJ to avoid playing out of position with the Big Blind behind.",
@@ -28304,6 +28336,7 @@
       "heroSeat": "SB",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Mostly 3-bet or fold from the Small Blind versus HJ to avoid playing out of position with the Big Blind behind.",
@@ -29161,6 +29194,7 @@
       "heroSeat": "SB",
       "villainSeat": "CO",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Mostly 3-bet or fold from the Small Blind versus CO to avoid playing out of position with the Big Blind behind.",
@@ -30018,6 +30052,7 @@
       "heroSeat": "SB",
       "villainSeat": "BTN",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Mostly 3-bet or fold from the Small Blind versus BTN to avoid playing out of position with the Big Blind behind.",
@@ -30875,6 +30910,7 @@
       "heroSeat": "BB",
       "villainSeat": "UTG",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": false,
       "summaryNote": "Defend very wide in the Big Blind against UTG with 0% rake and a Big Blind Ante in the pot.",
@@ -31732,6 +31768,7 @@
       "heroSeat": "BB",
       "villainSeat": "UTG+1",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": false,
       "summaryNote": "Defend very wide in the Big Blind against UTG+1 with 0% rake and a Big Blind Ante in the pot.",
@@ -32589,6 +32626,7 @@
       "heroSeat": "BB",
       "villainSeat": "UTG+2",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": false,
       "summaryNote": "Defend very wide in the Big Blind against UTG+2 with 0% rake and a Big Blind Ante in the pot.",
@@ -33446,6 +33484,7 @@
       "heroSeat": "BB",
       "villainSeat": "LJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Defend very wide in the Big Blind against LJ with 0% rake and a Big Blind Ante in the pot.",
@@ -34303,6 +34342,7 @@
       "heroSeat": "BB",
       "villainSeat": "HJ",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Defend very wide in the Big Blind against HJ with 0% rake and a Big Blind Ante in the pot.",
@@ -35160,6 +35200,7 @@
       "heroSeat": "BB",
       "villainSeat": "CO",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Defend very wide in the Big Blind against CO with 0% rake and a Big Blind Ante in the pot.",
@@ -36017,6 +36058,7 @@
       "heroSeat": "BB",
       "villainSeat": "BTN",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Defend very wide in the Big Blind against BTN with 0% rake and a Big Blind Ante in the pot.",
@@ -36874,6 +36916,7 @@
       "heroSeat": "BB",
       "villainSeat": "SB",
       "situation": "facing-open",
+      "openSizeBb": 2,
       "raiseLabel": "3-Bet 7bb",
       "isReusedApproximation": true,
       "summaryNote": "Defend very wide in the Big Blind against SB with 0% rake and a Big Blind Ante in the pot.",
@@ -37731,10 +37774,11 @@
       "heroSeat": "UTG",
       "villainSeat": "UTG+1",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against UTG+1's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against UTG+1's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -38599,10 +38643,11 @@
       "heroSeat": "UTG",
       "villainSeat": "UTG+2",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against UTG+2's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against UTG+2's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -39467,10 +39512,11 @@
       "heroSeat": "UTG",
       "villainSeat": "LJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against LJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against LJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -40335,10 +40381,11 @@
       "heroSeat": "UTG",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -41203,10 +41250,11 @@
       "heroSeat": "UTG",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -42071,10 +42119,11 @@
       "heroSeat": "UTG",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -42939,10 +42988,11 @@
       "heroSeat": "UTG",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -43809,10 +43859,11 @@
       "heroSeat": "UTG",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -44679,10 +44730,11 @@
       "heroSeat": "UTG+1",
       "villainSeat": "UTG+2",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against UTG+2's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against UTG+2's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -45549,10 +45601,11 @@
       "heroSeat": "UTG+1",
       "villainSeat": "LJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against LJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against LJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -46419,10 +46472,11 @@
       "heroSeat": "UTG+1",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -47289,10 +47343,11 @@
       "heroSeat": "UTG+1",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -48159,10 +48214,11 @@
       "heroSeat": "UTG+1",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -49029,10 +49085,11 @@
       "heroSeat": "UTG+1",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -49902,10 +49959,11 @@
       "heroSeat": "UTG+1",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -50775,10 +50833,11 @@
       "heroSeat": "UTG+2",
       "villainSeat": "LJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against LJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against LJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -51648,10 +51707,11 @@
       "heroSeat": "UTG+2",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -52521,10 +52581,11 @@
       "heroSeat": "UTG+2",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -53394,10 +53455,11 @@
       "heroSeat": "UTG+2",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -54267,10 +54329,11 @@
       "heroSeat": "UTG+2",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -55143,10 +55206,11 @@
       "heroSeat": "UTG+2",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": false,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -56019,10 +56083,11 @@
       "heroSeat": "LJ",
       "villainSeat": "HJ",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against HJ's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -56896,10 +56961,11 @@
       "heroSeat": "LJ",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -57773,10 +57839,11 @@
       "heroSeat": "LJ",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -58650,10 +58717,11 @@
       "heroSeat": "LJ",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -59531,10 +59599,11 @@
       "heroSeat": "LJ",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -60412,10 +60481,11 @@
       "heroSeat": "HJ",
       "villainSeat": "CO",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against CO's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -61297,10 +61367,11 @@
       "heroSeat": "HJ",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -62182,10 +62253,11 @@
       "heroSeat": "HJ",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -63068,10 +63140,11 @@
       "heroSeat": "HJ",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -63954,10 +64027,11 @@
       "heroSeat": "CO",
       "villainSeat": "BTN",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
+      "summaryNote": "At 40bb ChipEV against BTN's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands selectively out of position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -64846,10 +64920,11 @@
       "heroSeat": "CO",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -65739,10 +65814,11 @@
       "heroSeat": "CO",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -66632,10 +66708,11 @@
       "heroSeat": "BTN",
       "villainSeat": "SB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against SB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -67541,10 +67618,11 @@
       "heroSeat": "BTN",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,
@@ -68450,10 +68528,11 @@
       "heroSeat": "SB",
       "villainSeat": "BB",
       "situation": "facing-3bet",
+      "openSizeBb": 2,
       "raiseLabel": "4-Bet",
       "allinLabel": "4-Bet Jam 40bb",
       "isReusedApproximation": true,
-      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack — jam premiums and ace-high blockers, and call playable suited hands in position.",
+      "summaryNote": "At 40bb ChipEV against BB's 3-bet, 4-betting commits your stack, so jam premiums and ace-high blockers, and call playable suited hands in position.",
       "hands": {
         "22": {
           "raise": 0,

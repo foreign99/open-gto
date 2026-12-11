@@ -33,7 +33,7 @@ export const SPIKE_BENCHMARK_SPOTS: readonly SolverSpotConfig[] = [
     label: 'Turn Spike: BTN vs BB SRP',
     street: 'turn',
     description:
-      'A♠7♦2♣ 9♥ turn node with 3 bet sizes (33%, 66%, 125%) solving across all 48 river runouts. Target: 2–15s on desktop.',
+      'A♠7♦2♣ 9♥ turn node with 3 bet sizes (33%, 66%, 125%) solving across all 48 river runouts. Target: 2 to 15 seconds on desktop.',
     board: 'As7d2c9h',
     oopLabel: 'BB (OOP)',
     ipLabel: 'BTN (IP)',

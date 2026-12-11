@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/foreign99/open-gto/schema/lesson.schema.json",
+  "title": "GTO Libre basics lesson",
+  "description": "One file in app/src/content/basics. The build checks files with schema/validate-lesson.ts, which also checks what this file cannot (file name, ladder order, seats per table size, dashes in text). Keep the three in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "idea", "minutes", "truth", "needs", "steps", "questions"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "idea": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "minutes": { "type": "integer", "minimum": 1, "maximum": 30 },
+    "truth": { "enum": ["rules", "exact", "solver"] },
+    "needs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "steps": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 6,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/textStep" },
+          { "$ref": "#/$defs/tableTapStep" },
+          { "$ref": "#/$defs/tableOrderStep" },
+          { "$ref": "#/$defs/gridFindStep" },
+          { "$ref": "#/$defs/gridReadStep" },
+          { "$ref": "#/$defs/choiceStep" }
+        ]
+      }
+    },
+    "questions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ask", "pool"],
+      "properties": {
+        "ask": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "pool": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/tableTapQuestion" },
+              { "$ref": "#/$defs/gridFindQuestion" },
+              { "$ref": "#/$defs/gridReadQuestion" },
+              { "$ref": "#/$defs/choiceQuestion" }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+    "line": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 700 },
+    "seat": { "enum": ["UTG", "UTG+1", "UTG+2", "LJ", "HJ", "CO", "BTN", "SB", "BB"] },
+    "street": { "enum": ["preflop", "postflop"] },
+    "tableFormat": { "enum": ["6max", "9max"] },
+    "seatSelection": {
+      "description": "Every seat, or a list of seats (which may be empty).",
+      "oneOf": [
+        { "const": "all" },
+        { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/seat" } }
+      ]
+    },
+    "card": { "type": "string", "pattern": "^[AKQJT98765432][shdc]$" },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format"],
+      "properties": {
+        "format": { "enum": ["player", "6max", "9max"] },
+        "show": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["dealer", "blinds", "shares", "legend"] }
+        },
+        "inHand": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/seat" } },
+        "hero": { "description": "The seat the player is in, marked \"You\". Seats before it are drawn folded unless inHand says otherwise.", "$ref": "#/$defs/seat" },
+        "named": { "description": "Seats whose short name is shown before the answer. Default all. Seats left out show a question mark, so show must include dealer. On a tap with a seat answer, that seat must not be listed.", "$ref": "#/$defs/seatSelection" },
+        "namedOnRight": { "description": "Seats named once a table-tap step is answered right. Only on table-tap steps.", "$ref": "#/$defs/seatSelection" },
+        "board": { "type": "array", "minItems": 3, "maxItems": 5, "uniqueItems": true, "items": { "$ref": "#/$defs/card" } }
+      }
+    },
+    "grid": {
+      "description": "The chart drawn on the grid. player is the seat last used on Learn. Without a grid the hand grid is drawn plain.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seat"],
+      "properties": {
+        "seat": { "oneOf": [{ "$ref": "#/$defs/seat" }, { "const": "player" }] },
+        "seatSwitch": { "type": "boolean" }
+      }
+    },
+    "seatAnswer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["seat"],
+          "properties": { "seat": { "$ref": "#/$defs/seat" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule", "street"],
+          "properties": { "rule": { "enum": ["firstToAct", "lastToAct"] }, "street": { "$ref": "#/$defs/street" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule"],
+          "properties": { "rule": { "const": "nextButton" } }
+        }
+      ]
+    },
+    "choiceAnswer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key"],
+          "properties": { "key": { "type": "integer", "minimum": 0, "maximum": 5 } }
+        },
+        {
+          "type": "object",
+          "description": "The right option is the one whose text is the computed number in digits. The rule assumes everyone before the seat folded.",
+          "additionalProperties": false,
+          "required": ["rule", "seat"],
+          "properties": { "rule": { "const": "playersToAct" }, "seat": { "$ref": "#/$defs/seat" } }
+        }
+      ]
+    },
+    "gridFindAnswer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hands"],
+          "properties": {
+            "hands": { "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": { "type": "string", "pattern": "^([AKQJT98765432]{2}[so]?)$" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pick"],
+          "properties": { "pick": { "description": "mixed and close read the chart, so the step or question needs grid.seat.", "enum": ["pair", "suited", "offsuit", "mixed", "close"] } }
+        }
+      ]
+    },
+    "gridReadAnswer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chart", "seat"],
+      "properties": { "chart": { "const": "raiseOrFold" }, "seat": { "$ref": "#/$defs/seat" } }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "textStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "heading", "text"],
+      "properties": {
+        "kind": { "const": "text" },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "$ref": "#/$defs/text" },
+        "table": { "description": "At most one of table and grid.", "$ref": "#/$defs/table" },
+        "grid": { "$ref": "#/$defs/grid" },
+        "link": { "description": "A place in the app to link to under the text. The app sets the words and the address.", "enum": ["about-charts"] }
+      }
+    },
+    "tableTapStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "heading", "text", "ask", "table", "answer", "onRight"],
+      "properties": {
+        "kind": { "const": "table-tap" },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "$ref": "#/$defs/text" },
+        "ask": { "$ref": "#/$defs/line" },
+        "table": { "$ref": "#/$defs/table" },
+        "answer": { "$ref": "#/$defs/seatAnswer" },
+        "onRight": { "$ref": "#/$defs/line" }
+      }
+    },
+    "tableOrderStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "heading", "text", "ask", "table", "order"],
+      "properties": {
+        "kind": { "const": "table-order" },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "$ref": "#/$defs/text" },
+        "ask": { "$ref": "#/$defs/line" },
+        "table": { "$ref": "#/$defs/table" },
+        "order": { "$ref": "#/$defs/street" }
+      }
+    },
+    "gridFindStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "heading", "text", "ask", "answer", "onRight"],
+      "properties": {
+        "kind": { "const": "grid-find" },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "$ref": "#/$defs/text" },
+        "ask": { "$ref": "#/$defs/line" },
+        "grid": { "$ref": "#/$defs/grid" },
+        "answer": { "$ref": "#/$defs/gridFindAnswer" },
+        "onRight": { "$ref": "#/$defs/line" }
+      }
+    },
+    "gridReadStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "heading", "text", "ask", "answer", "onRight"],
+      "properties": {
+        "kind": { "const": "grid-read" },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "$ref": "#/$defs/text" },
+        "ask": { "$ref": "#/$defs/line" },
+        "answer": { "$ref": "#/$defs/gridReadAnswer" },
+        "onRight": { "$ref": "#/$defs/line" }
+      }
+    },
+    "choiceStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "heading", "text", "ask", "options", "answer", "onRight"],
+      "properties": {
+        "kind": { "const": "choice" },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "$ref": "#/$defs/text" },
+        "ask": { "$ref": "#/$defs/line" },
+        "table": { "$ref": "#/$defs/table" },
+        "options": { "$ref": "#/$defs/options" },
+        "answer": { "$ref": "#/$defs/choiceAnswer" },
+        "onRight": { "$ref": "#/$defs/line" }
+      }
+    },
+    "tableTapQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ask", "why", "answer"],
+      "properties": {
+        "kind": { "const": "table-tap" },
+        "ask": { "$ref": "#/$defs/line" },
+        "why": { "$ref": "#/$defs/line" },
+        "formats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tableFormat" } },
+        "table": { "$ref": "#/$defs/table" },
+        "answer": { "$ref": "#/$defs/seatAnswer" }
+      }
+    },
+    "gridFindQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ask", "why", "answer"],
+      "properties": {
+        "kind": { "const": "grid-find" },
+        "ask": { "$ref": "#/$defs/line" },
+        "why": { "$ref": "#/$defs/line" },
+        "formats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tableFormat" } },
+        "grid": { "$ref": "#/$defs/grid" },
+        "answer": { "$ref": "#/$defs/gridFindAnswer" }
+      }
+    },
+    "gridReadQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ask", "why", "answer"],
+      "properties": {
+        "kind": { "const": "grid-read" },
+        "ask": { "$ref": "#/$defs/line" },
+        "why": { "$ref": "#/$defs/line" },
+        "formats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tableFormat" } },
+        "answer": { "$ref": "#/$defs/gridReadAnswer" }
+      }
+    },
+    "choiceQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ask", "why", "options", "answer"],
+      "properties": {
+        "kind": { "const": "choice" },
+        "ask": { "$ref": "#/$defs/line" },
+        "why": { "$ref": "#/$defs/line" },
+        "formats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tableFormat" } },
+        "table": { "$ref": "#/$defs/table" },
+        "options": { "$ref": "#/$defs/options" },
+        "answer": { "$ref": "#/$defs/choiceAnswer" }
+      }
+    }
+  }
+}

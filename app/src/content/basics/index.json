@@ -1,0 +1,11 @@
+{
+  "lessons": ["seats", "chart"],
+  "screens": {
+    "learn": ["seats", "chart"],
+    "hand-detail": ["chart"],
+    "practise-setup": ["seats", "chart"],
+    "practise-hand": ["seats", "chart"],
+    "practise-result": ["seats", "chart"],
+    "practise-summary": ["seats", "chart"]
+  }
+}

@@ -1,104 +1,97 @@
-import type { GameType, StackDepthBb, TableFormat } from '@schema/preflop.types';
-import { useState } from 'react';
-import { Footer } from './components/Footer';
-import { Header, type AppScreen } from './components/Header';
-import { LandingGate } from './components/LandingGate';
-import { PostflopScreen } from './components/PostflopScreen';
-import { PreflopScreen } from './components/PreflopScreen';
+import type { TableFormat } from '@schema/preflop.types';
+import { lazy, useState } from 'react';
 import { QuickGuideDrawer } from './components/QuickGuideDrawer';
-import { SolverSpikeScreen } from './components/SolverSpikeScreen';
-import {
-  hasSelectedFormatBefore,
-  loadSavedFormat,
-  loadSavedGameType,
-  loadSavedMttStack,
-  saveFormat,
-  saveGameType,
-  saveMttStack,
-} from './lib/storage';
+import { loadLearnPrefs, saveLearnPrefs } from './lib/learn-prefs';
+import type { AnyOpeningSeat } from './lib/preflop';
+import { AboutScreen } from './screens/AboutScreen';
+import { BasicsScreen } from './screens/BasicsScreen';
+import { ExploreScreen } from './screens/ExploreScreen';
+import { HandEntryScreen } from './screens/HandEntryScreen';
+import { HandReplayScreen } from './screens/HandReplayScreen';
+import { HandsScreen } from './screens/HandsScreen';
+import { LandingScreen } from './screens/LandingScreen';
+import { LearnScreen } from './screens/LearnScreen';
+import { LessonScreen } from './screens/LessonScreen';
+import { PractiseScreen } from './screens/PractiseScreen';
+import { WhatsNextScreen } from './screens/WhatsNextScreen';
+import { WorkDoneScreen } from './screens/WorkDoneScreen';
+import { AppShell } from './shell/AppShell';
+import { ScreenChunk } from './shell/ScreenChunk';
+import { LIBRARY_PARAM, NEW_HAND_PARAM, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
+
+// The facing-a-raise screens bring a 2.4 MB data file with them, so they load only when opened.
+const VsRaiseLearnScreen = lazy(() => import('./screens/VsRaiseLearnScreen').then((m) => ({ default: m.VsRaiseLearnScreen })));
+const VsRaisePractiseScreen = lazy(() =>
+  import('./screens/VsRaisePractiseScreen').then((m) => ({ default: m.VsRaisePractiseScreen })),
+);
+// The preflop library brings the facing-a-raise data with it, so it loads only when opened.
+const PreflopWalkScreen = lazy(() => import('./screens/PreflopWalkScreen').then((m) => ({ default: m.PreflopWalkScreen })));
+// The common spots bring their content file with them, so they load only when opened.
+const SpotsScreen = lazy(() => import('./screens/SpotsScreen').then((m) => ({ default: m.SpotsScreen })));
+const SpotScreen = lazy(() => import('./screens/SpotScreen').then((m) => ({ default: m.SpotScreen })));
+
+function ScreenLoading({ text = 'Loading charts' }: { text?: string }) {
+  return (
+    <main className="page">
+      <p role="status" className="mt-6 text-base text-[var(--ink-muted)]">
+        {text}
+      </p>
+    </main>
+  );
+}
 
 export function App() {
-  const [gameType, setGameType] = useState<GameType>(() => loadSavedGameType());
-  const [format, setFormat] = useState<TableFormat>(() => loadSavedFormat() ?? '6max');
-  const [mttStackBb, setMttStackBb] = useState<StackDepthBb>(() => loadSavedMttStack());
-  const [activeScreen, setActiveScreen] = useState<AppScreen>(() =>
-    hasSelectedFormatBefore() ? 'preflop' : 'home',
-  );
-  const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
-
-  const handleLaunchScreen = (
-    target: 'preflop' | 'postflop',
-    nextGame: GameType,
-    nextFormat: TableFormat,
-  ) => {
-    setGameType(nextGame);
-    setFormat(nextFormat);
-    saveGameType(nextGame);
-    saveFormat(nextFormat);
-    setActiveScreen(target);
-  };
-
-  const handleChangeGameType = (nextGame: GameType) => {
-    setGameType(nextGame);
-    saveGameType(nextGame);
-  };
-
-  const handleChangeFormat = (nextFormat: TableFormat) => {
-    setFormat(nextFormat);
-    saveFormat(nextFormat);
-  };
-
-  const handleChangeMttStack = (nextStack: StackDepthBb) => {
-    setMttStackBb(nextStack);
-    saveMttStack(nextStack);
-  };
-
-  const handleOpenBenchmark = () => {
-    setActiveScreen('solver-spike');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const route = useRoute();
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  // Bumped to make Learn read the stored seat again when the search palette opens a chart.
+  const [learnKey, setLearnKey] = useState(0);
+  const openGuide = () => setIsGuideOpen(true);
+  const vsRaise = parseVsRaiseParam(route.param);
+  const isLibrary = route.path === '/learn' && route.param === LIBRARY_PARAM;
+  const openChart = (seat: AnyOpeningSeat, format: TableFormat) => {
+    const { openSizeBb } = loadLearnPrefs();
+    saveLearnPrefs({ seat, openSizeBb, ...(format === '9max' ? { format } : {}) });
+    setLearnKey((key) => key + 1);
+    window.location.hash = routeHref('/learn');
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      {activeScreen !== 'home' && (
-        <Header
-          gameType={gameType}
-          onChangeGameType={handleChangeGameType}
-          format={format}
-          onChangeFormat={handleChangeFormat}
-          mttStackBb={mttStackBb}
-          onChangeMttStack={handleChangeMttStack}
-          activeScreen={activeScreen}
-          onChangeScreen={setActiveScreen}
-          onGoHome={() => setActiveScreen('home')}
-          onOpenGuide={() => setIsGuideOpen(true)}
-        />
-      )}
-
-      <div className="flex-1">
-        {activeScreen === 'home' && (
-          <LandingGate
-            initialGameType={gameType}
-            onSelectPreflop={(g, f) => handleLaunchScreen('preflop', g, f)}
-            onOpenPostflop={(g, f) => handleLaunchScreen('postflop', g, f)}
-            onOpenGuide={() => setIsGuideOpen(true)}
-          />
+    <>
+      <AppShell route={route} onOpenGuide={openGuide} onOpenChart={openChart}>
+        {route.path === '/' && <LandingScreen onOpenGuide={openGuide} />}
+        {route.path === '/learn' && !vsRaise.isVsRaise && !isLibrary && <LearnScreen key={learnKey} />}
+        {isLibrary && (
+          <ScreenChunk fallback={<ScreenLoading />}>
+            <PreflopWalkScreen />
+          </ScreenChunk>
         )}
-        {activeScreen === 'preflop' && (
-          <PreflopScreen gameType={gameType} format={format} mttStackBb={mttStackBb} />
+        {route.path === '/learn' && vsRaise.isVsRaise && (
+          <ScreenChunk fallback={<ScreenLoading />}>
+            <VsRaiseLearnScreen chartId={vsRaise.chartId} />
+          </ScreenChunk>
         )}
-        {activeScreen === 'postflop' && (
-          <PostflopScreen gameType={gameType} format={format} mttStackBb={mttStackBb} />
+        {route.path === '/practise' && !vsRaise.isVsRaise && <PractiseScreen />}
+        {route.path === '/practise' && vsRaise.isVsRaise && (
+          <ScreenChunk fallback={<ScreenLoading />}>
+            <VsRaisePractiseScreen chartId={vsRaise.chartId} />
+          </ScreenChunk>
         )}
-        {activeScreen === 'solver-spike' && <SolverSpikeScreen />}
-      </div>
-
-      <Footer
-        onOpenGuide={() => setIsGuideOpen(true)}
-        onOpenBenchmark={handleOpenBenchmark}
-      />
-
+        {route.path === '/explore' && <ExploreScreen />}
+        {route.path === '/about' && <AboutScreen />}
+        {route.path === '/next' && <WhatsNextScreen />}
+        {route.path === '/work' && <WorkDoneScreen />}
+        {route.path === '/basics' && !route.param && <BasicsScreen />}
+        {route.path === '/basics' && route.param && <LessonScreen key={route.param} lessonId={route.param} />}
+        {route.path === '/spots' && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading the spots" />}>
+            {route.param ? <SpotScreen spotId={route.param} /> : <SpotsScreen />}
+          </ScreenChunk>
+        )}
+        {route.path === '/hands' && !route.param && <HandsScreen />}
+        {route.path === '/hands' && route.param === NEW_HAND_PARAM && <HandEntryScreen />}
+        {route.path === '/hands' && route.param && route.param !== NEW_HAND_PARAM && <HandReplayScreen key={route.param} handId={route.param} />}
+      </AppShell>
       <QuickGuideDrawer isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
-    </div>
+    </>
   );
 }
