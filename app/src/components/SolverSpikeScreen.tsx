@@ -11,9 +11,8 @@ function getActionBarColor(action: RootActionFrequency): string {
   }
   const pct = action.potPct ?? 50;
   if (pct <= 40) return 'var(--action-raise-small)';
-  if (pct <= 70) return 'var(--action-raise-mid)';
-  if (pct <= 105) return 'var(--action-raise-big)';
-  return 'var(--action-raise-over)';
+  if (pct <= 105) return 'var(--action-raise-mid)';
+  return 'var(--action-raise-big)';
 }
 
 export function SolverSpikeScreen() {
@@ -83,7 +82,7 @@ export function SolverSpikeScreen() {
               </>
             ) : (
               <>
-                <AlertCircle className="h-4 w-4 text-[var(--action-raise-big)]" aria-hidden="true" />
+                <AlertCircle className="h-4 w-4 text-[var(--act-raise-fill)]" aria-hidden="true" />
                 <span>false (ST fallback)</span>
               </>
             )}
