@@ -252,3 +252,23 @@ test('on a phone every mode stacks and the grid is reachable', async ({ page, is
     expect(table.height).toBeLessThanOrEqual(220);
   }
 });
+
+const PHONE_GRID_TOP_LIMIT = { 'First to act': 844, 'Facing a raise': 1100, 'Any situation': 1100 } as const;
+
+test('on a phone the grid follows the table and the seat controls, and the reading comes after it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sized by the test');
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const mode of MODES) {
+    await page.goto(mode.name === 'Any situation' ? '/#/learn/library' : mode.url);
+    await expect(grid(page)).toBeVisible();
+    const table = await rectOf(tableGraphic(page));
+    const chart = await rectOf(grid(page));
+    expect(table.y + table.height, mode.name).toBeLessThanOrEqual(chart.y);
+    expect(chart.y, mode.name).toBeLessThanOrEqual(PHONE_GRID_TOP_LIMIT[mode.name]);
+    const reading = page.locator('.pf-about-below');
+    if ((await reading.count()) > 0) {
+      const after = await rectOf(reading);
+      expect(after.y, mode.name).toBeGreaterThanOrEqual(chart.y + chart.height);
+    }
+  }
+});

@@ -132,13 +132,11 @@ export function LearnScreen() {
           detail={(option) => shares.get(option)}
         />
       }
-      controls={
-        <section aria-label="Seat" className="learn-section">
-          <SeatSelectorNotes format={format} seat={seat} />
-        </section>
-      }
       about={
         <>
+          <section aria-label="Seat" className="pf-seat-blurb">
+            <SeatSelectorNotes format={format} seat={seat} />
+          </section>
           <p className="learn-lede">
             Charts in a {tableSizeWord(format)} cash game with 100 big blinds each.
           </p>

@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react';
+import { useMediaQuery } from '../../shell/useMediaQuery';
 import { spotMode, type SpotKind } from '../../lib/spot-modes';
 import { SpotTypeLinks } from '../vsraise/SpotTypeLinks';
 import '../../styles/learn.css';
 import '../../styles/preflop-shell.css';
+
+/** Below this width the layout is one column and the chart comes straight after the table and seat controls. */
+const STACKED_QUERY = '(max-width: 1099px)';
 
 interface PreflopShellProps {
   current: SpotKind;
@@ -16,7 +20,7 @@ interface PreflopShellProps {
   table: ReactNode;
   /** The seat controls of the mode. Each block is its own `.learn-section`. */
   controls?: ReactNode;
-  /** Lesson links and other reading, below the seat controls. */
+  /** Reading and lesson links. Under the seat controls on wide screens, under the grid and hand detail on narrow ones. */
   about?: ReactNode;
   /** The situation heading block. It takes the height it needs; the grid gets what is left. */
   header?: ReactNode;
@@ -53,6 +57,8 @@ export function PreflopShell({
   after,
 }: PreflopShellProps) {
   const mode = spotMode(current);
+  const isStacked = useMediaQuery(STACKED_QUERY);
+  const aboutBox = about ? <div className="learn-section pf-about">{about}</div> : null;
   return (
     <main className="page learn-page">
       <div className="learn-layout pf-layout">
@@ -64,10 +70,12 @@ export function PreflopShell({
           </div>
           <div className="learn-section pf-settings">{settings}</div>
           <div className="learn-section pf-table">{table}</div>
-          <div className="pf-side-scroll">
-            {controls}
-            {about && <div className="learn-section pf-about">{about}</div>}
-          </div>
+          {(controls || (aboutBox && !isStacked)) && (
+            <div className="pf-side-scroll">
+              {controls}
+              {!isStacked && aboutBox}
+            </div>
+          )}
         </section>
 
         <section aria-label={chartLabel} className="learn-chart pf-chart">
@@ -79,6 +87,8 @@ export function PreflopShell({
         </section>
 
         {detail && <div className="learn-detail pf-detail">{detail}</div>}
+
+        {isStacked && aboutBox && <div className="learn-chart pf-about-below">{aboutBox}</div>}
 
         {notes && <div className="learn-chart pf-notes">{notes}</div>}
       </div>

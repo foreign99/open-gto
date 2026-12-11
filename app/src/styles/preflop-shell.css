@@ -13,6 +13,7 @@
     'side'
     'chart'
     'detail'
+    'about'
     'notes';
   gap: 1.125rem;
 }
@@ -38,6 +39,10 @@
 
 .pf-detail {
   grid-area: detail;
+}
+
+.pf-about-below {
+  grid-area: about;
 }
 
 .pf-notes {
@@ -94,7 +99,7 @@
 
 @media (max-width: 1099px) {
   .pf-side .pf-table .seat-table-wrap {
-    --seat-table-max: 20rem;
+    --seat-table-max: 17rem;
   }
 }
 
@@ -342,13 +347,25 @@
   }
 
   .pf-side .learn-section {
-    padding-block: 0.625rem;
+    padding-block: 0.5rem;
   }
 
-  /* On a phone the table size takes the full width and the raise size or note goes under it. */
-  .pf-settings-row > *,
+  .pf-head {
+    gap: 0.375rem;
+  }
+
+  /* On a phone the table size keeps its width and the raise size or note takes the rest of the line. */
   .pf-settings-row > :not(:first-child) {
-    flex: 1 1 100%;
+    flex: 1 1 9rem;
+  }
+
+  .pf-settings-row > :first-child {
+    flex: 0 0 auto;
+  }
+
+  .pf-settings-row .segment {
+    padding-inline: 0.25rem;
+    white-space: nowrap;
   }
 
   .pf-side .pf-mode {
