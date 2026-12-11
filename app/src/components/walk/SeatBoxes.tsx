@@ -15,9 +15,9 @@ interface SeatBoxesProps {
   intro?: ReactNode;
 }
 
-/** From this width the list sits in the left column, which scrolls on its own. */
+/** From this width the list sits in the left column's scrolling part, under the table. */
 const SCROLLING_COLUMN_QUERY = '(min-width: 1100px)';
-const SCROLLING_COLUMN_SELECTOR = '.pf-side';
+const SCROLLING_COLUMN_SELECTOR = '.pf-side-scroll';
 const COLUMN_EDGE_PX = 8;
 const GREYED_HELP = 'Greyed actions are not solved yet. Select one to see why.';
 

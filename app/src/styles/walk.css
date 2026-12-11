@@ -237,18 +237,6 @@
   max-width: var(--seat-table-max);
 }
 
-.pf-detail .walk-table-wrap {
-  width: 100%;
-  max-width: 24rem;
-  margin-inline: auto;
-}
-
-@media (min-width: 1281px) {
-  .walk-table-wrap {
-    --seat-table-max: 100%;
-  }
-}
-
 .walk-table .seat-table-felt {
   gap: 0.0625rem;
 }
@@ -299,30 +287,6 @@
 .walk-bet[data-folded] {
   border-color: var(--control-edge);
   color: var(--ink-muted);
-}
-
-/* One column: the table settings fold away under one summary line, so the line and its first
-   button show without scrolling on a phone. */
-.pw-settings > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: max(2.75rem, 44px);
-  border-radius: 0.5rem;
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.pw-settings-change {
-  color: var(--ink-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.pw-settings[open] .pw-settings-change {
-  visibility: hidden;
 }
 
 /* ---- Library seat boxes and table chips, coloured by action ----

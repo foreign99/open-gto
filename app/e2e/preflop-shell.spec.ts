@@ -2,9 +2,9 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const MODES = [
-  { name: 'Opening', url: '/#/learn' },
-  { name: 'After a raise', url: '/#/learn/raise' },
-  { name: 'Preflop library', url: '/#/learn/library?t=6&s=2.5&a=f,f,r' },
+  { name: 'First to act', url: '/#/learn' },
+  { name: 'Facing a raise', url: '/#/learn/raise' },
+  { name: 'Any situation', url: '/#/learn/library?t=6&s=2.5&a=f,f,r' },
 ] as const;
 const SCREENS = [
   { width: 1600, height: 900 },
@@ -23,6 +23,8 @@ const MESSAGE_STATES = [
   { name: 'big blind with no chart', url: '/#/learn/library?t=6&s=2.5&a=f,f,f,f,r' },
 ] as const;
 
+const tableGraphic = (page: Page) => page.locator('.pf-table .seat-table');
+const tableSizeGroup = (page: Page) => page.getByRole('group', { name: 'Table size' });
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 
 interface Rect {
@@ -42,6 +44,7 @@ async function rectOf(locator: Locator): Promise<Rect> {
 async function expectWholeGridInView(page: Page, height: number) {
   await expect(grid(page)).toBeVisible();
   const rows = grid(page).getByRole('row');
+  await expect(rows.last()).toBeVisible();
   const first = await rectOf(rows.first());
   const last = await rectOf(rows.last());
   const tray = await rectOf(grid(page));
@@ -92,18 +95,38 @@ for (const screen of SCREENS) {
       });
     }
 
-    test('the three modes keep the mode switch and the grid in the same place', async ({ page }) => {
-      const seen: { switch: Rect; grid: Rect }[] = [];
+    test('the three modes keep the mode switch, table size, table and grid in the same place', async ({ page }) => {
+      const seen: Record<'switch' | 'size' | 'table' | 'grid', Rect>[] = [];
       for (const mode of MODES) {
         await page.goto(mode.url);
         await expectWholeGridInView(page, screen.height);
-        seen.push({ switch: await rectOf(page.getByRole('navigation', { name: 'Kind of spot' })), grid: await rectOf(grid(page)) });
+        await expect(tableGraphic(page)).toBeVisible();
+        seen.push({
+          switch: await rectOf(page.getByRole('navigation', { name: 'Kind of spot' })),
+          size: await rectOf(tableSizeGroup(page)),
+          table: await rectOf(tableGraphic(page)),
+          grid: await rectOf(grid(page)),
+        });
       }
       for (const other of seen.slice(1)) {
+        for (const part of ['switch', 'size', 'table'] as const) {
+          for (const key of ['x', 'y', 'width'] as const) {
+            expect(Math.abs(other[part][key] - seen[0][part][key]), `${part} ${key}`).toBeLessThanOrEqual(1);
+          }
+        }
         for (const key of ['x', 'y', 'width', 'height'] as const) {
-          expect(Math.abs(other.switch[key] - seen[0].switch[key])).toBeLessThanOrEqual(1);
           expect(Math.abs(other.grid[key] - seen[0].grid[key])).toBeLessThanOrEqual(2);
         }
+      }
+    });
+
+    test('nine players: every mode shows the table, and the grid is whole in the modes that have nine-player charts', async ({ page }) => {
+      await page.goto('/#/learn');
+      await page.getByRole('radio', { name: '9 players' }).check();
+      for (const mode of MODES) {
+        await page.getByRole('link', { name: mode.name, exact: true }).click();
+        await expect(tableGraphic(page)).toBeVisible();
+        await expectWholeGridInView(page, screen.height);
       }
     });
 
@@ -112,7 +135,7 @@ for (const screen of SCREENS) {
       await expectWholeGridInView(page, screen.height);
       const buttons = page.getByRole('group', { name: /to act$/ }).getByRole('button');
       await expect(buttons.first()).toBeVisible();
-      for (const button of await buttons.all()) await expectInside(button, page.locator('.pf-side'), screen.height);
+      for (const button of await buttons.all()) await expectInside(button, page.locator('.pf-side-scroll'), screen.height);
     });
   });
 }
@@ -125,7 +148,7 @@ test('library with nine players (the data has no re-raise lines at nine) at 1440
   await expectWholeGridInView(page, 900);
   const buttons = page.getByRole('group', { name: /to act$/ }).getByRole('button');
   await expect(buttons.first()).toBeVisible();
-  for (const button of await buttons.all()) await expectInside(button, page.locator('.pf-side'), 900);
+  for (const button of await buttons.all()) await expectInside(button, page.locator('.pf-side-scroll'), 900);
 });
 
 test('choosing a seat action keeps the grid in view', async ({ page, isMobile }) => {
@@ -152,17 +175,80 @@ for (const mode of MODES) {
   });
 }
 
-test('below 1100px the order is mode switch, seat controls, heading, grid, detail', async ({ page, isMobile }) => {
+test('below 1100px the order is mode switch, table size, table, seat controls, heading, grid, detail', async ({ page, isMobile }) => {
   test.skip(isMobile, 'sized by the test');
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
   const mode = await rectOf(page.getByRole('navigation', { name: 'Kind of spot' }));
+  const size = await rectOf(tableSizeGroup(page));
+  const table = await rectOf(page.locator('.pf-table .seat-table'));
   const seats = await rectOf(page.locator('.pw-row'));
   const head = await rectOf(page.getByRole('heading', { level: 2 }).first());
   const chart = await rectOf(grid(page));
-  const table = await rectOf(page.locator('.walk-table'));
-  expect(mode.y).toBeLessThan(seats.y);
+  expect(mode.y).toBeLessThan(size.y);
+  expect(size.y + size.height).toBeLessThanOrEqual(table.y);
+  expect(table.y + table.height).toBeLessThanOrEqual(seats.y);
   expect(seats.y + seats.height).toBeLessThanOrEqual(head.y);
   expect(head.y).toBeLessThan(chart.y);
-  expect(chart.y + chart.height).toBeLessThanOrEqual(table.y);
+});
+
+/** Opens the grid's mode through the switch and reads which size is selected. */
+async function selectedSize(page: Page): Promise<string> {
+  const checked = tableSizeGroup(page).getByRole('radio', { checked: true });
+  return (await checked.evaluate((el) => (el as HTMLInputElement).value)) as string;
+}
+
+test('the table size carries over from mode to mode and survives a reload', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.goto('/#/learn');
+  await page.getByRole('radio', { name: '9 players' }).check();
+  await page.getByRole('link', { name: 'Any situation', exact: true }).click();
+  await expect(page.locator('.pw-box')).toHaveCount(9);
+  expect(await selectedSize(page)).toBe('9max');
+  await page.getByRole('link', { name: 'Facing a raise', exact: true }).click();
+  await expect(grid(page)).toBeVisible();
+  await expect(page.getByText('Nine-player charts for this view are in review.')).toBeVisible();
+  await page.getByRole('link', { name: 'First to act', exact: true }).click();
+  expect(await selectedSize(page)).toBe('9max');
+  await page.reload();
+  expect(await selectedSize(page)).toBe('9max');
+  await page.getByRole('radio', { name: '6 players' }).check();
+  await page.getByRole('link', { name: 'Any situation', exact: true }).click();
+  await expect(page.locator('.pw-box')).toHaveCount(6);
+});
+
+test('facing a raise keeps the nine-player option visible but not selectable', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  await page.goto('/#/learn/raise');
+  const nine = page.getByRole('radio', { name: '9 players' });
+  await expect(nine).toBeVisible();
+  await expect(nine).toBeDisabled();
+  await expect(page.getByRole('radio', { name: '6 players' })).toBeChecked();
+  await expect(page.locator('.pf-table .seat-table')).toHaveAttribute('data-seats', '6');
+});
+
+test('each mode names itself and says what it is for', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'checked on the desktop project');
+  const lines = [
+    ['/#/learn', 'First to act', 'What to open with when everyone before you has folded.'],
+    ['/#/learn/raise', 'Facing a raise', 'What to do when one player has raised before you.'],
+    ['/#/learn/library', 'Any situation', 'Build any preflop spot seat by seat and see the chart for it.'],
+  ] as const;
+  for (const [url, name, line] of lines) {
+    await page.goto(url);
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+    await expect(page.locator('.pf-mode-note')).toHaveText(line);
+  }
+});
+
+test('on a phone every mode stacks and the grid is reachable', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sized by the test');
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const mode of MODES) {
+    await page.goto(mode.url);
+    await expect(tableGraphic(page)).toBeVisible();
+    await expect(grid(page)).toBeAttached();
+    const table = await rectOf(tableGraphic(page));
+    expect(table.height).toBeLessThanOrEqual(220);
+  }
 });
