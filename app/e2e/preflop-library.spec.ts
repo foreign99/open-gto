@@ -12,8 +12,8 @@ const CO_OPEN_3BET = 'Cutoff raised to 2.5bb and the button re-raised to 7.5bb. 
 
 test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await page.goto('/#/learn/library');
-  await expect(page.getByRole('heading', { level: 1, name: 'Preflop library' })).toBeVisible();
-  await expect(page).toHaveTitle(/^Preflop library \|/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Any situation' })).toBeVisible();
+  await expect(page).toHaveTitle(/^Any situation \|/);
   await expect(heading(page, 'Under the gun to act.')).toBeVisible();
   await expect(grid(page)).toBeVisible();
 
@@ -94,7 +94,7 @@ test('nine players show nine seat boxes and the fourth seat to act', async ({ pa
   await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
 });
 
-test('on a wide screen the seat list is on the left, the grid in the middle and the table on the right', async ({ page, isMobile }) => {
+test('on a wide screen the table and the seat list are on the left and the grid in the middle', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/${THREE_BET_LINE}`);
@@ -103,12 +103,14 @@ test('on a wide screen the seat list is on the left, the grid in the middle and 
   const row = (await page.locator('.pw-row').boundingBox())!;
   const chart = (await grid(page).boundingBox())!;
   expect(row.x + row.width).toBeLessThanOrEqual(chart.x);
-  expect(chart.x + chart.width).toBeLessThanOrEqual(table.x);
-  expect(table.width).toBeGreaterThanOrEqual(280);
+  const scrolling = (await page.locator('.pf-side-scroll').boundingBox())!;
+  expect(table.x + table.width).toBeLessThanOrEqual(chart.x);
+  expect(table.y + table.height).toBeLessThanOrEqual(scrolling.y);
+  expect(table.width).toBeGreaterThanOrEqual(200);
   expect(await visibleChartRows(page, 900)).toBeGreaterThanOrEqual(13);
 });
 
-test('at 1280 the seat list is on the left and the table sits under the grid', async ({ page, isMobile }) => {
+test('at 1280 the table and the seat list are on the left, beside the grid', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.goto(`/${THREE_BET_LINE}`);
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
@@ -116,20 +118,20 @@ test('at 1280 the seat list is on the left and the table sits under the grid', a
   const row = (await page.locator('.pw-row').boundingBox())!;
   const chart = (await grid(page).boundingBox())!;
   expect(row.x + row.width).toBeLessThanOrEqual(chart.x);
-  expect(table.y).toBeGreaterThanOrEqual(chart.y + chart.height);
+  expect(table.x + table.width).toBeLessThanOrEqual(chart.x);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(await visibleChartRows(page, 800)).toBeGreaterThanOrEqual(13);
 });
 
-test('on a narrower screen the seat list is above the grid and the table under it', async ({ page, isMobile }) => {
+test('on a narrower screen the table and the seat list are above the grid', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto(`/${THREE_BET_LINE}`);
   const row = (await page.locator('.pw-row').boundingBox())!;
   const table = (await page.locator('.walk-table').boundingBox())!;
   const chart = (await grid(page).boundingBox())!;
+  expect(table.y + table.height).toBeLessThanOrEqual(row.y);
   expect(chart.y).toBeGreaterThanOrEqual(row.y + row.height);
-  expect(table.y).toBeGreaterThanOrEqual(chart.y + chart.height);
 });
 
 test('seats still to come are one line, the seat to act is taller, and every action is a small button', async ({ page, isMobile }) => {
@@ -244,6 +246,6 @@ test('the line fits at phone width', async ({ page, isMobile }) => {
 
 test('the learn page links to the library', async ({ page }) => {
   await page.goto('/#/learn');
-  await page.getByRole('link', { name: 'Preflop library' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Preflop library' })).toBeVisible();
+  await page.getByRole('link', { name: 'Any situation' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Any situation' })).toBeVisible();
 });

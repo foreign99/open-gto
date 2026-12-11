@@ -14,16 +14,16 @@ import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/H
 import { BasicsEntry } from '../components/basics/BasicsEntry';
 import { SpotsEntry } from '../components/spots/SpotsEntry';
 import { PreflopMatrix } from '../components/PreflopMatrix';
-import { SeatSelector } from '../components/SeatSelector';
+import { SeatSelectorNotes, SeatSelectorTable } from '../components/SeatSelector';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import { findOpenChart, listOpenSizes } from '../lib/charts';
 import { returnTo } from '../lib/basics-entry';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
 import { explainSeat } from '../lib/explain';
 import {
-  DEFAULT_LEARN_PREFS,
   learnFormat,
   loadLearnPrefs,
+  prefsWithFormat,
   saveLearnPrefs,
   type LearnPrefs,
 } from '../lib/learn-prefs';
@@ -31,7 +31,6 @@ import {
   formatPercent,
   getSeatInfo,
   openingPercentage,
-  openingSeats,
   seatOpeningShares,
   seatPhrase,
   type AnyOpeningSeat,
@@ -40,6 +39,8 @@ import { PlaceholderBanner } from '../shell/PlaceholderBanner';
 import { routeHref } from '../shell/routes';
 import { useReportShownFormat } from '../shell/shown-format';
 import { useMediaQuery } from '../shell/useMediaQuery';
+import { usePageTitle } from '../shell/usePageTitle';
+import { spotMode } from '../lib/spot-modes';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 import '../styles/learn.css';
 
@@ -57,13 +58,6 @@ function sizeSummary(seat: AnyOpeningSeat, openSizeBb: number, raiseLabel: strin
   return `Raise size: ${openSizeBb} big blinds`;
 }
 
-/** The prefs after a change of table size. A seat the new table lacks falls back to the default. */
-function withFormat(prefs: LearnPrefs, format: TableFormat): LearnPrefs {
-  const seat = openingSeats(format).includes(prefs.seat) ? prefs.seat : DEFAULT_LEARN_PREFS.seat;
-  const { openSizeBb } = prefs;
-  return format === '9max' ? { seat, openSizeBb, format } : { seat, openSizeBb };
-}
-
 /** The wanted raise size if this seat has a chart for it, otherwise the nearest thing on offer. */
 function sizeToShow(sizes: readonly number[], wanted: number): number {
   if (sizes.length === 0 || sizes.includes(wanted)) return wanted;
@@ -72,6 +66,7 @@ function sizeToShow(sizes: readonly number[], wanted: number): number {
 
 /** The opening charts: pick a table, a seat and a raise size, read the grid, tap a hand for detail. */
 export function LearnScreen() {
+  usePageTitle(spotMode('opening').label);
   const [prefs, setPrefs] = useState<LearnPrefs>(loadLearnPrefs);
   const format = learnFormat(prefs);
   const dataset = useOpeningDataset(format);
@@ -110,14 +105,13 @@ export function LearnScreen() {
 
   return (
     <PreflopShell
-      title="Opening charts"
       current="opening"
       settings={
         <div className="pf-settings-row">
           <TableSizeSwitch
             name="learn-table-size"
             format={format}
-            onChange={(next) => setPrefs(withFormat(prefs, next))}
+            onChange={(next) => setPrefs(prefsWithFormat(prefs, next))}
           />
           {sizes.length > 0 && (
             <RaiseSizeControl
@@ -129,21 +123,22 @@ export function LearnScreen() {
           )}
         </div>
       }
-      controls={
-        <div className="learn-section">
-          <SeatSelector
-            format={format}
-            seat={seat}
-            onSelect={(next) => setPrefs({ ...prefs, seat: next })}
-            detail={(option) => shares.get(option)}
-          />
-        </div>
+      table={
+        <SeatSelectorTable
+          isLegendHidden
+          format={format}
+          seat={seat}
+          onSelect={(next) => setPrefs({ ...prefs, seat: next })}
+          detail={(option) => shares.get(option)}
+        />
       }
       about={
         <>
+          <section aria-label="Seat" className="pf-seat-blurb">
+            <SeatSelectorNotes format={format} seat={seat} />
+          </section>
           <p className="learn-lede">
-            Which hands to raise when everyone before you has folded, in a {tableSizeWord(format)}{' '}
-            cash game with 100 big blinds each.
+            Charts in a {tableSizeWord(format)} cash game with 100 big blinds each.
           </p>
           <BasicsEntry
             screen="learn"

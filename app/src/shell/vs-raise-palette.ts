@@ -13,7 +13,7 @@ export async function vsRaiseChartActions(go: (path: RoutePath, param?: string) 
   const library = await loadVsRaiseLibraryOnce();
   return library.charts.map(
     (chart): PaletteAction => ({
-      group: 'Charts after a raise',
+      group: 'Facing a raise',
       label: vsRaiseTitle(chart),
       hint: `${chart.heroSeat} vs ${chart.villainSeat}`,
       Icon: Grid3x3,

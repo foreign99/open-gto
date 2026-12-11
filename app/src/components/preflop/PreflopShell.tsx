@@ -1,22 +1,26 @@
 import type { ReactNode } from 'react';
+import { useMediaQuery } from '../../shell/useMediaQuery';
+import { spotMode, type SpotKind } from '../../lib/spot-modes';
 import { SpotTypeLinks } from '../vsraise/SpotTypeLinks';
 import '../../styles/learn.css';
 import '../../styles/preflop-shell.css';
 
-type SpotKind = 'opening' | 'raise' | 'library';
+/** Below this width the layout is one column and the chart comes straight after the table and seat controls. */
+const STACKED_QUERY = '(max-width: 1099px)';
 
 interface PreflopShellProps {
-  title: string;
   current: SpotKind;
   /** The name of the left column for a screen reader. */
   sideLabel?: string;
   /** The name of the centre column for a screen reader. */
   chartLabel?: string;
-  /** Table size and raise size, where the mode has them. Shown right under the mode switch. */
-  settings?: ReactNode;
+  /** Table size, and raise size where the mode has it. Right under the mode switch, the same in every mode. */
+  settings: ReactNode;
+  /** The table graphic, with the seats the chart is about marked. Right under the settings, the same in every mode. */
+  table: ReactNode;
   /** The seat controls of the mode. Each block is its own `.learn-section`. */
   controls?: ReactNode;
-  /** Lesson links and other reading, below the seat controls. */
+  /** Reading and lesson links. Under the seat controls on wide screens, under the grid and hand detail on narrow ones. */
   about?: ReactNode;
   /** The situation heading block. It takes the height it needs; the grid gets what is left. */
   header?: ReactNode;
@@ -33,16 +37,16 @@ interface PreflopShellProps {
 }
 
 /**
- * The frame of the three preflop screens (opening, after a raise, preflop library): the mode
- * switch and settings on the left, the situation heading and the grid in the middle, the detail
- * on the right. Only the seat controls differ between the modes.
+ * The frame of the three preflop screens (first to act, facing a raise, any situation): the mode
+ * switch, table size, table and seat controls on the left, the situation heading and the grid in
+ * the middle, the hand detail on the right. Switching mode changes the content, never the layout.
  */
 export function PreflopShell({
-  title,
   current,
   sideLabel = 'Chart settings',
   chartLabel = 'Chart',
   settings,
+  table,
   controls,
   about,
   header,
@@ -52,17 +56,26 @@ export function PreflopShell({
   notes,
   after,
 }: PreflopShellProps) {
+  const mode = spotMode(current);
+  const isStacked = useMediaQuery(STACKED_QUERY);
+  const aboutBox = about ? <div className="learn-section pf-about">{about}</div> : null;
   return (
     <main className="page learn-page">
       <div className="learn-layout pf-layout">
         <section aria-label={sideLabel} className="learn-inspector panel pf-side">
-          <h1 className="learn-title">{title}</h1>
+          <h1 className="learn-title">{mode.label}</h1>
           <div className="learn-section pf-mode">
             <SpotTypeLinks base="/learn" current={current} />
+            <p className="pf-mode-note">{mode.description}</p>
           </div>
-          {settings && <div className="learn-section pf-settings">{settings}</div>}
-          {controls}
-          {about && <div className="learn-section pf-about">{about}</div>}
+          <div className="learn-section pf-settings">{settings}</div>
+          <div className="learn-section pf-table">{table}</div>
+          {(controls || (aboutBox && !isStacked)) && (
+            <div className="pf-side-scroll">
+              {controls}
+              {!isStacked && aboutBox}
+            </div>
+          )}
         </section>
 
         <section aria-label={chartLabel} className="learn-chart pf-chart">
@@ -74,6 +87,8 @@ export function PreflopShell({
         </section>
 
         {detail && <div className="learn-detail pf-detail">{detail}</div>}
+
+        {isStacked && aboutBox && <div className="learn-chart pf-about-below">{aboutBox}</div>}
 
         {notes && <div className="learn-chart pf-notes">{notes}</div>}
       </div>

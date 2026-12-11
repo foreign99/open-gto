@@ -5,7 +5,7 @@ import { PreflopMatrix } from '../components/PreflopMatrix';
 import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
-import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
+import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { SeatBoxes } from '../components/walk/SeatBoxes';
 import { WalkTable } from '../components/walk/WalkTable';
@@ -27,25 +27,27 @@ import {
   type WalkSource,
   type WalkState,
 } from '../lib/preflop-walk';
+import { learnFormat, loadLearnPrefs, saveFormatPref } from '../lib/learn-prefs';
+import { spotMode } from '../lib/spot-modes';
 import { vsRaiseNotes } from '../lib/vs-raise';
 import { seatBoxes, tableView } from '../lib/walk-view';
 import { LIBRARY_PARAM, routeHref } from '../shell/routes';
 import { PlaceholderBanner } from '../shell/PlaceholderBanner';
 import { usePageTitle } from '../shell/usePageTitle';
-import { useMediaQuery } from '../shell/useMediaQuery';
 import { useReportShownFormat } from '../shell/shown-format';
 import '../styles/learn.css';
 import '../styles/vs-raise.css';
 import '../styles/walk.css';
 
-/** Below this width the layout is one column, so the table settings fold away under one line. */
-const ONE_COLUMN_QUERY = '(max-width: 860px)';
-const TITLE = 'Preflop library';
+const TITLE = spotMode('library').label;
 const SEATS_INTRO = "Pick each seat's action in turn, starting with the first seat. You can change any earlier seat.";
 
+/** The line in the address. With no table size in it, the size chosen on the other screens applies. */
 function readQuery(): WalkQuery {
   const hash = window.location.hash;
-  return parseWalkQuery(hash.includes('?') ? hash.slice(hash.indexOf('?')) : '');
+  const params = new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?')) : '');
+  if (!params.has('t')) params.set('t', learnFormat(loadLearnPrefs()) === '9max' ? '9' : '6');
+  return parseWalkQuery(params.toString());
 }
 
 function Loading() {
@@ -132,6 +134,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
       const wanted = next.openSizeBb ?? openSizeBb;
       const nextSize = sizes.includes(wanted) ? wanted : 2.5;
       focusPending.current = true;
+      if (next.format) saveFormatPref(nextFormat);
       onQuery({ format: nextFormat, openSizeBb: nextSize, codes: codesOf(next.actions) });
     },
     [format, openSizeBb, onQuery],
@@ -153,17 +156,17 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
 
   return (
     <PreflopShell
-      title={TITLE}
       current="library"
       sideLabel="Preflop library settings"
       chartLabel="Hand and chart"
       settings={
-        <Settings
+        <TableSettings
           source={source}
           onFormat={(next) => setLine({ format: next, actions: [] })}
           onSize={(next) => setLine({ openSizeBb: next, actions: state.actions })}
         />
       }
+      table={<WalkTable view={table} />}
       controls={
         <div ref={rowRef} className="learn-section pw-row-area">
           <SeatBoxes boxes={boxes} onPick={onPick} onStartOver={onStartOver} intro={SEATS_INTRO} />
@@ -186,12 +189,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
       }
       grid={<ChartGrid state={state} showExact={showExact} selectedHand={selectedHand} onSelectHand={selectHand} />}
       foot={<ChartFoot state={state} showExact={showExact} onShowExact={setShowExact} />}
-      detail={
-        <>
-          <WalkTable view={table} />
-          <HandDetailFor state={state} hand={selectedHand} source={source} />
-        </>
-      }
+      detail={state.chart ? <HandDetailFor state={state} hand={selectedHand} source={source} /> : null}
       notes={
         <>
           <ChartNotesFor source={source} state={state} />
@@ -209,32 +207,18 @@ interface SettingsProps {
   onSize: (bb: number) => void;
 }
 
-/** Table size and raise size. On a phone they fold under one line so the seat list stays in view. */
-function Settings({ source, onFormat, onSize }: SettingsProps) {
-  const { format, openSizeBb } = source;
-  const narrow = useMediaQuery(ONE_COLUMN_QUERY);
-  const players = tableSizeWord(format) === 'six-player' ? 'Six' : 'Nine';
-  if (!narrow) return <TableSettings source={source} onFormat={onFormat} onSize={onSize} />;
-  return (
-    <details className="pw-settings">
-      <summary className="focus-ring">
-        <span>
-          {players} players, {openSizeBb}bb raises, 100 big blinds
-        </span>
-        <span className="pw-settings-change">Change</span>
-      </summary>
-      <TableSettings source={source} onFormat={onFormat} onSize={onSize} />
-    </details>
-  );
-}
-
+/** Table size, and the raise size where the table has more than one. */
 function TableSettings({ source, onFormat, onSize }: SettingsProps) {
   const { format, openSizeBb } = source;
   const sizes = walkSizes(format);
   return (
     <div className="pf-settings-row">
       <TableSizeSwitch name="walk-table-size" format={format} onChange={onFormat} />
-      {sizes.length > 1 && <RaiseSizeControl seat="CO" sizes={sizes} openSizeBb={openSizeBb} onChange={onSize} />}
+      {sizes.length > 1 ? (
+        <RaiseSizeControl seat="CO" sizes={sizes} openSizeBb={openSizeBb} onChange={onSize} />
+      ) : (
+        <p className="pf-size-note">Raises are to {openSizeBb} big blinds at this table size.</p>
+      )}
     </div>
   );
 }
