@@ -21,26 +21,35 @@ interface TableSizeSwitchProps {
   name: string;
   format: TableFormat;
   onChange: (format: TableFormat) => void;
+  /** Sizes that stay on the switch but cannot be chosen, because this view has no charts for them. */
+  unavailable?: readonly TableFormat[];
+  /** The id of the text that says why those sizes are unavailable. Read with each of them. */
+  noteId?: string;
 }
 
-/** Six or nine players, as two radio buttons. */
-export function TableSizeSwitch({ name, format, onChange }: TableSizeSwitchProps) {
+/** Six or nine players, as two radio buttons. A size with no charts here stays visible and greyed; the screen says why. */
+export function TableSizeSwitch({ name, format, onChange, unavailable = [], noteId }: TableSizeSwitchProps) {
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="eyebrow mb-2 p-0">Table size</legend>
       <div className="segments">
-        {SIZES.map((size) => (
-          <label key={size.format} className="segment">
-            <input
-              type="radio"
-              name={name}
-              value={size.format}
-              checked={size.format === format}
-              onChange={() => onChange(size.format)}
-            />
-            <span>{size.label}</span>
-          </label>
-        ))}
+        {SIZES.map((size) => {
+          const isUnavailable = unavailable.includes(size.format);
+          return (
+            <label key={size.format} className="segment">
+              <input
+                type="radio"
+                name={name}
+                value={size.format}
+                checked={size.format === format}
+                disabled={isUnavailable}
+                aria-describedby={isUnavailable ? noteId : undefined}
+                onChange={() => onChange(size.format)}
+              />
+              <span>{size.label}</span>
+            </label>
+          );
+        })}
       </div>
     </fieldset>
   );
