@@ -2,7 +2,7 @@ import { expect, test } from './fixtures';
 import { expectOnRoute, freshLoad } from './helpers';
 
 test('first visit shows the landing page, then the last mode is reopened', async ({ page }) => {
-  await page.goto('/');
+    await page.goto('/');
   await expectOnRoute(page, 'landing');
   await expect(page.getByRole('link', { name: 'See the charts' })).toBeVisible();
 
@@ -20,8 +20,12 @@ test('first visit shows the landing page, then the last mode is reopened', async
   await expectOnRoute(page, 'landing');
 });
 
-test('storage is empty at the start of each test', async ({ page }) => {
-  await page.goto('/');
-  await expectOnRoute(page, 'landing');
-  expect(await page.evaluate(() => window.localStorage.length)).toBe(0);
+// The phone notice is shown here (not pre-dismissed), so storage really starts empty.
+test.describe('empty storage', () => {
+  test.use({ phoneNote: true });
+  test('storage is empty at the start of each test', async ({ page }) => {
+    await page.goto('/');
+    await expectOnRoute(page, 'landing');
+    expect(await page.evaluate(() => window.localStorage.length)).toBe(0);
+  });
 });
