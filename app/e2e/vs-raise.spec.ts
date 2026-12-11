@@ -170,3 +170,29 @@ test('the practise setup for facing a raise carries the in-review note', async (
   await page.getByRole('button', { name: /Start a 20 hand session/ }).click();
   await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
 });
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`the practise setup box starts in the same place and has the same width in both modes at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sized by the test');
+    await page.setViewportSize(size);
+    const rects = [];
+    for (const url of ['/#/practise', '/#/practise/raise']) {
+      await page.goto(url);
+      const box = page.locator('.practise-setup-controls');
+      await expect(box).toBeVisible();
+      await page.waitForTimeout(300);
+      rects.push((await box.boundingBox())!);
+      const tools = page.locator('.practise-head-tools');
+      rects.push((await tools.boundingBox())!);
+    }
+    const [firstBox, firstTools, raiseBox, raiseTools] = rects;
+    for (const key of ['x', 'y', 'width'] as const) {
+      expect(Math.abs(raiseBox[key] - firstBox[key]), `box ${key}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(raiseTools[key] - firstTools[key]), `mode switch and table size ${key}`).toBeLessThanOrEqual(1);
+    }
+    if (size.width >= 1024) expect(Math.abs(raiseBox.height - firstBox.height)).toBeLessThanOrEqual(1);
+  });
+}
