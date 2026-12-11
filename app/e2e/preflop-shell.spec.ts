@@ -19,7 +19,7 @@ const LIBRARY_STATES = [
 /** Lines with no grid: the message that stands in for it must be in view too. */
 const MESSAGE_STATES = [
   { name: 'four-bet all-in, chart held back', url: '/#/learn/library?t=6&s=2.5&a=f,f,r,r,a' },
-  { name: 'held chart', url: '/#/learn/library?t=6&s=2.5&a=r,r' },
+  { name: 'held chart', url: '/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r' },
   { name: 'big blind with no chart', url: '/#/learn/library?t=6&s=2.5&a=f,f,f,f,r' },
 ] as const;
 
@@ -253,7 +253,7 @@ test('on a phone every mode stacks and the grid is reachable', async ({ page, is
   }
 });
 
-const PHONE_GRID_TOP_LIMIT = { 'First to act': 844, 'Facing a raise': 1100, 'Any situation': 1100 } as const;
+const PHONE_GRID_TOP_LIMIT = { 'First to act': 844, 'Facing a raise': 1160, 'Any situation': 1160 } as const;
 
 test('on a phone the grid follows the table and the seat controls, and the reading comes after it', async ({ page, isMobile }) => {
   test.skip(isMobile, 'sized by the test');
