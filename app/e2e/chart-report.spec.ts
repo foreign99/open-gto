@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { openRoute } from './helpers';
 
-const DISCORD = 'https://discord.gg/8Dt5fj4kv';
+const DISCORD = 'https://discord.gg/E9R2HHGKnS';
 const reportButton = (page: Page) => page.getByRole('button', { name: 'Report this chart' });
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Report this chart' });
 

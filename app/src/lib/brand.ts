@@ -12,7 +12,7 @@ export type ReleaseStage = 'beta' | 'stable';
 export const RELEASE_STAGE: ReleaseStage = 'beta';
 export const IS_BETA = RELEASE_STAGE === 'beta';
 /** Where feedback and chart reports go: the community Discord invite. Used by the footer, the roadmap page and the chart report dialog. */
-export const FEEDBACK_URL = 'https://discord.gg/8Dt5fj4kv';
+export const FEEDBACK_URL = 'https://discord.gg/E9R2HHGKnS';
 /** The accessible name of every Feedback link. */
 export const FEEDBACK_LINK_LABEL = 'Feedback on Discord (opens in a new tab)';
 /** The name as it ends a browser tab title: "GTO Libre Beta" while in beta. */
