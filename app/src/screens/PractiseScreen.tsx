@@ -236,6 +236,7 @@ export function PractiseScreen() {
           setup={setup}
           progress={progress}
           onChange={handleChange}
+          onFormat={(next) => handleChange(withFormat(storedSetup, next))}
           onStart={handleStart}
           onStartReview={handleReview}
           onOpenBasics={handleOpenBasics}
@@ -286,11 +287,7 @@ export function PractiseScreen() {
         <h1 className={isPlaying ? undefined : 'practise-title display'}>Practise</h1>
         {session === null && (
           // Outside body() so the switch, and keyboard focus on it, survives while charts load.
-          <PractiseHeadTools
-            current="opening"
-            format={format}
-            onFormat={(next) => handleChange(withFormat(storedSetup, next))}
-          />
+          <PractiseHeadTools current="opening" />
         )}
       </div>
       {!isPlaying && <PlaceholderBanner dataset={dataset} className="practise-notice-top" />}
