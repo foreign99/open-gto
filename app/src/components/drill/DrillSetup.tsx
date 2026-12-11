@@ -16,6 +16,7 @@ import {
 } from '../../lib/progress';
 import { BasicsEntry } from '../basics/BasicsEntry';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './buttons';
+import { PractiseStats } from './PractiseStats';
 import { ANSWER_LABEL } from './grade-text';
 import { GradeKey } from './GradeKey';
 import { seatName } from './seat-info';
@@ -308,6 +309,7 @@ export function DrillSetup({
       </section>
 
       <div className="practise-setup-side">
+        <PractiseStats progress={progress} format={format} />
         <ProgressSummary progress={progress} format={format} />
         <ReviewList progress={progress} format={format} onStartReview={onStartReview} />
         <section aria-labelledby="practise-grades" className="practise-card panel">

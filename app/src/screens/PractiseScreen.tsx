@@ -3,9 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DrillPlay, type Reveal } from '../components/drill/DrillPlay';
 import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
-import { PractiseStats } from '../components/drill/PractiseStats';
-import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
-import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
+import { PractiseHeadTools } from '../components/drill/PractiseHeadTools';
+import { tableSizeWord } from '../components/table/TableSizeSwitch';
 import {
   answer,
   buildReviewSession,
@@ -287,15 +286,11 @@ export function PractiseScreen() {
         <h1 className={isPlaying ? undefined : 'practise-title display'}>Practise</h1>
         {session === null && (
           // Outside body() so the switch, and keyboard focus on it, survives while charts load.
-          <div className="practise-head-tools">
-            <SpotTypeLinks base="/practise" current="opening" />
-            <TableSizeSwitch
-              name="practise-table-size"
-              format={format}
-              onChange={(next) => handleChange(withFormat(storedSetup, next))}
-            />
-            <PractiseStats progress={progress} format={format} />
-          </div>
+          <PractiseHeadTools
+            current="opening"
+            format={format}
+            onFormat={(next) => handleChange(withFormat(storedSetup, next))}
+          />
         )}
       </div>
       {!isPlaying && <PlaceholderBanner dataset={dataset} className="practise-notice-top" />}
