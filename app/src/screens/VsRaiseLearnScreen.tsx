@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { ChartReport } from '../components/ChartReport';
+import { DrillLink } from '../components/spotdrill/DrillLink';
 import { reportForRaise } from '../lib/chart-report';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
 import {
@@ -216,6 +217,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
               />
             }
             line={<ChartStyleLine chartStyle={chartStyle} view={chartView} />}
+            drill={<DrillLink chartId={chart.id} />}
             report={
               <ChartReport
                 buildReport={() =>
