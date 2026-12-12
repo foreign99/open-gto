@@ -7,6 +7,8 @@ import { ChartNotes } from '../components/learn/ChartNotes';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
 import { ChartReport } from '../components/ChartReport';
+import { DrillLink } from '../components/spotdrill/DrillLink';
+import { canDrillChart } from '../lib/drill-spot';
 import { reportForAnySituation } from '../lib/chart-report';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { ReviewNote } from '../components/vsraise/ReviewNote';
@@ -212,6 +214,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
             ) : null
           }
           line={state.chart ? <ChartStyleLine chartStyle={chartStyle} view={chartView} /> : null}
+          drill={state.chart && canDrillChart(state.chart) ? <DrillLink chartId={state.chart.chart.id} /> : null}
           report={
             <ChartReport
               buildReport={() =>

@@ -110,19 +110,22 @@ interface ChartHeaderProps {
   view?: ReactNode;
   /** The quiet "Report this chart" button. */
   report?: ReactNode;
+  /** The "Drill this chart" link, at the top right of the block from 1100px and above it below that. */
+  drill?: ReactNode;
   /** A line of help under the controls. `reserveLine` keeps the room for it free where a screen has none. */
   line?: ReactNode;
   reserveLine?: boolean;
 }
 
 /** The block above the grid. All three screens fill it the same way: heading, one line, legend. */
-export function ChartHeader({ heading, summary, legend, note, view, report, line, reserveLine }: ChartHeaderProps) {
+export function ChartHeader({ heading, summary, legend, note, view, report, drill, line, reserveLine }: ChartHeaderProps) {
   return (
-    <div className="pf-head">
+    <div className="pf-head" data-drill={drill ? '' : undefined}>
       <div className="pf-head-top">
         {heading}
         {summary}
       </div>
+      {drill && <div className="pf-head-drill">{drill}</div>}
       {(legend || view || note || report || line || reserveLine) && (
         <div className="pf-head-key">
           {legend}
