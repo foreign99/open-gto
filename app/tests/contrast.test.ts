@@ -72,6 +72,11 @@ const TEXT_ON_SURFACES: ReadonlyArray<{ text: string; surfaces: readonly string[
   { text: '--card-diamond', surfaces: ['--card-face'] },
   { text: '--card-club', surfaces: ['--card-face'] },
   { text: '--ink-faint', surfaces: ['--matrix-tray'] },
+  // Drill one spot: the action words on an answered button and in the verdict.
+  { text: '--act-fold-text', surfaces: ['--bg-raised', '--bg-surface'] },
+  { text: '--act-call-text', surfaces: ['--bg-raised', '--bg-surface'] },
+  { text: '--act-raise-text', surfaces: ['--bg-raised', '--bg-surface'] },
+  { text: '--act-allin-text', surfaces: ['--bg-raised', '--bg-surface'] },
   // The words printed on the felt of the table, which is lit from the middle to the rail.
   { text: '--ink-primary', surfaces: ['--felt-surface', '--felt-hi', '--felt-lo'] },
 ];
@@ -94,6 +99,11 @@ const FILL_AND_INK: ReadonlyArray<readonly [string, string]> = [
   ['--action-raise-small', '--action-raise-small-ink'],
   ['--action-raise-mid', '--action-raise-mid-ink'],
   ['--action-raise-big', '--action-raise-big-ink'],
+  // Drill one spot: an unanswered action button, and the "My answers" cells.
+  ['--act-fold-fill', '--act-fold-ink'],
+  ['--act-call-fill', '--act-call-ink'],
+  ['--act-raise-fill', '--act-raise-ink'],
+  ['--act-allin-fill', '--act-allin-ink'],
 ];
 
 /** Non-text edges that must be visible (3:1, WCAG 1.4.11) against the surfaces they sit on. */
@@ -114,6 +124,11 @@ const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string
   { edge: '--suit-club', surfaces: ['--bg-raised', '--bg-surface', '--bg-canvas'] },
   { edge: '--suit-heart', surfaces: ['--bg-raised', '--bg-surface', '--bg-canvas'] },
   { edge: '--open-raise', surfaces: ['--bg-surface'] },
+  // Drill one spot: the answer buttons are 3:1 against the panel they sit on.
+  { edge: '--act-fold-edge', surfaces: ['--bg-surface', '--bg-canvas'] },
+  { edge: '--act-call-fill', surfaces: ['--bg-surface', '--bg-canvas'] },
+  { edge: '--act-raise-fill', surfaces: ['--bg-surface', '--bg-canvas'] },
+  { edge: '--act-allin-edge', surfaces: ['--bg-surface', '--bg-canvas'] },
   // Seats, segmented radios and option buttons: the outline is what marks an unchosen one.
   {
     edge: '--control-edge',
