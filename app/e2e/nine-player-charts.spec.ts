@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { openRoute, pickRadio } from './helpers';
+import { chooseMixedView, openRoute, pickRadio } from './helpers';
 
 // The solved nine-player charts in the build the app projects use (the production preview):
 // no placeholder notice, the notes, the close mark, practice and the lessons.
@@ -52,10 +52,11 @@ test('UTG shows its notes, and T9s and JTs at their solved shares with the close
   await expect(cell(page, /^Ten Nine suited, /)).toHaveAccessibleName(CLOSE);
   await expect(cell(page, /^Jack Ten suited, /)).toHaveAccessibleName(CLOSE);
   await expect(cell(page, /^Ten Nine suited, /).locator('.hand-grid-close')).toHaveCount(1);
-  await expect(cell(page, /^Pair of Aces, always raise$/)).toBeVisible();
+  await expect(cell(page, /^Pair of Aces, raise$/)).toBeVisible();
   await expect(cell(page, /^Seven Two offsuit, fold$/)).toBeVisible();
   await expect(grid(page).locator('.hand-grid-close')).toHaveCount(23);
 
+  await chooseMixedView(page);
   await page.locator('label').filter({ has: page.getByRole('switch', { name: 'Show exact percentages' }) }).click();
   await expect(cell(page, /^Ten Nine suited, /)).toHaveAccessibleName(/raise 19%/);
 });

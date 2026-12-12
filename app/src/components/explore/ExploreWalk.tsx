@@ -410,6 +410,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
                   ) : undefined
                 }
                 view={viewControls}
+                reserveLine
                 report={
                   <ChartReport
                     buildReport={() =>

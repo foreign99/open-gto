@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 import { showGrid } from './explore-helpers';
-import { openRoute, ROUTES, visibleText } from './helpers';
+import { openRoute, ROUTES, visibleText, chooseMixedView } from './helpers';
 
 // No em dash, no en dash, no double hyphen in anything a visitor can read.
 const FORBIDDEN = /—|–| -- /;
@@ -29,6 +29,7 @@ test('no dash punctuation appears in visible text on any screen', async ({ page,
   await page.keyboard.press('Escape');
 
   await openRoute(page, 'learn');
+  await chooseMixedView(page);
   await page.getByRole('switch', { name: 'Show exact percentages' }).check();
   await check('learn, exact view');
   await page.getByRole('button', { name: /^King Ten suited, / }).click();

@@ -25,7 +25,7 @@ import { chartEvMax, chartHasEv, type ChartView } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
 import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
 import type { ChartStyle } from '../lib/chart-style';
-import { EvViewToggle } from '../components/preflop/EvViewToggle';
+import { ChartStyleLine, EvViewToggle } from '../components/preflop/EvViewToggle';
 import { explainSeat } from '../lib/explain';
 import {
   learnFormat,
@@ -328,6 +328,7 @@ function chartParts({
             onChartStyle={onChartStyle}
           />
         }
+        line={<ChartStyleLine chartStyle={chartStyle} view={view} />}
         report={
           <ChartReport
             buildReport={() =>

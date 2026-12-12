@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { chooseMixedView } from './helpers';
 
 export type Answer = 'raise' | 'fold';
 export type GradeName = 'Best' | 'Fine' | 'Rarely right' | 'Mistake';
@@ -48,6 +49,7 @@ export function handClassFromCards(groupName: string): string {
  * hand class to raise percentage. "under 1%" is read as 0.
  */
 export async function readLearnChart(page: Page): Promise<Map<string, number>> {
+  await chooseMixedView(page);
   await page.getByRole('switch', { name: 'Show exact percentages' }).check();
   const cells = await page
     .getByRole('grid', { name: 'Starting hands, 13 by 13' })

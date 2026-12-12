@@ -12,7 +12,7 @@ import {
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { ReviewNote } from '../components/vsraise/ReviewNote';
 import { SeatsDisclosure } from '../components/vsraise/SeatsDisclosure';
-import { EvViewToggle } from '../components/preflop/EvViewToggle';
+import { ChartStyleLine, EvViewToggle } from '../components/preflop/EvViewToggle';
 import { chartEvMax, chartHasEv } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
 import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
@@ -215,6 +215,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
                 onChartStyle={setChartStyle}
               />
             }
+            line={<ChartStyleLine chartStyle={chartStyle} view={chartView} />}
             report={
               <ChartReport
                 buildReport={() =>

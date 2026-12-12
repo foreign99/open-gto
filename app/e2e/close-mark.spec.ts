@@ -22,7 +22,7 @@ test('close hands carry a mark, a name and a legend, and the chart says what it 
   await expect(closeCells).toHaveCount(27);
   await expect(grid(page).locator('.hand-grid-close')).toHaveCount(27);
   await expect(grid(page).getByRole('button', { name: /^Six Five suited, fold, close decision/ })).toBeVisible();
-  await expect(grid(page).getByRole('button', { name: /^Pair of Aces, always raise$/ })).toBeVisible();
+  await expect(grid(page).getByRole('button', { name: /^Pair of Aces, raise$/ })).toBeVisible();
 
   const legend = page.getByRole('list', { name: 'Close decision key' });
   await expect(legend).toContainText(CLOSE_TEXT);
