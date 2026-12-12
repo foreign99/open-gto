@@ -159,8 +159,27 @@ function findProblems(label: string, pieces: readonly Piece[]): string[] {
 /** Lesson and other content files: JSON whose strings are shown to the player. */
 const CONTENT = join(SRC, 'content');
 const CONTENT_PRAISE = ['great job', 'well done', 'awesome', 'amazing', 'nice work', 'good job', 'excellent', 'perfect'];
-/** The app writes British English ("Practise", "colour"). */
-const AMERICAN_SPELLING = ['color', 'colors', 'colored', 'favorite', 'center', 'centered', 'gray', 'analyze', 'realize', 'practicing'];
+/** The app writes American English ("Practice", "color"), so the British forms are the ones banned. */
+const BRITISH_SPELLING = [
+  'colour',
+  'colours',
+  'coloured',
+  'favourite',
+  'centre',
+  'centred',
+  'grey',
+  'analyse',
+  'realise',
+  'practising',
+  'practise',
+  'practised',
+  'practises',
+  'behaviour',
+  'neighbour',
+  'neighbours',
+  'licence',
+  'maths',
+];
 
 function listContentFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -207,19 +226,19 @@ describe('copy rules for text in the source', () => {
         if (text.includes('!')) found.push(`${label}: exclamation mark in ${JSON.stringify(text)}`);
         const praise = CONTENT_PRAISE.find((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
         if (praise) found.push(`${label}: praise word "${praise}" in ${JSON.stringify(text)}`);
-        const american = AMERICAN_SPELLING.find((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
-        if (american) found.push(`${label}: American spelling "${american}" in ${JSON.stringify(text)}`);
+        const british = BRITISH_SPELLING.find((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
+        if (british) found.push(`${label}: British spelling "${british}" in ${JSON.stringify(text)}`);
       }
       return found;
     });
     expect(problems).toEqual([]);
   });
 
-  it('catches an exclamation mark, praise and American spelling in content', () => {
-    const strings = jsonStrings({ a: 'Great job!', b: ['Practice the color'] });
-    expect(strings.map((piece) => piece.text)).toEqual(['Great job!', 'Practice the color']);
+  it('catches an exclamation mark, praise and British spelling in content', () => {
+    const strings = jsonStrings({ a: 'Great job!', b: ['Practise the colour'] });
+    expect(strings.map((piece) => piece.text)).toEqual(['Great job!', 'Practise the colour']);
     expect(CONTENT_PRAISE.some((word) => new RegExp(`\\b${word}\\b`, 'i').test(strings[0].text))).toBe(true);
-    expect(AMERICAN_SPELLING.filter((word) => new RegExp(`\\b${word}\\b`, 'i').test(strings[1].text))).toEqual(['color']);
+    expect(BRITISH_SPELLING.filter((word) => new RegExp(`\\b${word}\\b`, 'i').test(strings[1].text))).toEqual(['colour', 'practise']);
   });
 
   it('catches an em dash, an en dash, a spaced hyphen and a banned phrase', () => {
