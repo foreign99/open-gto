@@ -27,7 +27,7 @@ function dropOldChunks(): Plugin {
 function pageTitle(): Plugin {
   return {
     name: 'page-title',
-    transformIndexHtml: (html) => html.replace('%TITLE_NAME%', TITLE_NAME),
+    transformIndexHtml: (html) => html.replaceAll('%TITLE_NAME%', TITLE_NAME),
   };
 }
 

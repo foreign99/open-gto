@@ -12,7 +12,7 @@ import { routeHref } from '../shell/routes';
  * Page footer: one quiet line. The study-only note on the left; About, what's next, feedback and the source
  * link on the right. The source link stays on every page because the app is AGPL-3.0.
  */
-export function Footer({ supportEnabled = SUPPORT_ENABLED }: { supportEnabled?: boolean } = {}) {
+export function Footer({ supportEnabled = SUPPORT_ENABLED }: { supportEnabled?: boolean }) {
   return (
     <footer className="shell-foot mt-10 w-full border-t border-[var(--border-hairline)]">
       <div className="page flex flex-col gap-2 py-5 text-[0.8125rem] text-[var(--ink-faint)] sm:flex-row sm:items-center sm:justify-between">
