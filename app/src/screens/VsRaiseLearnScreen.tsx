@@ -15,6 +15,7 @@ import { SeatsDisclosure } from '../components/vsraise/SeatsDisclosure';
 import { EvViewToggle } from '../components/preflop/EvViewToggle';
 import { chartEvMax, chartHasEv } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
+import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
 import { WalkTable } from '../components/walk/WalkTable';
@@ -134,6 +135,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
   const situations = situationsWithCharts(library);
   const chart = pick && !isHeld ? findVsRaiseChart(library, pick.situation, pick.hero, pick.villain) : undefined;
   const [chartView, setChartView] = useChartView();
+  const [chartStyle, setChartStyle] = useStoredChartStyle();
   const evCells = chart ? Object.values(chart.hands).map((cell) => cell.evBb) : [];
   const hasEv = chartHasEv(evCells);
   const evShown = hasEv && chartView === 'ev';
@@ -204,7 +206,15 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
             summary={<p className="vr-desc">{vsRaiseDescription(chart)}</p>}
             legend={evShown ? null : <VsRaiseKey chart={chart} />}
             note={<ReviewNote />}
-            view={<EvViewToggle view={chartView} onChange={setChartView} available={hasEv} />}
+            view={
+              <EvViewToggle
+                view={chartView}
+                onChange={setChartView}
+                available={hasEv}
+                chartStyle={chartStyle}
+                onChartStyle={setChartStyle}
+              />
+            }
             report={
               <ChartReport
                 buildReport={() =>
@@ -228,6 +238,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
             selectedHand={selectedHand}
             onSelectHand={(hand) => setSelectedHand(hand)}
             evView={evShown ? { max: evMax, decimals: 1 } : undefined}
+            chartStyle={chartStyle}
           />
         ) : (
           <div className="learn-unavailable panel">

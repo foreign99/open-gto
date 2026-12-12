@@ -1,5 +1,6 @@
 import type { HandFrequencies } from '@schema/preflop.types';
 import { classifyOpen, raiseFrequency } from '../lib/charts';
+import { mostPlayedOpening, type ChartStyle } from '../lib/chart-style';
 import { closeDecisionText, isCloseHand } from '../lib/close-mark';
 import { cellPercent, exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
 import { bestEv, evCellColours, formatEvShort, spokenEv } from '../lib/ev-view';
@@ -31,6 +32,11 @@ interface PreflopMatrixProps {
   closeThresholdBb?: number;
   /** When set, each cell shows the EV of its best action on a single scale, up to `max` big blinds. */
   evView?: { max: number };
+  /**
+   * Simplified draws each hand as one solid cell, raise or fold, whichever is played more. Mixed,
+   * the default, shows the share. Simplified ignores `showExact`.
+   */
+  chartStyle?: ChartStyle;
 }
 
 function cellName(hand: string, raisePct: number, showExact: boolean, closeText: string | null): string {
@@ -52,6 +58,7 @@ export function PreflopMatrix({
   readOnly = false,
   closeThresholdBb,
   evView,
+  chartStyle = 'mixed',
 }: PreflopMatrixProps) {
   const cellFor = (hand: string): HandGridCell => {
     const frequencies = hands[hand] ?? NO_FREQUENCY;
@@ -76,6 +83,18 @@ export function PreflopMatrix({
             {closeMark}
           </>
         ),
+        isStatic: readOnly,
+      };
+    }
+    if (chartStyle === 'simplified') {
+      const action = mostPlayedOpening(frequencies);
+      const word = action === 'fold' ? 'fold' : action === 'allin' ? 'all-in' : action;
+      const named = `${handName(hand)}, ${word}`;
+      const simpleLabel = isClose ? `${named}, ${closeDecisionText(closeThresholdBb).toLowerCase()}` : named;
+      return {
+        label: simpleLabel,
+        ...openStateStyle(action === 'fold' ? 'never' : 'always'),
+        marks: closeMark,
         isStatic: readOnly,
       };
     }
