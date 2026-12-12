@@ -15,6 +15,16 @@ export const IS_BETA = RELEASE_STAGE === 'beta';
 export const FEEDBACK_URL = 'https://discord.gg/E9R2HHGKnS';
 /** The accessible name of every Feedback link. */
 export const FEEDBACK_LINK_LABEL = 'Feedback on Discord (opens in a new tab)';
+/** Where the Support link goes: the GitHub Sponsors page. */
+export const SUPPORT_URL = 'https://github.com/sponsors/foreign99';
+/**
+ * Shows the Support link in the footer and the Support block on the About page. Off until the
+ * sponsor page is live: while false, nothing about support is rendered anywhere. To turn it on,
+ * set this to true.
+ */
+export const SUPPORT_ENABLED = false;
+/** The accessible name of the footer Support link. */
+export const SUPPORT_LINK_LABEL = 'Support the project on GitHub Sponsors (opens in a new tab)';
 /** The name as it ends a browser tab title: "GTO Libre Beta" while in beta. */
 export const TITLE_NAME = IS_BETA ? `${PRODUCT_NAME} Beta` : PRODUCT_NAME;
 /** The line that goes with the logo. */
