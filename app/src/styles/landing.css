@@ -435,7 +435,7 @@ a.landing-tile:hover {
   grid-template-rows: auto 1fr;
 }
 
-/* Practise: two cards on the felt, the two answer buttons and a grade. */
+/* Practice: two cards on the felt, the two answer buttons and a grade. */
 .landing-practise-art {
   position: relative;
   display: grid;

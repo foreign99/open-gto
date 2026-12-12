@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 const SIX = 'cash-100bb-6max-BB-vs-BTN-facing-open-2.5';
 const SIX_THREE_BET = 'cash-100bb-6max-UTG-vs-HJ-facing-3bet-2.5';
 const NINE = 'cash-100bb-9max-utg+1-open';
-const drillUrl = (id: string) => `/#/practise/spot/${id}`;
+const drillUrl = (id: string) => `/#/practice/spot/${id}`;
 
 const buttons = (page: Page) => page.getByRole('group', { name: 'Your answer' }).getByRole('button');
 const verdict = (page: Page) => page.locator('.sd-verdict');
@@ -21,7 +21,7 @@ test.describe('entry from the Learn charts', () => {
     await page.addInitScript(() => window.localStorage.setItem('opengto.learn.v1', JSON.stringify({ seat: 'CO', openSizeBb: 2.5 })));
     await page.goto('/#/learn');
     await page.getByRole('link', { name: 'Drill this chart' }).click();
-    await expect(page).toHaveURL(/#\/practise\/spot\/cash-100bb-6max-CO-open-2\.5$/);
+    await expect(page).toHaveURL(/#\/practice\/spot\/cash-100bb-6max-CO-open-2\.5$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Cutoff, first to act' })).toBeVisible();
     await expect(page.getByText('Raise to 2.5bb', { exact: true }).first()).toBeVisible();
   });
@@ -29,14 +29,14 @@ test.describe('entry from the Learn charts', () => {
   test('facing a raise: the button is on the chart and keeps the chart id', async ({ page }) => {
     await page.goto(`/#/learn/raise/${SIX}`);
     const link = page.getByRole('link', { name: 'Drill this chart' });
-    await expect(link).toHaveAttribute('href', `#/practise/spot/${SIX}`);
+    await expect(link).toHaveAttribute('href', `#/practice/spot/${SIX}`);
     await link.click();
     await expect(page.getByRole('heading', { level: 1, name: 'Big blind facing a raise from the button' })).toBeVisible();
   });
 
   test('the preflop library has the button once a chart is on screen', async ({ page }) => {
     await page.goto('/#/learn/library');
-    await expect(page.getByRole('link', { name: 'Drill this chart' })).toHaveAttribute('href', /#\/practise\/spot\/cash-100bb-6max-UTG-open-/);
+    await expect(page.getByRole('link', { name: 'Drill this chart' })).toHaveAttribute('href', /#\/practice\/spot\/cash-100bb-6max-UTG-open-/);
   });
 
   test('nine players: the button opens the nine-seat spot', async ({ page }) => {
@@ -45,7 +45,7 @@ test.describe('entry from the Learn charts', () => {
     );
     await page.goto('/#/learn');
     await page.getByRole('link', { name: 'Drill this chart' }).click();
-    await expect(page).toHaveURL(new RegExp(`#/practise/spot/${NINE.replace('+', '\\+')}$`));
+    await expect(page).toHaveURL(new RegExp(`#/practice/spot/${NINE.replace('+', '\\+')}$`));
     await expect(page.getByRole('heading', { level: 1, name: 'Under the gun plus one, first to act' })).toBeVisible();
   });
 

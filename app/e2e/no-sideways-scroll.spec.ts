@@ -39,12 +39,12 @@ test('no sideways scrolling in the busiest states', async ({ page, isMobile }) =
   await page.getByText('Engine benchmark', { exact: true }).tap();
   await expectNoSidewaysScroll(page, 'about, benchmark open');
 
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await page.getByRole('button', { name: 'Start a 20 hand session' }).tap();
-  await expectNoSidewaysScroll(page, 'practise, question');
+  await expectNoSidewaysScroll(page, 'practice, question');
   await page.getByRole('button', { name: /^Raise/ }).tap();
   await expect(page.getByRole('button', { name: /^Next/ })).toBeVisible();
-  await expectNoSidewaysScroll(page, 'practise, reveal');
+  await expectNoSidewaysScroll(page, 'practice, reveal');
 
   await page.getByRole('button', { name: 'Quick guide' }).tap();
   await expect(page.getByRole('dialog', { name: 'Quick guide' })).toBeVisible();

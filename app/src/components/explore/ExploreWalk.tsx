@@ -406,7 +406,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
                 heading={heading}
                 legend={
                   showDecision ? (
-                    <ActionKey swatches={colourKey(decisionNode.actions, isSimplifiedView)} label="Grid colour key" />
+                    <ActionKey swatches={colourKey(decisionNode.actions, isSimplifiedView)} label="Grid color key" />
                   ) : undefined
                 }
                 view={viewControls}
@@ -445,7 +445,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
                     </RunoutIntro>
                     <RunoutPicker
                       title="Pick the turn card"
-                      subtitle="Cards already on the board are greyed out."
+                      subtitle="Cards already on the board are grayed out."
                       deadCards={flopChunk.board}
                       selectedCard={activeTurnCard}
                       onSelectCard={handleSelectTurnCard}
@@ -459,7 +459,7 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
                     </RunoutIntro>
                     <RunoutPicker
                       title="Pick the river card"
-                      subtitle="Cards already on the board are greyed out."
+                      subtitle="Cards already on the board are grayed out."
                       deadCards={turnChunk.board}
                       selectedCard={activeRiverCard}
                       disabled={riverSolver.solving}

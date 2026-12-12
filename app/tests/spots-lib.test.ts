@@ -52,7 +52,7 @@ describe('values are close', () => {
 });
 
 describe('order and lines', () => {
-  it('lists the spots in the learner order with neighbours', () => {
+  it('lists the spots in the learner order with neighbors', () => {
     expect(groupedSpots().map((entry) => entry.spots.length)).toEqual([4, 2, 2]);
     expect(spotPlace('ak-top-pair').previous).toBeUndefined();
     expect(spotPlace('ak-top-pair').next?.id).toBe('ak-misses-dry-flop');
@@ -137,7 +137,7 @@ describe('renamed ids', () => {
   });
 });
 
-describe('bar colours', () => {
+describe('bar colors', () => {
   const css = readFileSync(new URL('../src/styles/spots.css', import.meta.url), 'utf8');
   const theme = readFileSync(new URL('../src/styles/index.css', import.meta.url), 'utf8');
   /** A token's colour: a hex value, or the token it points at, looked up in spots.css then index.css. */
@@ -148,14 +148,14 @@ describe('bar colours', () => {
     const via = /^var\(--([a-z0-9-]+)\)$/.exec(value);
     return via ? token(via[1]) : value;
   };
-  it('the bars use the Explore colours, not their own', () => {
+  it('the bars use the Explore colors, not their own', () => {
     expect(token('spot-small')).toBe('#D4554D');
     expect(token('spot-big')).toBe('#B23C8E');
     expect(token('spot-allin')).toBe('#6B41B3');
     expect(token('spot-fold')).toBe(token('act-fold-fill'));
     expect(token('spot-passive')).toBe(token('act-call-fill'));
   });
-  it('every bar colour stands out from its track (the purple is 2.8:1 and its segment has an edge), and segment text is 4.5:1 on its colour', () => {
+  it('every bar color stands out from its track (the purple is 2.8:1 and its segment has an edge), and segment text is 4.5:1 on its color', () => {
     for (const name of ['spot-fold', 'spot-passive', 'spot-small', 'spot-big', 'spot-allin']) {
       expect(contrastRatio(token(name), token('spot-track')), name).toBeGreaterThanOrEqual(2.7);
     }

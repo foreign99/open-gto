@@ -89,7 +89,7 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
   const close = await readCloseHands(page);
   expect(chart.size).toBe(169);
 
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await pickCoSetup(page);
   await page.getByRole('button', { name: 'Start a 20 hand session' }).click();
   await expect(page.getByText('1 of 20')).toBeVisible();
@@ -138,7 +138,7 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
   await expect(coRow).toContainText(`(${right} of ${first.length})`);
   await expect(page.getByRole('heading', { name: `Hands to review (${missed.length})` })).toBeVisible();
 
-  await freshLoad(page, '/#/practise');
+  await freshLoad(page, '/#/practice');
   await expect(page.getByRole('heading', { name: 'Your answers so far' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: /^CO/ })).toContainText(`(${right} of ${first.length})`);
   await expect(page.getByRole('heading', { name: `Hands to review (${missed.length})` })).toBeVisible();
@@ -153,6 +153,6 @@ test('a keyboard-only session: grades follow the rule, misses return, results ad
   await expect(page.getByRole('heading', { name: /^Hands to review/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Reset progress' })).toHaveCount(0);
 
-  await freshLoad(page, '/#/practise');
+  await freshLoad(page, '/#/practice');
   await expect(page.getByText('No answers yet')).toHaveCount(5);
 });

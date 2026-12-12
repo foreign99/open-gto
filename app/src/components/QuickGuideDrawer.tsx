@@ -235,7 +235,7 @@ export function QuickGuideDrawer({ isOpen, onClose }: QuickGuideDrawerProps) {
             </p>
           </GuideSection>
 
-          <GuideSection id="guide-grades" title="How Practise grades you">
+          <GuideSection id="guide-grades" title="How Practice grades you">
             <dl className="space-y-2">
               {GRADES.map((grade) => (
                 <div key={grade}>

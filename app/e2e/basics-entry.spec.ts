@@ -95,7 +95,7 @@ test.describe('landing page and quick guide', () => {
     const link = entryLink(page);
     await expect(link).toHaveAttribute('href', '#/basics');
     await expect(page.getByText('New to seat names and charts? Five minutes.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Start practising' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start practicing' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'See the charts' })).toBeVisible();
     await expectTouchTarget(link, 'the landing entry');
     await link.click();
@@ -121,9 +121,9 @@ test.describe('landing page and quick guide', () => {
   });
 });
 
-test.describe('Practise setup', () => {
+test.describe('Practice setup', () => {
   test('shows the entry and the first-visit line, and the ticket brings the player back', async ({ page }) => {
-    await openRoute(page, 'practise');
+    await openRoute(page, 'practice');
     const link = entryLink(page);
     await expect(link).toHaveAttribute('href', '#/basics/seats');
     await expect(page.getByText('Not sure what cutoff or hijack mean? Three minutes.')).toBeVisible();
@@ -131,8 +131,8 @@ test.describe('Practise setup', () => {
     await link.click();
     await expect(page).toHaveURL(/#\/basics\/seats$/);
     const ticket = await page.evaluate((key) => sessionStorage.getItem(key), TICKET_KEY);
-    expect(JSON.parse(ticket ?? '{}')).toMatchObject({ lessonId: 'seats', route: '/practise', label: 'Practise' });
-    await page.getByRole('link', { name: 'Back to Practise' }).click();
+    expect(JSON.parse(ticket ?? '{}')).toMatchObject({ lessonId: 'seats', route: '/practice', label: 'Practice' });
+    await page.getByRole('link', { name: 'Back to Practice' }).click();
     await expect(page.getByRole('heading', { name: 'Set up a session' })).toBeVisible();
     // A lesson was opened, so the first-visit line is gone for good.
     await expect(page.getByText(/^First time here\?/)).toHaveCount(0);
@@ -140,9 +140,9 @@ test.describe('Practise setup', () => {
 
   test('does not scroll sideways at phone width', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'checked on the phone project');
-    await openRoute(page, 'practise');
+    await openRoute(page, 'practice');
     await expect(entryLink(page)).toBeVisible();
-    await expectNoSidewaysScroll(page, 'Practise setup with the entry');
+    await expectNoSidewaysScroll(page, 'Practice setup with the entry');
   });
 });
 

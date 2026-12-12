@@ -79,7 +79,7 @@ function toTargets(hands: readonly ReviewTarget[], format: TableFormat): ReviewT
 
 /** What the lesson's back link says: "your drill, hand 7 of 20" is the hand the player returns to. */
 function returnLabel(session: Session | null): string {
-  if (!session) return 'Practise';
+  if (!session) return 'Practice';
   if (isFinished(session)) return 'your results';
   const status = sessionStatus(session);
   if (status.retry) return `your drill, ${status.done} of ${status.total} done`;
@@ -93,7 +93,7 @@ interface OfferOnShow {
 }
 
 /**
- * Practise: setup, then one card at a time, then a summary. Session state is the plain data
+ * Practice: setup, then one card at a time, then a summary. Session state is the plain data
  * from lib/drill.ts; `reveal` holds the answer being shown until the player moves on.
  */
 export function PractiseScreen() {
@@ -132,7 +132,7 @@ export function PractiseScreen() {
 
   const startSession = (next: Session, from: DrillOrigin) => {
     if (next.cards.length === 0) {
-      setNotice('None of those hands are in the charts that are loaded, so there is nothing to practise.');
+      setNotice('None of those hands are in the charts that are loaded, so there is nothing to practice.');
       return;
     }
     setNotice(null);
@@ -215,7 +215,7 @@ export function PractiseScreen() {
   // A lesson link was followed: set the drill aside and leave a ticket that leads back here.
   const handleOpenBasics = (target: EntryTarget) => {
     if (session && origin) saveDrillPause(pauseOf(origin, session, offerShown));
-    rememberReturn(target, '/practise', returnLabel(session));
+    rememberReturn(target, '/practice', returnLabel(session));
   };
 
   const body = () => {
@@ -287,7 +287,7 @@ export function PractiseScreen() {
     <main className="page practise-page" data-view={isPlaying ? 'play' : 'page'}>
       {/* During a session the table is the page: the title stays for screen readers only. */}
       <div className={isPlaying ? 'sr-only' : 'practise-head'}>
-        <h1 className={isPlaying ? undefined : 'practise-title display'}>Practise</h1>
+        <h1 className={isPlaying ? undefined : 'practise-title display'}>Practice</h1>
         {session === null && (
           // Outside body() so the switch, and keyboard focus on it, survives while charts load.
           <PractiseHeadTools current="opening" />

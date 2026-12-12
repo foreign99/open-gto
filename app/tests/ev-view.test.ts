@@ -60,7 +60,7 @@ describe('best EV', () => {
   });
 });
 
-describe('the EV colour scale', () => {
+describe('the EV color scale', () => {
   it('is neutral at 0 and stronger as EV rises', () => {
     expect(evStrength(0, 5)).toBe(0);
     expect(evStrength(-1, 5)).toBe(0);

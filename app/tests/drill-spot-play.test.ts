@@ -196,13 +196,13 @@ describe('the learned flag and the address', () => {
     expect(parseLearned('["a",3,"b",""]')).toEqual(['a', 'b']);
   });
 
-  it('opens a spot at #/practise/spot/<chart id>', () => {
+  it('opens a spot at #/practice/spot/<chart id>', () => {
     const id = 'cash-100bb-9max-utg+1-open';
     expect(spotDrillParam(id)).toBe(`spot/${id}`);
     expect(parseSpotDrillParam(`spot/${id}`)).toBe(id);
     expect(parseSpotDrillParam('raise/abc')).toBeUndefined();
-    expect(resolveHash(routeHref('/practise', spotDrillParam(id)), null)).toEqual({ path: '/practise', param: `spot/${id}` });
-    expect(resolveHash('#/practise/spot/', null).path).not.toBe('/practise/spot');
-    expect(resolveHash('#/practise/spot/bad id!', null)).toMatchObject({ path: '/practise', redirectTo: '/practise' });
+    expect(resolveHash(routeHref('/practice', spotDrillParam(id)), null)).toEqual({ path: '/practice', param: `spot/${id}` });
+    expect(resolveHash('#/practice/spot/', null).path).not.toBe('/practice/spot');
+    expect(resolveHash('#/practice/spot/bad id!', null)).toMatchObject({ path: '/practice', redirectTo: '/practice' });
   });
 });

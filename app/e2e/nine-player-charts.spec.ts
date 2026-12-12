@@ -94,7 +94,7 @@ test('a stored nine-player practice session opens the drill in this build', asyn
   await page.addInitScript(() => {
     window.localStorage.setItem('opengto.drillSetup.v1', JSON.stringify({ seat: 'CO', openSizeBb: 2.5, format: '9max' }));
   });
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await expect(page.getByRole('radio', { name: '9 players' })).toBeChecked();
   await expect(page.getByText(/switched off in this build/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Start a 20 hand session' }).click();
@@ -169,7 +169,7 @@ for (const width of [390, 360]) {
       await expect(notes(page)).toBeVisible();
       await expectNoSidewaysScroll(page, `${seat} at ${width} px`);
     }
-    await openRoute(page, 'practise');
+    await openRoute(page, 'practice');
     await pickRadio(page, '9 players');
     await pickRadio(page, 'UTG+2 (under the gun plus two)');
     await page.getByRole('button', { name: 'Start a 20 hand session' }).click();

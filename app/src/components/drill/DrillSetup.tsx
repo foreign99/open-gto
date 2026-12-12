@@ -185,7 +185,7 @@ function ReviewList({
         <p className="practise-card-lede">and {review.length - 8} more.</p>
       )}
       <button type="button" onClick={onStartReview} className={`${SECONDARY_BUTTON} mt-4 w-full sm:w-auto`}>
-        Practise these hands
+        Practice these hands
       </button>
     </section>
   );

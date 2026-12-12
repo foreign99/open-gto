@@ -17,8 +17,8 @@ const NOTICE = 'Placeholder charts.';
 const SWITCHED_OFF =
   'Drills on nine-player tables are switched off in this build because those charts are placeholders.';
 
-test('Practise runs on six players and refuses to start on nine-player placeholder charts', async ({ page }) => {
-  await openRoute(page, 'practise');
+test('Practice runs on six players and refuses to start on nine-player placeholder charts', async ({ page }) => {
+  await openRoute(page, 'practice');
   await expect(page.getByRole('radio', { name: '6 players' })).toBeChecked();
   await expect(page.getByText(NOTICE)).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Start a 20 hand session/ })).toBeVisible();
@@ -66,7 +66,7 @@ test('a stored nine-player session never reaches the drill in this build', async
       JSON.stringify({ seat: 'CO', openSizeBb: 2.5, format: '9max' }),
     );
   });
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await expect(page.getByText(SWITCHED_OFF)).toBeVisible();
   await expect(page.getByRole('button', { name: /^Raise/ })).toHaveCount(0);
 });

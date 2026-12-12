@@ -111,7 +111,7 @@ function useAnswerKeys(
 }
 
 /**
- * Practice for the charts after a raise, at `#/practise/raise` (or `#/practise/raise/<chart id>`
+ * Practice for the charts after a raise, at `#/practice/raise` (or `#/practice/raise/<chart id>`
  * for one chart). The chart data is loaded here, not with the rest of the app.
  */
 export function VsRaisePractiseScreen({ chartId }: { chartId?: string }) {
@@ -120,7 +120,7 @@ export function VsRaisePractiseScreen({ chartId }: { chartId?: string }) {
   if (state.status === 'loading') {
     return (
       <main className="page practise-page" data-view="page">
-        <h1 className="practise-title display">Practise</h1>
+        <h1 className="practise-title display">Practice</h1>
         <p role="status" className="mt-4 text-base text-[var(--ink-muted)]">
           Loading charts
         </p>
@@ -130,7 +130,7 @@ export function VsRaisePractiseScreen({ chartId }: { chartId?: string }) {
   if (state.status === 'error') {
     return (
       <main className="page practise-page" data-view="page">
-        <h1 className="practise-title display">Practise</h1>
+        <h1 className="practise-title display">Practice</h1>
         <div role="alert" className="practise-card panel mt-4">
           <p className="practise-card-title">The charts did not load</p>
           <p className="practise-card-lede text-[var(--ink-muted)]">Check your connection and try again.</p>
@@ -161,7 +161,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
     const charts = chartsForSetup(library, setup);
     const next = buildVsRaiseSession(charts, freshSeed(), SESSION_SIZE);
     if (next.questions.length === 0) {
-      setNotice('There are no hands to practise for this spot.');
+      setNotice('There are no hands to practice for this spot.');
       return;
     }
     setNotice(null);
@@ -190,7 +190,7 @@ function Loaded({ library, chartId }: { library: VsRaiseLibrary; chartId?: strin
   return (
     <main className="page practise-page" data-view={isPlaying ? 'play' : 'page'}>
       <div className={isPlaying ? 'sr-only' : 'practise-head'}>
-        <h1 className={isPlaying ? undefined : 'practise-title display'}>Practise</h1>
+        <h1 className={isPlaying ? undefined : 'practise-title display'}>Practice</h1>
         {!session && (
           <PractiseHeadTools
             current="raise"

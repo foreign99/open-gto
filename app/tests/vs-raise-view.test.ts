@@ -33,9 +33,9 @@ describe('cell fills', () => {
     expect(fills.reduce((s, f) => s + f.widthPct, 0)).toBeCloseTo(100, 6);
   });
 
-  it('gives no fills to a grey cell', () => {
-    const grey = Object.keys(reraise.hands).find((h) => !getVsRaiseCell(reraise, h)!.inRange)!;
-    expect(cellFills(reraise, getVsRaiseCell(reraise, grey)!)).toEqual([]);
+  it('gives no fills to a gray cell', () => {
+    const gray = Object.keys(reraise.hands).find((h) => !getVsRaiseCell(reraise, h)!.inRange)!;
+    expect(cellFills(reraise, getVsRaiseCell(reraise, gray)!)).toEqual([]);
   });
 });
 
@@ -49,8 +49,8 @@ describe('names and rows', () => {
   it('reads the hand and its shares, biggest first', () => {
     const cell = getVsRaiseCell(open, 'AA')!;
     expect(cellAccessibleName(open, cell)).toMatch(/^Pair of Aces: /);
-    const grey = Object.keys(reraise.hands).find((h) => !getVsRaiseCell(reraise, h)!.inRange)!;
-    expect(cellAccessibleName(reraise, getVsRaiseCell(reraise, grey)!)).toMatch(/not in your range here$/);
+    const gray = Object.keys(reraise.hands).find((h) => !getVsRaiseCell(reraise, h)!.inRange)!;
+    expect(cellAccessibleName(reraise, getVsRaiseCell(reraise, gray)!)).toMatch(/not in your range here$/);
   });
 
   it('lists every offered action in the detail, zero shares included', () => {
@@ -89,7 +89,7 @@ describe('answer keys and addresses', () => {
 
   it('routes the raise screens and bad ids', () => {
     expect(resolveHash('#/learn/raise', null)).toEqual({ path: '/learn', param: 'raise' });
-    expect(resolveHash('#/practise/raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5', null).param).toBe('raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5');
+    expect(resolveHash('#/practice/raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5', null).param).toBe('raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5');
     expect(resolveHash('#/learn/raise/a b!', null)).toMatchObject({ path: '/learn', param: 'raise', redirectTo: '/learn' });
     expect(parseVsRaiseParam(vsRaiseParam('x'))).toEqual({ isVsRaise: true, chartId: 'x' });
     expect(parseVsRaiseParam(undefined).isVsRaise).toBe(false);

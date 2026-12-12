@@ -22,7 +22,7 @@ async function expectClear(page: Page, target: Locator, what: string): Promise<v
 
 test('a touch session: buttons stay in view and clear of the bottom bar', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the touch session runs on the phone project');
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await page.getByRole('button', { name: 'Start a 20 hand session' }).tap();
   await expect(page.getByText('1 of 20')).toBeVisible();
 

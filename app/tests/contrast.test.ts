@@ -138,9 +138,9 @@ const EDGES_ON_SURFACES: ReadonlyArray<{ edge: string; surfaces: readonly string
 
 describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
   const tokens = parseTokens(readFileSync(CSS_PATH, 'utf8'));
-  const colour = (name: string): string => {
+  const color = (name: string): string => {
     const value = tokens.get(name);
-    if (!value) throw new Error(`Token ${name} is not defined as a #rrggbb colour in :root`);
+    if (!value) throw new Error(`Token ${name} is not defined as a #rrggbb color in :root`);
     return value;
   };
 
@@ -149,22 +149,22 @@ describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
     expect(contrastRatio('#777777', '#FFFFFF')).toBeCloseTo(4.48, 2);
   });
 
-  it('declares the Graphite & Champagne base colours', () => {
-    expect(colour('--bg-canvas')).toBe('#0E0E0D');
-    expect(colour('--bg-surface')).toBe('#161513');
-    expect(colour('--bg-raised')).toBe('#1D1C19');
-    expect(colour('--ink-primary')).toBe('#F3EFE6');
-    expect(colour('--ink-muted')).toBe('#B4AD9F');
-    expect(colour('--brand-primary')).toBe('#D6BC8B');
-    expect(colour('--brand-ink')).toBe('#1A1711');
-    expect(colour('--border-hairline')).toBe('#24221E');
-    expect(colour('--border-strong')).toBe('#3B3832');
+  it('declares the Graphite & Champagne base colors', () => {
+    expect(color('--bg-canvas')).toBe('#0E0E0D');
+    expect(color('--bg-surface')).toBe('#161513');
+    expect(color('--bg-raised')).toBe('#1D1C19');
+    expect(color('--ink-primary')).toBe('#F3EFE6');
+    expect(color('--ink-muted')).toBe('#B4AD9F');
+    expect(color('--brand-primary')).toBe('#D6BC8B');
+    expect(color('--brand-ink')).toBe('#1A1711');
+    expect(color('--border-hairline')).toBe('#24221E');
+    expect(color('--border-strong')).toBe('#3B3832');
   });
 
   for (const { text, surfaces } of TEXT_ON_SURFACES) {
     for (const surface of surfaces) {
       it(`${text} on ${surface}`, () => {
-        expect(contrastRatio(colour(text), colour(surface))).toBeGreaterThanOrEqual(
+        expect(contrastRatio(color(text), color(surface))).toBeGreaterThanOrEqual(
           MIN_TEXT_RATIO,
         );
       });
@@ -173,14 +173,14 @@ describe('theme contrast (WCAG 2.x, 4.5:1)', () => {
 
   for (const [fill, ink] of FILL_AND_INK) {
     it(`${ink} on ${fill}`, () => {
-      expect(contrastRatio(colour(ink), colour(fill))).toBeGreaterThanOrEqual(MIN_TEXT_RATIO);
+      expect(contrastRatio(color(ink), color(fill))).toBeGreaterThanOrEqual(MIN_TEXT_RATIO);
     });
   }
 
   for (const { edge, surfaces } of EDGES_ON_SURFACES) {
     for (const surface of surfaces) {
       it(`${edge} edge on ${surface} (3:1)`, () => {
-        expect(contrastRatio(colour(edge), colour(surface))).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(color(edge), color(surface))).toBeGreaterThanOrEqual(3);
       });
     }
   }

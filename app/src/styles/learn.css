@@ -1,5 +1,5 @@
 /* Learn screen. Classes are prefixed learn-. Colours come from the theme tokens.
-   Practise's chart dialog also uses .learn-sheet, and the landing page and that dialog use
+   Practice's chart dialog also uses .learn-sheet, and the landing page and that dialog use
    the legend (.learn-legend, .learn-swatch), so keep those three generic. */
 
 /* ---- Page layout ----

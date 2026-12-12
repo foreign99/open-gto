@@ -184,7 +184,7 @@ test('the small blind raise leads through a big blind step with no chart to the 
   await expect(page).toHaveURL(/a=f,f,f,f,r,r$/);
 });
 
-test('pressing a greyed action shows and announces why', async ({ page }) => {
+test('pressing a grayed action shows and announces why', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=r');
   // A tap without focus, as on iOS Safari. Playwright will not click an aria-disabled button.
   await page.getByRole('button', { name: /^Call 2\.5bb / }).dispatchEvent('click');
@@ -193,7 +193,7 @@ test('pressing a greyed action shows and announces why', async ({ page }) => {
   await expect(heading(page, 'Under the gun raised to 2.5bb. Hijack to act.')).toBeVisible();
 });
 
-test('a greyed action says why on focus', async ({ page }) => {
+test('a grayed action says why on focus', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=r');
   const call = page.getByRole('button', { name: /^Call 2\.5bb / });
   await expect(call).toHaveAttribute('aria-disabled', 'true');

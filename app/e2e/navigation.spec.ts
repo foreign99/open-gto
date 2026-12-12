@@ -5,7 +5,7 @@ test('each mode is reachable from the navigation visible at this size', async ({
   await openRoute(page, 'landing');
   const targets = [
     ['Learn', 'learn', /#\/learn$/],
-    ['Practise', 'practise', /#\/practise$/],
+    ['Practice', 'practice', /#\/practice$/],
     ['Explore', 'explore', /#\/explore$/],
   ] as const;
   for (const [name, route, hash] of targets) {
@@ -36,8 +36,8 @@ test('browser back and forward move between modes', async ({ page, isMobile }) =
   await openRoute(page, 'learn');
   await modeLink(page, 'Explore', isMobile).click();
   await expectOnRoute(page, 'explore');
-  await modeLink(page, 'Practise', isMobile).click();
-  await expectOnRoute(page, 'practise');
+  await modeLink(page, 'Practice', isMobile).click();
+  await expectOnRoute(page, 'practice');
 
   await page.goBack();
   await expectOnRoute(page, 'explore');
