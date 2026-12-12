@@ -86,8 +86,11 @@ test('the totals above the chart are the same in both views', async ({ page }) =
   await expect(heading).toContainText(/of hands raised/);
   await simplified(page).check({ force: true });
   await expect(simplified(page)).toBeChecked();
+  // The figure counts up when the chart opens, so let it settle before reading it.
+  await page.waitForTimeout(1500);
   const open = await heading.innerText();
   await chooseMixed(page);
+  await page.waitForTimeout(500);
   expect(await heading.innerText()).toBe(open);
 });
 

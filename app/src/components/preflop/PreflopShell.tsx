@@ -110,23 +110,31 @@ interface ChartHeaderProps {
   view?: ReactNode;
   /** The quiet "Report this chart" button. */
   report?: ReactNode;
+  /** A line of help under the controls. `reserveLine` keeps the room for it free where a screen has none. */
+  line?: ReactNode;
+  reserveLine?: boolean;
 }
 
 /** The block above the grid. All three screens fill it the same way: heading, one line, legend. */
-export function ChartHeader({ heading, summary, legend, note, view, report }: ChartHeaderProps) {
+export function ChartHeader({ heading, summary, legend, note, view, report, line, reserveLine }: ChartHeaderProps) {
   return (
     <div className="pf-head">
       <div className="pf-head-top">
         {heading}
         {summary}
       </div>
-      {(legend || view || note || report) && (
+      {(legend || view || note || report || line || reserveLine) && (
         <div className="pf-head-key">
           {legend}
-          {(view || note || report) && (
+          {(view || note) && (
             <div className="pf-head-controls">
               {view}
               {note}
+            </div>
+          )}
+          {(line || reserveLine || report) && (
+            <div className="pf-head-line-row">
+              {line ?? (reserveLine ? <p className="pf-head-line" aria-hidden="true" /> : null)}
               {report}
             </div>
           )}

@@ -20,7 +20,7 @@ import { chartEvMax, chartHasEv, type EvMap } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
 import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
 import type { ChartStyle } from '../lib/chart-style';
-import { EvViewToggle } from '../components/preflop/EvViewToggle';
+import { ChartStyleLine, EvViewToggle } from '../components/preflop/EvViewToggle';
 import {
   actionsFromCodes,
   buildWalkQuery,
@@ -211,6 +211,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
               />
             ) : null
           }
+          line={state.chart ? <ChartStyleLine chartStyle={chartStyle} view={chartView} /> : null}
           report={
             <ChartReport
               buildReport={() =>

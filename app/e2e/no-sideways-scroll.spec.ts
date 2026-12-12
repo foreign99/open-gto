@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { openRoute, ROUTES } from './helpers';
+import { openRoute, ROUTES, chooseMixedView } from './helpers';
 
 async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
@@ -23,6 +23,7 @@ test('no sideways scrolling in the busiest states', async ({ page, isMobile }) =
   test.skip(!isMobile, 'checked on the phone project');
 
   await openRoute(page, 'learn');
+  await chooseMixedView(page);
   await page.getByRole('switch', { name: 'Show exact percentages' }).check();
   await expectNoSidewaysScroll(page, 'learn, exact view');
   await page.getByRole('button', { name: /^King Ten suited, / }).tap();

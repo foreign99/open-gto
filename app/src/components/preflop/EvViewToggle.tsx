@@ -24,6 +24,13 @@ const STYLE_CHOICES: readonly { style: ChartStyle; label: string }[] = [
   { style: 'mixed', label: 'Mixed' },
 ];
 
+/** The line under the controls that says what Simplified shows. Empty, but still taking its room, in Mixed and in the EV view, which has no mix. */
+export function ChartStyleLine({ chartStyle, view }: { chartStyle: ChartStyle; view: ChartView }) {
+  // The room stays when the line is empty, so the grid does not move between the views.
+  if (chartStyle !== 'simplified' || view === 'ev') return <p className="pf-head-line" aria-hidden="true" />;
+  return <p className="pf-head-line">{SIMPLIFIED_LINE}</p>;
+}
+
 /**
  * Strategy or EV above the grid, as two radio buttons in the same style as the other switches.
  * The slot is always drawn, so the heading does not change height from one chart to the next.
@@ -82,14 +89,11 @@ export function EvViewToggle({ view, onChange, available, chartStyle, onChartSty
           <span>{EV_LEGEND_TEXT}</span>
         </p>
       ) : (
-        <>
-          {chartStyle === 'simplified' && onChartStyle && <p className="pf-view-line">{SIMPLIFIED_LINE}</p>}
-          {!available && (
-            <p id={noteId} className="pf-view-line">
-              {EV_UNAVAILABLE}
-            </p>
-          )}
-        </>
+        !available && (
+          <p id={noteId} className="pf-view-line">
+            {EV_UNAVAILABLE}
+          </p>
+        )
       )}
     </div>
   );

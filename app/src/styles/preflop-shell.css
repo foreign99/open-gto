@@ -245,7 +245,7 @@
     /* The grid has first call on the width, then the detail, then the left box. */
     --pf-side-w: clamp(24.5rem, 29vw, 27.5rem);
     --pf-detail-w: clamp(17rem, 20vw, 26rem);
-    --pf-head-min: 11.25rem;
+    --pf-head-min: 14.5rem;
     /* The window less the top bar, the page padding and a little air under the grid. */
     --pf-fit-h: calc(100dvh - var(--shell-top-h) - 1.75rem - 0.75rem);
     /* The column's width: the grid that fits under a heading block of the minimum height. */
@@ -644,4 +644,33 @@
   min-height: 1.25rem;
   color: var(--ink-muted);
   font-size: 0.8125rem;
+}
+
+/* The line under the Strategy / Mixed controls. One line on a wide screen, so the grid starts at the same height
+   in every mode and in Explore, which reserves the same room. */
+/* The help line on the left and the Report button on the right, in one row under the controls. */
+.pf-head-line-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.875rem;
+}
+
+.pf-head-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  min-height: 1.35em;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 1100px) {
+  .pf-head-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

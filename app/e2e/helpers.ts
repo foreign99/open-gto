@@ -72,3 +72,8 @@ export function aboutLink(page: Page): Locator {
 export async function visibleText(page: Page): Promise<string> {
   return page.locator('body').innerText();
 }
+
+/** Switches the Learn charts from Simplified, the default, to Mixed, where cells say their split. */
+export async function chooseMixedView(page: Page): Promise<void> {
+  await page.getByRole('radio', { name: 'Mixed', exact: true }).check({ force: true });
+}
