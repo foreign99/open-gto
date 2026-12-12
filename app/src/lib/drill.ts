@@ -181,12 +181,12 @@ export function assignSuits(hand: string, rng: Rng): [CardFace, CardFace] {
 
 export type { AnyOpeningSeat };
 
-/** The seats the player can practise at a table of this format, in table order. */
+/** The seats the player can practice at a table of this format, in table order. */
 export function drillSeats(format: TableFormat = '6max'): readonly AnyOpeningSeat[] {
   return getOpeningSeatsForFormat(format);
 }
 
-/** Which seats the player practises: one seat, or every seat of the format mixed together. */
+/** Which seats the player practices: one seat, or every seat of the format mixed together. */
 export type SeatChoice = AnyOpeningSeat | 'all';
 
 /** One opening chart reduced to what dealing and grading need. */

@@ -27,7 +27,7 @@ export async function readCoChart(page: Page): Promise<CoChart> {
 }
 
 export async function startCoSession(page: Page): Promise<void> {
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await pickRadio(page, 'CO (cutoff)', { exact: true });
   await pickRadio(page, '2.5 big blinds', { exact: true });
   await page.getByRole('button', { name: 'Start a 20 hand session' }).click();

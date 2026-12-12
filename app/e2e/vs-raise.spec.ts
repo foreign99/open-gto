@@ -82,12 +82,12 @@ test('a chart that is not ready cannot be opened', async ({ page }) => {
   await page.goto('/#/learn/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
   await expect(page.getByText('Not available yet')).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
-  await page.goto('/#/practise/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
+  await page.goto('/#/practice/raise/cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5');
   await expect(page.getByText('That chart is not available yet')).toBeVisible();
 });
 
 test('a practice session can be answered by keyboard and by tap', async ({ page }) => {
-  await page.goto('/#/practise/raise');
+  await page.goto('/#/practice/raise');
   await page.getByRole('button', { name: /Start a 20 hand session/ }).click();
   const result = page.getByRole('region', { name: 'Result' });
   const hudLabel = page.locator('.practise-hud-label');
@@ -119,7 +119,7 @@ test('a practice session can be answered by keyboard and by tap', async ({ page 
 for (const width of [390, 360]) {
   test(`no sideways scroll at ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const hash of [`#/learn/raise/${REREAISE_ID}`, '#/practise/raise']) {
+    for (const hash of [`#/learn/raise/${REREAISE_ID}`, '#/practice/raise']) {
       await page.goto(`/${hash}`);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       await page.waitForTimeout(300);
@@ -130,7 +130,7 @@ for (const width of [390, 360]) {
 }
 
 test('no dash punctuation in the visible text of the raise screens', async ({ page }) => {
-  for (const hash of [`#/learn/raise/${OPEN_ID}`, `#/learn/raise/${REREAISE_ID}`, '#/practise/raise']) {
+  for (const hash of [`#/learn/raise/${OPEN_ID}`, `#/learn/raise/${REREAISE_ID}`, '#/practice/raise']) {
     await page.goto(`/${hash}`);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await page.waitForTimeout(300);
@@ -172,8 +172,8 @@ test('first to act and held charts have no in-review note', async ({ page }) => 
   await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
 });
 
-test('the practise setup for facing a raise carries the in-review note', async ({ page }) => {
-  await page.goto('/#/practise/raise');
+test('the practice setup for facing a raise carries the in-review note', async ({ page }) => {
+  await page.goto('/#/practice/raise');
   await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(1);
   await page.getByRole('button', { name: /Start a 20 hand session/ }).click();
   await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
@@ -183,11 +183,11 @@ for (const size of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`the practise setup box starts in the same place and has the same width in both modes at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
+  test(`the practice setup box starts in the same place and has the same width in both modes at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sized by the test');
     await page.setViewportSize(size);
     const rects = [];
-    for (const url of ['/#/practise', '/#/practise/raise']) {
+    for (const url of ['/#/practice', '/#/practice/raise']) {
       await page.goto(url);
       const box = page.locator('.practise-setup-controls');
       await expect(box).toBeVisible();

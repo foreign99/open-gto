@@ -92,14 +92,14 @@ describe('cells', () => {
 });
 
 describe('legend', () => {
-  it('lists the actions the chart takes, the grey cells and the close mark', () => {
+  it('lists the actions the chart takes, the gray cells and the close mark', () => {
     const btnVsBb = getVsRaiseChart(library, id('BTN-vs-BB-facing-3bet'))!;
     expect(vsRaiseLegend(btnVsBb).map((e) => e.key)).toEqual(['fold', 'call', 'raise', 'allin', 'not-in-range', 'close']);
     expect(vsRaiseLegend(btnVsBb).find((e) => e.key === 'allin')?.label).toBe('All-in 100bb');
     expect(vsRaiseLegend(btnVsBb).find((e) => e.key === 'raise')?.label).toBe('Four-bet to 25bb');
   });
 
-  it('has no grey line facing an open, where every hand is in range', () => {
+  it('has no gray line facing an open, where every hand is in range', () => {
     const btn = getVsRaiseChart(library, id('BTN-vs-CO-facing-open'))!;
     expect(vsRaiseLegend(btn).map((e) => e.key)).toEqual(['fold', 'call', 'raise', 'close']);
   });

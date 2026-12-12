@@ -20,19 +20,19 @@ function ratio(a: string, b: string): number {
 /** The colours of the first :root block; a token that points at another takes its colour. */
 function rootColours(): Map<string, string> {
   const block = /:root\s*\{([\s\S]*?)\r?\n\}/.exec(css)![1];
-  const colours = new Map<string, string>();
-  for (const m of block.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) colours.set(m[1], m[2].toUpperCase());
+  const colors = new Map<string, string>();
+  for (const m of block.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) colors.set(m[1], m[2].toUpperCase());
   for (const m of block.matchAll(/(--[a-z0-9-]+)\s*:\s*var\((--[a-z0-9-]+)\)\s*;/g)) {
-    const target = colours.get(m[2]);
-    if (target) colours.set(m[1], target);
+    const target = colors.get(m[2]);
+    if (target) colors.set(m[1], target);
   }
-  return colours;
+  return colors;
 }
 
 const t = rootColours();
 const get = (name: string): string => {
   const value = t.get(name);
-  if (!value) throw new Error(`${name} is not a colour in :root`);
+  if (!value) throw new Error(`${name} is not a color in :root`);
   return value;
 };
 
@@ -41,7 +41,7 @@ const CANVAS = '#0E0E0D';
 const TRAY = '#121110';
 const RAISED = '#1D1C19';
 
-describe('action colours', () => {
+describe('action colors', () => {
   for (const action of ACTIONS) {
     it(`${action}: label reads 4.5:1 on its fill`, () => {
       expect(ratio(get(`--act-${action}-ink`), get(`--act-${action}-fill`))).toBeGreaterThanOrEqual(4.5);
@@ -78,7 +78,7 @@ describe('action colours', () => {
     }
   });
 
-  it('every pair of neighbouring fills is 3:1 apart, directly or through the divider between them', () => {
+  it('every pair of neighboring fills is 3:1 apart, directly or through the divider between them', () => {
     const order = ['fold', 'call', 'raise', 'allin'] as const;
     for (let i = 0; i < order.length; i++) {
       for (let j = i + 1; j < order.length; j++) {
@@ -122,7 +122,7 @@ function hueOf(hex: string): number {
   return (h * 60 + 360) % 360;
 }
 
-describe('Explore reads the same action colours as Learn', () => {
+describe('Explore reads the same action colors as Learn', () => {
   const STEPS = ['--act-bet-1', '--act-bet-2', '--act-bet-3'] as const;
   const APPROVED = { '--act-bet-1': '#D4554D', '--act-bet-2': '#B23C8E', '--act-bet-3': '#6B41B3' } as const;
 
@@ -133,7 +133,7 @@ describe('Explore reads the same action colours as Learn', () => {
     expect(get('--action-call-ink')).toBe(get('--act-call-ink'));
   });
 
-  it('bets come in three sizes with the approved colours: small red, medium magenta, large purple', () => {
+  it('bets come in three sizes with the approved colors: small red, medium magenta, large purple', () => {
     for (const step of STEPS) expect(get(step)).toBe(APPROVED[step]);
   });
 

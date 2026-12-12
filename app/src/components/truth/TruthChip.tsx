@@ -4,7 +4,7 @@ import '../../styles/truth.css';
 /** The words on the chip. Always text, so the class never depends on colour. */
 export const TRUTH_LABEL: Record<TruthClass, string> = {
   rules: 'Rules of the game',
-  exact: 'Exact maths',
+  exact: 'Exact math',
   solver: 'Solver-backed',
 };
 

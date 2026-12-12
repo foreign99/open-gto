@@ -17,7 +17,7 @@
     {
       "kind": "text",
       "heading": "Red and blue",
-      "text": "Now the grid shows the chart for one seat. The colour says what the chart does with a hand when everyone before you has folded. Red cells are raised every time or very nearly and blue cells are folded. A pair of aces is red on every seat's chart, and seven two offsuit is blue on every one. A raise here is to 2.5 big blinds, or to 3 from the small blind. Tap any hand to read it.",
+      "text": "Now the grid shows the chart for one seat. The color says what the chart does with a hand when everyone before you has folded. Red cells are raised every time or very nearly and blue cells are folded. A pair of aces is red on every seat's chart, and seven two offsuit is blue on every one. A raise here is to 2.5 big blinds, or to 3 from the small blind. Tap any hand to read it.",
       "grid": { "seat": "player" }
     },
     {
@@ -61,13 +61,13 @@
         "kind": "grid-read",
         "ask": "From the button, does the chart raise or fold this hand?",
         "answer": { "chart": "raiseOrFold", "seat": "BTN" },
-        "why": "Read the colour of the ringed cell: red is raise and blue is fold."
+        "why": "Read the color of the ringed cell: red is raise and blue is fold."
       },
       {
         "kind": "grid-read",
         "ask": "From under the gun, does the chart raise or fold this hand?",
         "answer": { "chart": "raiseOrFold", "seat": "UTG" },
-        "why": "Read the colour of the ringed cell: red is raise and blue is fold."
+        "why": "Read the color of the ringed cell: red is raise and blue is fold."
       },
       {
         "kind": "choice",

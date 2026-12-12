@@ -86,10 +86,10 @@ export function GridLegend({ actions, isSimplified, showGuides }: GridLegendProp
       <h2 className="display text-lg text-[var(--ink-primary)]">How to read the grid</h2>
 
       <h3 className="mt-3 text-[0.8125rem] text-[var(--ink-muted)]">
-        What the colours mean (check or call, then bigger and bigger bets)
+        What the colors mean (check or call, then bigger and bigger bets)
       </h3>
       <div className="mt-3">
-        <ActionKey swatches={swatches} label="Colour key" />
+        <ActionKey swatches={swatches} label="Color key" />
       </div>
 
       <ul className="mt-5 grid gap-x-8 gap-y-3.5 border-t border-[var(--border-hairline)] pt-5 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)] sm:grid-cols-2">
@@ -100,7 +100,7 @@ export function GridLegend({ actions, isSimplified, showGuides }: GridLegendProp
             style={{ backgroundColor: first }}
           />
           <span>
-            <strong className="font-semibold text-[var(--ink-primary)]">Lit cell:</strong> the player can hold this hand here. The colour shows what
+            <strong className="font-semibold text-[var(--ink-primary)]">Lit cell:</strong> the player can hold this hand here. The color shows what
             they do with it.
           </span>
         </li>
@@ -119,12 +119,12 @@ export function GridLegend({ actions, isSimplified, showGuides }: GridLegendProp
           <span>
             {isSimplified ? (
               <>
-                <strong className="font-semibold text-[var(--ink-primary)]">Dot in the corner:</strong> this hand mixes actions. The colour shows the
+                <strong className="font-semibold text-[var(--ink-primary)]">Dot in the corner:</strong> this hand mixes actions. The color shows the
                 most common one. Tap the hand for the full split.
               </>
             ) : (
               <>
-                <strong className="font-semibold text-[var(--ink-primary)]">Split cell:</strong> this hand mixes actions. Each colour&rsquo;s share of
+                <strong className="font-semibold text-[var(--ink-primary)]">Split cell:</strong> this hand mixes actions. Each color&rsquo;s share of
                 the width is how often that action is used.
               </>
             )}

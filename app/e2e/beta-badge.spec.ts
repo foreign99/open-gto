@@ -32,7 +32,7 @@ async function expectHeaderIntact(page: Page, width: number) {
   const logo = (await page.getByRole('link', { name: 'GTO Libre home' }).boundingBox())!;
   const pill = (await badge(page).boundingBox())!;
   expect(pill.x, 'the badge sits after the wordmark').toBeGreaterThanOrEqual(logo.x + logo.width - 1);
-  expect(Math.abs(pill.y + pill.height / 2 - (logo.y + logo.height / 2)), 'centred on the wordmark').toBeLessThanOrEqual(4);
+  expect(Math.abs(pill.y + pill.height / 2 - (logo.y + logo.height / 2)), 'centered on the wordmark').toBeLessThanOrEqual(4);
 }
 
 for (const size of SIZES) {

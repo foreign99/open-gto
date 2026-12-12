@@ -126,19 +126,19 @@ test('the skip button is only on the first step', async ({ page }) => {
 });
 
 test('the back link uses the return ticket and the done screen returns to the drill', async ({ page }) => {
-  await seedTicket(page, LESSON, '/practise', 'your drill, hand 7 of 20');
+  await seedTicket(page, LESSON, '/practice', 'your drill, hand 7 of 20');
   await openLesson(page, LESSON);
   const back = page.getByRole('link', { name: 'Back to your drill, hand 7 of 20' });
-  await expect(back).toHaveAttribute('href', '#/practise');
+  await expect(back).toHaveAttribute('href', '#/practice');
 
   await page.getByRole('button', { name: 'I know this: take the questions' }).click();
   await answerQuestions(page, 0);
-  await expect(page.getByRole('link', { name: 'Back to your drill', exact: true })).toHaveAttribute('href', '#/practise');
+  await expect(page.getByRole('link', { name: 'Back to your drill', exact: true })).toHaveAttribute('href', '#/practice');
   await expect(page.getByRole('link', { name: 'All lessons' })).toHaveAttribute('href', '#/basics');
 });
 
 test('a ticket made for another lesson is ignored', async ({ page }) => {
-  await seedTicket(page, 'chart', '/practise', 'your drill, hand 7 of 20');
+  await seedTicket(page, 'chart', '/practice', 'your drill, hand 7 of 20');
   await openLesson(page, LESSON);
   await expect(page.getByRole('link', { name: 'Back to the basics' })).toHaveAttribute('href', '#/basics');
   await expect(page.getByText('your drill')).toHaveCount(0);

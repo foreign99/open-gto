@@ -224,7 +224,7 @@ describe('buildSession', () => {
         combos += getComboCount(hand);
         if (isInteresting(pct)) interestingCombos += getComboCount(hand);
       }
-      if (interestingCombos === 0) continue; // a chart with no mixed hands has none to favour
+      if (interestingCombos === 0) continue; // a chart with no mixed hands has none to favor
       const baseShare = interestingCombos / combos;
       let interesting = 0;
       let dealt = 0;

@@ -18,7 +18,7 @@ function totalsFor(progress: Progress, format: TableFormat): Totals {
   );
 }
 
-/** Three numbers at the top of the setup: how much has been practised and how it is going. */
+/** Three numbers at the top of the setup: how much has been practiced and how it is going. */
 export function PractiseStats({ progress, format }: { progress: Progress; format: TableFormat }) {
   const { answered, correct } = totalsFor(progress, format);
   const stats = [

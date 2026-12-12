@@ -1,4 +1,4 @@
-/* Practise screen, "Private Room" finish. Tokens only; class names are prefixed so they cannot
+/* Practice screen, "Private Room" finish. Tokens only; class names are prefixed so they cannot
    clash. Raised panels, champagne metal for the one main action, lacquered red for Raise. */
 
 .practise-page {
@@ -622,7 +622,7 @@
 }
 
 /* ---- Setup and summary pages ---- */
-/* The title and the mode switch on one row. Every Practise mode
+/* The title and the mode switch on one row. Every Practice mode
    fills it the same way, so the setup box below starts at the same place in all of them. */
 .practise-head {
   display: flex;

@@ -17,7 +17,7 @@
     {
       "kind": "text",
       "heading": "Red and blue",
-      "text": "The colour says what the chart does with a hand when everyone before you has folded. Red is raise and dark is fold. Tap any hand to read it.",
+      "text": "The color says what the chart does with a hand when everyone before you has folded. Red is raise and dark is fold. Tap any hand to read it.",
       "grid": { "seat": "player" }
     },
     {
@@ -56,8 +56,8 @@
       { "kind": "grid-find", "ask": "Find a pair on the grid.", "answer": { "pick": "pair" }, "why": "Pairs sit on the diagonal." },
       { "kind": "grid-find", "ask": "Find a suited hand on the grid.", "answer": { "pick": "suited" }, "why": "Suited hands sit above the diagonal." },
       { "kind": "grid-find", "ask": "Find an offsuit hand on the grid.", "answer": { "pick": "offsuit" }, "why": "Offsuit hands sit below the diagonal." },
-      { "kind": "grid-read", "ask": "From the button, does the chart raise or fold this hand?", "answer": { "chart": "raiseOrFold", "seat": "BTN" }, "why": "Read the colour of the cell: red is raise and dark is fold." },
-      { "kind": "grid-read", "ask": "From under the gun, does the chart raise or fold this hand?", "answer": { "chart": "raiseOrFold", "seat": "UTG" }, "why": "Read the colour of the cell: red is raise and dark is fold." },
+      { "kind": "grid-read", "ask": "From the button, does the chart raise or fold this hand?", "answer": { "chart": "raiseOrFold", "seat": "BTN" }, "why": "Read the color of the cell: red is raise and dark is fold." },
+      { "kind": "grid-read", "ask": "From under the gun, does the chart raise or fold this hand?", "answer": { "chart": "raiseOrFold", "seat": "UTG" }, "why": "Read the color of the cell: red is raise and dark is fold." },
       {
         "kind": "choice",
         "ask": "A cell is half red. What does that mean?",

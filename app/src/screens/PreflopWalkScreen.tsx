@@ -285,8 +285,8 @@ function TableSettings({ source, onFormat, onSize }: SettingsProps) {
 function CoverageNote({ source }: { source: WalkSource }) {
   const { format, openSizeBb } = source;
   const text = hasRaiseCharts(format, openSizeBb)
-    ? 'Solved here: every opening chart, facing one raise, and the opener facing one re-raise. The small blind raises half a big blind more than the other seats. Actions the data cannot follow are greyed out.'
-    : `${onlyOpeningText(format, openSizeBb).replace(/^Not solved yet. /, '')} Raising is greyed out.`;
+    ? 'Solved here: every opening chart, facing one raise, and the opener facing one re-raise. The small blind raises half a big blind more than the other seats. Actions the data cannot follow are grayed out.'
+    : `${onlyOpeningText(format, openSizeBb).replace(/^Not solved yet. /, '')} Raising is grayed out.`;
   return <p className="learn-seat-aside pw-coverage">{text}</p>;
 }
 

@@ -2,7 +2,7 @@ import { expect, test } from './fixtures';
 import { openRoute } from './helpers';
 
 test('after an answer the chart opens and closes, and the back arrow leaves the session', async ({ page }) => {
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await page.getByRole('button', { name: 'Start a 20 hand session' }).click();
   await page.getByRole('button', { name: /^Fold/ }).click();
 

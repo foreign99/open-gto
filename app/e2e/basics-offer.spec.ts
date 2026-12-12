@@ -64,12 +64,12 @@ test.describe('the struggle offer', () => {
     expect((await stored(page, PROGRESS_KEY))?.offer?.dismissed ?? 0).toBe(0);
     // The next card is a new hand, or a second look at an earlier miss; the label says which.
     const ticket = JSON.parse((await session(page, TICKET_KEY)) ?? 'null');
-    expect(ticket).toMatchObject({ lessonId: 'seats', route: '/practise' });
+    expect(ticket).toMatchObject({ lessonId: 'seats', route: '/practice' });
     const nextIsNew = ticket.label === `your drill, hand ${answered + 1} of 20`;
     expect(nextIsNew || ticket.label === `your drill, ${answered} of 20 done`, ticket.label).toBe(true);
 
     await page.getByRole('link', { name: `Back to ${ticket.label}` }).click();
-    await expect(page).toHaveURL(/#\/practise$/);
+    await expect(page).toHaveURL(/#\/practice$/);
     await expect(handLabel(page)).toHaveText(
       nextIsNew ? `${answered + 1} of 20` : `Second look at a missed hand (${answered} of 20 done)`,
     );
@@ -93,7 +93,7 @@ test.describe('the struggle offer', () => {
       await link.click(click);
       const tab = await opened;
       await tab.close();
-      await expect(page).toHaveURL(/#\/practise$/);
+      await expect(page).toHaveURL(/#\/practice$/);
       expect(await session(page, PAUSE_KEY), 'no pause saved in this tab').toBeNull();
       expect(await session(page, TICKET_KEY), 'no return ticket saved in this tab').toBeNull();
     }
@@ -246,7 +246,7 @@ test.describe('other entries in the drill', () => {
 });
 
 test('a paused drill that cannot be read leaves the normal setup', async ({ page }) => {
-  await page.goto('/#/practise');
+  await page.goto('/#/practice');
   await expect(page.getByRole('heading', { name: 'Set up a session' })).toBeVisible();
   await page.evaluate((key) => sessionStorage.setItem(key, '{"version":1,"kind":"normal","setup":{"seat":"CO","openSizeBb":2.5},"seed":5,"answers":[{"cardId":"nope","choice":"raise"}]}'), PAUSE_KEY);
   await page.reload();

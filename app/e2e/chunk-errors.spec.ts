@@ -22,7 +22,7 @@ test('the spots chunk failing does not blank the app', async ({ page }) => {
 
 test('chart data that does not load shows the retry state on the practice screen', async ({ page }) => {
   await page.route('**/cash-6max-100bb-vs-raise-2.5*', (route) => route.abort());
-  await page.goto('/#/practise/raise');
+  await page.goto('/#/practice/raise');
   const alert = page.getByRole('alert');
   await expect(alert).toContainText('The charts did not load');
   await page.unroute('**/cash-6max-100bb-vs-raise-2.5*');

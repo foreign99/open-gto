@@ -66,7 +66,7 @@ test('the landing table switches to nine players', async ({ page }) => {
 });
 
 test('a nine-player drill deals a seat, grades the answer and keeps its own progress', async ({ page }) => {
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await pick(page, '9 players');
   await pick(page, 'LJ (lojack)');
   await page.getByRole('button', { name: 'Start a 20 hand session' }).click();

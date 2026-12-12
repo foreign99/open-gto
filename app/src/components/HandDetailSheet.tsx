@@ -141,13 +141,13 @@ function HandEv({ frequencies, raiseLabel }: { frequencies: HandFrequencies; rai
   );
 }
 
-/** Opens Practise on this seat and raise size, by storing them as the drill setup first. */
+/** Opens Practice on this seat and raise size, by storing them as the drill setup first. */
 function PractiseLink({ spot }: { spot: HandSpot }) {
   const { format, seat, openSizeBb } = spot;
   const keepSetup = () => saveSetup(format === '9max' ? { seat, openSizeBb, format } : { seat, openSizeBb });
   return (
-    <a href={routeHref('/practise')} onClick={keepSetup} className="btn-metal focus-ring learn-hand-cta">
-      Practise from {seatPhrase(seat)}
+    <a href={routeHref('/practice')} onClick={keepSetup} className="btn-metal focus-ring learn-hand-cta">
+      Practice from {seatPhrase(seat)}
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
     </a>
   );
@@ -155,7 +155,7 @@ function PractiseLink({ spot }: { spot: HandSpot }) {
 
 /**
  * One hand in one spot: two example cards, the raise share as a ring, its name, its state in
- * words, the one-line explanation, the number of combinations and a way into Practise.
+ * words, the one-line explanation, the number of combinations and a way into Practice.
  */
 export function HandDetail({ hand, frequencies, spot, titleId, action }: HandDetailProps) {
   const raisePct = raiseFrequency(frequencies);

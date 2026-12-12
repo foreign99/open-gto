@@ -3,7 +3,7 @@ import { LIBRARY_PARAM, routeHref, vsRaiseParam, type RoutePath } from '../../sh
 import '../../styles/vs-raise.css';
 
 interface SpotTypeLinksProps {
-  base: Extract<RoutePath, '/learn' | '/practise'>;
+  base: Extract<RoutePath, '/learn' | '/practice'>;
   current: SpotKind;
 }
 
@@ -12,7 +12,7 @@ function hrefOf(base: SpotTypeLinksProps['base'], id: SpotKind): string {
   return id === 'raise' ? routeHref(base, vsRaiseParam()) : routeHref(base, LIBRARY_PARAM);
 }
 
-/** Links that switch between the three ways to read a chart. Under Practise there is no "Any situation". */
+/** Links that switch between the three ways to read a chart. Under Practice there is no "Any situation". */
 export function SpotTypeLinks({ base, current }: SpotTypeLinksProps) {
   const modes = SPOT_MODES.filter((mode) => mode.id !== 'library' || base === '/learn');
   return (

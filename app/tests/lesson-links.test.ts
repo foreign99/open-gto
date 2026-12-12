@@ -5,7 +5,7 @@ import { backTarget, finishTargets } from '../src/lib/lesson-links';
 
 const ticket: ReturnTicket = {
   lessonId: 'seats',
-  route: '/practise',
+  route: '/practice',
   label: 'your drill, hand 7 of 20',
   createdAt: '2026-12-09T10:00:00.000Z',
 };
@@ -20,7 +20,7 @@ function rungs(passed: string[], ladder = ['seats', 'chart']) {
 
 describe('the back link', () => {
   it('says where the player came from and goes only to the ticket route', () => {
-    expect(backTarget(ticket)).toEqual({ href: '#/practise', label: 'Back to your drill, hand 7 of 20', usesTicket: true });
+    expect(backTarget(ticket)).toEqual({ href: '#/practice', label: 'Back to your drill, hand 7 of 20', usesTicket: true });
   });
 
   it('goes to the basics home when there is no ticket', () => {
@@ -30,7 +30,7 @@ describe('the back link', () => {
   it('keeps a label that looks like markup as plain text and out of the address', () => {
     const odd = { ...ticket, label: '<img src=x onerror=alert(1)>' };
     const target = backTarget(odd);
-    expect(target.href).toBe('#/practise');
+    expect(target.href).toBe('#/practice');
     expect(target.label).toBe('Back to <img src=x onerror=alert(1)>');
   });
 });
@@ -38,7 +38,7 @@ describe('the back link', () => {
 describe('the done screen', () => {
   it('returns to where the player came from, with the short label', () => {
     const { main, all } = finishTargets(ticket, rungs(['seats']), 'seats');
-    expect(main).toEqual({ href: '#/practise', label: 'Back to your drill', usesTicket: true });
+    expect(main).toEqual({ href: '#/practice', label: 'Back to your drill', usesTicket: true });
     expect(all?.href).toBe('#/basics');
   });
 
