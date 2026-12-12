@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { SIMPLIFIED_LINE, type ChartStyle } from '../../lib/chart-style';
 import { EV_LEGEND_TEXT, EV_UNAVAILABLE, evRampCss, type ChartView } from '../../lib/ev-view';
 import '../../styles/table.css';
 
@@ -8,6 +9,9 @@ interface EvViewToggleProps {
   onChange: (view: ChartView) => void;
   /** False for a chart whose cells carry no EV: the EV choice stays on the switch, greyed. */
   available: boolean;
+  /** Simplified or Mixed. Both props together put the second switch beside Strategy / EV. */
+  chartStyle?: ChartStyle;
+  onChartStyle?: (style: ChartStyle) => void;
 }
 
 const CHOICES: readonly { view: ChartView; label: string }[] = [
@@ -15,11 +19,16 @@ const CHOICES: readonly { view: ChartView; label: string }[] = [
   { view: 'ev', label: 'EV' },
 ];
 
+const STYLE_CHOICES: readonly { style: ChartStyle; label: string }[] = [
+  { style: 'simplified', label: 'Simplified' },
+  { style: 'mixed', label: 'Mixed' },
+];
+
 /**
  * Strategy or EV above the grid, as two radio buttons in the same style as the other switches.
  * The slot is always drawn, so the heading does not change height from one chart to the next.
  */
-export function EvViewToggle({ view, onChange, available }: EvViewToggleProps) {
+export function EvViewToggle({ view, onChange, available, chartStyle, onChartStyle }: EvViewToggleProps) {
   const noteId = useId();
   const shown = available ? view : 'strategy';
   return (
@@ -46,17 +55,41 @@ export function EvViewToggle({ view, onChange, available }: EvViewToggleProps) {
           })}
         </div>
       </fieldset>
+      {chartStyle && onChartStyle && (
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="sr-only">How each hand is drawn</legend>
+          <div className="segments pf-view-segments">
+            {STYLE_CHOICES.map((choice) => (
+              <label key={choice.style} className="segment">
+                <input
+                  type="radio"
+                  name="chart-style"
+                  value={choice.style}
+                  checked={chartStyle === choice.style}
+                  // The EV view shows one number per hand, so there is no mix to switch.
+                  disabled={shown === 'ev'}
+                  onChange={() => onChartStyle(choice.style)}
+                />
+                <span>{choice.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {shown === 'ev' ? (
         <p className="pf-view-line pf-ev-legend">
           <i className="pf-ev-ramp" style={{ background: evRampCss() }} aria-hidden="true" />
           <span>{EV_LEGEND_TEXT}</span>
         </p>
       ) : (
-        !available && (
-          <p id={noteId} className="pf-view-line">
-            {EV_UNAVAILABLE}
-          </p>
-        )
+        <>
+          {chartStyle === 'simplified' && onChartStyle && <p className="pf-view-line">{SIMPLIFIED_LINE}</p>}
+          {!available && (
+            <p id={noteId} className="pf-view-line">
+              {EV_UNAVAILABLE}
+            </p>
+          )}
+        </>
       )}
     </div>
   );

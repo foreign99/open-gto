@@ -6,6 +6,7 @@
  */
 import { getSeatsForFormat, type Seat } from '@schema/preflop.types';
 import type { VsRaiseAction, VsRaiseChart, VsRaiseSituation } from '@schema/vs-raise.types';
+import { mostPlayedAction } from './chart-style';
 import { formatBigBlinds } from './close-mark';
 import { handName } from './preflop';
 import {
@@ -74,6 +75,33 @@ export function cellFills(chart: Pick<VsRaiseChart, 'actions'>, cell: Pick<VsRai
     pct: shares[action] ?? 0,
     widthPct: ((shares[action] ?? 0) / total) * 100,
   }));
+}
+
+/**
+ * The one fill of the Simplified view: the most played action over the whole cell. Empty for a
+ * cell with no shares. Ties go to the less aggressive action (see `mostPlayedAction`).
+ */
+export function simplifiedFills(
+  chart: Pick<VsRaiseChart, 'actions'>,
+  cell: Pick<VsRaiseCellView, 'shares' | 'inRange'>,
+): CellFill[] {
+  if (!cell.shares || !cell.inRange) return [];
+  const offered: Partial<Record<VsRaiseAction, number>> = {};
+  for (const action of orderedActions(chart)) offered[action] = cell.shares[action] ?? 0;
+  const action = mostPlayedAction(offered);
+  return action ? [{ action, pct: cell.shares[action] ?? 0, widthPct: 100 }] : [];
+}
+
+/** "Ace King suited, three-bet": the Simplified name of a cell, with ", close decision" when marked. */
+export function simplifiedCellName(
+  chart: Pick<VsRaiseChart, 'actions' | 'raiseLabel'>,
+  cell: VsRaiseCellView,
+): string {
+  const name = handName(cell.hand);
+  const [fill] = simplifiedFills(chart, cell);
+  if (!fill) return `${name}: ${NOT_IN_RANGE_LABEL.toLowerCase()}`;
+  const base = `${name}, ${shortActionName(chart, fill.action)}`;
+  return cell.isClose ? `${base}, close decision` : base;
 }
 
 /** Shares under this are left out of a cell's spoken name; the hand detail still lists them. */

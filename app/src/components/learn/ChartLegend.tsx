@@ -1,4 +1,5 @@
 import type { OpenState } from '../../lib/charts';
+import type { ChartStyle } from '../../lib/chart-style';
 import { closeDecisionText } from '../../lib/close-mark';
 import { OPEN_STATE_LABEL } from '../../lib/open-state-style';
 import '../../styles/learn.css';
@@ -12,6 +13,15 @@ const STATES: readonly { state: OpenState; detail?: string }[] = [
 /** The three cell looks in words, for the notes under the chart. */
 export const CHART_STATE_HELP =
   'Red cells are raised every time or very nearly and blue cells are folded. A cell that is part red is a mix: the red part shows how often you raise it.';
+
+/** The same help for the Simplified view, where every cell is one solid colour. */
+export const SIMPLIFIED_STATE_HELP =
+  'Red cells are raised and blue cells are folded. Each cell shows the action you play most with that hand.';
+
+/** The help line that matches the view on screen. */
+export function chartStateHelp(style: ChartStyle): string {
+  return style === 'simplified' ? SIMPLIFIED_STATE_HELP : CHART_STATE_HELP;
+}
 
 /** What the dot in a corner of a cell means, for the notes under the chart. */
 export const CLOSE_MARK_HELP =
@@ -44,7 +54,21 @@ export function CloseLegend({ thresholdBb }: { thresholdBb: number }) {
 }
 
 /** What the three cell looks mean, or what the fill and number mean in the exact view. */
-export function ChartLegend({ showExact }: { showExact: boolean }) {
+export function ChartLegend({ showExact, chartStyle = 'mixed' }: { showExact: boolean; chartStyle?: ChartStyle }) {
+  if (chartStyle === 'simplified') {
+    return (
+      <ul aria-label="Legend" className="learn-legend">
+        <li>
+          <StateSwatch state="always" />
+          <span>Raise</span>
+        </li>
+        <li>
+          <StateSwatch state="never" />
+          <span>Fold</span>
+        </li>
+      </ul>
+    );
+  }
   if (showExact) {
     return (
       <ul aria-label="Legend" className="learn-legend">
