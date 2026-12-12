@@ -4,7 +4,7 @@ import { AboutSection, ExternalLink, LINK_CLASS } from '../components/about/Abou
 import { ChartsSection } from '../components/about/ChartsSection';
 import { LibraryFigures } from '../components/about/LibraryFigures';
 import { EngineCredit } from '../components/about/EngineCredit';
-import { IS_BETA, ISSUES_URL, PRODUCT_NAME, SOURCE_URL } from '../lib/brand';
+import { IS_BETA, ISSUES_URL, PRODUCT_NAME, SOURCE_URL, SUPPORT_ENABLED, SUPPORT_URL } from '../lib/brand';
 import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 import { takeRequestedSection } from '../shell/pending-section';
@@ -27,13 +27,19 @@ const ALL_SECTIONS = [
   { id: 'about-explore', title: 'The postflop explorer' },
   { id: 'about-curious', title: 'For the curious' },
   { id: 'about-licence', title: 'Licence and credits' },
+  { id: 'about-support', title: 'Support the project' },
   { id: 'about-study', title: 'Study tool only' },
 ] as const;
 
 type SectionId = (typeof ALL_SECTIONS)[number]['id'];
 
-/** The beta section is part of the page only while the release stage is beta (see lib/brand). */
-const SECTIONS = ALL_SECTIONS.filter((section) => section.id !== 'beta' || IS_BETA);
+/** The beta section shows only while the release stage is beta, the support section only while SUPPORT_ENABLED (see lib/brand). */
+export function aboutSections(isBeta: boolean, supportEnabled: boolean) {
+  return ALL_SECTIONS.filter(
+    (section) => (section.id !== 'beta' || isBeta) && (section.id !== 'about-support' || supportEnabled),
+  );
+}
+const SECTIONS = aboutSections(IS_BETA, SUPPORT_ENABLED);
 
 const SECTION_NUMBER = Object.fromEntries(SECTIONS.map((s, idx) => [s.id, idx + 1])) as Record<SectionId, number>;
 const SECTION_TITLE = Object.fromEntries(SECTIONS.map((s) => [s.id, s.title])) as Record<SectionId, string>;
@@ -145,6 +151,20 @@ function ContentsRail() {
         ))}
       </ul>
     </nav>
+  );
+}
+
+/** The copy and link of the Support section. */
+export function SupportBlock() {
+  return (
+    <>
+      <p>{PRODUCT_NAME} is free to use. If it helps you, you can support the solve costs here.</p>
+      <p>
+        <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+          Support on GitHub Sponsors
+        </a>
+      </p>
+    </>
   );
 }
 
@@ -316,6 +336,12 @@ export function AboutScreen() {
               <ExternalLink href={ISSUES_URL}>issues page</ExternalLink>.
             </p>
           </Section>
+
+          {SUPPORT_ENABLED && (
+            <Section id="about-support">
+              <SupportBlock />
+            </Section>
+          )}
 
           <Section id="about-study">
             <p>
