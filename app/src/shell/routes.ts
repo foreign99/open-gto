@@ -57,6 +57,19 @@ export function parseVsRaiseParam(param: string | undefined): { isVsRaise: boole
   return { isVsRaise: false };
 }
 
+/** The parameter of `#/practise/spot/<chart id>`: "Drill one spot", the drill for a single chart. */
+export const SPOT_DRILL_PARAM = 'spot';
+
+/** The parameter that opens the drill for one chart. */
+export function spotDrillParam(chartId: string): string {
+  return `${SPOT_DRILL_PARAM}/${chartId}`;
+}
+
+/** The chart id in a "Drill one spot" parameter, or undefined when the parameter is for another page. */
+export function parseSpotDrillParam(param: string | undefined): string | undefined {
+  return param?.startsWith(`${SPOT_DRILL_PARAM}/`) ? param.slice(SPOT_DRILL_PARAM.length + 1) : undefined;
+}
+
 export function isModeRoute(path: RoutePath): path is ModeRoute {
   return (MODE_ROUTES as readonly string[]).includes(path);
 }
@@ -109,6 +122,8 @@ export function resolveHash(
   if (trimmed.startsWith(SPOTS_PREFIX)) return resolveSpot(cleaned, trimmed);
   const vsRaise = resolveVsRaise(cleaned, trimmed);
   if (vsRaise) return vsRaise;
+  const spotDrill = resolveSpotDrill(cleaned, trimmed);
+  if (spotDrill) return spotDrill;
   if (trimmed === `/learn/${LIBRARY_PARAM}`) {
     return trimmed === cleaned ? { path: '/learn', param: LIBRARY_PARAM } : { path: '/learn', param: LIBRARY_PARAM, redirectTo: '/learn', redirectParam: LIBRARY_PARAM };
   }
@@ -164,6 +179,19 @@ function resolveVsRaise(cleaned: string, trimmed: string): ResolvedRoute | null 
     return trimmed === cleaned ? { path, param } : { path, param, redirectTo: path, redirectParam: param };
   }
   return null;
+}
+
+/**
+ * `#/practise/spot/<chart id>`. An id that could not be a chart id goes to Practise; one that is
+ * well formed but names no chart is the screen's to answer ("not available").
+ */
+function resolveSpotDrill(cleaned: string, trimmed: string): ResolvedRoute | null {
+  const base = `/practise/${SPOT_DRILL_PARAM}/`;
+  if (!trimmed.startsWith(base)) return null;
+  const id = trimmed.slice(base.length);
+  if (!CHART_ID.test(id)) return { path: '/practise', redirectTo: '/practise' };
+  const param = spotDrillParam(id);
+  return trimmed === cleaned ? { path: '/practise', param } : { path: '/practise', param, redirectTo: '/practise', redirectParam: param };
 }
 
 /** Moves to a route. Pass `{ replace: true }` to leave no history entry. */
