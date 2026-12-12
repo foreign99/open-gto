@@ -7,6 +7,7 @@ import { DRILL_PAUSE_KEY } from '../src/lib/drill-pause';
 import { LEARN_PREFS_KEY } from '../src/lib/learn-prefs';
 import { PROGRESS_STORAGE_KEY, SETUP_STORAGE_KEY } from '../src/lib/progress';
 import { CHART_STYLE_KEY } from '../src/lib/chart-style';
+import { SPOT_LEARNED_KEY } from '../src/lib/drill-spot-store';
 import { KEYS } from '../src/lib/storage';
 
 describe('brand constants', () => {
@@ -61,6 +62,7 @@ describe('browser storage keys', () => {
       ...Object.values(KEYS),
       LEARN_PREFS_KEY,
       CHART_STYLE_KEY,
+      SPOT_LEARNED_KEY,
       PROGRESS_STORAGE_KEY,
       SETUP_STORAGE_KEY,
       BASICS_STORAGE_KEY,
@@ -81,6 +83,7 @@ describe('browser storage keys', () => {
       'opengto.progress.v1',
       'opengto.return.v1',
       'opengto.simplifiedView.v1',
+      'opengto.spotLearned.v1',
     ]);
   });
 });
