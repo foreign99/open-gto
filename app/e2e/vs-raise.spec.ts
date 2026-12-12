@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
+import { chooseMixedView } from './helpers';
 
 const dataset = JSON.parse(
   readFileSync(new URL('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.json', import.meta.url), 'utf8'),
@@ -28,6 +29,9 @@ test('a facing-an-open chart: pickers work and a cell name matches the data', as
   const hands = chartOf(OPEN_ID).hands as Record<string, Cell>;
   const hand = Object.keys(hands).find((h) => (hands[h].raise ?? 0) > 20 && hands[h].call > 20) ?? 'AKs';
   const cell = hands[hand];
+  const simple = await grid(page).locator(`[data-hand="${hand}"]`).getAttribute('aria-label');
+  expect(simple).not.toMatch(/\d+%/);
+  await chooseMixedView(page);
   const label = await grid(page).locator(`[data-hand="${hand}"]`).getAttribute('aria-label');
   expect(label).toContain(`three-bet ${Math.round(cell.raise ?? 0)}%`);
   expect(label).toContain(`call ${Math.round(cell.call)}%`);
@@ -35,6 +39,7 @@ test('a facing-an-open chart: pickers work and a cell name matches the data', as
 
 test('a split cell has fills as wide as the frequencies', async ({ page }) => {
   await page.goto(`/#/learn/raise/${OPEN_ID}`);
+  await chooseMixedView(page);
   const hands = chartOf(OPEN_ID).hands as Record<string, Cell>;
   const hand = Object.keys(hands).find((h) => (hands[h].raise ?? 0) > 25 && hands[h].call > 25)!;
   const cell = grid(page).locator(`[data-hand="${hand}"]`);

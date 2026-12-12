@@ -2,7 +2,7 @@ import type { TableFormat } from '@schema/preflop.types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HandDetailPanel, type HandSpot } from '../components/HandDetailSheet';
 import { PreflopMatrix } from '../components/PreflopMatrix';
-import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
+import { chartStateHelp, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { ChartNotes } from '../components/learn/ChartNotes';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
@@ -18,7 +18,9 @@ import { VsRaiseHandDetail, VsRaiseKey, VsRaiseLegendNotes, VsRaiseNotes } from 
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
 import { chartEvMax, chartHasEv, type EvMap } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
-import { EvViewToggle } from '../components/preflop/EvViewToggle';
+import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
+import type { ChartStyle } from '../lib/chart-style';
+import { ChartStyleLine, EvViewToggle } from '../components/preflop/EvViewToggle';
 import {
   actionsFromCodes,
   buildWalkQuery,
@@ -148,6 +150,7 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
 
   const boxes = useMemo(() => seatBoxes(source, state), [source, state]);
   const [chartView, setChartView] = useChartView();
+  const [chartStyle, setChartStyle] = useStoredChartStyle();
   const evCells = evCellsOf(state);
   const hasEv = chartHasEv(evCells);
   const evShown = hasEv && chartView === 'ev';
@@ -195,9 +198,20 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
               </p>
             </>
           }
-          legend={evShown ? null : <HeaderLegend state={state} showExact={showExact} />}
+          legend={evShown ? null : <HeaderLegend state={state} showExact={showExact} chartStyle={chartStyle} />}
           note={state.chart?.kind === 'vs-raise' ? <ReviewNote /> : null}
-          view={state.chart ? <EvViewToggle view={chartView} onChange={setChartView} available={hasEv} /> : null}
+          view={
+            state.chart ? (
+              <EvViewToggle
+                view={chartView}
+                onChange={setChartView}
+                available={hasEv}
+                chartStyle={chartStyle}
+                onChartStyle={setChartStyle}
+              />
+            ) : null
+          }
+          line={state.chart ? <ChartStyleLine chartStyle={chartStyle} view={chartView} /> : null}
           report={
             <ChartReport
               buildReport={() =>
@@ -217,16 +231,23 @@ function Walk({ source, dataset, query, onQuery }: WalkProps) {
         <ChartGrid
           state={state}
           showExact={showExact}
+          chartStyle={chartStyle}
           selectedHand={selectedHand}
           onSelectHand={selectHand}
           evMax={evShown ? evMax : null}
         />
       }
-      foot={<ChartFoot state={state} showExact={showExact} onShowExact={setShowExact} evShown={evShown} />}
+      foot={<ChartFoot
+          state={state}
+          showExact={showExact}
+          onShowExact={setShowExact}
+          evShown={evShown}
+          chartStyle={chartStyle}
+        />}
       detail={state.chart ? <HandDetailFor state={state} hand={selectedHand} source={source} /> : null}
       notes={
         <>
-          <ChartNotesFor source={source} state={state} />
+          <ChartNotesFor source={source} state={state} chartStyle={chartStyle} />
           <CoverageNote source={source} />
           <PlaceholderBanner dataset={dataset} className="learn-notice" />
         </>
@@ -269,13 +290,14 @@ function CoverageNote({ source }: { source: WalkSource }) {
 interface HeaderLegendProps {
   state: WalkState;
   showExact: boolean;
+  chartStyle: ChartStyle;
 }
 
 /** Under the heading: the legend of an opening chart, or the totals and legend of a facing-a-raise chart. */
-function HeaderLegend({ state, showExact }: HeaderLegendProps) {
+function HeaderLegend({ state, showExact, chartStyle }: HeaderLegendProps) {
   const ref = state.chart;
   if (!ref) return null;
-  if (ref.kind === 'open') return <ChartLegend showExact={showExact} />;
+  if (ref.kind === 'open') return <ChartLegend showExact={showExact} chartStyle={chartStyle} />;
   return <VsRaiseKey chart={ref.chart} />;
 }
 
@@ -290,13 +312,14 @@ function evCellsOf(state: WalkState): EvMap[] {
 interface ChartGridProps {
   state: WalkState;
   showExact: boolean;
+  chartStyle: ChartStyle;
   selectedHand: string | null;
   onSelectHand: (hand: string) => void;
   /** The top of the EV scale when the chart is drawn as EV; null for the strategy view. */
   evMax: number | null;
 }
 
-function ChartGrid({ state, showExact, selectedHand, onSelectHand, evMax }: ChartGridProps) {
+function ChartGrid({ state, showExact, chartStyle, selectedHand, onSelectHand, evMax }: ChartGridProps) {
   const ref = state.chart;
   if (!ref) return <NoChartMessage state={state} />;
   if (ref.kind === 'vs-raise') {
@@ -306,6 +329,7 @@ function ChartGrid({ state, showExact, selectedHand, onSelectHand, evMax }: Char
         selectedHand={selectedHand}
         onSelectHand={onSelectHand}
         evView={evMax === null ? undefined : { max: evMax, decimals: 1 }}
+        chartStyle={chartStyle}
       />
     );
   }
@@ -314,6 +338,7 @@ function ChartGrid({ state, showExact, selectedHand, onSelectHand, evMax }: Char
     <PreflopMatrix
       hands={chart.hands}
       showExact={showExact}
+      chartStyle={chartStyle}
       evView={evMax === null ? undefined : { max: evMax }}
       selectedHand={selectedHand}
       opensDialog={false}
@@ -329,10 +354,11 @@ interface ChartFootProps {
   showExact: boolean;
   onShowExact: (value: boolean) => void;
   evShown: boolean;
+  chartStyle: ChartStyle;
 }
 
 /** Right under the grid: the long legend lines of a facing-a-raise chart, or the exact percentages switch. */
-function ChartFoot({ state, showExact, onShowExact, evShown }: ChartFootProps) {
+function ChartFoot({ state, showExact, onShowExact, evShown, chartStyle }: ChartFootProps) {
   const ref = state.chart;
   if (!ref) return null;
   if (ref.kind === 'vs-raise') return <VsRaiseLegendNotes chart={ref.chart} />;
@@ -340,7 +366,7 @@ function ChartFoot({ state, showExact, onShowExact, evShown }: ChartFootProps) {
   const hasClose = hasCloseHands(chart.hands);
   return (
     <div className="learn-chart-foot">
-      {evShown ? (
+      {evShown || chartStyle === 'simplified' ? (
         <span />
       ) : (
         <label className="learn-switch">
@@ -360,7 +386,7 @@ function ChartFoot({ state, showExact, onShowExact, evShown }: ChartFootProps) {
 }
 
 /** The notes that come with the chart on screen, under it. */
-function ChartNotesFor({ source, state }: { source: WalkSource; state: WalkState }) {
+function ChartNotesFor({ source, state, chartStyle }: { source: WalkSource; state: WalkState; chartStyle: ChartStyle }) {
   const ref = state.chart;
   if (!ref) return null;
   if (ref.kind === 'vs-raise') {
@@ -370,7 +396,7 @@ function ChartNotesFor({ source, state }: { source: WalkSource; state: WalkState
   return (
     <>
       <p className="learn-notes-text">
-        {CHART_STATE_HELP}
+        {chartStateHelp(chartStyle)}
         {hasClose && ` ${CLOSE_MARK_HELP}`}
       </p>
       <ChartNotes chart={ref.chart} />

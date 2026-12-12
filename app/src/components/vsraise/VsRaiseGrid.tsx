@@ -2,7 +2,8 @@ import type { VsRaiseChart } from '@schema/vs-raise.types';
 import type { CSSProperties } from 'react';
 import { bestEv, evCellColours, formatEvShort, spokenEv } from '../../lib/ev-view';
 import { getVsRaiseCell } from '../../lib/vs-raise';
-import { cellAccessibleName, cellFills } from '../../lib/vs-raise-view';
+import type { ChartStyle } from '../../lib/chart-style';
+import { cellAccessibleName, cellFills, simplifiedCellName, simplifiedFills } from '../../lib/vs-raise-view';
 import { CloseMark } from '../grid/CloseMark';
 import { HandGrid, type HandGridCell } from '../grid/HandGrid';
 import '../../styles/vs-raise.css';
@@ -14,6 +15,8 @@ interface VsRaiseGridProps {
   onSelectHand: (hand: string, cell: HTMLButtonElement) => void;
   /** When set, each in-range cell shows the EV of its best action on one scale, up to `max` big blinds. */
   evView?: { max: number; decimals: 1 | 2 };
+  /** Simplified draws each hand as its most played action alone. Mixed, the default, splits the cell. */
+  chartStyle?: ChartStyle;
 }
 
 const GREY_CELL_LABEL = 'Not in your range here';
@@ -23,7 +26,7 @@ const GREY_CELL_LABEL = 'Not in your range here';
  * left to right into one fill for each action the solve uses, as wide as that action's share.
  * A hand outside the hero's range is an empty hatched cell, never a fold.
  */
-export function VsRaiseGrid({ chart, selectedHand, onSelectHand, evView }: VsRaiseGridProps) {
+export function VsRaiseGrid({ chart, selectedHand, onSelectHand, evView, chartStyle = 'mixed' }: VsRaiseGridProps) {
   const cellFor = (hand: string): HandGridCell => {
     const cell = getVsRaiseCell(chart, hand);
     if (!cell || !cell.inRange) {
@@ -53,10 +56,11 @@ export function VsRaiseGrid({ chart, selectedHand, onSelectHand, evView }: VsRai
         ),
       };
     }
-    const fills = cellFills(chart, cell);
+    const simple = chartStyle === 'simplified';
+    const fills = simple ? simplifiedFills(chart, cell) : cellFills(chart, cell);
     const only = fills.length === 1 ? fills[0].action : null;
     return {
-      label: cellAccessibleName(chart, cell),
+      label: simple ? simplifiedCellName(chart, cell) : cellAccessibleName(chart, cell),
       style: {},
       className: `vr-cell ${only === 'fold' ? 'vr-cell-fold' : ''} ${only ? `vr-cell-only-${only}` : ''}`,
       marks: (

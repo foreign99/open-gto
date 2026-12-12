@@ -6,7 +6,7 @@ import {
 } from '@schema/preflop.types';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChartNotes } from '../components/learn/ChartNotes';
-import { CHART_STATE_HELP, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
+import { chartStateHelp, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { ChartReport } from '../components/ChartReport';
 import { reportForOpening } from '../lib/chart-report';
@@ -23,7 +23,9 @@ import { returnTo } from '../lib/basics-entry';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
 import { chartEvMax, chartHasEv, type ChartView } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
-import { EvViewToggle } from '../components/preflop/EvViewToggle';
+import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
+import type { ChartStyle } from '../lib/chart-style';
+import { ChartStyleLine, EvViewToggle } from '../components/preflop/EvViewToggle';
 import { explainSeat } from '../lib/explain';
 import {
   learnFormat,
@@ -77,6 +79,7 @@ export function LearnScreen() {
   const dataset = useOpeningDataset(format);
   const [showExact, setShowExact] = useState(false);
   const [chartView, setChartView] = useChartView();
+  const [chartStyle, setChartStyle] = useStoredChartStyle();
   const [selection, setSelection] = useState<HandSelection | null>(null);
   const returnFocusTo = useRef<HTMLButtonElement | null>(null);
   const hasPanel = useMediaQuery(PANEL_QUERY);
@@ -173,12 +176,19 @@ export function LearnScreen() {
         notice: <PlaceholderBanner dataset={dataset} className="learn-notice" />,
         view: chartView,
         onView: setChartView,
+        chartStyle,
+        onChartStyle: setChartStyle,
       })}
       detail={hasPanel ? <HandDetailPanel hand={selectedHand} frequencies={frequencies} spot={spot} /> : null}
       notes={
         <>
           {chart && <ChartNotes chart={chart} />}
-          <SeatNotes seat={seat} format={format} hasCloseMark={chart ? hasCloseHands(chart.hands) : false} />
+          <SeatNotes
+            seat={seat}
+            format={format}
+            chartStyle={chartStyle}
+            hasCloseMark={chart ? hasCloseHands(chart.hands) : false}
+          />
         </>
       }
       after={
@@ -208,6 +218,8 @@ interface ChartSectionProps {
   notice: ReactNode;
   view: ChartView;
   onView: (view: ChartView) => void;
+  chartStyle: ChartStyle;
+  onChartStyle: (style: ChartStyle) => void;
 }
 
 /** A share as the headline figure: whole numbers, "<1%" for a tiny share. */
@@ -268,6 +280,8 @@ function chartParts({
   notice,
   view,
   onView,
+  chartStyle,
+  onChartStyle,
 }: ChartSectionProps): { header: ReactNode; grid: ReactNode; foot: ReactNode } {
   if (isLoading) {
     return {
@@ -304,8 +318,17 @@ function chartParts({
       <ChartHeader
         heading={<RaiseShare seat={seat} chart={chart} />}
         summary={<p className="pf-summary">{sizeSummary(seat, openSizeBb, chart.raiseLabel)}</p>}
-        legend={evShown ? null : <><ShareBar chart={chart} /><ChartLegend showExact={showExact} /></>}
-        view={<EvViewToggle view={view} onChange={onView} available={hasEv} />}
+        legend={evShown ? null : <><ShareBar chart={chart} /><ChartLegend showExact={showExact} chartStyle={chartStyle} /></>}
+        view={
+          <EvViewToggle
+            view={view}
+            onChange={onView}
+            available={hasEv}
+            chartStyle={chartStyle}
+            onChartStyle={onChartStyle}
+          />
+        }
+        line={<ChartStyleLine chartStyle={chartStyle} view={view} />}
         report={
           <ChartReport
             buildReport={() =>
@@ -326,6 +349,7 @@ function chartParts({
         evView={evShown ? { max: chartEvMax(cells) } : undefined}
         hands={chart.hands}
         showExact={showExact}
+        chartStyle={chartStyle}
         selectedHand={selectedHand}
         opensDialog={opensDialog}
         onSelectHand={onSelectHand}
@@ -334,7 +358,7 @@ function chartParts({
     ),
     foot: (
       <div className="learn-chart-foot">
-        {evShown ? (
+        {evShown || chartStyle === 'simplified' ? (
           <span />
         ) : (
           <label className="learn-switch">
@@ -356,13 +380,14 @@ function chartParts({
 }
 
 interface SeatNotesProps {
+  chartStyle: ChartStyle;
   seat: AnyOpeningSeat;
   format: TableFormat;
   /** True when the chart on screen has close-decision marks to explain. */
   hasCloseMark: boolean;
 }
 
-function SeatNotes({ seat, format, hasCloseMark }: SeatNotesProps) {
+function SeatNotes({ seat, format, chartStyle, hasCloseMark }: SeatNotesProps) {
   return (
     <div className="learn-notes">
       <section aria-label={`About ${getSeatInfo(seat, format).name}`}>
@@ -376,7 +401,7 @@ function SeatNotes({ seat, format, hasCloseMark }: SeatNotesProps) {
         <h2 className="learn-notes-title">Reading the chart</h2>
         <p className="learn-notes-text">
           Pairs run down the diagonal, suited hands sit above it and offsuit hands below. Find a
-          hand by its two ranks: the row gives one card and the column the other. {CHART_STATE_HELP}
+          hand by its two ranks: the row gives one card and the column the other. {chartStateHelp(chartStyle)}
           {hasCloseMark && ` ${CLOSE_MARK_HELP}`}
         </p>
       </section>

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { freshLoad, openRoute, pickRadio } from './helpers';
+import { chooseMixedView, freshLoad, openRoute, pickRadio } from './helpers';
 
 const SEATS = [
   { short: 'UTG', radio: 'UTG (under the gun)' },
@@ -112,6 +112,7 @@ test('arrow keys move through the grid, which is one tab stop', async ({ page, i
 
 test('the exact percentages switch changes what the cells say', async ({ page }) => {
   await openRoute(page, 'learn');
+  await chooseMixedView(page);
   const cell = grid(page).getByRole('button').first();
   const before = await cell.getAttribute('aria-label');
   expect(before).not.toMatch(/raise \d+%/);
@@ -123,9 +124,13 @@ test('the exact percentages switch changes what the cells say', async ({ page })
   await expect(cell).toHaveAttribute('aria-label', before ?? '');
 });
 
-test('the legend names the three states', async ({ page }) => {
+test('the legend names two states in Simplified and three in Mixed', async ({ page }) => {
   await openRoute(page, 'learn');
   const legend = page.getByRole('list', { name: 'Legend' });
+  await expect(legend).toContainText('Raise');
+  await expect(legend).toContainText('Fold');
+  await expect(legend).not.toContainText('Sometimes raise');
+  await chooseMixedView(page);
   for (const label of ['Always raise', 'Sometimes raise', 'Fold']) {
     await expect(legend).toContainText(label);
   }
