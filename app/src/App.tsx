@@ -49,7 +49,7 @@ export function App() {
   const [learnKey, setLearnKey] = useState(0);
   const openGuide = () => setIsGuideOpen(true);
   const vsRaise = parseVsRaiseParam(route.param);
-  const drillId = route.path === '/practise' ? parseSpotDrillParam(route.param) : undefined;
+  const drillId = route.path === '/practice' ? parseSpotDrillParam(route.param) : undefined;
   const isLibrary = route.path === '/learn' && route.param === LIBRARY_PARAM;
   const openChart = (seat: AnyOpeningSeat, format: TableFormat) => {
     const { openSizeBb } = loadLearnPrefs();
@@ -73,13 +73,13 @@ export function App() {
             <VsRaiseLearnScreen chartId={vsRaise.chartId} />
           </ScreenChunk>
         )}
-        {route.path === '/practise' && !vsRaise.isVsRaise && drillId === undefined && <PractiseScreen />}
+        {route.path === '/practice' && !vsRaise.isVsRaise && drillId === undefined && <PractiseScreen />}
         {drillId !== undefined && (
           <ScreenChunk fallback={<ScreenLoading />}>
             <SpotDrillScreen key={drillId} chartId={drillId} />
           </ScreenChunk>
         )}
-        {route.path === '/practise' && vsRaise.isVsRaise && (
+        {route.path === '/practice' && vsRaise.isVsRaise && (
           <ScreenChunk fallback={<ScreenLoading />}>
             <VsRaisePractiseScreen chartId={vsRaise.chartId} />
           </ScreenChunk>

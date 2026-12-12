@@ -6,7 +6,7 @@ import { currentSpotId } from '../lib/spot-renames';
 import { loadLastMode, saveLastMode } from '../lib/storage';
 
 /** The three study modes. The last one visited is remembered. */
-export type ModeRoute = '/learn' | '/practise' | '/explore';
+export type ModeRoute = '/learn' | '/practice' | '/explore';
 
 /**
  * Every page the app has. '/' is the landing page. '/basics' is the lessons: the list at
@@ -25,7 +25,7 @@ export interface Route {
   param?: string;
 }
 
-export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practise', '/explore'];
+export const MODE_ROUTES: readonly ModeRoute[] = ['/learn', '/practice', '/explore'];
 export const ALL_ROUTES: readonly RoutePath[] = ['/', ...MODE_ROUTES, '/about', '/next', '/work', '/basics', '/hands', '/spots'];
 
 const LESSON_PREFIX = '/basics/';
@@ -35,7 +35,7 @@ const SPOTS_PREFIX = '/spots/';
 export const NEW_HAND_PARAM = 'new';
 /** What a saved hand's id may look like (the record's own rule). */
 const HAND_ID = /^[A-Za-z0-9_-]{1,64}$/;
-/** The first part of the parameter of `#/learn/raise` and `#/practise/raise`: the facing-a-raise charts. */
+/** The first part of the parameter of `#/learn/raise` and `#/practice/raise`: the facing-a-raise charts. */
 export const VS_RAISE_PARAM = 'raise';
 /** What a chart id in an address may look like. Whether the chart exists is the screen's question. */
 const CHART_ID = /^[A-Za-z0-9._+-]{1,120}$/;
@@ -50,14 +50,14 @@ export function vsRaiseParam(chartId?: string): string {
   return chartId ? `${VS_RAISE_PARAM}/${chartId}` : VS_RAISE_PARAM;
 }
 
-/** True when a Learn or Practise parameter is for the facing-a-raise screens; `chartId` is the id after it, if any. */
+/** True when a Learn or Practice parameter is for the facing-a-raise screens; `chartId` is the id after it, if any. */
 export function parseVsRaiseParam(param: string | undefined): { isVsRaise: boolean; chartId?: string } {
   if (param === VS_RAISE_PARAM) return { isVsRaise: true };
   if (param?.startsWith(`${VS_RAISE_PARAM}/`)) return { isVsRaise: true, chartId: param.slice(VS_RAISE_PARAM.length + 1) };
   return { isVsRaise: false };
 }
 
-/** The parameter of `#/practise/spot/<chart id>`: "Drill one spot", the drill for a single chart. */
+/** The parameter of `#/practice/spot/<chart id>`: "Drill one spot", the drill for a single chart. */
 export const SPOT_DRILL_PARAM = 'spot';
 
 /** The parameter that opens the drill for one chart. */
@@ -111,6 +111,7 @@ export function resolveHash(
   // Only the preflop library keeps a query (its line) after the route.
   const cleaned = raw.startsWith(`/learn/${LIBRARY_PARAM}?`) ? raw.slice(0, raw.indexOf('?')) : raw;
   if (cleaned === '/') return { path: '/' };
+  if (LEGACY_PRACTICE.test(cleaned)) return redirectedLegacyPractice(cleaned, lastMode, isLesson);
 
   const trimmed = cleaned.length > 1 ? cleaned.replace(/\/+$/, '') : cleaned;
   const known = ALL_ROUTES.find((route) => route === trimmed);
@@ -129,6 +130,16 @@ export function resolveHash(
   }
 
   return fallbackRoute(lastMode);
+}
+
+/** Old links spelled Practice the British way: `#/practise`, `#/practise/raise`, `#/practise/spot/<id>`. */
+const LEGACY_PRACTICE = /^\/practise(?=\/|$)/;
+
+/** An old `#/practise...` address resolves like the new one, and the address bar is replaced with it. */
+function redirectedLegacyPractice(cleaned: string, lastMode: ModeRoute | null, isLesson: (id: string) => boolean): ResolvedRoute {
+  const resolved = resolveHash(cleaned.replace(LEGACY_PRACTICE, '/practice'), lastMode, isLesson);
+  if (resolved.redirectTo) return resolved;
+  return { ...resolved, redirectTo: resolved.path, redirectParam: resolved.param };
 }
 
 /** The last mode if there is one, else the landing page, with the address replaced. */
@@ -164,12 +175,12 @@ function resolveHands(cleaned: string, trimmed: string): ResolvedRoute {
 }
 
 /**
- * `#/learn/raise`, `#/learn/raise/<chart id>` and the same under `#/practise`. An id that could
+ * `#/learn/raise`, `#/learn/raise/<chart id>` and the same under `#/practice`. An id that could
  * not be a chart id goes to the screen without one; an id that is well formed but names no ready
  * chart is the screen's to answer ("not available").
  */
 function resolveVsRaise(cleaned: string, trimmed: string): ResolvedRoute | null {
-  for (const path of ['/learn', '/practise'] as const) {
+  for (const path of ['/learn', '/practice'] as const) {
     const base = `${path}/${VS_RAISE_PARAM}`;
     if (trimmed === base) return trimmed === cleaned ? { path, param: VS_RAISE_PARAM } : { path, param: VS_RAISE_PARAM, redirectTo: path, redirectParam: VS_RAISE_PARAM };
     if (!trimmed.startsWith(`${base}/`)) continue;
@@ -182,16 +193,16 @@ function resolveVsRaise(cleaned: string, trimmed: string): ResolvedRoute | null 
 }
 
 /**
- * `#/practise/spot/<chart id>`. An id that could not be a chart id goes to Practise; one that is
+ * `#/practice/spot/<chart id>`. An id that could not be a chart id goes to Practice; one that is
  * well formed but names no chart is the screen's to answer ("not available").
  */
 function resolveSpotDrill(cleaned: string, trimmed: string): ResolvedRoute | null {
-  const base = `/practise/${SPOT_DRILL_PARAM}/`;
+  const base = `/practice/${SPOT_DRILL_PARAM}/`;
   if (!trimmed.startsWith(base)) return null;
   const id = trimmed.slice(base.length);
-  if (!CHART_ID.test(id)) return { path: '/practise', redirectTo: '/practise' };
+  if (!CHART_ID.test(id)) return { path: '/practice', redirectTo: '/practice' };
   const param = spotDrillParam(id);
-  return trimmed === cleaned ? { path: '/practise', param } : { path: '/practise', param, redirectTo: '/practise', redirectParam: param };
+  return trimmed === cleaned ? { path: '/practice', param } : { path: '/practice', param, redirectTo: '/practice', redirectParam: param };
 }
 
 /** Moves to a route. Pass `{ replace: true }` to leave no history entry. */
