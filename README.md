@@ -4,6 +4,8 @@
 
 Try it: https://gtolibre.app
 
+[![CI](https://github.com/foreign99/open-gto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foreign99/open-gto/actions/workflows/ci.yml)
+
 A free poker study tool that runs in your browser. It is for people who know the rules of No-Limit Hold'em, play micro-stakes online or home games, and have never used a solver. A solver is a program that works out how often each action should be used in a spot. GTO Libre shows the results in plain words. (The repository and its storage keys still carry the earlier working name, Open GTO.)
 
 > **Study tool notice:** GTO Libre is for study away from the table. Do not use it during live or online play. It has no hand importers, no tools that read your screen and no overlays, and none will be added.
@@ -27,10 +29,10 @@ This is a beta. The page header carries a Beta badge that opens the About page, 
 
 | Screen | What it does |
 | --- | --- |
-| Learn | One page with three modes and a table size switch (six players or nine players) that stays the same when you change mode. The table is shown in every mode. **First to act**: which hands to raise when everyone before you has folded. Pick a seat and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. **Facing a raise**: fold, call or re-raise when someone raised before you, and when you raised and got re-raised. **Any situation**: choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. Each chart has a Strategy / EV switch: Strategy shows how often each action is used, EV shows what the best action is worth in big blinds. Each chart also has a "Report this chart" button that makes a ready-to-paste note for the Discord server. |
+| Learn | One page with three modes and a table size switch (six players or nine players) that stays the same when you change mode. The table is shown in every mode. **First to act**: which hands to raise when everyone before you has folded. Pick a seat and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. **Facing a raise**: fold, call or re-raise when someone raised before you, and when you raised and got re-raised. **Any situation**: choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. Each chart has a Strategy / EV switch: Strategy shows how often each action is used, EV shows what the best action is worth in big blinds. Charts open in the Simplified view, where each hand shows its most played action in one colour; a switch above the grid changes to Mixed, which splits each hand by how often every action is used. The totals above the chart and the hand detail are exact in both views. Each chart also has a "Report this chart" button that makes a ready-to-paste note for the Discord server. |
 | Start from the basics | Two short interactive lessons, "Seats" and "How to read a chart". About five minutes together. |
 | Common spots | Eight situations after the flop that come up again and again, such as top pair on a dry board or a flush draw facing a bet. You pick an action, then see what the solve does. |
-| Practise | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise (six players only). Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. |
+| Practise | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise (six players only). Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. **Drill one spot**: every Learn chart has a "Drill this chart" link that deals hands from that one spot at a table showing each seat's stack and action. After each answer the action buttons show how often the solve takes each action and what it is worth against folding. Deal all hands, only close decisions, or the hands you missed; 20 right in a row marks the spot learned. |
 | Explore | The solved flop library. Pick who raised, type a flop or choose one from the solved list, and see the strategy on the same grid layout as Learn. Three bet sizes have their own colours. Follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
 | Hands | Record a hand you played on a table, card by card and bet by bet, then save it and replay it. Hands are saved in your browser. |
 | About | How the answers are computed, what the model assumes, where it is weak, the engine benchmark, and the beta section. |
@@ -129,6 +131,16 @@ GTO Libre picks up from there. Both projects are forked ([`foreign99/postflop-so
 
 The same engine also solves the sample flops that feed the preflop charts. Changes to the engine will be published in the forks under the same licence.
 
+In the app, flops and turns in Explore come from the solved library, and rivers are solved in the browser tab. Measured on the production build in Chromium on a 16-core Windows desktop on 7 December 2026 (button against big blind, single-raised pot, bets of 33%, 66% and 125% of the pot):
+
+| Street | Build | Time | Memory | Exploitability |
+| --- | --- | --- | --- | --- |
+| River | one thread | 0.03 s | 0.2 MB | 0.235% of the pot |
+| River | 8 threads | 0.04 s | 0.2 MB | 0.235% of the pot |
+| Turn | 8 threads | 1.77 s | 32.5 MB | 0.464% of the pot |
+
+Laptop and phone timings are not measured yet. The full table is in [`docs/benchmarks.md`](./docs/benchmarks.md). The site is static files only: no server runs a solve and no account exists.
+
 ### Before the flop: `cfr-poker-lab`
 
 [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye solves the betting before the flop for a full table. It is a recent project and its code is not copied into this repository: only its output, the chart files, is here. Our public fork, [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab), adds what the charts needed: rake, the measuring rounds described above, pots where a raise was re-raised, a patch for nine seats, and a workflow that spreads a round of solves over many GitHub machines.
@@ -183,6 +195,8 @@ Without them the build or the solver and Explore screens will fail. Both are ign
 The old `app/public/chunks` folder is no longer used. If a copy is still on your disk, the build leaves it out of `dist`.
 
 ## Repository layout
+
+The `main` branch started as one commit per release. The commit-by-commit record of the work before the first beta is on the [`dev-history`](https://github.com/foreign99/open-gto/commits/dev-history) branch, which is kept for reading and is not merged.
 
 | Path | What is in it |
 | --- | --- |
