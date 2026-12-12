@@ -82,11 +82,13 @@ test('the totals above the chart are the same in both views', async ({ page }) =
 
   await page.goto('about:blank');
   await page.goto('/#/learn');
-  const heading = page.getByText(/% of hands raised from/);
-  await expect(heading).toBeVisible();
-  const open = await heading.innerText();
+  const heading = page.locator('.pf-head-top');
+  await expect(heading).toContainText(/of hands raised/);
   await simplified(page).check({ force: true });
-  await expect(heading).toHaveText(open);
+  await expect(simplified(page)).toBeChecked();
+  const open = await heading.innerText();
+  await chooseMixed(page);
+  expect(await heading.innerText()).toBe(open);
 });
 
 test('the hand detail shows the exact mix in Simplified', async ({ page }) => {
