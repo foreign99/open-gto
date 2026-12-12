@@ -18,22 +18,22 @@ A free poker study tool that runs in your browser. It is for people who know the
 
 | | |
 | --- | --- |
-| <img alt="Learn, First to act, for the cutoff at a six-player table with a 2.5 big blind raise: 26% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Learn, Facing a raise: the hijack facing a raise from under the gun. Fold 90%, call 4%, three-bet 6%, all-in under 1%, with each hand coloured by action and an In review note above the grid." src="./docs/screenshots/after-a-raise.webp" /> |
+| <img alt="Learn, First to act, for the cutoff at a six-player table with a 2.5 big blind raise: 26% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Learn, Facing a raise: the hijack facing a raise from under the gun. Fold 90%, call 4%, three-bet 6%, all-in under 1%, with each hand colored by action and an In review note above the grid." src="./docs/screenshots/after-a-raise.webp" /> |
 | Learn, First to act: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn, Facing a raise: fold, call and three-bet shares. The In review note means the numbers will change. |
 | <img alt="Explore on a queen of clubs, nine of diamonds, three of hearts flop with the button raising and the big blind calling. The button bets 95% of hands, mostly small bets, shown on a 13 by 13 grid and grouped by hand strength." src="./docs/screenshots/explore.webp" /> | <img alt="Hands: a six-player table with the button seat selected and a grid of all 52 cards to pick the two hole cards from." src="./docs/screenshots/hands.webp" /> |
-| Explore: a solved flop, on the same grid layout as Learn, with the three bet sizes in their own colours. | Hands: recording a hand you played. |
+| Explore: a solved flop, on the same grid layout as Learn, with the three bet sizes in their own colors. | Hands: recording a hand you played. |
 
 ## What is in this release
 
-This is a beta. The page header carries a Beta badge that opens the About page, where a section called "This is a beta" lists what is ready, what is in review and what is not ready yet. The menu has Learn, Practise, Explore and Hands. About and What's next are linked from the footer, and so is Feedback, which opens the Discord server. On a phone a short notice says the layout is still being worked on and is best seen on a larger screen.
+This is a beta. The page header carries a Beta badge that opens the About page, where a section called "This is a beta" lists what is ready, what is in review and what is not ready yet. The menu has Learn, Practice, Explore and Hands. About and What's next are linked from the footer, and so is Feedback, which opens the Discord server. On a phone a short notice says the layout is still being worked on and is best seen on a larger screen.
 
 | Screen | What it does |
 | --- | --- |
-| Learn | One page with three modes and a table size switch (six players or nine players) that stays the same when you change mode. The table is shown in every mode. **First to act**: which hands to raise when everyone before you has folded. Pick a seat and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. **Facing a raise**: fold, call or re-raise when someone raised before you, and when you raised and got re-raised. **Any situation**: choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. Each chart has a Strategy / EV switch: Strategy shows how often each action is used, EV shows what the best action is worth in big blinds. Charts open in the Simplified view, where each hand shows its most played action in one colour; a switch above the grid changes to Mixed, which splits each hand by how often every action is used. The totals above the chart and the hand detail are exact in both views. Each chart also has a "Report this chart" button that makes a ready-to-paste note for the Discord server. |
+| Learn | One page with three modes and a table size switch (six players or nine players) that stays the same when you change mode. The table is shown in every mode. **First to act**: which hands to raise when everyone before you has folded. Pick a seat and a raise size, read the 13 by 13 grid, and choose a hand for a short explanation. **Facing a raise**: fold, call or re-raise when someone raised before you, and when you raised and got re-raised. **Any situation**: choose each seat's action in turn and the next seat's chart appears, so you can follow one hand around the table. Each chart has a Strategy / EV switch: Strategy shows how often each action is used, EV shows what the best action is worth in big blinds. Charts open in the Simplified view, where each hand shows its most played action in one color; a switch above the grid changes to Mixed, which splits each hand by how often every action is used. The totals above the chart and the hand detail are exact in both views. Each chart also has a "Report this chart" button that makes a ready-to-paste note for the Discord server. |
 | Start from the basics | Two short interactive lessons, "Seats" and "How to read a chart". About five minutes together. |
 | Common spots | Eight situations after the flop that come up again and again, such as top pair on a dry board or a flush draw facing a bet. You pick an action, then see what the solve does. |
-| Practise | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise (six players only). Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. **Drill one spot**: every Learn chart has a "Drill this chart" link that deals hands from that one spot at a table showing each seat's stack and action. After each answer the action buttons show how often the solve takes each action and what it is worth against folding. Deal all hands, only close decisions, or the hands you missed; 20 right in a row marks the spot learned. |
-| Explore | The solved flop library. Pick who raised, type a flop or choose one from the solved list, and see the strategy on the same grid layout as Learn. Three bet sizes have their own colours. Follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
+| Practice | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise (six players only). Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. **Drill one spot**: every Learn chart has a "Drill this chart" link that deals hands from that one spot at a table showing each seat's stack and action. After each answer the action buttons show how often the solve takes each action and what it is worth against folding. Deal all hands, only close decisions, or the hands you missed; 20 right in a row marks the spot learned. |
+| Explore | The solved flop library. Pick who raised, type a flop or choose one from the solved list, and see the strategy on the same grid layout as Learn. Three bet sizes have their own colors. Follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
 | Hands | Record a hand you played on a table, card by card and bet by bet, then save it and replay it. Hands are saved in your browser. |
 | About | How the answers are computed, what the model assumes, where it is weak, the engine benchmark, and the beta section. |
 | What's next | The plan for the next releases. |
@@ -129,7 +129,7 @@ GTO Libre picks up from there. Both projects are forked ([`foreign99/postflop-so
 - `solver-wasm/` builds the engine for today's browsers on a current Rust toolchain, in a single-threaded version that runs anywhere and a multi-threaded one for browsers that allow it.
 - `batch/` is a command line tool that solves flops ahead of time on a desktop and writes the library files Explore reads.
 
-The same engine also solves the sample flops that feed the preflop charts. Changes to the engine will be published in the forks under the same licence.
+The same engine also solves the sample flops that feed the preflop charts. Changes to the engine will be published in the forks under the same license.
 
 In the app, flops and turns in Explore come from the solved library, and rivers are solved in the browser tab. Measured on the production build in Chromium on a 16-core Windows desktop on 7 December 2026 (button against big blind, single-raised pot, bets of 33%, 66% and 125% of the pot):
 
@@ -210,16 +210,16 @@ The `main` branch started as one commit per release. The commit-by-commit record
 
 The name is set in one place, so a rename is a short list of edits. Change these:
 
-1. `PRODUCT_NAME` (and, if the repository moves, `SOURCE_URL`) in `app/src/lib/brand.ts`. Every screen, the footer and the page header read from it. The tagline is `TAGLINE` in the same file. The logo is drawn in `app/src/shell/BrandMark.tsx` and again, with fixed colours, in `app/public/favicon.svg`.
+1. `PRODUCT_NAME` (and, if the repository moves, `SOURCE_URL`) in `app/src/lib/brand.ts`. Every screen, the footer and the page header read from it. The tagline is `TAGLINE` in the same file. The logo is drawn in `app/src/shell/BrandMark.tsx` and again, with fixed colors, in `app/public/favicon.svg`.
 2. The title and description in `app/index.html`. A page head cannot import code, so the name is written out there. A unit test (`app/tests/brand.test.ts`) fails if the title or description no longer contains `PRODUCT_NAME`.
 3. The package names: `name` in `app/package.json` and `app/package-lock.json`.
 4. This README, `NOTICE`, and the files in `docs/`.
 
 Leave `STORAGE_PREFIX` alone unless you must change it. It starts every browser storage key (for example `opengto.progress.v1`). If it changes after a release, users lose their saved progress and settings, unless you add code that copies the old keys to the new ones first. A unit test pins the full list of keys.
 
-## Licence and credits
+## License and credits
 
-GTO Libre is free software under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](./LICENSE) for the full text. Any changes to the solver, including over a network, must be published under the same licence.
+GTO Libre is free software under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](./LICENSE) for the full text. Any changes to the solver, including over a network, must be published under the same license.
 
 Built on, and thanks to:
 
