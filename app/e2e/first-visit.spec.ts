@@ -6,13 +6,13 @@ test('first visit shows the landing page, then the last mode is reopened', async
   await expectOnRoute(page, 'landing');
   await expect(page.getByRole('link', { name: 'See the charts' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Start practising' }).click();
-  await expect(page).toHaveURL(/#\/practise$/);
-  await expectOnRoute(page, 'practise');
+  await page.getByRole('link', { name: 'Start practicing' }).click();
+  await expect(page).toHaveURL(/#\/practice$/);
+  await expectOnRoute(page, 'practice');
 
   // A new load with an empty hash opens the mode used last.
   await freshLoad(page, '/');
-  await expectOnRoute(page, 'practise');
+  await expectOnRoute(page, 'practice');
 
   // The brand mark leads back to the landing page.
   await page.getByRole('link', { name: 'GTO Libre home' }).click();

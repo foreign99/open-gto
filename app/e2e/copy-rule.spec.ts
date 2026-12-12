@@ -42,13 +42,13 @@ test('no dash punctuation appears in visible text on any screen', async ({ page,
   await check('explore, grid view');
 
   // The drill runs on the dev server (or on the preview once the charts are real).
-  await openRoute(page, 'practise');
+  await openRoute(page, 'practice');
   await page.getByRole('button', { name: 'Start a 20 hand session' }).click();
-  await check('practise, question');
+  await check('practice, question');
   await page.keyboard.press('r');
   const next = page.getByRole('button', { name: /^Next/ });
   await expect(next).toBeVisible();
-  await check('practise, reveal');
+  await check('practice, reveal');
 
   const done = page.getByRole('heading', { name: 'Session finished' });
   const fold = page.getByRole('button', { name: /^Fold/ });
@@ -60,7 +60,7 @@ test('no dash punctuation appears in visible text on any screen', async ({ page,
     await expect(next).toBeVisible();
   }
   await expect(done).toBeVisible();
-  await check('practise, summary');
+  await check('practice, summary');
 
   expect([...new Set(found)], 'visible text with dashes').toEqual([]);
 });

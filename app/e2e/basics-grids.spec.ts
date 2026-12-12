@@ -81,7 +81,7 @@ test('the arrow keys move around the grid without choosing, and Enter chooses', 
   await expect(feedback(page)).toHaveText('AKs found. Now 77.');
 });
 
-test('a step with a chart draws the two colours and the close dot, and reads any tapped hand', async ({ page }) => {
+test('a step with a chart draws the two colors and the close dot, and reads any tapped hand', async ({ page }) => {
   await toStep(page, /Red and blue/);
   await expect(page.locator('.hand-grid .open-cell')).toHaveCount(169);
   expect(await page.locator('.hand-grid-close').count()).toBeGreaterThan(0);

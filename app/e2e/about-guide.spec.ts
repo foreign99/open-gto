@@ -8,7 +8,7 @@ test('About renders its sections under one h1 and opens the benchmark', async ({
     'About these charts',
     'How to trust it',
     'The postflop explorer',
-    'Licence and credits',
+    'License and credits',
   ]) {
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
   }

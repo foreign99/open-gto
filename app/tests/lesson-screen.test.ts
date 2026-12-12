@@ -125,7 +125,7 @@ describe('markup', () => {
 
   it('draws the truth chip as text', () => {
     expect(html(createElement(TruthChip, { truth: 'rules' }))).toContain('Rules of the game');
-    expect(html(createElement(TruthChip, { truth: 'exact' }))).toContain('Exact maths');
+    expect(html(createElement(TruthChip, { truth: 'exact' }))).toContain('Exact math');
     expect(html(createElement(TruthChip, { truth: 'solver' }))).toContain('Solver-backed');
   });
 });

@@ -68,7 +68,7 @@ export function ViewControls({
             <span className="explore-switch" aria-hidden="true">
               <span />
             </span>
-            <span>Simplified colours</span>
+            <span>Simplified colors</span>
           </button>
         </div>
       )}

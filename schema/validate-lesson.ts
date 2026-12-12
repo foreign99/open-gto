@@ -336,7 +336,7 @@ function checkNotGivenAway(ctx: Ctx, seat: unknown, table: Obj | undefined): voi
   const named = namedBefore(table);
   if (named === 'invalid') return;
   if (named === 'all' || named.includes(seat)) {
-    fail(ctx, 'table.named', `"${seat}" is named before the player taps it, which gives the answer away. List only the seats the player has already learnt, for example "named": []`);
+    fail(ctx, 'table.named', `"${seat}" is named before the player taps it, which gives the answer away. List only the seats the player has already learned, for example "named": []`);
   }
 }
 

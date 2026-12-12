@@ -56,7 +56,7 @@ function Message({ title, text, children }: { title: string; text: string; child
 }
 
 /**
- * The drill for one chart, opened at `#/practise/spot/<chart id>`. The chart comes from the
+ * The drill for one chart, opened at `#/practice/spot/<chart id>`. The chart comes from the
  * same data as the Learn screens, loaded here and not with the rest of the app.
  */
 export function SpotDrillScreen({ chartId }: { chartId: string }) {
@@ -208,8 +208,8 @@ function Drill({ spot }: { spot: DrillSpot }) {
       <div className="sd-bar">
         <div className="sd-bar-main">
           <p className="sd-crumb">
-            <a className="focus-ring" href={routeHref('/practise')}>
-              Practise
+            <a className="focus-ring" href={routeHref('/practice')}>
+              Practice
             </a>{' '}
             / {TITLE}
           </p>

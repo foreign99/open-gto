@@ -225,7 +225,9 @@ function isLabel(value: unknown): value is string {
 function readTicket(value: unknown): ReturnTicket | null {
   if (!isRecord(value)) return null;
   const lessonId = field(value, 'lessonId');
-  const route = field(value, 'route');
+  // A ticket saved before the Practice spelling change names the old address.
+  const stored = field(value, 'route');
+  const route = stored === '/practise' ? '/practice' : stored;
   const label = field(value, 'label');
   const createdAt = field(value, 'createdAt');
   if (!isLessonIdSyntax(lessonId)) return null;

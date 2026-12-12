@@ -24,7 +24,7 @@ The charts are for a six-seat table. Preflop, the seats act in this order: UTG (
 
 Raising when everyone before you has folded is called opening. An opening chart answers one question for one seat: for each starting hand, how often should you raise rather than fold? The set of hands a player takes an action with is called a range.
 
-There are 1,326 ways to be dealt two cards, but before the flop only the two ranks and whether the cards share a suit matter, which leaves 169 kinds of hand. In the short names, T is a ten, "s" means both cards are of one suit and "o" means they are not: 65s is a six and a five of the same suit, AA is a pair of aces. Charts are drawn as a 13 by 13 grid of the 169 hands, so neighbouring cells hold similar hands, such as 76s, 65s and 54s along one line.
+There are 1,326 ways to be dealt two cards, but before the flop only the two ranks and whether the cards share a suit matter, which leaves 169 kinds of hand. In the short names, T is a ten, "s" means both cards are of one suit and "o" means they are not: 65s is a six and a five of the same suit, AA is a pair of aces. Charts are drawn as a 13 by 13 grid of the 169 hands, so neighboring cells hold similar hands, such as 76s, 65s and 54s along one line.
 
 The big blind gets no opening chart, because if everyone folds to it the hand is over. Five seats with three raise sizes each (2, 2.5 or 3 big blinds) make 15 charts. Later seats open more hands, because fewer players are left to act after them. These are the shares of all hands each final chart raises, rounded. The small blind raises half a big blind more than the size shown.
 
@@ -44,7 +44,7 @@ GTO stands for game theory optimal. It means a strategy for every player such th
 
 This cannot be worked out by hand. Each player's best play depends on everyone else's, and a hand's value depends on everything that can happen after the flop. The preflop part of this project's simplified six-player game alone has 18,061 decision points.
 
-A solver finds such a strategy by playing the game against itself. On each pass, called an iteration, it measures at every decision how much better each other action would have done, called regret, and shifts its play a little toward those actions. Over many iterations the average strategy settles toward the point where nobody gains by changing. The method is called counterfactual regret minimisation, or CFR.
+A solver finds such a strategy by playing the game against itself. On each pass, called an iteration, it measures at every decision how much better each other action would have done, called regret, and shifts its play a little toward those actions. Over many iterations the average strategy settles toward the point where nobody gains by changing. The method is called counterfactual regret minimization, or CFR.
 
 How close a solve got is measured as exploitability: how much a player could gain by switching to the best possible reply while everyone else keeps the solver's strategy, as a share of the pot. The final solves behind the 2 and 3 big blind charts reach 0.0028% and 0.0029% of the pot, and the later 2.5 big blind solve 0.0011%, for the game as the solver models it. For two players CFR is proven to get there. For three or more there is no proof, as the solver's own documentation says. Here the exploitability fell steadily and the results behaved sensibly, which is encouraging but does not prove they are right.
 
@@ -98,13 +98,13 @@ Machine time is minutes a machine was busy: clock time for the PC, and the sum o
 
 ## What went wrong and how it was caught
 
-Damping stopped the swings and all three sizes met the stop rule. A review of the charts, done with an AI coding assistant like the other reviews on this page, then found that the seat totals were stable but some single hands looked wrong. On the 3 big blind button chart, 87s was folded while its neighbours 76s and 98s were raised.
+Damping stopped the swings and all three sizes met the stop rule. A review of the charts, done with an AI coding assistant like the other reviews on this page, then found that the seat totals were stable but some single hands looked wrong. On the 3 big blind button chart, 87s was folded while its neighbors 76s and 98s were raised.
 
-The cause was the flop sample. The same 20 flops are used everywhere, and they are lopsided: a seven appears on 8 of them, a two, a four and a six on only 2 each. Hands whose cards came up often measured worse than they should have. When the review split the 20 flops into two halves, the differences between neighbouring hands did not repeat, so they were noise, and that noise was about as large as the difference between raising and folding for hands at the edge of a range.
+The cause was the flop sample. The same 20 flops are used everywhere, and they are lopsided: a seven appears on 8 of them, a two, a four and a six on only 2 each. Hands whose cards came up often measured worse than they should have. When the review split the 20 flops into two halves, the differences between neighboring hands did not repeat, so they were noise, and that noise was about as large as the difference between raising and folding for hands at the edge of a range.
 
-The fix changed how flop results become realization numbers. It reweights, for each hand, the flops that hit it and miss it to their real-world frequency, and smooths each hand's value with its grid neighbours. It moved the seat totals, so the loop had to run again: 5 more rounds on GitHub and 800 more flop solves. A first version of the fix weighted each flop once instead of each pair of cards, which made the button open about 3 points too wide at 2 big blinds; a second review caught it before the new rounds ran.
+The fix changed how flop results become realization numbers. It reweights, for each hand, the flops that hit it and miss it to their real-world frequency, and smooths each hand's value with its grid neighbors. It moved the seat totals, so the loop had to run again: 5 more rounds on GitHub and 800 more flop solves. A first version of the fix weighted each flop once instead of each pair of cards, which made the button open about 3 points too wide at 2 big blinds; a second review caught it before the new rounds ran.
 
-Counting hands that differ by more than 50 points of raise frequency from both neighbours along a grid line, there were 18 odd-looking hands before the fix and 3 after.
+Counting hands that differ by more than 50 points of raise frequency from both neighbors along a grid line, there were 18 odd-looking hands before the fix and 3 after.
 
 Two smaller problems were also caught. The loop's preflop solves used 1,000 iterations against 10,000 for the charts, and the two differed by up to 1.56 points at one seat; the new rounds used 3,000, bringing that to 0.64. And once an upload command without the repository flag overwrote the fork's published data with a wrong merge. It was restored from a backup taken just before, and every later upload named the repository and started with a fresh backup.
 
@@ -201,7 +201,7 @@ The six-player charts were made at commit `ac48c9f` of `foreign99/cfr-poker-lab`
 
 Step-by-step instructions are not written yet.
 
-## Credits and licence
+## Credits and license
 
 - The preflop solver is `mortennordbye/cfr-poker-lab`, licensed under the GNU Affero General Public License. This project's fork is `foreign99/cfr-poker-lab`. It uses `b-inary/postflop-solver` (AGPL-3.0) to solve flops.
 - The two-player test used published results from `b-inary/poker-cfr`.

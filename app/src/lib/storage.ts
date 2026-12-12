@@ -68,14 +68,17 @@ export function saveSimplifiedView(enabled: boolean): void {
   safeSet(KEYS.simplifiedView, enabled ? 'true' : 'false');
 }
 
-const MODE_VALUES: readonly ModeRoute[] = ['/learn', '/practise', '/explore'];
+const MODE_VALUES: readonly ModeRoute[] = ['/learn', '/practice', '/explore'];
+/** The stored value for Practice keeps its old spelling, so values already saved still read. */
+const STORED_PRACTICE = '/practise';
 
-/** The mode (Learn, Practise or Explore) the user was last in, or null on a first visit. */
+/** The mode (Learn, Practice or Explore) the user was last in, or null on a first visit. */
 export function loadLastMode(): ModeRoute | null {
   const raw = safeGet(KEYS.lastMode);
+  if (raw === STORED_PRACTICE) return '/practice';
   return MODE_VALUES.find((mode) => mode === raw) ?? null;
 }
 
 export function saveLastMode(mode: ModeRoute): void {
-  safeSet(KEYS.lastMode, mode);
+  safeSet(KEYS.lastMode, mode === '/practice' ? STORED_PRACTICE : mode);
 }

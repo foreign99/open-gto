@@ -26,7 +26,7 @@ const ALL_SECTIONS = [
   { id: 'about-trust', title: 'How to trust it' },
   { id: 'about-explore', title: 'The postflop explorer' },
   { id: 'about-curious', title: 'For the curious' },
-  { id: 'about-licence', title: 'Licence and credits' },
+  { id: 'about-licence', title: 'License and credits' },
   { id: 'about-support', title: 'Support the project' },
   { id: 'about-study', title: 'Study tool only' },
 ] as const;
@@ -255,7 +255,7 @@ export function AboutScreen() {
             </p>
             <p>
               {PRODUCT_NAME} runs a solver for you ahead of time and shows the result. Learn lets you
-              read the opening charts, Practise quizzes you on them, and Explore lets you look at
+              read the opening charts, Practice quizzes you on them, and Explore lets you look at
               solved flops.
             </p>
           </Section>

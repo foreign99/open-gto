@@ -28,7 +28,7 @@ export function HandGroupsPanel({ groups, actions, player = 'the player' }: Hand
         <p className="hg-lede">
           What {player} does with each kind of hand, and how many of their hands fall in each kind.
         </p>
-        <ActionKey swatches={swatches} label="Colour key" />
+        <ActionKey swatches={swatches} label="Color key" />
       </header>
 
       <ul className="hg-list">

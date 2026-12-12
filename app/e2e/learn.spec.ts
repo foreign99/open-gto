@@ -89,7 +89,7 @@ test('a hand opens a dialog that names it', async ({ page, isMobile }) => {
 });
 
 test('arrow keys move through the grid, which is one tab stop', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'keyboard behaviour is checked on desktop');
+  test.skip(isMobile, 'keyboard behavior is checked on desktop');
   await openRoute(page, 'learn');
   const cells = grid(page).getByRole('button');
   await expect(cells).toHaveCount(169);

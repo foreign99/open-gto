@@ -141,10 +141,10 @@ const LOCAL_STATS: readonly { figure: string; unit: string }[] = [
 export function FeatureGrid() {
   return (
     <div className="landing-bento">
-      <LinkTile to="/practise" className="landing-tile-practise">
+      <LinkTile to="/practice" className="landing-tile-practise">
         <PractiseArt />
         <TileCopy
-          eyebrow="Practise"
+          eyebrow="Practice"
           title="Two cards, one decision"
           text="You get a seat and a hand, then raise or fold. Each answer shows how often the solver makes the same choice, and why."
         />

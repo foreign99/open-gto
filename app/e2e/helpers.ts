@@ -1,12 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from './fixtures';
 
-export type RouteName = 'landing' | 'learn' | 'practise' | 'explore' | 'about' | 'next' | 'work' | 'basics' | 'spots';
+export type RouteName = 'landing' | 'learn' | 'practice' | 'explore' | 'about' | 'next' | 'work' | 'basics' | 'spots';
 
 export const ROUTE_HASH: Record<RouteName, string> = {
   landing: '#/',
   learn: '#/learn',
-  practise: '#/practise',
+  practice: '#/practice',
   explore: '#/explore',
   about: '#/about',
   next: '#/next',
@@ -19,7 +19,7 @@ export const ROUTE_HASH: Record<RouteName, string> = {
 export const ROUTE_HEADING: Record<RouteName, string> = {
   landing: 'Unlimited GTO practice. 100% free.',
   learn: 'First to act',
-  practise: 'Practise',
+  practice: 'Practice',
   explore: 'Explore the flop, turn and river',
   about: 'About the solver',
   next: "What's next",
@@ -59,7 +59,7 @@ export async function pickRadio(page: Page, name: string, options: { exact?: boo
 }
 
 /** The navigation link a visitor sees at this size: top links on desktop, bottom bar on a phone. */
-export function modeLink(page: Page, name: 'Learn' | 'Practise' | 'Explore', isMobile: boolean): Locator {
+export function modeLink(page: Page, name: 'Learn' | 'Practice' | 'Explore', isMobile: boolean): Locator {
   const nav = page.getByRole('navigation', { name: isMobile ? 'Modes' : 'Main' });
   return nav.getByRole('link', { name, exact: true });
 }

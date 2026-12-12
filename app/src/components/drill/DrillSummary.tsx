@@ -63,7 +63,7 @@ export function DrillSummary({ summary, reviewCount, onReview, onNewSession, onC
           <div className="practise-summary-actions">
             {reviewCount > 0 && (
               <button type="button" onClick={onReview} className={PRIMARY_BUTTON}>
-                Practise these again
+                Practice these again
               </button>
             )}
             <button type="button" onClick={onNewSession} className={reviewCount > 0 ? SECONDARY_BUTTON : PRIMARY_BUTTON}>

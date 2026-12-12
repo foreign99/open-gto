@@ -203,7 +203,7 @@ describe('tables', () => {
     expect(only((l) => (l.steps[1].table.show = ['dealer', 'dealer']))).toMatch(/> table.show: lists the same entry twice/);
     expect(only((l) => (l.steps[1].table.show = ['dealer', 'sparkles']))).toMatch(/> table.show: each entry must be/);
     expect(only((l) => (l.steps[1].table.show = []))).toMatch(/> table.show: must be a non-empty list/);
-    expect(only((l) => (l.steps[1].table.colour = 'red'))).toMatch(/> table.colour: unknown field/);
+    expect(only((l) => (l.steps[1].table.color = 'red'))).toMatch(/> table.color: unknown field/);
   });
 
   it('knows what a table can show, and no longer knows "names" or "board" as shows', () => {
@@ -848,7 +848,7 @@ describe('the chart on a grid step', () => {
     expect(only((l) => (l.steps[4].grid = { seat: 'LJ' }))).toMatch(/grid.seat: "LJ" exists only at nine seats\. Use a seat every table has/);
     expect(only((l) => (l.steps[4].grid = {}))).toMatch(/grid.seat: must be a seat name/);
     expect(only((l) => (l.steps[4].grid = { seat: 'CO', seatSwitch: 'yes' }))).toMatch(/grid.seatSwitch: must be true or false/);
-    expect(only((l) => (l.steps[4].grid = { seat: 'CO', colour: 'red' }))).toMatch(/grid.colour: unknown field/);
+    expect(only((l) => (l.steps[4].grid = { seat: 'CO', color: 'red' }))).toMatch(/grid.color: unknown field/);
     expect(only((l) => (l.steps[4].grid = 'CO'))).toMatch(/grid: must be an object/);
   });
 

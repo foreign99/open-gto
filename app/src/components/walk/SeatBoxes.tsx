@@ -19,7 +19,7 @@ interface SeatBoxesProps {
 const SCROLLING_COLUMN_QUERY = '(min-width: 1100px)';
 const SCROLLING_COLUMN_SELECTOR = '.pf-side-scroll';
 const COLUMN_EDGE_PX = 8;
-const GREYED_HELP = 'Greyed actions are not solved yet. Select one to see why.';
+const GREYED_HELP = 'Grayed actions are not solved yet. Select one to see why.';
 
 const STATUS_WORD: Record<BoxStatus, string> = {
   acting: 'To act',

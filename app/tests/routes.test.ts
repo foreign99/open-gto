@@ -4,7 +4,7 @@ import { ALL_ROUTES, isModeRoute, resolveHash, routeHref } from '../src/shell/ro
 
 describe('resolveHash', () => {
   it('shows each known route as it is', () => {
-    for (const path of ['/learn', '/practise', '/explore', '/about', '/next', '/work'] as const) {
+    for (const path of ['/learn', '/practice', '/explore', '/about', '/next', '/work'] as const) {
       expect(resolveHash(`#${path}`, null)).toEqual({ path });
       expect(resolveHash(`#${path}`, '/explore')).toEqual({ path });
     }
@@ -21,7 +21,7 @@ describe('resolveHash', () => {
   });
 
   it('opens the stored mode on a later visit with an empty hash', () => {
-    expect(resolveHash('', '/practise')).toEqual({ path: '/practise', redirectTo: '/practise' });
+    expect(resolveHash('', '/practice')).toEqual({ path: '/practice', redirectTo: '/practice' });
     expect(resolveHash('#', '/learn')).toEqual({ path: '/learn', redirectTo: '/learn' });
   });
 
@@ -33,6 +33,51 @@ describe('resolveHash', () => {
 
   it('tidies a trailing slash', () => {
     expect(resolveHash('#/learn/', null)).toEqual({ path: '/learn', redirectTo: '/learn' });
+  });
+});
+
+describe('the old Practise addresses', () => {
+  it('shows #/practise as Practice and replaces the address', () => {
+    expect(resolveHash('#/practise', null)).toEqual({ path: '/practice', redirectTo: '/practice' });
+    expect(resolveHash('#/practise/', '/learn')).toEqual({ path: '/practice', redirectTo: '/practice' });
+  });
+
+  it('keeps the facing-a-raise parameter and its chart id', () => {
+    expect(resolveHash('#/practise/raise', null)).toEqual({
+      path: '/practice',
+      param: 'raise',
+      redirectTo: '/practice',
+      redirectParam: 'raise',
+    });
+    expect(resolveHash('#/practise/raise/hj-vs-utg', null)).toEqual({
+      path: '/practice',
+      param: 'raise/hj-vs-utg',
+      redirectTo: '/practice',
+      redirectParam: 'raise/hj-vs-utg',
+    });
+  });
+
+  it('keeps the chart id of a one-spot drill', () => {
+    expect(resolveHash('#/practise/spot/utg-open', null)).toEqual({
+      path: '/practice',
+      param: 'spot/utg-open',
+      redirectTo: '/practice',
+      redirectParam: 'spot/utg-open',
+    });
+  });
+
+  it('sends a bad chart id to Practice, as the new address does', () => {
+    expect(resolveHash('#/practise/spot/a b', null)).toEqual({ path: '/practice', redirectTo: '/practice' });
+  });
+
+  it('leaves the new address alone and does not treat other words as the old one', () => {
+    expect(resolveHash('#/practice/spot/utg-open', null)).toEqual({ path: '/practice', param: 'spot/utg-open' });
+    expect(resolveHash('#/practiser', null)).toEqual({ path: '/', redirectTo: '/' });
+  });
+
+  it('links to the new spelling', () => {
+    expect(routeHref('/practice')).toBe('#/practice');
+    expect(isModeRoute('/practice')).toBe(true);
   });
 });
 

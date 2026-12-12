@@ -61,7 +61,7 @@ test.describe('logo', () => {
     await expect(run(page)).toHaveCount(0, { timeout: 4000 });
 
     // Back and forth, and a full reload in the same tab: no second run.
-    await openRoute(page, 'practise');
+    await openRoute(page, 'practice');
     await home(page).click();
     await expectOnRoute(page, 'landing');
     await expectNoRunFor(page);

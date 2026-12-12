@@ -36,7 +36,7 @@ const STEPS: readonly { title: string; text: string }[] = [
 
 function PracticeLink({ label }: { label: string }) {
   return (
-    <a href={routeHref('/practise')} className="focus-ring btn-metal landing-btn">
+    <a href={routeHref('/practice')} className="focus-ring btn-metal landing-btn">
       {label}
       <ArrowRight aria-hidden="true" />
     </a>
@@ -56,7 +56,7 @@ function HeroCopy({ onOpenGuide }: LandingScreenProps) {
         tables, and a drill you can run as often as you like.
       </p>
       <div className="landing-ctas">
-        <PracticeLink label="Start practising" />
+        <PracticeLink label="Start practicing" />
         <a href={routeHref('/learn')} className="focus-ring btn-quiet landing-btn">
           See the charts
         </a>
