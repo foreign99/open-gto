@@ -17,13 +17,15 @@ import { WhatsNextScreen } from './screens/WhatsNextScreen';
 import { WorkDoneScreen } from './screens/WorkDoneScreen';
 import { AppShell } from './shell/AppShell';
 import { ScreenChunk } from './shell/ScreenChunk';
-import { LIBRARY_PARAM, NEW_HAND_PARAM, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
+import { LIBRARY_PARAM, NEW_HAND_PARAM, parseSpotDrillParam, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
 
 // The facing-a-raise screens bring a 2.4 MB data file with them, so they load only when opened.
 const VsRaiseLearnScreen = lazy(() => import('./screens/VsRaiseLearnScreen').then((m) => ({ default: m.VsRaiseLearnScreen })));
 const VsRaisePractiseScreen = lazy(() =>
   import('./screens/VsRaisePractiseScreen').then((m) => ({ default: m.VsRaisePractiseScreen })),
 );
+// "Drill one spot" brings the facing-a-raise data with it, so it loads only when opened.
+const SpotDrillScreen = lazy(() => import('./screens/SpotDrillScreen').then((m) => ({ default: m.SpotDrillScreen })));
 // The preflop library brings the facing-a-raise data with it, so it loads only when opened.
 const PreflopWalkScreen = lazy(() => import('./screens/PreflopWalkScreen').then((m) => ({ default: m.PreflopWalkScreen })));
 // The common spots bring their content file with them, so they load only when opened.
@@ -47,6 +49,7 @@ export function App() {
   const [learnKey, setLearnKey] = useState(0);
   const openGuide = () => setIsGuideOpen(true);
   const vsRaise = parseVsRaiseParam(route.param);
+  const drillId = route.path === '/practise' ? parseSpotDrillParam(route.param) : undefined;
   const isLibrary = route.path === '/learn' && route.param === LIBRARY_PARAM;
   const openChart = (seat: AnyOpeningSeat, format: TableFormat) => {
     const { openSizeBb } = loadLearnPrefs();
@@ -70,7 +73,12 @@ export function App() {
             <VsRaiseLearnScreen chartId={vsRaise.chartId} />
           </ScreenChunk>
         )}
-        {route.path === '/practise' && !vsRaise.isVsRaise && <PractiseScreen />}
+        {route.path === '/practise' && !vsRaise.isVsRaise && drillId === undefined && <PractiseScreen />}
+        {drillId !== undefined && (
+          <ScreenChunk fallback={<ScreenLoading />}>
+            <SpotDrillScreen key={drillId} chartId={drillId} />
+          </ScreenChunk>
+        )}
         {route.path === '/practise' && vsRaise.isVsRaise && (
           <ScreenChunk fallback={<ScreenLoading />}>
             <VsRaisePractiseScreen chartId={vsRaise.chartId} />
