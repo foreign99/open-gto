@@ -674,3 +674,42 @@
     text-overflow: ellipsis;
   }
 }
+
+/* The button that opens this drill, in the header of a Learn chart. */
+.pf-head {
+  position: relative;
+}
+
+/* Below 1100px the link sits in the flow under the heading. From there up it is at the top right
+   of the block, out of the flow, so the block is no taller than a chart without it. */
+.pf-head-drill {
+  justify-self: start;
+}
+
+@media (min-width: 1100px) {
+  .pf-head-drill {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .pf-head[data-drill] :is(.pf-heading, .vr-title, .learn-share) {
+    padding-right: 9rem;
+  }
+}
+
+.pf-drill-link {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  padding: 0 0.875rem;
+  border: 1px solid var(--brand-lo);
+  border-radius: 0.5rem;
+  background: var(--brand-metal);
+  box-shadow: var(--brand-metal-shadow);
+  color: var(--brand-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}

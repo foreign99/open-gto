@@ -9,6 +9,7 @@ import { ChartNotes } from '../components/learn/ChartNotes';
 import { chartStateHelp, CLOSE_MARK_HELP, ChartLegend, CloseLegend } from '../components/learn/ChartLegend';
 import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
 import { ChartReport } from '../components/ChartReport';
+import { DrillLink } from '../components/spotdrill/DrillLink';
 import { reportForOpening } from '../lib/chart-report';
 import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { useCountUp } from '../shell/useCountUp';
@@ -329,6 +330,7 @@ function chartParts({
           />
         }
         line={<ChartStyleLine chartStyle={chartStyle} view={view} />}
+        drill={<DrillLink chartId={chart.id} />}
         report={
           <ChartReport
             buildReport={() =>
