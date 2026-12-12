@@ -445,10 +445,15 @@ describe('updating progress', () => {
 });
 
 describe('the return ticket', () => {
-  const ticket = { lessonId: 'seats', route: '/practise', label: 'your drill, hand 7 of 20', createdAt: AT };
+  const ticket = { lessonId: 'seats', route: '/practice', label: 'your drill, hand 7 of 20', createdAt: AT };
 
   it('reads a good ticket back', () => {
     expect(parseReturnTicket(JSON.stringify(ticket))).toEqual(ticket);
+  });
+
+  it('reads a ticket saved with the old Practise address as Practice', () => {
+    const old = { ...ticket, route: '/practise' };
+    expect(parseReturnTicket(JSON.stringify(old))).toEqual(ticket);
   });
 
   it('gives null for text that is not a ticket, and does not throw', () => {
@@ -465,14 +470,14 @@ describe('the return ticket', () => {
       const rest: Record<string, unknown> = { ...ticket };
       delete rest[key];
       expect(parseReturnTicket(JSON.stringify(rest)), key).toBeNull();
-      for (const value of [null, 7, true, [], {}, ['/practise']]) {
+      for (const value of [null, 7, true, [], {}, ['/practice']]) {
         expect(parseReturnTicket(JSON.stringify({ ...ticket, [key]: value })), `${key} ${JSON.stringify(value)}`).toBeNull();
       }
     }
   });
 
   it('accepts the screens a lesson can be opened from and refuses everything else', () => {
-    for (const route of ['/', '/learn', '/practise', '/explore', '/about']) {
+    for (const route of ['/', '/learn', '/practice', '/explore', '/about']) {
       expect(parseReturnTicket(JSON.stringify({ ...ticket, route }))?.route, route).toBe(route);
     }
     const bad = [
@@ -480,17 +485,17 @@ describe('the return ticket', () => {
       '/basics/seats',
       '/nope',
       '',
-      'practise',
-      '#/practise',
+      'practice',
+      '#/practice',
       '//evil.example',
       'https://evil.example',
       'javascript:alert(1)',
-      '/practise/',
-      '/Practise',
+      '/practice/',
+      '/Practice',
       '__proto__',
       'constructor',
       '/learn?x=1',
-      '/practise ',
+      '/practice ',
       '../x',
     ];
     for (const route of bad) {
@@ -598,19 +603,19 @@ describe('storage keys and places', () => {
     const session = new FakeStorage();
     stubStorage(local, session);
     expect(saveBasicsProgress(good)).toBe(true);
-    expect(saveReturnTicket('seats', '/practise', 'your drill, hand 7 of 20', AT)).toBe(true);
+    expect(saveReturnTicket('seats', '/practice', 'your drill, hand 7 of 20', AT)).toBe(true);
     expect([...local.data.keys()]).toEqual([BASICS_STORAGE_KEY]);
     expect([...session.data.keys()]).toEqual([RETURN_STORAGE_KEY]);
     expect(loadBasicsProgress()).toEqual(good);
-    expect(loadReturnTicket('seats')).toEqual({ lessonId: 'seats', route: '/practise', label: 'your drill, hand 7 of 20', createdAt: AT });
+    expect(loadReturnTicket('seats')).toEqual({ lessonId: 'seats', route: '/practice', label: 'your drill, hand 7 of 20', createdAt: AT });
   });
 
   it('replaces an earlier ticket and clears it', () => {
     const session = new FakeStorage();
     stubStorage(new FakeStorage(), session);
     saveReturnTicket('seats', '/learn', 'the charts', AT);
-    saveReturnTicket('seats', '/practise', 'your drill', LATER);
-    expect(loadReturnTicket('seats')?.route).toBe('/practise');
+    saveReturnTicket('seats', '/practice', 'your drill', LATER);
+    expect(loadReturnTicket('seats')?.route).toBe('/practice');
     clearReturnTicket();
     expect(loadReturnTicket('seats')).toBeNull();
     expect(session.data.size).toBe(0);
@@ -618,7 +623,7 @@ describe('storage keys and places', () => {
 
   it('gives a ticket only to the lesson it was made for', () => {
     stubStorage(new FakeStorage(), new FakeStorage());
-    saveReturnTicket('seats', '/practise', 'your drill', AT);
+    saveReturnTicket('seats', '/practice', 'your drill', AT);
     expect(loadReturnTicket('chart')).toBeNull();
     expect(loadReturnTicket('seats')?.label).toBe('your drill');
     expect(saveReturnTicket('Bad Id', '/learn', 'x', AT)).toBe(false);
