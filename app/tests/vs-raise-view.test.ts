@@ -66,16 +66,17 @@ describe('names and rows', () => {
 describe('pickers', () => {
   it('keeps a seat that still exists and otherwise takes the first', () => {
     expect(settlePick(library, { situation: 'facing-3bet', hero: 'HJ', villain: 'BTN' })).toEqual({ situation: 'facing-3bet', hero: 'HJ', villain: 'BTN' });
-    expect(settlePick(library, { situation: 'facing-3bet', hero: 'HJ', villain: 'BB' })).toEqual({ situation: 'facing-3bet', hero: 'HJ', villain: 'CO' });
+    expect(settlePick(library, { situation: 'facing-3bet', hero: 'BTN', villain: 'HJ' })).toEqual({ situation: 'facing-3bet', hero: 'BTN', villain: 'SB' });
     expect(settlePick(library, { situation: 'facing-3bet', hero: 'BB' })).toEqual({ situation: 'facing-3bet', hero: 'UTG', villain: 'HJ' });
-    expect(settlePick(library, { situation: 'facing-open', hero: 'BB', villain: 'SB' })?.villain).toBe('UTG');
+    expect(settlePick(library, { situation: 'facing-open', hero: 'BB', villain: 'SB' })?.villain).toBe('SB');
+    expect(settlePick(library, { situation: 'facing-open', hero: 'SB', villain: 'BB' })?.villain).toBe('UTG');
   });
 
   it('turns seats with no chart back to all', () => {
     expect(settleSetup(library, { situation: 'facing-3bet', hero: 'BB', villain: 'SB' })).toEqual({ situation: 'facing-3bet', hero: 'all', villain: 'SB' });
-    expect(settleSetup(library, { situation: 'facing-3bet', hero: 'HJ', villain: 'BB' })).toEqual({ situation: 'facing-3bet', hero: 'HJ', villain: 'all' });
+    expect(settleSetup(library, { situation: 'facing-3bet', hero: 'BTN', villain: 'CO' })).toEqual({ situation: 'facing-3bet', hero: 'BTN', villain: 'all' });
     expect(villainOptions(library, 'facing-3bet', 'all')).toEqual(['HJ', 'CO', 'BTN', 'SB', 'BB']);
-    expect(chartsForSetup(library, { situation: 'facing-open', hero: 'all', villain: 'all' })).toHaveLength(14);
+    expect(chartsForSetup(library, { situation: 'facing-open', hero: 'all', villain: 'all' })).toHaveLength(15);
   });
 });
 

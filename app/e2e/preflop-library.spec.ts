@@ -159,26 +159,21 @@ test('a line the data cannot follow falls back to its longest valid prefix', asy
 });
 
 test('a held chart shows why in place of the grid', async ({ page }) => {
-  await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r');
-  await expect(heading(page, 'Under the gun raised to 2.5bb and the big blind re-raised to 10bb. Under the gun to act.')).toBeVisible();
+  await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r,a');
+  await expect(heading(page, 'Under the gun raised to 2.5bb, the big blind re-raised to 10bb and under the gun went all-in for 100bb. Big blind to act.')).toBeVisible();
   await expect(page.getByText('This chart is held back and is not shown yet.')).toBeVisible();
-  await expect(page.getByText(/^Held because the solve folds A8s here but calls with the weaker A6s/)).toBeVisible();
+  await expect(page.getByText(/^Held because four-bet pots are simplified/)).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
   await expect(page.getByRole('group', { name: /to act$/ }).getByRole('button')).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Under the gun to act' })).toContainText('Chart held back.');
+  await expect(page.getByRole('group', { name: 'Big blind to act' })).toContainText('Chart held back.');
 });
 
-test('the small blind raise leads through a big blind step with no chart to the re-raise chart', async ({ page }) => {
+test('the small blind raise leads to the big blind chart and on to the re-raise chart', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,f,f');
   await pick(page, /^Raise to 3bb /);
   await expect(heading(page, 'Small blind raised to 3bb. Big blind to act.')).toBeVisible();
-  await expect(page.getByText(/^Not solved yet\. There is no chart for the big blind facing a raise from the small blind/)).toBeVisible();
-  await expect(grid(page)).toHaveCount(0);
-  const reRaise = page.getByRole('group', { name: /to act$/ }).getByRole('button');
-  await expect(reRaise).toHaveCount(1);
-  await expect(reRaise).toHaveAccessibleName('Re-raise to 9bb');
-  await expect(reRaise).toBeFocused();
-  await reRaise.click();
+  await expect(grid(page)).toBeVisible();
+  await pick(page, /^Three-bet to 9bb /);
   await expect(heading(page, 'Small blind raised to 3bb and the big blind re-raised to 9bb. Small blind to act.')).toBeVisible();
   await expect(grid(page)).toBeVisible();
   await expect(page).toHaveURL(/a=f,f,f,f,r,r$/);

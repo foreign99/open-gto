@@ -71,13 +71,19 @@ describe('seat boxes', () => {
   });
 
   it('give the bridge step its single re-raise and the held chart no buttons', () => {
-    const bridge = boxesFor(source6, 'ffffr');
+    // Without the big blind's chart against the small blind, its step becomes the bridge.
+    const id = 'cash-100bb-6max-BB-vs-SB-facing-open-2.5';
+    const data = { ...dataset, charts: dataset.charts.filter((c) => c.id !== id) };
+    const statusWithout = { ...status, charts: Object.fromEntries(Object.entries(status.charts).filter(([key]) => key !== id)) };
+    const bridgeSource: WalkSource = { ...source6, vsRaise: createVsRaiseLibrary(data, statusWithout), held: heldVsRaiseReasons(data, statusWithout) };
+    const bridge = boxesFor(bridgeSource, 'ffffr');
     const bb = bridge[5];
     expect(bb.status).toBe('acting');
     expect(bb.steps[0].options.map((o) => o.label)).toEqual(['Re-raise to 9bb']);
-    const heldBoxes = boxesFor(source6, 'rffffr');
-    expect(heldBoxes[0].status).toBe('acting');
-    expect(heldBoxes[0].steps.at(-1)!.options).toEqual([]);
+    expect(boxesFor(source6, 'ffffr')[5].steps[0].options.map((o) => o.label)).toEqual(['Fold', 'Call 3bb', 'Three-bet to 9bb']);
+    const heldBoxes = boxesFor(source6, 'rffffra');
+    expect(heldBoxes[5].status).toBe('acting');
+    expect(heldBoxes[5].steps.at(-1)!.options).toEqual([]);
   });
 
   it('cover nine seats', () => {

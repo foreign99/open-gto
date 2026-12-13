@@ -13,7 +13,7 @@ import { stripEvBb } from './strip-ev-bb';
 const committed = data as unknown as VsRaiseDataset;
 const committedStatus = statusFile as unknown as VsRaiseStatusFile;
 const NAME = 'cash-6max-100bb-vs-raise-2.5.json';
-/** The r03 status file no longer has a near-equal note, so the test export carries its own. */
+/** The status file no longer has a near-equal note, so the test export carries its own. */
 const NEAR_EQUAL_NOTE = 'Hands that are close to equal can change in a later update.';
 const SHA = committed.source.provenance.exportFile.sha256;
 
@@ -132,7 +132,7 @@ describe('convertVsRaiseFile', () => {
     const out = path.join(dir, 'out');
     fs.mkdirSync(out);
     const stale = structuredClone(committedStatus);
-    stale.charts['cash-100bb-6max-BB-vs-SB-facing-open-2.5'] = { ready: true, notes: ['general'] };
+    stale.charts['cash-100bb-6max-SB-vs-BB-facing-open-2.5'] = { ready: true, notes: ['general'] };
     fs.writeFileSync(path.join(out, 'cash-6max-100bb-vs-raise-2.5.status.json'), JSON.stringify(stale));
     expect(() => convertVsRaiseFile({ in: writeExport(dir), 'out-dir': out })).toThrow(/not in the data file/);
   });
