@@ -2,6 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles/index.css';
+import './styles/learn.css';
+import './styles/preflop-shell.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

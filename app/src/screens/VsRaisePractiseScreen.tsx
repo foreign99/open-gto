@@ -10,6 +10,7 @@ import { SessionHud } from '../components/drill/SessionHud';
 import { RadioGroup } from '../components/vsraise/VsRaiseParts';
 import { PractiseHeadTools } from '../components/drill/PractiseHeadTools';
 import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
+import { usePageTitle } from '../shell/usePageTitle';
 import { useVsRaiseLibrary } from '../components/vsraise/useVsRaiseLibrary';
 import { SESSION_SIZE } from '../lib/drill';
 import { getSeatInfo } from '../lib/preflop';
@@ -115,6 +116,7 @@ function useAnswerKeys(
  * for one chart). The chart data is loaded here, not with the rest of the app.
  */
 export function VsRaisePractiseScreen({ chartId }: { chartId?: string }) {
+  usePageTitle('Practice facing a raise');
   const state = useVsRaiseLibrary();
   useReportShownFormat('6max');
   if (state.status === 'loading') {

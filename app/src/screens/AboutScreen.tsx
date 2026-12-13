@@ -9,6 +9,7 @@ import { SolverSpikeScreen } from '../components/SolverSpikeScreen';
 import { useOpeningDataset } from '../shell/useOpeningDataset';
 import { takeRequestedSection } from '../shell/pending-section';
 import { routeHref } from '../shell/routes';
+import { usePageTitle } from '../shell/usePageTitle';
 
 const TRUST_CHECKS = [
   'No seat can gain more than a small amount by changing its play. This is measured inside the model.',
@@ -197,6 +198,7 @@ function EngineBenchmark() {
 
 /** About the solver: what it is, how the charts were made, where the model is weak. */
 export function AboutScreen() {
+  usePageTitle('About');
   const datasets = [useOpeningDataset('6max'), useOpeningDataset('9max')];
   useOpenAtRequestedSection();
 

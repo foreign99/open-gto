@@ -3,21 +3,23 @@ import { lazy, useState } from 'react';
 import { QuickGuideDrawer } from './components/QuickGuideDrawer';
 import { loadLearnPrefs, saveLearnPrefs } from './lib/learn-prefs';
 import type { AnyOpeningSeat } from './lib/preflop';
-import { AboutScreen } from './screens/AboutScreen';
-import { BasicsScreen } from './screens/BasicsScreen';
-import { ExploreScreen } from './screens/ExploreScreen';
-import { HandEntryScreen } from './screens/HandEntryScreen';
-import { HandReplayScreen } from './screens/HandReplayScreen';
-import { HandsScreen } from './screens/HandsScreen';
 import { LandingScreen } from './screens/LandingScreen';
-import { LearnScreen } from './screens/LearnScreen';
-import { LessonScreen } from './screens/LessonScreen';
-import { PractiseScreen } from './screens/PractiseScreen';
-import { WhatsNextScreen } from './screens/WhatsNextScreen';
-import { WorkDoneScreen } from './screens/WorkDoneScreen';
 import { AppShell } from './shell/AppShell';
+import { useRouteDescription } from './shell/route-meta';
 import { ScreenChunk } from './shell/ScreenChunk';
 import { HAND_PLAY_PARAM, LIBRARY_PARAM, NEW_HAND_PARAM, parseSpotDrillParam, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
+
+const AboutScreen = lazy(() => import('./screens/AboutScreen').then((m) => ({ default: m.AboutScreen })));
+const BasicsScreen = lazy(() => import('./screens/BasicsScreen').then((m) => ({ default: m.BasicsScreen })));
+const ExploreScreen = lazy(() => import('./screens/ExploreScreen').then((m) => ({ default: m.ExploreScreen })));
+const HandEntryScreen = lazy(() => import('./screens/HandEntryScreen').then((m) => ({ default: m.HandEntryScreen })));
+const HandReplayScreen = lazy(() => import('./screens/HandReplayScreen').then((m) => ({ default: m.HandReplayScreen })));
+const HandsScreen = lazy(() => import('./screens/HandsScreen').then((m) => ({ default: m.HandsScreen })));
+const LearnScreen = lazy(() => import('./screens/LearnScreen').then((m) => ({ default: m.LearnScreen })));
+const LessonScreen = lazy(() => import('./screens/LessonScreen').then((m) => ({ default: m.LessonScreen })));
+const PractiseScreen = lazy(() => import('./screens/PractiseScreen').then((m) => ({ default: m.PractiseScreen })));
+const WhatsNextScreen = lazy(() => import('./screens/WhatsNextScreen').then((m) => ({ default: m.WhatsNextScreen })));
+const WorkDoneScreen = lazy(() => import('./screens/WorkDoneScreen').then((m) => ({ default: m.WorkDoneScreen })));
 
 // The facing-a-raise screens bring a 2.4 MB data file with them, so they load only when opened.
 const VsRaiseLearnScreen = lazy(() => import('./screens/VsRaiseLearnScreen').then((m) => ({ default: m.VsRaiseLearnScreen })));
@@ -45,6 +47,7 @@ function ScreenLoading({ text = 'Loading charts' }: { text?: string }) {
 
 export function App() {
   const route = useRoute();
+  useRouteDescription(route);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   // Bumped to make Learn read the stored seat again when the search palette opens a chart.
   const [learnKey, setLearnKey] = useState(0);
@@ -64,7 +67,11 @@ export function App() {
     <>
       <AppShell route={route} onOpenGuide={openGuide} onOpenChart={openChart}>
         {route.path === '/' && <LandingScreen onOpenGuide={openGuide} />}
-        {route.path === '/learn' && !vsRaise.isVsRaise && !isLibrary && !isHandPlay && <LearnScreen key={learnKey} />}
+        {route.path === '/learn' && !vsRaise.isVsRaise && !isLibrary && !isHandPlay && (
+          <ScreenChunk fallback={<ScreenLoading />}>
+            <LearnScreen key={learnKey} />
+          </ScreenChunk>
+        )}
         {isHandPlay && (
           <ScreenChunk fallback={<ScreenLoading text="Loading the charts" />}>
             <HandPlayScreen />
@@ -80,7 +87,11 @@ export function App() {
             <VsRaiseLearnScreen chartId={vsRaise.chartId} />
           </ScreenChunk>
         )}
-        {route.path === '/practice' && !vsRaise.isVsRaise && drillId === undefined && <PractiseScreen />}
+        {route.path === '/practice' && !vsRaise.isVsRaise && drillId === undefined && (
+          <ScreenChunk fallback={<ScreenLoading />}>
+            <PractiseScreen />
+          </ScreenChunk>
+        )}
         {drillId !== undefined && (
           <ScreenChunk fallback={<ScreenLoading />}>
             <SpotDrillScreen key={drillId} chartId={drillId} />
@@ -91,20 +102,56 @@ export function App() {
             <VsRaisePractiseScreen chartId={vsRaise.chartId} />
           </ScreenChunk>
         )}
-        {route.path === '/explore' && <ExploreScreen />}
-        {route.path === '/about' && <AboutScreen />}
-        {route.path === '/next' && <WhatsNextScreen />}
-        {route.path === '/work' && <WorkDoneScreen />}
-        {route.path === '/basics' && !route.param && <BasicsScreen />}
-        {route.path === '/basics' && route.param && <LessonScreen key={route.param} lessonId={route.param} />}
+        {route.path === '/explore' && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading solved flops" />}>
+            <ExploreScreen />
+          </ScreenChunk>
+        )}
+        {route.path === '/about' && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading page" />}>
+            <AboutScreen />
+          </ScreenChunk>
+        )}
+        {route.path === '/next' && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading page" />}>
+            <WhatsNextScreen />
+          </ScreenChunk>
+        )}
+        {route.path === '/work' && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading page" />}>
+            <WorkDoneScreen />
+          </ScreenChunk>
+        )}
+        {route.path === '/basics' && !route.param && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading lessons" />}>
+            <BasicsScreen />
+          </ScreenChunk>
+        )}
+        {route.path === '/basics' && route.param && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading lesson" />}>
+            <LessonScreen key={route.param} lessonId={route.param} />
+          </ScreenChunk>
+        )}
         {route.path === '/spots' && (
           <ScreenChunk fallback={<ScreenLoading text="Loading the spots" />}>
             {route.param ? <SpotScreen spotId={route.param} /> : <SpotsScreen />}
           </ScreenChunk>
         )}
-        {route.path === '/hands' && !route.param && <HandsScreen />}
-        {route.path === '/hands' && route.param === NEW_HAND_PARAM && <HandEntryScreen />}
-        {route.path === '/hands' && route.param && route.param !== NEW_HAND_PARAM && <HandReplayScreen key={route.param} handId={route.param} />}
+        {route.path === '/hands' && !route.param && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading hands" />}>
+            <HandsScreen />
+          </ScreenChunk>
+        )}
+        {route.path === '/hands' && route.param === NEW_HAND_PARAM && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading hand entry" />}>
+            <HandEntryScreen />
+          </ScreenChunk>
+        )}
+        {route.path === '/hands' && route.param && route.param !== NEW_HAND_PARAM && (
+          <ScreenChunk fallback={<ScreenLoading text="Loading hand replay" />}>
+            <HandReplayScreen key={route.param} handId={route.param} />
+          </ScreenChunk>
+        )}
       </AppShell>
       <QuickGuideDrawer isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </>

@@ -34,7 +34,7 @@ export async function seedPassed(page: Page, ids: string[]): Promise<void> {
 
 export async function openLesson(page: Page, id: string): Promise<void> {
   await page.goto(`${DEV_URL}/#/basics/${id}`);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator(`[data-lesson="${id}"] h1`)).toBeVisible();
 }
 
 /** Presses Tab until `target` has focus. Keyboard-only: nothing is clicked. */

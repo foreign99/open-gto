@@ -5,6 +5,7 @@ import { DrillSetup } from '../components/drill/DrillSetup';
 import { DrillSummary } from '../components/drill/DrillSummary';
 import { PractiseHeadTools } from '../components/drill/PractiseHeadTools';
 import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwitch';
+import { usePageTitle } from '../shell/usePageTitle';
 import {
   answer,
   buildReviewSession,
@@ -97,6 +98,7 @@ interface OfferOnShow {
  * from lib/drill.ts; `reveal` holds the answer being shown until the player moves on.
  */
 export function PractiseScreen() {
+  usePageTitle('Practice');
   // A drill set aside for a lesson is read once, when the screen opens.
   const [pause] = useState<DrillPause | null>(loadDrillPause);
   const [resuming, setResuming] = useState(pause !== null);
