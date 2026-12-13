@@ -37,6 +37,8 @@ interface PreflopMatrixProps {
    * the default, shows the share. Simplified ignores `showExact`.
    */
   chartStyle?: ChartStyle;
+  /** Hands to fade back (see HandGrid). */
+  isDimmed?: (hand: string) => boolean;
 }
 
 function cellName(hand: string, raisePct: number, showExact: boolean, closeText: string | null): string {
@@ -59,6 +61,7 @@ export function PreflopMatrix({
   closeThresholdBb,
   evView,
   chartStyle = 'mixed',
+  isDimmed,
 }: PreflopMatrixProps) {
   const cellFor = (hand: string): HandGridCell => {
     const frequencies = hands[hand] ?? NO_FREQUENCY;
@@ -126,6 +129,7 @@ export function PreflopMatrix({
       onSelectHand={onSelectHand}
       opensDialog={opensDialog}
       selectsOnFocus={selectsOnFocus}
+      isDimmed={isDimmed}
     />
   );
 }
