@@ -20,7 +20,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { seatName } from '../components/drill/seat-info';
 import { getLesson, ladderIds } from '../lib/basics';
 import { openingSeats, type AnyOpeningSeat } from '../lib/preflop';
-import { LIBRARY_PARAM, routeHref, vsRaiseParam, type RoutePath } from './routes';
+import { HAND_PLAY_PARAM, LIBRARY_PARAM, routeHref, vsRaiseParam, type RoutePath } from './routes';
 
 export interface PaletteAction {
   group: 'Go to' | 'Basics' | 'Common spots' | 'First to act' | 'Facing a raise' | 'Help';
@@ -46,6 +46,7 @@ const PAGES: ReadonlyArray<PageEntry> = [
   ['/learn', undefined, 'First to act: what to open with', 'Learn', BookOpen],
   ['/learn', vsRaiseParam(), 'Facing a raise: what to do after a raise or re-raise', 'Learn', BookOpen],
   ['/learn', LIBRARY_PARAM, 'Any situation: build a spot seat by seat', 'Learn', BookOpen],
+  ['/learn', HAND_PLAY_PARAM, 'Play a hand: follow one hand seat by seat', 'Learn', BookOpen],
   ['/practice', undefined, 'Practice: start a drill', 'Practice', Target],
   ['/practice', vsRaiseParam(), 'Practice: facing a raise', 'Practice', Target],
   ['/spots', undefined, 'Common spots: situations after the flop', 'Learn', Layers],

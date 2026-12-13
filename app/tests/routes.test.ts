@@ -195,6 +195,13 @@ describe('hands routes', () => {
   });
 });
 
+describe('the play a hand route', () => {
+  it('opens at #/learn/hand', () => {
+    expect(resolveHash('#/learn/hand', null)).toEqual({ path: '/learn', param: 'hand' });
+    expect(resolveHash('#/learn/hand/', null)).toEqual({ path: '/learn', param: 'hand', redirectTo: '/learn', redirectParam: 'hand' });
+  });
+});
+
 describe('the preflop library route', () => {
   it('opens at #/learn/library with or without a line in the query', () => {
     expect(resolveHash('#/learn/library', null)).toEqual({ path: '/learn', param: 'library' });
