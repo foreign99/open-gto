@@ -77,7 +77,6 @@ describe('browser storage keys', () => {
       'opengto.format.v1',
       'opengto.gameType.v1',
       'opengto.hasSelectedFormat.v1',
-      'opengto.lastMode.v1',
       'opengto.learn.v1',
       'opengto.mttStackBb.v1',
       'opengto.progress.v1',

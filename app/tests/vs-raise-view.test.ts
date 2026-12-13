@@ -89,9 +89,9 @@ describe('answer keys and addresses', () => {
   });
 
   it('routes the raise screens and bad ids', () => {
-    expect(resolveHash('#/learn/raise', null)).toEqual({ path: '/learn', param: 'raise' });
-    expect(resolveHash('#/practice/raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5', null).param).toBe('raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5');
-    expect(resolveHash('#/learn/raise/a b!', null)).toMatchObject({ path: '/learn', param: 'raise', redirectTo: '/learn' });
+    expect(resolveHash('#/learn/raise')).toEqual({ path: '/learn', param: 'raise' });
+    expect(resolveHash('#/practice/raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5').param).toBe('raise/cash-100bb-6max-BTN-vs-CO-facing-open-2.5');
+    expect(resolveHash('#/learn/raise/a b!')).toMatchObject({ path: '/learn', param: 'raise', redirectTo: '/learn' });
     expect(parseVsRaiseParam(vsRaiseParam('x'))).toEqual({ isVsRaise: true, chartId: 'x' });
     expect(parseVsRaiseParam(undefined).isVsRaise).toBe(false);
   });

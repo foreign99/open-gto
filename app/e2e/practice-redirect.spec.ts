@@ -22,13 +22,12 @@ test.describe('old #/practise addresses', () => {
     await expect(page.locator('.sd-question')).toBeVisible();
   });
 
-  test('a remembered Practice mode saved the old way still opens Practice from an empty address', async ({ page }) => {
+  test('an empty address opens the home page even when an old visit stored a mode', async ({ page }) => {
     await page.goto('/#/about');
-    await page.evaluate(() => window.localStorage.setItem('opengto.lastMode.v1', '/practise'));
+    await page.evaluate(() => window.localStorage.setItem('opengto.lastMode.v1', '/explore'));
     await page.goto('about:blank');
     await page.goto('/#');
-    await expect(page).toHaveURL(/#\/practice$/);
-    await expectOnRoute(page, 'practice');
+    await expect(page).toHaveURL(/#\/$/);
   });
 
   test('the menu links to #/practice', async ({ page }) => {
