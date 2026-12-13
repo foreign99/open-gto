@@ -79,11 +79,12 @@ function checkVsRaise({ state }: Visit, chart: VsRaiseChart) {
 
 describe('every reachable line', () => {
   it('visits the expected number of points', () => {
-    // Charts: 23 opening charts over the four tables and the 27 ready facing-a-raise charts.
-    // Held: the 2 held three-bet charts and the all-in after each of the 13 ready ones.
+    // Charts: 23 opening charts over the four tables and the 30 ready facing-a-raise charts.
+    // Held: the all-in after each of the 15 ready three-bet charts except the button against the
+    // big blind, where the all-in takes under 0.05% of the range and is not offered.
     const count = (status: WalkState['status']) => visits.filter((v) => v.state.status === status).length;
-    expect(visits.length).toBe(104);
-    expect([count('chart'), count('held'), count('no-chart'), count('ended'), count('not-solved')]).toEqual([50, 15, 1, 38, 0]);
+    expect(visits.length).toBe(111);
+    expect([count('chart'), count('held'), count('no-chart'), count('ended'), count('not-solved')]).toEqual([53, 14, 0, 44, 0]);
   });
 
   it.each(visits.map((v) => [`${v.src.format} ${v.src.openSizeBb}bb [${v.line.join(',')}]`, v] as const))('%s', (_name, v) => {
@@ -109,7 +110,10 @@ describe('every reachable line', () => {
   });
 
   it('reaches every held chart whose line passes through ready charts, each with its own reason', () => {
-    const readyThreeBet = new Set(library.charts.filter((c) => c.situation === 'facing-3bet').map((c) => `${c.heroSeat}-${c.villainSeat}`));
+    // A held all-in chart is reached only when the three-bet chart before it offers the all-in.
+    const readyThreeBet = new Set(
+      library.charts.filter((c) => c.situation === 'facing-3bet' && (c.totals.allin ?? 0) >= 0.05).map((c) => `${c.heroSeat}-${c.villainSeat}`),
+    );
     const expected = dataset.charts.filter((c) => {
       if (!held.has(c.id)) return false;
       return c.situation === 'facing-3bet' || readyThreeBet.has(`${c.villainSeat}-${c.heroSeat}`);

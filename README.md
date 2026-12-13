@@ -41,8 +41,8 @@ This is a beta. The page header carries a Beta badge that opens the About page, 
 Included chart data (counts read from the data files in `app/src/data` and `app/public/library`):
 
 - Opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds): 15 charts. Opening charts for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds: 8 charts. The small blind raises half a big blind more. The big blind has no opening chart.
-- Response charts for six-player tables at 2.5 big blinds: 44 in the data file, of which 27 are shown. Of these, 14 are for facing a raise and 13 for facing a three-bet. The other 17 are held back and shown as not ready: 2 three-bet charts and all 15 charts for facing an all-in four-bet. Nine-player response charts are not available.
-- The 27 response charts carry an "In review" note. They come from calibration round 3, which measures what each hand wins after the flop on a set of 39 sample flops, and that measurement has not settled yet. Read their shares as provisional: between the last two rounds some moved by up to 13 points.
+- Response charts for six-player tables at 2.5 big blinds: 45 in the data file, of which 30 are shown. Of these, 15 are for facing a raise (the big blind against a small blind raise included) and 15 for facing a three-bet. The other 15, all charts for facing an all-in four-bet, are held back and shown as not ready. Nine-player response charts are not available.
+- The 30 response charts carry an "In review" note. They come from calibration round 9, which measures what each hand wins after the flop on a set of 39 sample flops, and that measurement has not settled yet. Read their shares as provisional: between the last two rounds some moved by up to 6 points.
 - A flop library of 400 solves: 100 flops for each of four match-ups (under the gun, hijack, cutoff or button raises and the big blind calls).
 
 The charts carry a "close" mark, a small dot, on hands where the two best actions are worth almost the same, and a note under each chart on how far to trust it.
@@ -61,7 +61,7 @@ An opening chart answers one question for one seat: with each of the 169 kinds o
 
 ### How a solver finds it
 
-Nobody can work this out by hand, because the best play for one seat depends on what every other seat does. A solver is a program that plays the game against itself. On each pass it looks at every decision, measures how much better each other action would have done, and shifts its play a little toward the actions that would have done better. After thousands of passes the strategy stops moving. The final solves behind these charts ran 10,000 or 20,000 passes.
+Nobody can work this out by hand, because the best play for one seat depends on what every other seat does. A solver is a program that plays the game against itself. On each pass it looks at every decision, measures how much better each other action would have done, and shifts its play a little toward the actions that would have done better. After thousands of passes the strategy stops moving. The final solves behind these charts ran 10,000 passes, and 3,000 for the six-player 2.5 big blind charts, which are still in review.
 
 ### The shortcut after the flop
 
@@ -101,7 +101,7 @@ Explore uses a different kind of solve. With only two players left, one flop can
 
 The charts are computed on the owner's computer and on GitHub-hosted machines with an open-source engine: [`cfr-poker-lab`](https://github.com/mortennordbye/cfr-poker-lab) by Morten Victor Nordbye (AGPL-3.0). No vendors, and no bought or copied charts.
 
-- **Six-player charts.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The 2.5 big blind charts and the charts after a raise come from a later solve at commit [`5d31ac5`](https://github.com/foreign99/cfr-poker-lab/commit/5d31ac5) that also measures three-bet pots. The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
+- **Six-player charts.** They were solved with the public fork [`foreign99/cfr-poker-lab`](https://github.com/foreign99/cfr-poker-lab) at commit [`ac48c9f`](https://github.com/foreign99/cfr-poker-lab/commit/ac48c9f). The 2.5 big blind charts and the charts after a raise come from a later solve at commit [`4786016`](https://github.com/foreign99/cfr-poker-lab/commit/4786016) (branch `r04-prep`) that also measures three-bet pots. The solver code is not copied into this repository. The chart file keeps the solver's record of how it was made (tables, estimator, iterations, hashes). `npm run convert:solver` turns a solver export into the app's chart file and checks it (see below).
 - **Nine-player charts.** They were solved with the same fork at commit [`8b4ff34`](https://github.com/foreign99/cfr-poker-lab/commit/8b4ff34) (branch `nine-seats`).
 
 More detail is in [`docs/preflop-source-and-rake.md`](./docs/preflop-source-and-rake.md).

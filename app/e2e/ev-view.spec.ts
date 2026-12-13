@@ -92,7 +92,7 @@ test('a chart without EV disables the choice and says why, and the detail has no
 });
 
 test('a held chart keeps its held look and shows no EV', async ({ page }) => {
-  await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r');
+  await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r,a');
   await expect(page.locator('.ev-cell')).toHaveCount(0);
   await expect(page.getByText('EV of the best action')).toHaveCount(0);
 });

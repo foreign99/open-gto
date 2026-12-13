@@ -178,7 +178,7 @@ describe('lesson 1, the raise shares it describes, on the real six-player charts
   const shares = openShares(SIX);
 
   it('opens more hands the later the seat acts up to the button, and under the gun opens the fewest', () => {
-    // The small blind is left out of the run: in the r03 charts it raises 43.2% against the button's 43.9%.
+    // The small blind is left out of the run: in the r09 charts it raises 44.4% against the button's 42.4%.
     const seats = openingSeats('6max').filter((seat) => seat !== 'SB');
     for (let index = 1; index < seats.length; index += 1) {
       expect(shares.get(seats[index])!, `${seats[index]} after ${seats[index - 1]}`).toBeGreaterThan(shares.get(seats[index - 1])!);
@@ -195,8 +195,8 @@ describe('lesson 1, the raise shares it describes, on the real six-player charts
     expect(ratio).toBeLessThan(3);
     // What the table prints for the two seats.
     const printed = seatOpeningShares(SIX, DEFAULT_OPEN_SIZE_BB);
-    expect(printed.get('UTG')).toBe('17%');
-    expect(printed.get('BTN')).toBe('44%');
+    expect(printed.get('UTG')).toBe('18%');
+    expect(printed.get('BTN')).toBe('42%');
   });
 
   it('types no share into the lesson text', () => {
@@ -271,7 +271,7 @@ describe('lesson 2, how to read a chart, against the grid and the shipped charts
     const hands = openChart(SIX, 'CO').hands;
     expect(mixedHands(hands).length).toBeGreaterThanOrEqual(1);
     // "This is the cutoff's chart. Look closely, because mixed cells are rare."
-    const MIXED_HANDS: Record<string, number> = { UTG: 12, HJ: 11, CO: 5, BTN: 8, SB: 6 };
+    const MIXED_HANDS: Record<string, number> = { UTG: 16, HJ: 14, CO: 7, BTN: 9, SB: 4 };
     for (const seat of openingSeats('6max')) expect(mixedHands(openChart(SIX, seat).hands).length, seat).toBe(MIXED_HANDS[seat]);
     const close = closeHands(hands);
     expect(close.some((hand) => raisePercent(hands[hand]) >= 95)).toBe(true);
