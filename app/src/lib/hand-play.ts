@@ -245,7 +245,8 @@ export function playCells(ref: PlayChartRef): { hand: string; cell: PlayCell | n
 
 const SIZE_AT_END = /(\d+(?:\.\d+)?bb)$/;
 
-function nameOf(kind: PlayNodeKind, action: PlayAction): string {
+/** The short name of an action at a decision: "Fold", "Call", "Raise", "3-bet", "4-bet", "All-in". */
+export function actionName(kind: PlayNodeKind, action: PlayAction): string {
   if (action === 'fold') return 'Fold';
   if (action === 'call') return 'Call';
   if (action === 'allin') return 'All-in';
@@ -265,7 +266,7 @@ function optionsOf(kind: PlayNodeKind, ref: PlayChartRef): PlayOption[] {
     return {
       action,
       label,
-      name: nameOf(kind, action),
+      name: actionName(kind, action),
       size: SIZE_AT_END.exec(label)?.[1] ?? null,
       pct: totals[action],
     };
