@@ -113,13 +113,11 @@
   gap: 0.25rem;
   min-width: 0;
   padding: 0.3125rem 0.4375rem;
-  border: 1px solid var(--control-edge);
   border-radius: 0.5rem;
   background: var(--bg-raised);
 }
 
 .hp-seat[data-acting] {
-  border-color: var(--brand-primary);
   box-shadow: 0 0 0 2px var(--brand-primary);
 }
 
@@ -170,25 +168,25 @@
   gap: 0.25rem;
 }
 
-/* A small button sized to its text: the action, the bet, the share. */
+/* A small button sized to its text: the action, the bet, the share. No border: an unpicked chip is
+   coloured text on a faint fill of its colour, the picked one is the solid fill. */
 .hp-chip {
   --k-fill: var(--act-fold-fill);
   --k-ink: var(--act-fold-ink);
-  --k-edge: var(--act-fold-edge);
+  --k-text: var(--act-fold-text);
   --k-pattern: none;
   display: inline-flex;
   align-items: baseline;
   gap: 0.3125rem;
   width: auto;
   min-height: 1.75rem;
-  padding: 0.125rem 0.5rem 0.125rem 0.375rem;
-  border: 1px solid var(--control-edge);
-  border-left: 0.3125rem solid var(--k-edge);
+  padding: 0.125rem 0.5rem;
+  border: 0;
   border-radius: 0.4375rem;
-  background: transparent;
-  color: var(--ink-primary);
+  background: color-mix(in srgb, var(--k-fill) 22%, transparent);
+  color: var(--k-text);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
   cursor: pointer;
@@ -197,48 +195,40 @@
 .hp-chip[data-kind='call'] {
   --k-fill: var(--act-call-fill);
   --k-ink: var(--act-call-ink);
-  --k-edge: var(--act-call-edge);
+  --k-text: var(--act-call-text);
 }
 
 .hp-chip[data-kind='raise'] {
   --k-fill: var(--act-raise-fill);
   --k-ink: var(--act-raise-ink);
-  --k-edge: var(--act-raise-edge);
+  --k-text: var(--act-raise-text);
 }
 
 .hp-chip[data-kind='reraise'] {
   --k-fill: var(--act-reraise-fill);
   --k-ink: var(--act-reraise-ink);
-  --k-edge: var(--act-reraise-edge);
+  --k-text: var(--act-reraise-text);
 }
 
 .hp-chip[data-kind='allin'] {
   --k-fill: var(--act-allin-fill);
   --k-ink: var(--act-allin-ink);
-  --k-edge: var(--act-allin-edge);
+  --k-text: var(--act-allin-text);
   --k-pattern: var(--act-allin-pattern);
 }
 
 .hp-chip:hover {
-  background: var(--bg-overlay);
+  background: color-mix(in srgb, var(--k-fill) 34%, transparent);
 }
 
 .hp-chip-pct {
-  color: var(--ink-muted);
   font-weight: 400;
 }
 
-/* The picked action is filled in its colour and ringed, so a dark fold fill still reads as picked. */
 .hp-chip[data-chosen] {
-  border-color: var(--k-edge);
   background: var(--k-pattern), var(--k-fill);
-  box-shadow: inset 0 0 0 1px var(--k-edge);
   color: var(--k-ink);
-  font-weight: 600;
-}
-
-.hp-chip[data-chosen] .hp-chip-pct {
-  color: var(--k-ink);
+  font-weight: 700;
 }
 
 /* ---- The spot ---- */
@@ -450,7 +440,7 @@
 }
 
 .hp-table .walk-table-wrap {
-  --seat-table-max: 15rem;
+  --seat-table-max: min(26rem, 35dvh);
 }
 
 /* ---- Three columns ---- */
@@ -458,11 +448,15 @@
   .hp-page {
     height: calc(100dvh - var(--shell-top-h) - 1px);
     padding-block: 0.375rem 0.25rem;
+    padding-inline: 1rem;
   }
 
   /* The chart column is as wide as the grid plus its panel; the side columns share what is left. */
   .hp-trio {
-    grid-template-columns: minmax(15rem, 22rem) calc(var(--hand-grid-size) + 1.25rem) minmax(17rem, 26rem);
+    grid-template-columns: minmax(15rem, 1fr) calc(var(--hand-grid-size) + 1.25rem) minmax(17rem, 1.15fr);
+    gap: 0.5rem;
+    max-width: calc(var(--hand-grid-size) + 1.25rem + 46rem + 1.5rem);
+    margin-inline: auto;
     justify-content: center;
     align-items: stretch;
   }
@@ -472,7 +466,6 @@
   .hp-col-right {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 0.5rem;
     min-height: 0;
     contain: size;
@@ -489,9 +482,36 @@
     order: 0;
   }
 
-  /* Nothing stretches. Each panel keeps its own size; the first sits at the top, the last ends level with the grid's bottom, and spare height is shared between them. */
+  /* Nothing stretches but the last panel of each column: the others keep their own size and the
+     normal gap, and The spot and By hand type take the height that is left, so both columns end
+     level with the grid. */
   .hp-col > .hp-panel {
     flex: none;
+  }
+
+  .hp-col > .hp-spot,
+  .hp-col > .hp-types {
+    flex: 1 1 auto;
+  }
+
+  .hp-types {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hp-type-rows {
+    flex: 1 1 auto;
+    align-content: space-between;
+  }
+
+  .hp-help {
+    display: none;
+  }
+
+  @media (min-height: 980px) {
+    .hp-help {
+      display: block;
+    }
   }
 
 
@@ -503,4 +523,11 @@
   body:has(.hp-trio) .shell-foot {
     display: none;
   }
+}
+
+.hp-help {
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
