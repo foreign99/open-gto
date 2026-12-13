@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { DEV_URL } from './dev-url';
 import { expect, test } from './fixtures';
 import { currentAsk, openLesson, stepHeading, tabTo, useFixtures } from './lesson-helpers';
+import { sixPlayerOpeningShares } from './opening-shares';
 
 // The seats lesson fixture uses every table step and question shape the real lesson needs.
 test.use({ baseURL: DEV_URL });
@@ -241,11 +242,10 @@ test('the last step shows each seat raise share from the real chart, and no char
       .locator('.lesson-table .lesson-seat')
       .filter({ has: page.locator('.seat-table-name', { hasText: new RegExp(`^${name}$`) }) })
       .locator('.seat-table-detail');
-  await expect(detail('UTG')).toHaveText('17%');
-  await expect(detail('HJ')).toHaveText('20%');
-  await expect(detail('CO')).toHaveText('26%');
-  await expect(detail('BTN')).toHaveText('44%');
-  await expect(detail('SB')).toHaveText('43%');
+  // Each share is worked out from the shipped chart file, so a new solve needs no edit here.
+  const shares = sixPlayerOpeningShares();
+  expect([...shares.keys()]).toEqual(['UTG', 'HJ', 'CO', 'BTN', 'SB']);
+  for (const [name, share] of shares) await expect(detail(name)).toHaveText(share);
   await expect(detail('BB')).toHaveText('no chart');
   await expect(continueButton(page)).toHaveText('Go to the questions');
 });
