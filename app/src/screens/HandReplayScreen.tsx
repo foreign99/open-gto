@@ -4,10 +4,10 @@ import { ActionLog, type LogItem } from '../components/hands/ActionLog';
 import { HandTable, type TableMotion } from '../components/hands/HandTable';
 import { tableModel } from '../components/hands/table-model';
 import { cardsLabel } from '../lib/hand-builder/cards';
-import { actionLine, bb, dateLabel, namerFor, namesOf, resultText, summarise } from '../lib/hand-builder/describe';
+import { actionLine, dateLabel, moneyText, namerFor, namesOf, resultText, summarise } from '../lib/hand-builder/describe';
 import { isTextEntry } from '../lib/hand-builder/keys';
 import { handStore } from '../lib/hand-builder/store';
-import { computeResults, potTotal, replayHand } from '../lib/hands';
+import { computeResults, displayUnitOf, potTotal, replayHand } from '../lib/hands';
 import { navigate } from '../shell/routes';
 import { usePageTitle } from '../shell/usePageTitle';
 import '../styles/hands.css';
@@ -146,6 +146,7 @@ function Replay({ hand }: { hand: Hand }) {
   }
 
   const state = replay.states[step];
+  const unit = displayUnitOf(hand.game);
   const current = step > 0 ? replay.steps[step - 1] : null;
   const heroSeat = summary.heroSeat ?? hand.seats[0].seat;
   const atEnd = step === last;
@@ -155,6 +156,7 @@ function Replay({ hand }: { hand: Hand }) {
   const acting = current?.kind === 'action' ? current.action.seat : null;
   const model = tableModel({
     state,
+    unit,
     names,
     hero: heroSeat,
     started: true,
@@ -168,12 +170,12 @@ function Replay({ hand }: { hand: Hand }) {
   });
 
   let says = 'Start. The blinds are posted.';
-  if (current?.kind === 'action') says = `${actionLine(replay.states[step - 1], current.action, namer)}.`;
+  if (current?.kind === 'action') says = `${actionLine(replay.states[step - 1], current.action, namer, false, unit)}.`;
   else if (current) says = `${BOARD_WORD[current.street]}: ${cardsLabel(current.cards)}.`;
 
   const log: LogItem[] = replay.steps.flatMap((item, index) =>
     item.kind === 'action'
-      ? [{ step: index + 1, street: item.street, text: actionLine(replay.states[index], item.action, namer, true), long: actionLine(replay.states[index], item.action, namer) }]
+      ? [{ step: index + 1, street: item.street, text: actionLine(replay.states[index], item.action, namer, true, unit), long: actionLine(replay.states[index], item.action, namer, false, unit) }]
       : [],
   );
   const count = step === 0 ? 'Start' : current?.kind === 'board' ? BOARD_WORD[current.street] : `Step ${step} of ${last}`;
@@ -277,12 +279,18 @@ function Replay({ hand }: { hand: Hand }) {
           <section className="hb-sec hb-panelbox" aria-labelledby="hb-res-h">
             <h2 id="hb-res-h">Result</h2>
             <p className="hb-big" data-testid="result">
-              {summary.net === null ? resultText(hand, null) : summary.net > 0 ? `You won ${bb(summary.net)}` : summary.net < 0 ? `You lost ${bb(-summary.net)}` : 'You broke even'}
+              {summary.net === null
+                ? resultText(hand, null)
+                : summary.net > 0
+                  ? `You won ${moneyText(summary.net, unit)}`
+                  : summary.net < 0
+                    ? `You lost ${moneyText(-summary.net, unit)}`
+                    : 'You broke even'}
             </p>
             <p className="hb-muted">Before rake</p>
             {atEnd && (
               <p className="hb-muted font-num" data-testid="final-pot">
-                {`Final pot ${bb(potTotal(state))}`}
+                {`Final pot ${moneyText(potTotal(state), unit)}`}
               </p>
             )}
             <p className="hb-muted">{[summary.seatLine, dateLabel(hand.playedOn)].filter(Boolean).join('. ')}</p>

@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import type { AmountUnit } from '../../lib/hand-builder/presets';
+import { unitShort, type DisplayUnit } from '../../lib/hands';
 import { reducedMotion } from './table-engine';
 import '../../styles/hands.css';
 
 interface AmountSheetProps {
   text: string;
   unit: AmountUnit;
+  displayUnit: DisplayUnit;
   confirmText: string;
   confirmOk: boolean;
   /** The smallest amount, or the reason the typed one is not allowed. */
@@ -23,7 +25,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'] as c
  * The phone's way to type an amount: a sheet over the action dock only, so the table stays in
  * view, with a keypad of its own so the system keyboard never opens.
  */
-export function AmountSheet({ text, unit, confirmText, confirmOk, hint, onKey, onUnit, onConfirm, onClose }: AmountSheetProps) {
+export function AmountSheet({ text, unit, displayUnit, confirmText, confirmOk, hint, onKey, onUnit, onConfirm, onClose }: AmountSheetProps) {
   const body = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLButtonElement>(null);
   const closing = useRef(false);
@@ -75,12 +77,12 @@ export function AmountSheet({ text, unit, confirmText, confirmOk, hint, onKey, o
       <div ref={body} className="hb-sheet-body" role="dialog" aria-modal="true" aria-label="Other amount">
         <div className="hb-sheet-top">
           <output className="hb-sheet-val" aria-live="polite">
-            {text === '' ? '0' : text + (unit === 'pct' ? '%' : '')}
+            {text === '' ? (displayUnit === 'usd' && unit !== 'pct' ? '$0' : '0') : unit === 'pct' ? `${text}%` : displayUnit === 'usd' ? `$${text}` : text}
           </output>
           <div className="hb-unit" role="group" aria-label="Unit">
             {(['bb', 'pct'] as const).map((u) => (
               <button key={u} type="button" className="focus-ring" aria-pressed={unit === u} onClick={() => onUnit(u)}>
-                {u === 'bb' ? 'BB' : '% pot'}
+                {u === 'bb' ? unitShort(displayUnit) : '% pot'}
               </button>
             ))}
           </div>

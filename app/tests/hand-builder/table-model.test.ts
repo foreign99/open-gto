@@ -50,4 +50,17 @@ describe('the table before the first action', () => {
     expect(model.seats[4].backs).toBe(true);
     expect(model.seats[3].backs).toBe(false);
   });
+
+  it('formats per-seat stacks, bets, and pot in dollars when unit is usd', () => {
+    const layout = layoutFor(6);
+    const setup = { ...at(6), unit: 'usd' as const, smallBlind: 1, bigBlind: 2, stack: 200, stacks: { 1: 88, 2: 310, 5: 515 } };
+    const model = tableModel({ state: idleState(setup), unit: 'usd', names: layout.names, hero: 6, started: true, heroCards: ['Ah', 'Kd'], boardTap: true, boardActive: 0 });
+    expect(model.seats[1].stack).toBe('$87');
+    expect(model.seats[1].putText).toBe('$1');
+    expect(model.seats[2].stack).toBe('$308');
+    expect(model.seats[5].stack).toBe('$515');
+    expect(model.pot).toBe('$3');
+    expect(model.boardTap).toBe(true);
+    expect(model.boardActive).toBe(0);
+  });
 });

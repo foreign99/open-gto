@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { buildHand, draftHand, heroNet, phaseOf, playOf, setShown, setWinners, settlementOf, skip, act, newEntry, setupReady, newSetup, handSetupOf } from '../../src/lib/hand-builder/entry';
+import {
+  act,
+  buildHand,
+  convertSetupUnit,
+  draftHand,
+  handSetupOf,
+  heroNet,
+  newEntry,
+  newSetup,
+  parsePositiveAmount,
+  phaseOf,
+  playOf,
+  replaceBoardCard,
+  setShown,
+  setWinners,
+  setupReady,
+  settlementOf,
+  skip,
+  stackOf,
+  validateStackValue,
+} from '../../src/lib/hand-builder/entry';
 import { madeTitle, summarise } from '../../src/lib/hand-builder/describe';
 import { potTotal, validateHand } from '../../src/lib/hands';
 import { HAND_A, HAND_B, play, setupAt, type Move } from './helpers';
@@ -199,5 +219,107 @@ describe('an all-in before the flop', () => {
     expect(settlement?.resolved).toBe(true);
     expect(settlement?.pots[0].derived).toEqual([6]);
     expect(buildHand(shown, meta).ok).toBe(true);
+  });
+});
+
+describe('per-seat stacks and units', () => {
+  it('passes per-seat stacks and dollar currency into the engine', () => {
+    const setup = setupAt(6, ['Ah', 'Kd'], {
+      unit: 'usd',
+      smallBlind: 1,
+      bigBlind: 2,
+      stack: 200,
+      stacks: { 1: 88, 2: 310, 3: 240, 4: 200, 5: 515, 6: 200 },
+    });
+    const handSetup = handSetupOf(setup);
+    expect(handSetup.game.unit).toBe('chips');
+    expect(handSetup.game.currency).toBe('USD');
+    expect(handSetup.seats.find((s) => s.seat === 5)?.stack).toBe(515);
+    expect(handSetup.seats.find((s) => s.seat === 1)?.stack).toBe(88);
+
+    const state = playOf(newEntry(setup))!.state;
+    expect(state.stacks[1]).toBe(8700);
+    expect(state.stacks[2]).toBe(30800);
+    expect(state.stacks[5]).toBe(51500);
+    expect(stackOf(setup, 3)).toBe(240);
+  });
+
+  it('converts per-seat stacks, blinds, ante, and straddle through the big blind', () => {
+    const start = {
+      ...newSetup('2026-12-09'),
+      unit: 'usd' as const,
+      smallBlind: 1,
+      bigBlind: 2,
+      stack: 200,
+      stacks: { 3: 240, 5: 515, 6: 200 },
+      ante: { type: 'bb' as const, amount: 2 },
+      straddle: { amount: 4 },
+    };
+    const inBB = convertSetupUnit(start, 'bb');
+    expect(inBB.unit).toBe('bb');
+    expect(inBB.smallBlind).toBe(0.5);
+    expect(inBB.bigBlind).toBe(1);
+    expect(inBB.stacks).toEqual({ 3: 120, 5: 257.5, 6: 100 });
+    expect(inBB.ante.amount).toBe(1);
+    expect(inBB.straddle).toEqual({ amount: 2 });
+
+    const inChips = convertSetupUnit(inBB, 'chips');
+    expect(inChips.smallBlind).toBe(100);
+    expect(inChips.bigBlind).toBe(200);
+    expect(inChips.stacks).toEqual({ 3: 24000, 5: 51500, 6: 20000 });
+  });
+
+  it('enforces stack bounds and two-decimal precision', () => {
+    expect(validateStackValue(parsePositiveAmount('0'), 1).ok).toBe(false);
+    expect(validateStackValue(parsePositiveAmount('-5'), 1).ok).toBe(false);
+    expect(validateStackValue(parsePositiveAmount('12.345'), 1).ok).toBe(false);
+    expect(validateStackValue(parsePositiveAmount('1000001'), 1).ok).toBe(false);
+    expect(validateStackValue(parsePositiveAmount('430.25'), 2)).toEqual({ ok: true, value: 430.25 });
+  });
+});
+
+describe('replacing a board card in place', () => {
+  it('swaps a flop card without losing any later actions', () => {
+    const entry = play(setupAt(6, ['Ah', 'Kd']), HAND_A);
+    const beforeActions = entry.steps.filter((s) => s.kind === 'action');
+    const swapped = replaceBoardCard(entry, 0, 'Jc');
+    expect(swapped.ok).toBe(true);
+    if (!swapped.ok) return;
+    expect(swapped.changed).toBe(true);
+    expect(swapped.street).toBe('flop');
+    expect(swapped.previousCard).toBe('Qs');
+    expect(swapped.entry.steps.filter((s) => s.kind === 'action')).toEqual(beforeActions);
+    expect(playOf(swapped.entry)?.state.board).toEqual(['Jc', '7d', '2c', '5h', '2d']);
+  });
+
+  it('rejects a card already used by hero, the board, or a shown opponent hand', () => {
+    const entry = setShown(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 2, { cards: ['Qd', 'Jd'] });
+    expect(replaceBoardCard(entry, 0, 'Ah').ok).toBe(false);
+    expect(replaceBoardCard(entry, 0, '7d').ok).toBe(false);
+    expect(replaceBoardCard(entry, 0, 'Qd').ok).toBe(false);
+  });
+
+  it('recomputes derived showdown winners when the new board flips who wins', () => {
+    // On Qs 7d 2c 5h 2d, BB (Qd Jd) beats Hero (Ah Kd). Swapping Qs -> As makes Hero win with top pair Aces.
+    const shown = setShown(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 2, { cards: ['Qd', 'Jd'] });
+    expect(settlementOf(shown, playOf(shown)!.state)?.pots[0].derived).toEqual([2]);
+
+    const swapped = replaceBoardCard(shown, 0, 'As');
+    expect(swapped.ok).toBe(true);
+    if (!swapped.ok) return;
+    expect(swapped.invalidatedWinners).toBe(false);
+    expect(settlementOf(swapped.entry, playOf(swapped.entry)!.state)?.pots[0].derived).toEqual([6]);
+  });
+
+  it('clears manually entered showdown winners so the user confirms them on the new board', () => {
+    const named = setWinners(play(setupAt(6, ['Ah', 'Kd']), HAND_A), 0, [2]);
+    expect(settlementOf(named, playOf(named)!.state)?.resolved).toBe(true);
+
+    const swapped = replaceBoardCard(named, 0, 'As');
+    expect(swapped.ok).toBe(true);
+    if (!swapped.ok) return;
+    expect(swapped.invalidatedWinners).toBe(true);
+    expect(swapped.entry.winners).toEqual([]);
+    expect(settlementOf(swapped.entry, playOf(swapped.entry)!.state)?.resolved).toBe(false);
   });
 });

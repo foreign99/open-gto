@@ -6,6 +6,8 @@ import '../../styles/hands.css';
 interface CardPickerProps {
   /** Cards that cannot be picked again: shown dimmed, never hidden, so the grid does not shift. */
   used: ReadonlySet<string>;
+  /** Optional card currently in the slot being replaced: shown with a gold ring. */
+  current?: string | null;
   onPick: (card: string) => void;
   /** Names the grid for a screen reader: "Your cards", "Flop". */
   label: string;
@@ -17,7 +19,7 @@ const COLUMNS = PICKER_RANKS.length;
  * All 52 cards in four rows of thirteen. One tap picks a card. Arrow keys move over the grid
  * and Enter picks. Used cards stay in place, dimmed and marked as used. The grid is one tab stop.
  */
-export function CardPicker({ used, onPick, label }: CardPickerProps) {
+export function CardPicker({ used, current = null, onPick, label }: CardPickerProps) {
   const [focus, setFocus] = useState(0);
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -45,6 +47,7 @@ export function CardPicker({ used, onPick, label }: CardPickerProps) {
     <div className="hb-grid-cards" role="group" aria-label={label}>
       {PICKER_CARDS.map((card, index) => {
         const isUsed = used.has(card);
+        const isCurrent = current === card;
         const name = cardName(faceOf(card));
         return (
           <button
@@ -57,9 +60,11 @@ export function CardPicker({ used, onPick, label }: CardPickerProps) {
             data-suit={card[1]}
             data-card={card}
             data-used={isUsed || undefined}
+            data-current={isCurrent || undefined}
             tabIndex={index === focus ? 0 : -1}
             aria-disabled={isUsed || undefined}
-            aria-label={isUsed ? `${name}, already used` : name}
+            aria-current={isCurrent ? 'true' : undefined}
+            aria-label={isUsed ? `${name}, already used` : isCurrent ? `${name}, current card` : name}
             onFocus={() => setFocus(index)}
             onKeyDown={(event) => onKeyDown(event, index)}
             onClick={() => {

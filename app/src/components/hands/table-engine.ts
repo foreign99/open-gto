@@ -51,10 +51,15 @@ export interface TableModel {
   seats: Readonly<Record<number, SeatModel>>;
   /** The pot as text, or null before the hand starts. */
   pot: string | null;
+  potUnit?: 'bb' | 'chips' | 'usd';
   potGone: boolean;
   board: readonly string[];
   /** Board slots to draw, filled or empty. */
   boardTotal: number;
+  /** True when dealt board cards can be tapped to replace them. */
+  boardTap?: boolean;
+  /** Board slot currently being replaced (0..4), drawn with a gold outline. */
+  boardActive?: number | null;
   heroCards: readonly (string | null)[];
   heroShow: boolean;
   /** The hero card slot being picked, drawn with a solid outline. */
@@ -74,11 +79,13 @@ export interface SetOptions {
 export interface TableCallbacks {
   onSeat?: (seat: number) => void;
   onHeroCard?: (slot: number) => void;
+  onBoardCard?: (slot: number) => void;
 }
 
 export interface TableHandle {
   set: (model: TableModel, options?: SetOptions) => void;
   focusSeat: () => boolean;
+  focusBoardCard: (slot: number) => boolean;
   measure: () => void;
   destroy: () => void;
 }
@@ -345,7 +352,7 @@ function build(t: Table, n: number): void {
     '<div class="t2-rail"><div class="t2-felt"></div></div>' +
     `<div class="t2-pot" data-pot><span class="ic">${STACK_SVG}</span><span class="tx">Pot <b></b></span></div>` +
     `<div class="t2-board" data-board>${range(5)
-      .map(() => '<div class="t2-slot"></div>')
+      .map((i) => `<div class="t2-slot" data-board-slot="${i - 1}"></div>`)
       .join('')}</div>` +
     `<div class="t2-hero" data-hero>${range(2)
       .map((i) => `<div class="t2-slot" data-hero-slot="${i - 1}"></div>`)
@@ -533,6 +540,7 @@ function update(t: Table, m: TableModel, o: SetOptions): void {
   });
 
   t.potEl.hidden = m.pot === null;
+  t.potEl.dataset.unit = m.potUnit ?? 'bb';
   t.potEl.classList.toggle('is-gone', m.potGone);
   txt(t.potTx, m.pot ?? '');
   const slotHtml = (code: string, ghostMode: string): string => (code ? faceCard(code) : ghostMode ? `<span class="t2-ghost-card${ghostMode === 'next' ? ' next' : ''}"></span>` : '');
@@ -546,6 +554,21 @@ function update(t: Table, m: TableModel, o: SetOptions): void {
       sl.innerHTML = slotHtml(code, gm);
       if (code && !(prev && prev.board[i] === code)) newCards.push(sl.firstElementChild);
       changed.push(sl);
+    }
+    const isActive = Boolean(code && m.boardActive === i);
+    sl.classList.toggle('is-active', isActive);
+    if (m.boardTap && code) {
+      const street = i < 3 ? 'flop' : i === 3 ? 'turn' : 'river';
+      sl.setAttribute('role', 'button');
+      sl.tabIndex = 0;
+      sl.setAttribute('aria-label', `${cardName(faceOf(code))} on the ${street}. Change it`);
+      if (isActive) sl.setAttribute('aria-pressed', 'true');
+      else sl.removeAttribute('aria-pressed');
+    } else {
+      sl.removeAttribute('role');
+      sl.removeAttribute('aria-label');
+      sl.removeAttribute('aria-pressed');
+      sl.removeAttribute('tabindex');
     }
   });
   t.heroSlots.forEach((sl, i) => {
@@ -731,12 +754,15 @@ export function createTable(el: HTMLElement, cb: TableCallbacks = {}): TableHand
     const seat = target.closest<HTMLElement>('.t2-seat');
     if (seat?.getAttribute('role') === 'button') return t.cb.onSeat?.(Number(seat.dataset.seat));
     const hs = target.closest<HTMLElement>('[data-hero-slot]');
-    if (hs?.getAttribute('role') === 'button') t.cb.onHeroCard?.(Number(hs.dataset.heroSlot));
+    if (hs?.getAttribute('role') === 'button') return t.cb.onHeroCard?.(Number(hs.dataset.heroSlot));
+    const bs = target.closest<HTMLElement>('[data-board-slot]');
+    if (bs?.getAttribute('role') === 'button') t.cb.onBoardCard?.(Number(bs.dataset.boardSlot));
   };
   const onKey = (e: KeyboardEvent): void => {
     const target = e.target as Element;
     const seat = target.closest<HTMLElement>('.t2-seat');
     const hs = target.closest<HTMLElement>('[data-hero-slot]');
+    const bs = target.closest<HTMLElement>('[data-board-slot]');
     if (e.key === 'Enter' || e.key === ' ') {
       if (seat?.getAttribute('role') === 'button') {
         e.preventDefault();
@@ -744,6 +770,9 @@ export function createTable(el: HTMLElement, cb: TableCallbacks = {}): TableHand
       } else if (hs?.getAttribute('role') === 'button') {
         e.preventDefault();
         t.cb.onHeroCard?.(Number(hs.dataset.heroSlot));
+      } else if (bs?.getAttribute('role') === 'button') {
+        e.preventDefault();
+        t.cb.onBoardCard?.(Number(bs.dataset.boardSlot));
       }
       return;
     }
@@ -770,6 +799,14 @@ export function createTable(el: HTMLElement, cb: TableCallbacks = {}): TableHand
       const id = t.rove ?? t.tapIds[0];
       if (id && t.q[id]) {
         t.q[id].seat.focus();
+        return true;
+      }
+      return false;
+    },
+    focusBoardCard: (slot: number) => {
+      const el = t.boardSlots[slot];
+      if (el?.getAttribute('role') === 'button') {
+        el.focus();
         return true;
       }
       return false;

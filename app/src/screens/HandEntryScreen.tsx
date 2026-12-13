@@ -10,10 +10,11 @@ import { HandTable, type TableMotion } from '../components/hands/HandTable';
 import { SettingsSheet } from '../components/hands/SettingsSheet';
 import { idleState, tableModel } from '../components/hands/table-model';
 import type { TableHandle } from '../components/hands/table-engine';
-import { cardFromKeys } from '../lib/hand-builder/cards';
-import { actionLine, bb, madeTitle, namerFor } from '../lib/hand-builder/describe';
+import { cardFromKeys, cardLabel, cardsLabel } from '../lib/hand-builder/cards';
+import { actionLine, madeTitle, moneyText, namerFor } from '../lib/hand-builder/describe';
 import {
   act,
+  boardSlotInfo,
   buildHand,
   deal,
   draftHand,
@@ -22,11 +23,13 @@ import {
   newSetup,
   phaseOf,
   playOf,
+  replaceBoardCard,
   setShown,
   setWinners,
   setupReady,
   settlementOf,
   skip,
+  stackOf,
   todayText,
   type Entry,
   type EntryResult,
@@ -37,7 +40,7 @@ import { layoutFor, longName } from '../lib/hand-builder/layout';
 import { checkTyped, DEFAULT_PRESETS, percentOfPot, presetsFor, situationOf, type AmountUnit, type Preset, type SizeSpot } from '../lib/hand-builder/presets';
 import { applyPrefs, loadHandPrefs, prefsFrom, saveHandPrefs, type HandPrefs } from '../lib/hand-builder/prefs';
 import { handStore, newHandId } from '../lib/hand-builder/store';
-import { cardsDue, computeResults, formatHundredths, fromHundredths, legalActions, liveSeats, potTotal, skipToSeat } from '../lib/hands';
+import { cardsDue, computeResults, formatAmount, formatHundredths, fromHundredths, legalActions, liveSeats, potTotal, skipToSeat, toHundredths, type DisplayUnit } from '../lib/hands';
 import { navigate, routeHref } from '../shell/routes';
 import { useMediaQuery } from '../shell/useMediaQuery';
 import { usePageTitle } from '../shell/usePageTitle';
@@ -58,17 +61,17 @@ interface Amount {
 }
 const NO_AMOUNT: Amount = { text: '', unit: 'bb' };
 
-/** "You won 9 BB." for a result in hundredths of a big blind. */
-function resultLine(net: number | null, early: boolean): string {
+/** "You won 9 BB." or "You won $18." for a result in hundredths. */
+function resultLine(net: number | null, early: boolean, unit: DisplayUnit): string {
   if (early) return 'This hand ends early.';
   if (net === null) return '';
-  return net > 0 ? `You won ${bb(net)}.` : net < 0 ? `You lost ${bb(-net)}.` : 'You broke even.';
+  return net > 0 ? `You won ${moneyText(net, unit)}.` : net < 0 ? `You lost ${moneyText(-net, unit)}.` : 'You broke even.';
 }
 
 const visible = (el: Element | null): el is HTMLElement => el instanceof HTMLElement && el.getClientRects().length > 0 && !el.closest('[hidden]');
 
-type Mode = 'setup' | 'cardedit' | 'addcards' | 'action' | 'board' | 'runout' | 'show' | 'done' | 'saved';
-const PICKER_MODES: readonly Mode[] = ['setup', 'cardedit', 'addcards', 'board', 'runout'];
+type Mode = 'setup' | 'cardedit' | 'boardedit' | 'addcards' | 'action' | 'board' | 'runout' | 'show' | 'done' | 'saved';
+const PICKER_MODES: readonly Mode[] = ['setup', 'cardedit', 'boardedit', 'addcards', 'board', 'runout'];
 
 /**
  * The hand entry screen. Setup and play are one screen: the table and the panel are in their play
@@ -82,6 +85,8 @@ export function HandEntryScreen() {
   const [entry, setEntry] = useState<Entry | null>(null);
   const [history, setHistory] = useState<Snap[]>([]);
   const [cardEdit, setCardEdit] = useState<number | null>(null);
+  const [boardEdit, setBoardEdit] = useState<number | null>(null);
+  const [swapNotice, setSwapNotice] = useState<{ text: string; canUndo: boolean } | null>(null);
   const [pending, setPending] = useState<string[]>([]);
   const [addFor, setAddFor] = useState<number | null>(null);
   const [amount, setAmount] = useState<Amount>(NO_AMOUNT);
@@ -102,6 +107,8 @@ export function HandEntryScreen() {
   const savingRef = useRef(false);
   const keyRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
   const settingsOpener = useRef<HTMLElement | null>(null);
+  const boardEditOpener = useRef<{ kind: 'table'; index: number } | { kind: 'element'; el: HTMLElement } | null>(null);
+  const skipAutoFocus = useRef(false);
 
   const layout = layoutFor(setup.tableSize);
   const namer = useMemo(() => namerFor(layout.names), [layout]);
@@ -119,6 +126,7 @@ export function HandEntryScreen() {
   if (savedId) mode = 'saved';
   else if (!entry || !play) mode = 'setup';
   else if (cardEdit !== null) mode = 'cardedit';
+  else if (boardEdit !== null) mode = 'boardedit';
   else if (addFor !== null) mode = 'addcards';
   else if (phase === 'betting') mode = 'action';
   else if (phase === 'board') mode = 'board';
@@ -140,16 +148,52 @@ export function HandEntryScreen() {
   /** Which hero card is being picked: the one tapped on the felt, else the first empty one. */
   const slot = cardEdit ?? (setup.heroCards[0] === null ? 0 : setup.heroCards[1] === null ? 1 : null);
 
-  /** Cards that cannot be picked: the hero's (but the one being changed), the board, the shown hands. */
+  /** Cards that cannot be picked: the hero's (but the one being changed), the board (but the one being changed), the shown hands. */
   const used = useMemo(() => {
     const cards = new Set<string>();
     const replaced = mode === 'setup' || mode === 'cardedit' ? slot : null;
     setup.heroCards.forEach((card, i) => card && i !== replaced && cards.add(card));
-    state?.board.forEach((card) => cards.add(card));
+    const replacedBoard = mode === 'boardedit' ? boardEdit : null;
+    state?.board.forEach((card, i) => i !== replacedBoard && cards.add(card));
     pending.forEach((card) => cards.add(card));
     entry?.shown.forEach((shown) => shown.cards?.forEach((card) => cards.add(card)));
     return cards;
-  }, [mode, slot, setup.heroCards, state, pending, entry]);
+  }, [mode, slot, boardEdit, setup.heroCards, state, pending, entry]);
+
+  const closeBoardEdit = useCallback((restoreFocus = true) => {
+    const opener = boardEditOpener.current;
+    boardEditOpener.current = null;
+    setBoardEdit(null);
+    setRank(null);
+    if (!restoreFocus || !opener) return;
+    skipAutoFocus.current = true;
+    window.requestAnimationFrame(() => {
+      if (opener.kind === 'table') table.current?.focusBoardCard(opener.index);
+      else opener.el.focus();
+    });
+  }, []);
+
+  const openBoardEditFromTable = (index: number) => {
+    if (savedId || !entry || !state || index >= state.board.length) return;
+    boardEditOpener.current = { kind: 'table', index };
+    setCardEdit(null);
+    setAddFor(null);
+    setPending([]);
+    setSwapNotice(null);
+    setProblem(null);
+    setBoardEdit(index);
+  };
+
+  const openBoardEditFromLog = (index: number, opener: HTMLElement) => {
+    if (savedId || !entry || !state || index >= state.board.length) return;
+    boardEditOpener.current = { kind: 'element', el: opener };
+    setCardEdit(null);
+    setAddFor(null);
+    setPending([]);
+    setSwapNotice(null);
+    setProblem(null);
+    setBoardEdit(index);
+  };
 
   /* ---------- Changing the hand ---------- */
   const commit = useCallback(
@@ -163,6 +207,9 @@ export function HandEntryScreen() {
       setAmount(NO_AMOUNT);
       setPending([]);
       setCardEdit(null);
+      setBoardEdit(null);
+      setSwapNotice(null);
+      boardEditOpener.current = null;
       setAddFor(null);
       setRank(null);
       setKeypad(false);
@@ -203,6 +250,18 @@ export function HandEntryScreen() {
       const next = { ...setup, heroCards: cards };
       return changeSetup(next, { motion: 'entry' }, entry || setupReady(next) ? '[data-act="main"]' : null);
     }
+    if (mode === 'boardedit' && boardEdit !== null && entry) {
+      const swapped = replaceBoardCard(entry, boardEdit, card);
+      if (!swapped.ok) return setProblem(swapped.reason);
+      if (!swapped.changed) return closeBoardEdit(true);
+      const actionCount = entry.steps.filter((step) => step.kind === 'action').length;
+      const stayed = actionCount === 1 ? 'Your 1 action stays.' : `Your ${actionCount} actions stay.`;
+      const extra = swapped.invalidatedWinners ? ' Pick the winner again.' : '';
+      const text = `${STREET_WORD[swapped.street]} changed from ${cardLabel(swapped.previousCard)} to ${cardLabel(card)}. ${stayed}${extra}`;
+      commit({ entry: swapped.entry }, { motion: 'entry' }, swapped.invalidatedWinners ? '[data-win]' : '[data-act="main"]');
+      setSwapNotice({ text, canUndo: true });
+      return;
+    }
     if (mode === 'addcards' && addFor !== null && entry) {
       const next = [...pending, card];
       if (next.length < 2) {
@@ -232,6 +291,7 @@ export function HandEntryScreen() {
     return {
       kind: range.kind,
       street: state.street,
+      unit: setup.unit,
       minTo: range.minTo,
       maxTo: range.maxTo,
       currentBet: state.currentBet,
@@ -300,18 +360,20 @@ export function HandEntryScreen() {
       return setPending(pending.slice(0, -1));
     }
     if (addFor !== null) return setAddFor(null);
+    if (boardEdit !== null) return closeBoardEdit(true);
     if (cardEdit !== null) return setCardEdit(null);
     const previous = history[history.length - 1];
     if (!previous) return;
     setHistory(history.slice(0, -1));
     setSetup(previous.setup);
     setEntry(previous.entry);
+    setSwapNotice(null);
     setProblem(null);
     setAmount(NO_AMOUNT);
     setRank(null);
     motionRef.current = { motion: 'undo' };
     focusRef.current = previous.entry ? '[data-act="main"]' : null;
-  }, [savedId, keypad, pending, addFor, cardEdit, history]);
+  }, [savedId, keypad, pending, addFor, boardEdit, cardEdit, closeBoardEdit, history]);
 
   const save = async (details: SaveDetails) => {
     // Enter and Ctrl+S reach here while the button is disabled; a second call would save a copy.
@@ -416,6 +478,11 @@ export function HandEntryScreen() {
     }
     if (isTextEntry(event.target)) return;
     if (key === 'Escape') {
+      if (boardEdit !== null) {
+        event.preventDefault();
+        closeBoardEdit(true);
+        return;
+      }
       if (cardEdit !== null || addFor !== null || rank || amount.text) {
         setCardEdit(null);
         setAddFor(null);
@@ -495,6 +562,11 @@ export function HandEntryScreen() {
   useEffect(() => {
     const wanted = focusRef.current;
     focusRef.current = null;
+    if (skipAutoFocus.current) {
+      skipAutoFocus.current = false;
+      lastMode.current = mode;
+      return;
+    }
     const first = lastMode.current === null;
     const ae = document.activeElement;
     const inDialog = ae instanceof HTMLElement && ae.closest('[role="dialog"]');
@@ -504,6 +576,7 @@ export function HandEntryScreen() {
       board: '.hb-cell[tabindex="0"]',
       runout: '.hb-cell[tabindex="0"]',
       cardedit: '.hb-cell[tabindex="0"]',
+      boardedit: '.hb-cell[tabindex="0"]',
       addcards: '.hb-cell[tabindex="0"]',
       setup: heroSeat !== null ? '.hb-cell[tabindex="0"]' : 'seat',
       show: '[data-win]',
@@ -537,6 +610,7 @@ export function HandEntryScreen() {
   else if (mode === 'action') skipChips.forEach((chip) => tappable.add(chip.seat));
   const model = tableModel({
     state: shownState,
+    unit: setup.unit,
     names: layout.names,
     hero: heroSeat,
     started: entry !== null,
@@ -549,20 +623,35 @@ export function HandEntryScreen() {
     heroTap: !savedId && mode !== 'show',
     boardTotal: state && (mode === 'board' || mode === 'runout') && due ? state.board.length + due.count : state?.board.length ?? 0,
     extraBoard: mode === 'board' || mode === 'runout' ? pending : [],
+    boardTap: !savedId && Boolean(entry) && (state?.board.length ?? 0) > 0,
+    boardActive: boardEdit,
     faces,
     winners,
     ariaFor: mode === 'setup' ? (seat, plain) => `${plain.split(',')[0]}${seat === heroSeat ? ', your seat' : ''}. Choose as your seat` : undefined,
   });
 
   const log: LogItem[] = play
-    ? play.steps.flatMap((step, index) =>
-        step.kind === 'action'
-          ? [{ step: index, street: step.street, text: actionLine(play.states[index], step.action, namer, true), long: actionLine(play.states[index], step.action, namer) }]
-          : [],
-      )
+    ? play.steps.map((step, index) => {
+        if (step.kind === 'board') {
+          const startIndex = step.street === 'flop' ? 0 : step.street === 'turn' ? 3 : 4;
+          return {
+            step: index,
+            street: step.street,
+            text: `${STREET_WORD[step.street]} ${cardsLabel(step.cards)}`,
+            long: `${STREET_WORD[step.street]}: ${cardsLabel(step.cards)}`,
+            board: { cards: step.cards, startIndex },
+          };
+        }
+        return {
+          step: index,
+          street: step.street,
+          text: actionLine(play.states[index], step.action, namer, true, setup.unit),
+          long: actionLine(play.states[index], step.action, namer, false, setup.unit),
+        };
+      })
     : [];
   const lastStep = play?.steps[play.steps.length - 1];
-  const lastLine = play && lastStep?.kind === 'action' ? `${actionLine(play.states[play.steps.length - 1], lastStep.action, namer)}. ` : '';
+  const lastLine = play && lastStep?.kind === 'action' ? `${actionLine(play.states[play.steps.length - 1], lastStep.action, namer, false, setup.unit)}. ` : '';
   const toActName = legal ? `${namer.long(legal.seat)}${legal.seat === heroSeat ? ' (you)' : ''}` : '';
   const live = mode === 'action' && legal ? `${lastLine}${namer.long(legal.seat)} to act.` : mode === 'board' && due ? `${lastLine}Pick the ${due.street}.` : lastLine.trim();
 
@@ -576,6 +665,11 @@ export function HandEntryScreen() {
       return count === 0 ? `${longName(layout.names[heroSeat])}: pick your two cards` : 'One card to go';
     }
     if (mode === 'cardedit') return `Your card ${(cardEdit ?? 0) + 1}: pick another`;
+    if (mode === 'boardedit' && boardEdit !== null && state) {
+      const cur = state.board[boardEdit];
+      const info = boardSlotInfo(boardEdit);
+      return cur && info ? `Replace ${cardLabel(cur)} on the ${info.street}` : 'Replace board card';
+    }
     if (mode === 'addcards' && addFor !== null) return `${namer.long(addFor)}: pick two cards`;
     if (mode === 'runout') return 'Pick the rest of the board, or leave it';
     if (due) {
@@ -586,7 +680,7 @@ export function HandEntryScreen() {
     return '';
   };
   const who: string[] | string = (() => {
-    if (mode === 'action' && legal) return [`${toActName} to act`, `${formatHundredths(legal.stack)} behind`];
+    if (mode === 'action' && legal) return [`${toActName} to act`, `${formatAmount(legal.stack, setup.unit, 'short')} behind`];
     if (mode === 'show') return 'Showdown';
     if (mode === 'done') return phase === 'stopped' ? 'Hand stopped here' : 'Hand complete';
     if (mode === 'saved') return 'Saved';
@@ -604,7 +698,7 @@ export function HandEntryScreen() {
   }, [view]);
 
   const contenders = state && heroSeat !== null ? liveSeats(state).filter((seat) => seat !== heroSeat) : [];
-  const canUndo = !savedId && (history.length > 0 || pending.length > 0 || addFor !== null || cardEdit !== null);
+  const canUndo = !savedId && (history.length > 0 || pending.length > 0 || addFor !== null || cardEdit !== null || boardEdit !== null);
   const canStop = Boolean(entry) && (mode === 'action' || mode === 'board') && !finished;
   const toolButtons = (
     <>
@@ -636,11 +730,19 @@ export function HandEntryScreen() {
     window.requestAnimationFrame(() => settingsOpener.current?.focus());
   };
 
-  const summary = `${setup.tableSize} players · ${setup.stack} BB · blinds ${setup.smallBlind} / ${setup.bigBlind}`;
+  const seatStacks = layout.order.map((seat) => stackOf(setup, seat));
+  const minStack = Math.min(...seatStacks);
+  const maxStack = Math.max(...seatStacks);
+  const stackSummary =
+    minStack === maxStack
+      ? moneyText(toHundredths(minStack), setup.unit)
+      : `stacks ${formatAmount(toHundredths(minStack), setup.unit, 'short')} to ${moneyText(toHundredths(maxStack), setup.unit)}`;
+  const summary = `${setup.tableSize} players · ${stackSummary} · blinds ${formatAmount(toHundredths(setup.smallBlind), setup.unit, 'short')} / ${formatAmount(toHundredths(setup.bigBlind), setup.unit, 'short')}`;
   const hintText = rank ? `${rank === '1' ? '1, now 0 for a ten' : rank === 'T' ? '10' : rank} typed. Now the suit: s, h, d or c` : 'Type q s for Q♠';
-  const cardLabelText = mode === 'setup' || mode === 'cardedit' ? 'Your cards' : mode === 'addcards' ? 'Opponent cards' : due?.count === 3 ? 'Flop cards' : 'Board card';
+  const cardLabelText = mode === 'setup' || mode === 'cardedit' ? 'Your cards' : mode === 'boardedit' ? 'Pick the right card' : mode === 'addcards' ? 'Opponent cards' : due?.count === 3 ? 'Flop cards' : 'Board card';
+  const currentPickerCard = mode === 'boardedit' && boardEdit !== null && state ? (state.board[boardEdit] ?? null) : null;
 
-  const logEl = <ActionLog items={log} animateNew follow="end" />;
+  const logEl = <ActionLog items={log} animateNew follow="end" onEditBoard={!savedId && entry ? openBoardEditFromLog : undefined} />;
 
   return (
     <main className="page hand-page hb-page" data-mode={mode} data-view={view}>
@@ -659,7 +761,15 @@ export function HandEntryScreen() {
         <div className="hb-tablecol">
           <h1 className="sr-only">New hand</h1>
           <div className="hb-tablewrap">
-            <HandTable model={model} motionRef={motionRef} onSeat={pickSeat} onHeroCard={(i) => !savedId && setCardEdit(i)} label="The table" onReady={(handle) => (table.current = handle)} />
+            <HandTable
+              model={model}
+              motionRef={motionRef}
+              onSeat={pickSeat}
+              onHeroCard={(i) => !savedId && setCardEdit(i)}
+              onBoardCard={openBoardEditFromTable}
+              label="The table"
+              onReady={(handle) => (table.current = handle)}
+            />
           </div>
           <p className="sr-only" aria-live="polite" data-testid="says">
             {live}
@@ -687,18 +797,19 @@ export function HandEntryScreen() {
                   phone={phone}
                   canFold={legal.actions.includes('fold')}
                   main={(legal.actions.includes('check') ? 'check' : 'call') as MainAction}
-                  mainText={legal.actions.includes('check') ? 'Check' : `Call ${formatHundredths(legal.callAmount)}${legal.callIsAllIn ? ' all-in' : ''}`}
+                  mainText={legal.actions.includes('check') ? 'Check' : `Call ${formatAmount(legal.callAmount, setup.unit, 'short')}${legal.callIsAllIn ? ' all-in' : ''}`}
                   caption={verb}
                   canRaise={spot !== null}
                   presets={presets}
                   lastKey={lastKey}
                   amountText={amount.text}
                   unit={amount.unit}
-                  confirmText={typed?.ok ? (typed.allIn ? `All-in for ${bb(typed.to)}` : `${verb} ${bb(typed.to)}`) : verb}
+                  displayUnit={setup.unit}
+                  confirmText={typed?.ok ? (typed.allIn ? `All-in for ${moneyText(typed.to, setup.unit)}` : `${verb} ${moneyText(typed.to, setup.unit)}`) : verb}
                   confirmOk={Boolean(typed?.ok)}
-                  line={typed && !typed.ok ? typed.message : (problem ?? (spot ? `Other amount: ${spot.kind === 'bet' ? 'bet' : 'raise to'} ${bb(spot.minTo)} to ${bb(spot.maxTo)}` : ''))}
+                  line={typed && !typed.ok ? typed.message : (problem ?? (spot ? `Other amount: ${spot.kind === 'bet' ? 'bet' : 'raise to'} ${moneyText(spot.minTo, setup.unit)} to ${moneyText(spot.maxTo, setup.unit)}` : ''))}
                   lineIsError={Boolean((typed && !typed.ok) || problem)}
-                  allInText={spot ? formatHundredths(spot.maxTo) : ''}
+                  allInText={spot ? formatAmount(spot.maxTo, setup.unit, 'short') : ''}
                   chips={skipChips}
                   onFold={() => doAct('fold')}
                   onMain={doMain}
@@ -714,8 +825,10 @@ export function HandEntryScreen() {
                 />
               )}
               <div className="hb-view hb-pick" data-view="pick" hidden={!picking}>
-                <CardPicker label={cardLabelText} used={used} onPick={pickCard} />
-                <p className="hb-gkey">{hintText}</p>
+                <CardPicker label={cardLabelText} used={used} current={currentPickerCard} onPick={pickCard} />
+                <p className="hb-gkey">
+                  {mode === 'boardedit' ? 'Cards already in the hand are grayed out. Your actions stay as they are.' : hintText}
+                </p>
                 <div className="hb-pkfoot">
                   {mode === 'setup' && (
                     <div className="hb-sumline">
@@ -737,11 +850,12 @@ export function HandEntryScreen() {
                       Leave it
                     </button>
                   )}
-                  {(mode === 'cardedit' || mode === 'addcards') && (
+                  {(mode === 'cardedit' || mode === 'boardedit' || mode === 'addcards') && (
                     <button
                       type="button"
                       className="hb-btn btn-quiet focus-ring"
                       onClick={() => {
+                        if (mode === 'boardedit') return closeBoardEdit(true);
                         setCardEdit(null);
                         setAddFor(null);
                         setPending([]);
@@ -752,9 +866,27 @@ export function HandEntryScreen() {
                   )}
                 </div>
               </div>
+              {swapNotice && mode !== 'boardedit' && mode !== 'saved' && (
+                <p className="hb-swap-msg" role="status" data-testid="swap-status">
+                  <span>{swapNotice.text}</span>
+                  {swapNotice.canUndo && (
+                    <button
+                      type="button"
+                      className="hb-text hb-swap-undo focus-ring"
+                      onClick={() => {
+                        undo();
+                        setSwapNotice({ text: 'Put back.', canUndo: false });
+                      }}
+                    >
+                      Put it back
+                    </button>
+                  )}
+                </p>
+              )}
               {mode === 'show' && entry && heroSeat !== null && (
                 <ShowdownPanel
                   entry={entry}
+                  displayUnit={setup.unit}
                   heroSeat={heroSeat}
                   contenders={contenders}
                   settlement={settlement}
@@ -767,7 +899,7 @@ export function HandEntryScreen() {
               )}
               {mode === 'done' && draft && (
                 <DonePanel
-                  result={phase === 'stopped' ? 'This hand ends early.' : resultLine(net, false)}
+                  result={phase === 'stopped' ? 'This hand ends early.' : resultLine(net, false, setup.unit)}
                   placeholder={madeTitle(draft)}
                   playedOn={date}
                   onPlayedOn={setDate}
@@ -782,7 +914,7 @@ export function HandEntryScreen() {
                   <h2 className="hb-done" id="hb-saved-h">
                     Hand saved
                   </h2>
-                  <p className="hb-line">{resultLine(net, phase === 'stopped')}</p>
+                  <p className="hb-line">{resultLine(net, phase === 'stopped', setup.unit)}</p>
                   <div className="hb-saved-links">
                     <button type="button" className="hb-btn btn-metal focus-ring" data-replay onClick={() => savedId && navigate('/hands', { param: savedId })}>
                       Replay this hand
@@ -811,9 +943,10 @@ export function HandEntryScreen() {
         <AmountSheet
           text={amount.text}
           unit={amount.unit}
-          confirmText={typed?.ok ? (typed.allIn ? `All-in for ${bb(typed.to)}` : `${verb} ${bb(typed.to)}`) : verb}
+          displayUnit={setup.unit}
+          confirmText={typed?.ok ? (typed.allIn ? `All-in for ${moneyText(typed.to, setup.unit)}` : `${verb} ${moneyText(typed.to, setup.unit)}`) : verb}
           confirmOk={Boolean(typed?.ok)}
-          hint={typed && !typed.ok ? typed.message : `Min ${bb(spot.minTo)}`}
+          hint={typed && !typed.ok ? typed.message : `Min ${moneyText(spot.minTo, setup.unit)}`}
           onKey={keyAmount}
           onUnit={setUnit}
           onConfirm={recordTyped}

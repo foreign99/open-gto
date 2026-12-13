@@ -14,6 +14,7 @@ interface HandTableProps {
   motionRef?: { current: TableMotion };
   onSeat?: (seat: number) => void;
   onHeroCard?: (slot: number) => void;
+  onBoardCard?: (slot: number) => void;
   label: string;
   /** Called once the table exists, so a screen can put focus on a seat. */
   onReady?: (handle: TableHandle) => void;
@@ -30,11 +31,11 @@ declare global {
  * The table during entry and replay. The markup is built once by `createTable` and then updated
  * in place from the model, so seats, bets, cards and the turn ring keep their nodes and can move.
  */
-export function HandTable({ model, motionRef, onSeat, onHeroCard, label, onReady }: HandTableProps) {
+export function HandTable({ model, motionRef, onSeat, onHeroCard, onBoardCard, label, onReady }: HandTableProps) {
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<TableHandle | null>(null);
-  const callbacks = useRef({ onSeat, onHeroCard });
-  callbacks.current = { onSeat, onHeroCard };
+  const callbacks = useRef({ onSeat, onHeroCard, onBoardCard });
+  callbacks.current = { onSeat, onHeroCard, onBoardCard };
   const last = useRef('');
 
   useLayoutEffect(() => {
@@ -43,6 +44,7 @@ export function HandTable({ model, motionRef, onSeat, onHeroCard, label, onReady
     const table = createTable(el, {
       onSeat: (seat) => callbacks.current.onSeat?.(seat),
       onHeroCard: (slot) => callbacks.current.onHeroCard?.(slot),
+      onBoardCard: (slot) => callbacks.current.onBoardCard?.(slot),
     });
     handle.current = table;
     last.current = '';
