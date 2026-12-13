@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { expectOnRoute, freshLoad } from './helpers';
 
-test('first visit shows the landing page, then the last mode is reopened', async ({ page }) => {
+test('the plain address shows the landing page on the first visit and on later ones', async ({ page }) => {
     await page.goto('/');
   await expectOnRoute(page, 'landing');
   await expect(page.getByRole('link', { name: 'See the charts' })).toBeVisible();
@@ -10,11 +10,13 @@ test('first visit shows the landing page, then the last mode is reopened', async
   await expect(page).toHaveURL(/#\/practice$/);
   await expectOnRoute(page, 'practice');
 
-  // A new load with an empty hash opens the mode used last.
+  // A new load with an empty hash opens the landing page again, not the mode used last.
   await freshLoad(page, '/');
-  await expectOnRoute(page, 'practice');
+  await expectOnRoute(page, 'landing');
 
-  // The brand mark leads back to the landing page.
+  // The brand mark leads back to the landing page from a mode.
+  await page.getByRole('link', { name: 'Start practicing' }).click();
+  await expectOnRoute(page, 'practice');
   await page.getByRole('link', { name: 'GTO Libre home' }).click();
   await expect(page).toHaveURL(/#\/$/);
   await expectOnRoute(page, 'landing');

@@ -41,7 +41,7 @@ test('a lesson address that does not exist goes to the list and leaves no histor
   await expect(page).toHaveURL(/#\/learn$/);
 });
 
-test('a trailing slash is tidied and #/basics is not remembered as a mode', async ({ page }) => {
+test('a trailing slash is tidied and the plain address still opens the landing page', async ({ page }) => {
   await page.goto('/#/basics/');
   await expectOnRoute(page, 'basics');
   await expect(page).toHaveURL(/#\/basics$/);

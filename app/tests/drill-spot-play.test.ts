@@ -201,8 +201,8 @@ describe('the learned flag and the address', () => {
     expect(spotDrillParam(id)).toBe(`spot/${id}`);
     expect(parseSpotDrillParam(`spot/${id}`)).toBe(id);
     expect(parseSpotDrillParam('raise/abc')).toBeUndefined();
-    expect(resolveHash(routeHref('/practice', spotDrillParam(id)), null)).toEqual({ path: '/practice', param: `spot/${id}` });
-    expect(resolveHash('#/practice/spot/', null).path).not.toBe('/practice/spot');
-    expect(resolveHash('#/practice/spot/bad id!', null)).toMatchObject({ path: '/practice', redirectTo: '/practice' });
+    expect(resolveHash(routeHref('/practice', spotDrillParam(id)))).toEqual({ path: '/practice', param: `spot/${id}` });
+    expect(resolveHash('#/practice/spot/').path).not.toBe('/practice/spot');
+    expect(resolveHash('#/practice/spot/bad id!')).toMatchObject({ path: '/practice', redirectTo: '/practice' });
   });
 });

@@ -3,9 +3,8 @@ import { isSpotIdSyntax } from '@schema/spots.types';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isLessonId } from '../lib/basics';
 import { currentSpotId } from '../lib/spot-renames';
-import { loadLastMode, saveLastMode } from '../lib/storage';
 
-/** The three study modes. The last one visited is remembered. */
+/** The three study modes. */
 export type ModeRoute = '/learn' | '/practice' | '/explore';
 
 /**
@@ -99,22 +98,21 @@ export interface ResolvedRoute {
 /**
  * Turns a location hash into a route.
  * - `#/` (explicit) is the landing page and is never redirected.
- * - An empty hash, `#`, or an unknown hash goes to `lastMode` if there is one, else the landing page.
+ * - An empty hash, `#`, or an unknown hash goes to the landing page, so the plain address always opens the home page.
  * - Trailing slashes are ignored (`#/learn/` is `#/learn`).
  * - `#/basics/<id>` is a lesson when `isLesson(id)`. Any other address under `#/basics/` goes
  *   to the lesson list, so a bad or old lesson link still lands somewhere useful.
  */
 export function resolveHash(
   hash: string,
-  lastMode: ModeRoute | null,
   isLesson: (id: string) => boolean = isLessonId,
 ): ResolvedRoute {
   const raw = hash.replace(/^#/, '');
-  if (raw.length > MAX_HASH_LENGTH) return fallbackRoute(lastMode);
+  if (raw.length > MAX_HASH_LENGTH) return LANDING_FALLBACK;
   // Only the preflop library keeps a query (its line) after the route.
   const cleaned = raw.startsWith(`/learn/${LIBRARY_PARAM}?`) ? raw.slice(0, raw.indexOf('?')) : raw;
   if (cleaned === '/') return { path: '/' };
-  if (LEGACY_PRACTICE.test(cleaned)) return redirectedLegacyPractice(cleaned, lastMode, isLesson);
+  if (LEGACY_PRACTICE.test(cleaned)) return redirectedLegacyPractice(cleaned, isLesson);
 
   const trimmed = cleaned.length > 1 ? cleaned.replace(/\/+$/, '') : cleaned;
   const known = ALL_ROUTES.find((route) => route === trimmed);
@@ -136,23 +134,21 @@ export function resolveHash(
     return trimmed === cleaned ? { path: '/learn', param: HAND_PLAY_PARAM } : { path: '/learn', param: HAND_PLAY_PARAM, redirectTo: '/learn', redirectParam: HAND_PLAY_PARAM };
   }
 
-  return fallbackRoute(lastMode);
+  return LANDING_FALLBACK;
 }
 
 /** Old links spelled Practice the British way: `#/practise`, `#/practise/raise`, `#/practise/spot/<id>`. */
 const LEGACY_PRACTICE = /^\/practise(?=\/|$)/;
 
 /** An old `#/practise...` address resolves like the new one, and the address bar is replaced with it. */
-function redirectedLegacyPractice(cleaned: string, lastMode: ModeRoute | null, isLesson: (id: string) => boolean): ResolvedRoute {
-  const resolved = resolveHash(cleaned.replace(LEGACY_PRACTICE, '/practice'), lastMode, isLesson);
+function redirectedLegacyPractice(cleaned: string, isLesson: (id: string) => boolean): ResolvedRoute {
+  const resolved = resolveHash(cleaned.replace(LEGACY_PRACTICE, '/practice'), isLesson);
   if (resolved.redirectTo) return resolved;
   return { ...resolved, redirectTo: resolved.path, redirectParam: resolved.param };
 }
 
-/** The last mode if there is one, else the landing page, with the address replaced. */
-function fallbackRoute(lastMode: ModeRoute | null): ResolvedRoute {
-  return lastMode ? { path: lastMode, redirectTo: lastMode } : { path: '/', redirectTo: '/' };
-}
+/** The landing page, with the address replaced. */
+const LANDING_FALLBACK: ResolvedRoute = { path: '/', redirectTo: '/' };
 
 function resolveLesson(cleaned: string, trimmed: string, isLesson: (id: string) => boolean): ResolvedRoute {
   const id = trimmed.slice(LESSON_PREFIX.length);
@@ -231,22 +227,17 @@ function readHash(): string {
 }
 
 /**
- * The current route. Re-renders on back, forward and link clicks. Applies the first-visit
- * rules: it replaces an empty or unknown hash with the last mode (or the landing page) and
- * remembers each mode the user enters. The returned object only changes when the page or
+ * The current route. Re-renders on back, forward and link clicks. It replaces an empty or
+ * unknown hash with the landing page. The returned object only changes when the page or
  * its parameter does, so it is safe in an effect's dependency list.
  */
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, readHash, () => '');
-  const { path, param, redirectTo, redirectParam } = resolveHash(hash, loadLastMode());
+  const { path, param, redirectTo, redirectParam } = resolveHash(hash);
 
   useEffect(() => {
     if (redirectTo) navigate(redirectTo, { replace: true, param: redirectParam });
   }, [redirectTo, redirectParam]);
-
-  useEffect(() => {
-    if (isModeRoute(path)) saveLastMode(path);
-  }, [path]);
 
   return useMemo(() => ({ path, param }), [path, param]);
 }
