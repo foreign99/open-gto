@@ -29,4 +29,39 @@ describe('remembered choices', () => {
     expect(prefs.straddle).toEqual({ amount: 2 });
     expect(parseHandPrefs(JSON.stringify({ ante: { type: 'weird' } })).ante).toEqual(DEFAULT_HAND_PREFS.ante);
   });
+
+  it('loads old prefs without unit or per-seat stacks', () => {
+    const oldShape = JSON.stringify({
+      version: 1,
+      tableSize: 6,
+      stack: 150,
+      smallBlind: 0.5,
+      bigBlind: 1,
+      ante: { type: 'none', amount: 0 },
+      straddle: null,
+      stakesLabel: '0.5/1',
+      lastPresets: { open: 'p2.5' },
+    });
+    const parsed = parseHandPrefs(oldShape);
+    expect(parsed.unit).toBe('bb');
+    expect(parsed.stack).toBe(150);
+    expect(parsed.stacks).toEqual({});
+  });
+
+  it('remembers unit and per-seat stacks and ignores invalid stack entries', () => {
+    const stored = JSON.stringify({
+      version: 1,
+      tableSize: 6,
+      unit: 'usd',
+      stack: 200,
+      stacks: { 1: 88, 3: 240, 5: 515.5, 6: -10, 99: 100, 2: 'bad' },
+      smallBlind: 1,
+      bigBlind: 2,
+    });
+    const parsed = parseHandPrefs(stored);
+    expect(parsed.unit).toBe('usd');
+    expect(parsed.smallBlind).toBe(1);
+    expect(parsed.bigBlind).toBe(2);
+    expect(parsed.stacks).toEqual({ 1: 88, 3: 240, 5: 515.5 });
+  });
 });

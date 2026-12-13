@@ -4,11 +4,27 @@
  * allows two decimals, so every amount converts exactly and sums never drift. Maximum
  * record amount 10^9 is 10^11 hundredths, far below 2^53.
  */
+import type { HandGame } from '@schema/hand.types';
 
 /** Whole hundredths of the hand's unit. */
 export type Hundredths = number;
 
+/** Display unit for the UI: big blinds, chips, or US dollars (stored as chips + currency 'USD'). */
+export type DisplayUnit = 'bb' | 'chips' | 'usd';
+
+export const DISPLAY_UNITS: readonly DisplayUnit[] = ['bb', 'chips', 'usd'];
+export const MAX_STACK_BB = 1_000_000;
+
 const PER_UNIT = 100;
+
+export function displayUnitOf(game: Pick<HandGame, 'unit' | 'currency'>): DisplayUnit {
+  if (game.unit === 'bb') return 'bb';
+  return game.currency === 'USD' ? 'usd' : 'chips';
+}
+
+export function round2(value: number): number {
+  return Math.round(value * PER_UNIT) / PER_UNIT;
+}
 
 /** True for a finite number from 0 to `max` with at most two decimals. */
 export function isRecordAmount(value: unknown, max: number): value is number {
@@ -30,4 +46,38 @@ export function fromHundredths(value: Hundredths): number {
 /** Plain text for an amount in hundredths: 250 is "2.5", 1110 is "11.1", -50 is "-0.5". */
 export function formatHundredths(value: Hundredths): string {
   return String(fromHundredths(value));
+}
+
+function commaNumber(amount: number): string {
+  const abs = Math.abs(amount);
+  return abs >= 1000 ? Number(abs.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(abs);
+}
+
+/**
+ * Formats an amount in hundredths for the given display unit.
+ * - `short`: "99.5", "20,000", "$430" (used on seats, bets, action log, presets).
+ * - `unit`: "99.5 BB", "20,000 chips", "$430" (used on pot, results, ranges, summaries).
+ */
+export function formatAmount(value: Hundredths, unit: DisplayUnit, style: 'short' | 'unit' = 'unit'): string {
+  const amount = fromHundredths(value);
+  const sign = amount < 0 ? '-' : '';
+  const digits = commaNumber(amount);
+  if (unit === 'usd') return `${sign}$${digits}`;
+  if (unit === 'chips') return style === 'unit' ? `${sign}${digits} chips` : `${sign}${digits}`;
+  return style === 'unit' ? `${sign}${formatHundredths(Math.abs(value))} BB` : `${sign}${formatHundredths(Math.abs(value))}`;
+}
+
+export function unitWord(unit: DisplayUnit): string {
+  return unit === 'usd' ? 'dollars' : unit === 'chips' ? 'chips' : 'big blinds';
+}
+
+export function unitShort(unit: DisplayUnit): string {
+  return unit === 'usd' ? '$' : unit === 'chips' ? 'Chips' : 'BB';
+}
+
+/** Big blind equivalent of a chip or dollar amount: "$430" with a $2 big blind is "215 BB". */
+export function bbEquivalent(amount: number, bigBlind: number): string {
+  if (!(bigBlind > 0) || !Number.isFinite(amount)) return '';
+  const bbs = round2(amount / bigBlind);
+  return `${commaNumber(bbs)} BB`;
 }

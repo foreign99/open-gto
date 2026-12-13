@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionLine, bb, dateLabel, namerFor } from '../../src/lib/hand-builder/describe';
+import { actionLine, bb, dateLabel, moneyText, namerFor, resultText } from '../../src/lib/hand-builder/describe';
 import { cardFromKeys, cardLabel, cardsLabel, PICKER_CARDS } from '../../src/lib/hand-builder/cards';
 import { layoutFor, longName, seatNamed } from '../../src/lib/hand-builder/layout';
 import { replayHand, streetsOf } from '../../src/lib/hands';
@@ -27,9 +27,21 @@ describe('action text', () => {
     expect(line(0)).toBe('Under the gun folds');
   });
 
-  it('formats money without trailing zeros', () => {
+  it('formats money without trailing zeros in big blinds, chips, and dollars', () => {
     expect(bb(2270)).toBe('22.7 BB');
     expect(bb(900)).toBe('9 BB');
+    expect(moneyText(43000, 'usd')).toBe('$430');
+    expect(moneyText(250000, 'chips')).toBe('2,500 chips');
+    const hand = draftHand(entry, { id: 'usd1', title: '', notes: '', tags: [], now: '2026-12-09T00:00:00.000Z' })!;
+    expect(resultText({ ...hand, game: { ...hand.game, unit: 'chips', currency: 'USD' } }, 4500)).toBe('Won $45');
+    expect(resultText({ ...hand, game: { ...hand.game, unit: 'chips' } }, -150000)).toBe('Lost 1,500 chips');
+  });
+
+  it('formats action lines in dollars and chips', () => {
+    const step = run.steps[3];
+    if (step.kind !== 'action') throw new Error('not an action');
+    expect(actionLine(run.states[3], step.action, namer, true, 'usd')).toBe('BTN raises to $2.5');
+    expect(actionLine(run.states[3], step.action, namer, true, 'chips')).toBe('BTN raises to 2.5');
   });
 
   it('replays the saved record to the same steps', () => {

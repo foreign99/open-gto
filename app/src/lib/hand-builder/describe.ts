@@ -1,5 +1,5 @@
 import type { Hand, HandAction } from '@schema/hand.types';
-import { computeResults, formatHundredths, liveSeats, positionsFor, potTotal, replayHand, type HandState } from '../hands';
+import { computeResults, displayUnitOf, formatAmount, liveSeats, positionsFor, potTotal, replayHand, type DisplayUnit, type HandState } from '../hands';
 import { longName } from './layout';
 
 /** Position name of every seat in a hand, or an empty map when the seats are not a valid table. */
@@ -21,25 +21,26 @@ export function namerFor(names: Readonly<Record<number, string>>): Namer {
 }
 
 /** What one action did, in words. `before` is the state the action was taken in. */
-export function actionLine(before: HandState, action: HandAction, namer: Namer, short = false): string {
+export function actionLine(before: HandState, action: HandAction, namer: Namer, short = false, unit: DisplayUnit = 'bb'): string {
   const who = short ? namer.short(action.seat) : namer.long(action.seat);
   const allIn = action.allIn ? ', all-in' : '';
   const toCall = Math.max(0, before.currentBet - before.bets[action.seat]);
+  const fmt = (hundredths: number) => formatAmount(hundredths, unit, 'short');
   switch (action.act) {
     case 'fold':
       return `${who} folds`;
     case 'check':
       return `${who} checks`;
     case 'call':
-      return `${who} calls ${formatHundredths(Math.min(toCall, before.stacks[action.seat]))}${allIn}`;
+      return `${who} calls ${fmt(Math.min(toCall, before.stacks[action.seat]))}${allIn}`;
     case 'bet':
     case 'raise': {
       const to = Math.round((action.to ?? 0) * 100);
-      if (action.act === 'raise') return `${who} raises to ${formatHundredths(to)}${allIn}`;
+      if (action.act === 'raise') return `${who} raises to ${fmt(to)}${allIn}`;
       const pot = potTotal(before);
       const added = to - before.bets[action.seat];
       const share = pot > 0 && !short ? ` (${Math.round((added / pot) * 100)}% of the pot)` : '';
-      return short ? `${who} bets ${formatHundredths(to)}${allIn}` : `${who} bets ${formatHundredths(added)} into ${formatHundredths(pot)}${share}${allIn}`;
+      return short ? `${who} bets ${fmt(to)}${allIn}` : `${who} bets ${fmt(added)} into ${fmt(pot)}${share}${allIn}`;
     }
   }
 }
@@ -72,14 +73,18 @@ export interface HandSummary {
   tags: readonly string[];
 }
 
-/** Money as plain text with a unit: "11.1 BB". */
-export const bb = (hundredths: number): string => `${formatHundredths(hundredths)} BB`;
+/** Money as plain text with a unit: "11.1 BB", "$45", or "1,500 chips". */
+export const moneyText = (hundredths: number, unit: DisplayUnit = 'bb'): string => formatAmount(hundredths, unit, 'unit');
+
+/** Money as plain text in big blinds: "11.1 BB". */
+export const bb = (hundredths: number): string => moneyText(hundredths, 'bb');
 
 export function resultText(hand: Hand, net: number | null): string {
   if (hand.status === 'ends-early') return 'Ends early';
   if (net === null) return 'Not finished';
-  if (net > 0) return `Won ${bb(net)}`;
-  if (net < 0) return `Lost ${bb(-net)}`;
+  const unit = displayUnitOf(hand.game);
+  if (net > 0) return `Won ${moneyText(net, unit)}`;
+  if (net < 0) return `Lost ${moneyText(-net, unit)}`;
   return 'Broke even';
 }
 
