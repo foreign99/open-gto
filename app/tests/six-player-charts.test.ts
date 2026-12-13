@@ -34,10 +34,10 @@ const NAMED_NOTES: Record<string, string> = {
   'cash-100bb-6max-SB-open-3': NOT_REMEASURED,
 };
 
-/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run; 2.5bb from the r03 solve). */
+/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run; 2.5bb from the r09 solve). */
 const CLOSE_COUNTS: Record<string, [number, number]> = {
   'UTG@2': [20, 146], 'HJ@2': [18, 122], 'CO@2': [21, 148], 'BTN@2': [19, 148], 'SB@2': [15, 108],
-  'UTG@2.5': [30, 188], 'HJ@2.5': [25, 182], 'CO@2.5': [29, 190], 'BTN@2.5': [30, 200], 'SB@2.5': [18, 128],
+  'UTG@2.5': [29, 178], 'HJ@2.5': [29, 182], 'CO@2.5': [29, 186], 'BTN@2.5': [29, 176], 'SB@2.5': [19, 132],
   'UTG@3': [29, 208], 'HJ@3': [25, 184], 'CO@3': [23, 166], 'BTN@3': [27, 188], 'SB@3': [11, 84],
 };
 
@@ -69,11 +69,11 @@ describe('the shipped six-player charts', () => {
     }
   });
 
-  it('mark the hands the reviewer named, and leave 54s at 2bb unmarked', () => {
+  it('mark the hands the reviewer named, and leave 54s at 2bb and 2.5bb unmarked', () => {
     const closeAt = (id: string, hand: string) => chartById(id).hands[hand].close;
     expect(closeAt('cash-100bb-6max-BTN-open-3', '65s')).toBe(true);
     expect(closeAt('cash-100bb-6max-BTN-open-3', '54s')).toBe(true);
-    expect(closeAt('cash-100bb-6max-BTN-open-2.5', '54s')).toBe(true);
+    expect(closeAt('cash-100bb-6max-BTN-open-2.5', '54s')).toBe(false);
     expect(closeAt('cash-100bb-6max-BTN-open-2.5', '65s')).toBe(true);
     expect(closeAt('cash-100bb-6max-UTG-open-2', 'T9s')).toBe(true);
     expect(closeAt('cash-100bb-6max-BTN-open-2', '54s')).toBe(false);

@@ -84,8 +84,8 @@ describe('an open and the seats after it', () => {
 
   const readyOpenPairs = library.charts.filter((c) => c.situation === 'facing-open');
 
-  it('has a facing-an-open chart for 14 seat pairs', () => {
-    expect(readyOpenPairs).toHaveLength(14);
+  it('has a facing-an-open chart for all 15 seat pairs', () => {
+    expect(readyOpenPairs).toHaveLength(15);
   });
 
   it.each(readyOpenPairs.map((c) => [c.villainSeat, c.heroSeat] as const))('reaches %s opening, %s to act', (opener, hero) => {
@@ -106,17 +106,32 @@ describe('an open and the seats after it', () => {
     expect(state.options.find((o) => o.action === 'raise')?.label).toBe('Three-bet to 7.5bb');
   });
 
-  it('lets the small blind raise into a big blind step that has no chart but leads on to a re-raise', () => {
-    const state = walkLine(source6(), folds(4));
-    expect(state.options.find((o) => o.action === 'raise')?.enabled).toBe(true);
+  it('gives the big blind its own chart against a small blind raise', () => {
     const bigBlind = walkLine(source6(), [...folds(4), 'raise']);
+    expect(bigBlind.status).toBe('chart');
+    expect(chartOf(bigBlind)?.id).toBe('cash-100bb-6max-BB-vs-SB-facing-open-2.5');
+    expect(bigBlind.heading).toBe('Small blind raised to 3bb. Big blind to act.');
+    expect(bigBlind.options.map((o) => o.label)).toEqual(['Fold', 'Call 3bb', 'Three-bet to 9bb']);
+  });
+
+  it('lets the small blind raise into a big blind step that has no chart but leads on to a re-raise', () => {
+    // A data set without the big blind's chart against the small blind, as before that chart was published.
+    const without = (id: string) => ({
+      data: { ...dataset, charts: dataset.charts.filter((c) => c.id !== id) },
+      status: { ...status, charts: Object.fromEntries(Object.entries(status.charts).filter(([key]) => key !== id)) },
+    });
+    const { data, status: statusWithout } = without('cash-100bb-6max-BB-vs-SB-facing-open-2.5');
+    const bridgeSource: WalkSource = { ...source6(), vsRaise: createVsRaiseLibrary(data, statusWithout), held: heldVsRaiseReasons(data, statusWithout) };
+    const state = walkLine(bridgeSource, folds(4));
+    expect(state.options.find((o) => o.action === 'raise')?.enabled).toBe(true);
+    const bigBlind = walkLine(bridgeSource, [...folds(4), 'raise']);
     expect(bigBlind.status).toBe('no-chart');
     expect(bigBlind.seat).toBe('BB');
     expect(bigBlind.chart).toBeNull();
     expect(bigBlind.heading).toBe('Small blind raised to 3bb. Big blind to act.');
     expect(bigBlind.message).toMatch(/^Not solved yet\. There is no chart for the big blind facing a raise from the small blind/);
     expect(bigBlind.options).toEqual([{ action: 'raise', label: 'Re-raise to 9bb', pct: null, pctText: '', enabled: true }]);
-    expect(walkLine(source6(), [...folds(4), 'raise', 'fold']).actions).toEqual([...folds(4), 'raise']);
+    expect(walkLine(bridgeSource, [...folds(4), 'raise', 'fold']).actions).toEqual([...folds(4), 'raise']);
   });
 
   it('reaches the small blind facing the big blind re-raise, the size from that chart', () => {
@@ -166,16 +181,19 @@ describe('facing a three-bet', () => {
   const heldThreeBet = dataset.charts.filter((c) => c.situation === 'facing-3bet' && heldIds.has(c.id));
   const allThreeBet = dataset.charts.filter((c) => c.situation === 'facing-3bet');
 
-  it('covers fifteen pairs, thirteen ready and two held', () => {
+  it('covers fifteen pairs, all ready', () => {
     expect(allThreeBet).toHaveLength(15);
-    expect(threeBetCharts).toHaveLength(13);
-    expect(heldThreeBet).toHaveLength(2);
+    expect(threeBetCharts).toHaveLength(15);
+    expect(heldThreeBet).toHaveLength(0);
   });
 
   /** Ready three-bet charts whose four-bet raise takes at least 0.05% of the range, so the step offers it. */
-  const OFFERS_FOUR_BET = new Set(['UTG-vs-SB', 'BTN-vs-BB', 'SB-vs-BB'].map((pair) => `cash-100bb-6max-${pair}-facing-3bet-2.5`));
+  const OFFERS_FOUR_BET = new Set(['UTG-vs-BB', 'HJ-vs-BB', 'CO-vs-BB', 'BTN-vs-SB', 'BTN-vs-BB', 'SB-vs-BB'].map((pair) => `cash-100bb-6max-${pair}-facing-3bet-2.5`));
+  /** Ready three-bet charts whose all-in takes under 0.05% of the range, so the step does not offer it. */
+  const NO_ALLIN = new Set(['BTN-vs-BB'].map((pair) => `cash-100bb-6max-${pair}-facing-3bet-2.5`));
+  const offered = (id: string) => ['fold', 'call', ...(OFFERS_FOUR_BET.has(id) ? ['raise'] : []), ...(NO_ALLIN.has(id) ? [] : ['allin'])];
 
-  /** Pairs reached through a facing-an-open chart; the small blind's line goes through a step with no chart. */
+  /** Pairs reached through a facing-an-open chart; the small blind's line goes through its open against the big blind. */
   const reachable = allThreeBet.filter((c) => c.heroSeat !== 'SB');
 
   it.each(reachable.map((c) => [c.heroSeat, c.villainSeat, c.id] as const))('%s opens and %s re-raises', (opener, bettor, id) => {
@@ -192,7 +210,7 @@ describe('facing a three-bet', () => {
     } else {
       expect(state.status).toBe('chart');
       expect(chartOf(state)).toMatchObject({ id, situation: 'facing-3bet' });
-      expect(state.options.map((o) => o.action)).toEqual(OFFERS_FOUR_BET.has(id) ? ['fold', 'call', 'raise', 'allin'] : ['fold', 'call', 'allin']);
+      expect(state.options.map((o) => o.action)).toEqual(offered(id));
       expect(state.options.filter((o) => o.action !== 'raise').every((o) => o.enabled)).toBe(true);
       // The four-bet is greyed: only the all-in four-bet is solved.
       for (const option of state.options.filter((o) => o.action === 'raise')) {
@@ -221,10 +239,10 @@ describe('facing a three-bet', () => {
   });
 
   it('words a held line with the re-raise size from the chart before it', () => {
-    const state = walkLine(source6(), [...lineToFacingOpen('UTG', 'BB'), 'raise']);
+    const state = walkLine(source6(), [...lineToFacingOpen('UTG', 'BB'), 'raise', 'allin']);
     expect(state.status).toBe('held');
-    expect(state.heading).toBe('Under the gun raised to 2.5bb and the big blind re-raised to 10bb. Under the gun to act.');
-    expect(state.detail).toContain('folds A8s here but calls with the weaker A6s, A4s and A3s');
+    expect(state.heading).toBe('Under the gun raised to 2.5bb, the big blind re-raised to 10bb and under the gun went all-in for 100bb. Big blind to act.');
+    expect(state.detail).toMatch(/^Held because four-bet pots are simplified/);
   });
 
   it('ends on fold and call', () => {
@@ -244,7 +262,7 @@ describe('facing a three-bet', () => {
   });
 
   it('reaches a held all-in chart for every ready three-bet chart', () => {
-    for (const chart of reachable.filter((c) => !heldIds.has(c.id))) {
+    for (const chart of reachable.filter((c) => !heldIds.has(c.id) && !NO_ALLIN.has(c.id))) {
       const line: WalkAction[] = [...lineToFacingOpen(chart.heroSeat, chart.villainSeat), 'raise', 'allin'];
       const state = walkLine(source6(), line);
       expect(state.actions).toEqual(line);
