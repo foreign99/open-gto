@@ -1,5 +1,5 @@
-import { createHand, formatHundredths, potTotal, type HandState } from '../../lib/hands';
-import { handSetupOf, type EntrySetup } from '../../lib/hand-builder/entry';
+import { createHand, formatAmount, potTotal, unitWord, type DisplayUnit, type HandState } from '../../lib/hands';
+import { handSetupOf, stackOf, type EntrySetup } from '../../lib/hand-builder/entry';
 import { longName } from '../../lib/hand-builder/layout';
 import type { SeatModel, TableModel } from './table-engine';
 
@@ -11,6 +11,8 @@ export function rotateFrom(seats: readonly number[], first: number): number[] {
 
 export interface ModelInput {
   state: HandState;
+  /** Display unit for stacks, bets, and pot. Defaults to big blinds. */
+  unit?: DisplayUnit;
   /** Position name of each seat. */
   names: Readonly<Record<number, string>>;
   /** The hero's seat, or null before it is chosen. */
@@ -28,6 +30,10 @@ export interface ModelInput {
   boardTotal?: number;
   /** Cards on the board that are still being picked. */
   extraBoard?: readonly string[];
+  /** True when dealt board cards can be tapped to replace them. */
+  boardTap?: boolean;
+  /** Index of the dealt board card currently being replaced (0..4). */
+  boardActive?: number | null;
   /** Opponent cards turned face up. */
   faces?: Readonly<Record<number, readonly string[]>>;
   winners?: readonly number[];
@@ -38,6 +44,7 @@ export interface ModelInput {
 /** Everything the table draws, worked out from an engine state. */
 export function tableModel(input: ModelInput): TableModel {
   const { state, names, hero, started } = input;
+  const unit: DisplayUnit = input.unit ?? 'bb';
   const n = state.seats.length;
   const winners = new Set(input.winners ?? []);
   const order = rotateFrom(state.seats, hero ?? state.button);
@@ -51,7 +58,9 @@ export function tableModel(input: ModelInput): TableModel {
     const acting = input.acting === seat;
     const tap = input.tappable?.has(seat) ?? false;
     const won = winners.has(seat);
-    const status = folded ? 'folded' : allin ? 'all-in' : `${formatHundredths(state.stacks[seat])} big blinds behind`;
+    const stackText = formatAmount(state.stacks[seat], unit, 'short');
+    const spokenStack = unit === 'usd' ? `${stackText} behind` : `${stackText} ${unitWord(unit)} behind`;
+    const status = folded ? 'folded' : allin ? 'all-in' : spokenStack;
     const plain = `${longName(label)}${seat === hero ? ', you' : ''}, ${status}${acting ? ', to act' : ''}${won ? ', winner' : ''}${tap ? '. Skip to this seat' : ''}`;
     seats[seat] = {
       hero: seat === hero,
@@ -62,12 +71,12 @@ export function tableModel(input: ModelInput): TableModel {
       tap,
       pressed: input.pressed ? input.pressed(seat) : undefined,
       label,
-      stack: formatHundredths(state.stacks[seat]),
+      stack: stackText,
       stackU: state.stacks[seat],
       face,
       backs: started && seat !== hero && !folded && !face,
       put: folded ? 0 : state.bets[seat],
-      putText: formatHundredths(state.bets[seat]),
+      putText: formatAmount(state.bets[seat], unit, 'short'),
       tag: won ? 'Winner' : '',
       aria: input.ariaFor ? input.ariaFor(seat, plain) : plain,
     };
@@ -79,10 +88,13 @@ export function tableModel(input: ModelInput): TableModel {
     button: state.button,
     order,
     seats,
-    pot: started ? formatHundredths(potTotal(state)) : null,
+    pot: started ? formatAmount(potTotal(state), unit, 'short') : null,
+    potUnit: unit,
     potGone: winners.size > 0,
     board,
     boardTotal: input.boardTotal ?? board.length,
+    boardTap: input.boardTap ?? false,
+    boardActive: input.boardActive ?? null,
     heroCards: input.heroCards,
     heroShow: input.heroShow ?? true,
     heroActive: input.heroActive ?? null,
@@ -102,7 +114,6 @@ export function idleState(setup: EntrySetup): HandState {
   // Settings the engine refuses (a stack smaller than the blinds) still need a table to draw.
   const seats = hand.seats.map((seat) => seat.seat);
   const zero = Object.fromEntries(seats.map((seat) => [seat, 0]));
-  const stack = Math.round(setup.stack * 100);
   return {
     seats,
     button: hand.button,
@@ -110,7 +121,7 @@ export function idleState(setup: EntrySetup): HandState {
     street: 'preflop',
     phase: 'betting',
     board: [],
-    stacks: Object.fromEntries(seats.map((seat) => [seat, stack])),
+    stacks: Object.fromEntries(seats.map((seat) => [seat, Math.round(stackOf(setup, seat) * 100)])),
     bets: zero,
     invested: zero,
     dead: zero,

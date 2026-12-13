@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import type { Preset, AmountUnit } from '../../lib/hand-builder/presets';
+import { unitShort, unitWord, type DisplayUnit } from '../../lib/hands';
 import '../../styles/hands.css';
 
 export type MainAction = 'check' | 'call';
@@ -25,7 +26,8 @@ interface ActionPanelProps {
   lastKey: string | null;
   amountText: string;
   unit: AmountUnit;
-  /** "Raise to 8 BB", "All-in for 97.5 BB", or "Raise to". */
+  displayUnit: DisplayUnit;
+  /** "Raise to 8 BB", "All-in for $195", or "Raise to". */
   confirmText: string;
   confirmOk: boolean;
   /** The reserved line: an error, or the range when the field is empty. */
@@ -105,7 +107,13 @@ export function ActionPanel(p: ActionPanelProps) {
       <div className="hb-amt">
         {p.phone ? (
           <div className="hb-amt-p">
-            <button type="button" className="hb-btn btn-quiet focus-ring" disabled={!p.canRaise} aria-label={p.canRaise ? `All-in, ${p.allInText} big blinds` : undefined} onClick={p.onAllInNow}>
+            <button
+              type="button"
+              className="hb-btn btn-quiet focus-ring"
+              disabled={!p.canRaise}
+              aria-label={p.canRaise ? `All-in, ${p.displayUnit === 'usd' ? p.allInText : `${p.allInText} ${unitWord(p.displayUnit)}`}` : undefined}
+              onClick={p.onAllInNow}
+            >
               {`All-in ${p.allInText}`}
             </button>
             <button type="button" className="hb-btn btn-quiet focus-ring" data-other disabled={!p.canRaise} onClick={p.onOther}>
@@ -141,7 +149,7 @@ export function ActionPanel(p: ActionPanelProps) {
               <div className="hb-unit" role="group" aria-label="Unit">
                 {(['bb', 'pct'] as const).map((unit) => (
                   <button key={unit} type="button" className="focus-ring" disabled={!p.canRaise} aria-pressed={p.unit === unit} onClick={() => p.onUnit(unit)}>
-                    {unit === 'bb' ? 'BB' : '% pot'}
+                    {unit === 'bb' ? unitShort(p.displayUnit) : '% pot'}
                   </button>
                 ))}
               </div>

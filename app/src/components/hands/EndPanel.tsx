@@ -1,15 +1,16 @@
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { HAND_LIMITS } from '@schema/hand.types';
 import { cardsLabel } from '../../lib/hand-builder/cards';
-import { bb, type Namer } from '../../lib/hand-builder/describe';
+import { moneyText, type Namer } from '../../lib/hand-builder/describe';
 import { type Entry } from '../../lib/hand-builder/entry';
-import { type Settlement } from '../../lib/hands';
+import { type DisplayUnit, type Settlement } from '../../lib/hands';
 import '../../styles/hands.css';
 
 export const SUGGESTED_TAGS = ['bluff catch', 'hero call', 'big pot', 'ask a friend', 'review'] as const;
 
 interface ShowdownProps {
   entry: Entry;
+  displayUnit: DisplayUnit;
   heroSeat: number;
   /** Opponents still in the hand. */
   contenders: readonly number[];
@@ -37,7 +38,7 @@ function onRowKey(event: KeyboardEvent<HTMLDivElement>): void {
  * Showdown: one question first, who won the pot. Under it, a quiet row for each opponent
  * whose cards were not shown: add them, or say they mucked.
  */
-export function ShowdownPanel({ entry, heroSeat, contenders, settlement, namer, onAddCards, onMuck, onClear, onWinner }: ShowdownProps) {
+export function ShowdownPanel({ entry, displayUnit, heroSeat, contenders, settlement, namer, onAddCards, onMuck, onClear, onWinner }: ShowdownProps) {
   const who = (seat: number) => (seat === heroSeat ? 'You' : namer.long(seat));
   return (
     <div className="hb-view hb-end" data-view="end">
@@ -45,7 +46,7 @@ export function ShowdownPanel({ entry, heroSeat, contenders, settlement, namer, 
         if (pot.derived !== null) {
           return (
             <p key={index} className="hb-line">
-              {`${potName(index)}, ${bb(pot.amount)}: ${pot.derived.map(who).join(' and ')} ${pot.derived.length > 1 ? 'split it' : 'wins'}.`}
+              {`${potName(index)}, ${moneyText(pot.amount, displayUnit)}: ${pot.derived.map(who).join(' and ')} ${pot.derived.length > 1 ? 'split it' : 'wins'}.`}
             </p>
           );
         }

@@ -1,5 +1,6 @@
 import {
   HAND_FORMAT,
+  HAND_LIMITS,
   HAND_SCHEMA_VERSION,
   type AnteType,
   type Hand,
@@ -11,18 +12,22 @@ import {
   type PotWinners,
   type ShownHand,
 } from '@schema/hand.types';
+import { isCardText } from '../cards';
 import {
   applyAction,
   cardsDue,
   computeResults,
   dealBoard,
   knownHoleCards,
+  MAX_STACK_BB,
   muckedSeats,
   replayHand,
+  round2,
   settle,
   skipToSeat,
   streetsOf,
   validateHand,
+  type DisplayUnit,
   type Failure,
   type HandState,
   type Settlement,
@@ -30,12 +35,22 @@ import {
 } from '../hands';
 import { layoutFor, type TableSize } from './layout';
 
-/** Everything asked before the first action. Amounts are in big blinds. */
+export const UNIT_DEFAULTS: Readonly<Record<DisplayUnit, { smallBlind: number; bigBlind: number }>> = {
+  bb: { smallBlind: 0.5, bigBlind: 1 },
+  chips: { smallBlind: 100, bigBlind: 200 },
+  usd: { smallBlind: 1, bigBlind: 2 },
+};
+
+/** Everything asked before the first action. Amounts are in `unit` (big blinds, chips, or dollars). */
 export interface EntrySetup {
   tableSize: TableSize;
   heroSeat: number | null;
   heroCards: readonly [string | null, string | null];
+  unit: DisplayUnit;
+  /** Default stack when a seat has no override in `stacks`. */
   stack: number;
+  /** Per-seat stacks keyed by physical seat number (1..tableSize). */
+  stacks: Readonly<Record<number, number>>;
   smallBlind: number;
   bigBlind: number;
   ante: { type: AnteType; amount: number };
@@ -70,7 +85,9 @@ export function newSetup(playedOn: string = todayText()): EntrySetup {
     tableSize: 6,
     heroSeat: null,
     heroCards: [null, null],
+    unit: 'bb',
     stack: 100,
+    stacks: {},
     smallBlind: 0.5,
     bigBlind: 1,
     ante: { type: 'none', amount: 0 },
@@ -78,6 +95,50 @@ export function newSetup(playedOn: string = todayText()): EntrySetup {
     stakesLabel: '',
     playedOn,
     kind: 'played',
+  };
+}
+
+/** Stack for one seat in `setup.unit`, falling back to the shared default stack. */
+export function stackOf(setup: Pick<EntrySetup, 'stack' | 'stacks'>, seat: number): number {
+  return setup.stacks[seat] ?? setup.stack;
+}
+
+/** Parses a typed positive amount (allowing optional leading `$`, commas, and up to two decimals). */
+export function parsePositiveAmount(text: string): number | null {
+  const clean = text.trim().replace(/^\$/, '').replace(/,/g, '').replace(/\s+/g, '');
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(clean)) return null;
+  const value = Number(clean);
+  if (!Number.isFinite(value) || value <= 0 || value > HAND_LIMITS.maxAmount || round2(value) !== value) return null;
+  return value;
+}
+
+/** Checks that a stack is above zero, at most two decimals, and at most 1,000,000 big blinds' worth. */
+export function validateStackValue(value: number | null, bigBlind: number): { ok: true; value: number } | { ok: false; message: string } {
+  if (value === null) return { ok: false, message: 'Enter a stack above zero, with at most two decimals.' };
+  const maxForBlinds = Math.min(HAND_LIMITS.maxAmount, MAX_STACK_BB * Math.max(bigBlind, 0.01));
+  if (value > maxForBlinds) return { ok: false, message: 'A stack can be at most 1,000,000 big blinds.' };
+  return { ok: true, value };
+}
+
+/** Converts all stacks, blinds, ante, and straddle to `nextUnit` through the big blind. */
+export function convertSetupUnit(setup: EntrySetup, nextUnit: DisplayUnit): EntrySetup {
+  if (nextUnit === setup.unit) return setup;
+  const defaults = UNIT_DEFAULTS[nextUnit];
+  const oldBB = setup.bigBlind > 0 ? setup.bigBlind : 1;
+  const scale = (value: number) => Math.max(0.01, Math.min(HAND_LIMITS.maxAmount, round2((value / oldBB) * defaults.bigBlind)));
+  const stacks: Record<number, number> = {};
+  for (const [seat, amount] of Object.entries(setup.stacks)) {
+    stacks[Number(seat)] = scale(amount);
+  }
+  return {
+    ...setup,
+    unit: nextUnit,
+    stack: scale(setup.stack),
+    stacks,
+    smallBlind: defaults.smallBlind,
+    bigBlind: defaults.bigBlind,
+    ante: setup.ante.type === 'none' ? setup.ante : { ...setup.ante, amount: scale(setup.ante.amount) },
+    straddle: setup.straddle ? { amount: scale(setup.straddle.amount) } : null,
   };
 }
 
@@ -95,16 +156,18 @@ export function handSetupOf(setup: EntrySetup): HandSetup {
   const layout = layoutFor(setup.tableSize);
   const seats: HandSeat[] = [...layout.order]
     .sort((a, b) => a - b)
-    .map((seat) =>
-      seat === setup.heroSeat
-        ? { seat, stack: setup.stack, hero: true, cards: [setup.heroCards[0] as string, setup.heroCards[1] as string] }
-        : { seat, stack: setup.stack, cards: null },
-    );
+    .map((seat) => {
+      const stack = stackOf(setup, seat);
+      return seat === setup.heroSeat
+        ? { seat, stack, hero: true, cards: [setup.heroCards[0] as string, setup.heroCards[1] as string] }
+        : { seat, stack, cards: null };
+    });
   return {
     game: {
       variant: 'nlhe',
       tableSize: setup.tableSize,
-      unit: 'bb',
+      unit: setup.unit === 'bb' ? 'bb' : 'chips',
+      ...(setup.unit === 'usd' ? { currency: 'USD' as const } : {}),
       smallBlind: setup.smallBlind,
       bigBlind: setup.bigBlind,
       ante: setup.ante,
@@ -164,6 +227,76 @@ export function deal(entry: Entry, cards: readonly string[]): EntryResult {
   const applied = dealBoard(play.state, cards);
   if (!applied.ok) return applied;
   return { ok: true, entry: withStep(entry, [{ kind: 'board', street: due.street, cards }]) };
+}
+
+export type BoardStreet = 'flop' | 'turn' | 'river';
+
+export function boardSlotInfo(boardIndex: number): { street: BoardStreet; offset: number } | null {
+  if (boardIndex >= 0 && boardIndex <= 2) return { street: 'flop', offset: boardIndex };
+  if (boardIndex === 3) return { street: 'turn', offset: 0 };
+  if (boardIndex === 4) return { street: 'river', offset: 0 };
+  return null;
+}
+
+export type BoardSwapResult =
+  | {
+      ok: true;
+      entry: Entry;
+      changed: boolean;
+      street: BoardStreet;
+      previousCard: string;
+      invalidatedWinners: boolean;
+    }
+  | Failure;
+
+/**
+ * Replaces one already-dealt board card in place while keeping every action.
+ * Recomputes showdown winners from the new board; clears manual winners if they were entered by hand.
+ */
+export function replaceBoardCard(entry: Entry, boardIndex: number, nextCard: string): BoardSwapResult {
+  if (!isCardText(nextCard)) return { ok: false, reason: 'That is not a card' };
+  const info = boardSlotInfo(boardIndex);
+  if (!info) return { ok: false, reason: 'That board slot does not exist' };
+
+  const stepIndex = entry.steps.findIndex((step) => step.kind === 'board' && step.street === info.street);
+  if (stepIndex < 0) return { ok: false, reason: 'That board card has not been dealt yet' };
+  const targetStep = entry.steps[stepIndex];
+  if (targetStep.kind !== 'board' || info.offset >= targetStep.cards.length) {
+    return { ok: false, reason: 'That board card has not been dealt yet' };
+  }
+
+  const previousCard = targetStep.cards[info.offset];
+  if (nextCard === previousCard) {
+    return { ok: true, entry, changed: false, street: info.street, previousCard, invalidatedWinners: false };
+  }
+
+  const used = new Set<string>();
+  entry.setup.heroCards.forEach((card) => card && used.add(card));
+  entry.shown.forEach((shown) => shown.cards?.forEach((card) => used.add(card)));
+  entry.steps.forEach((step, idx) => {
+    if (step.kind !== 'board') return;
+    step.cards.forEach((card, cardIdx) => {
+      if (idx === stepIndex && cardIdx === info.offset) return;
+      used.add(card);
+    });
+  });
+  if (used.has(nextCard)) return { ok: false, reason: 'That card is already in the hand' };
+
+  const updatedCards = targetStep.cards.map((card, cardIdx) => (cardIdx === info.offset ? nextCard : card));
+  const updatedSteps = entry.steps.map((step, idx) => (idx === stepIndex ? { ...targetStep, cards: updatedCards } : step));
+  const hadManualWinners = entry.winners.length > 0;
+  const candidate: Entry = { ...entry, steps: updatedSteps, winners: hadManualWinners ? [] : entry.winners };
+
+  const replay = playOf(candidate);
+  if (!replay) return noPlay;
+  return {
+    ok: true,
+    entry: candidate,
+    changed: true,
+    street: info.street,
+    previousCard,
+    invalidatedWinners: hadManualWinners,
+  };
 }
 
 export type EntryPhase =
