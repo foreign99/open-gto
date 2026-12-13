@@ -40,6 +40,8 @@ interface HandGridProps {
   opensDialog?: boolean;
   /** True when moving with the arrow keys should also choose the hand. */
   selectsOnFocus?: boolean;
+  /** Hands to fade back, for example every hand outside a chosen group. Fading is a look only: the cells stay buttons. */
+  isDimmed?: (hand: string) => boolean;
 }
 
 const STEPS: Record<string, readonly [number, number]> = {
@@ -130,6 +132,7 @@ export function HandGrid({
   onSelectHand,
   opensDialog = false,
   selectsOnFocus = false,
+  isDimmed,
 }: HandGridProps) {
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const crosshair = useCrosshair();
@@ -149,7 +152,7 @@ export function HandGrid({
   const renderCell = (at: Position) => {
     const hand = handAt(at.row, at.col);
     const cell = cells[at.row][at.col];
-    const className = `hand-grid-cell font-num ${cell.className ?? ''}`;
+    const className = `hand-grid-cell font-num ${cell.className ?? ''}${isDimmed?.(hand) ? ' hand-grid-cell-dim' : ''}`;
     if (cell.isStatic) {
       return (
         <span

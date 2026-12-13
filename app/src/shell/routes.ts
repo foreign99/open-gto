@@ -45,6 +45,9 @@ const MAX_HASH_LENGTH = 512;
 /** The parameter of `#/learn/library`: the preflop library, which walks a hand seat by seat. Its line sits in the query after a `?`. */
 export const LIBRARY_PARAM = 'library';
 
+/** The parameter of `#/learn/hand`: "Play a hand", one six-player hand played seat by seat. */
+export const HAND_PLAY_PARAM = 'hand';
+
 /** The parameter that opens the facing-a-raise screens, with a chart id when one is given. */
 export function vsRaiseParam(chartId?: string): string {
   return chartId ? `${VS_RAISE_PARAM}/${chartId}` : VS_RAISE_PARAM;
@@ -127,6 +130,10 @@ export function resolveHash(
   if (spotDrill) return spotDrill;
   if (trimmed === `/learn/${LIBRARY_PARAM}`) {
     return trimmed === cleaned ? { path: '/learn', param: LIBRARY_PARAM } : { path: '/learn', param: LIBRARY_PARAM, redirectTo: '/learn', redirectParam: LIBRARY_PARAM };
+  }
+
+  if (trimmed === `/learn/${HAND_PLAY_PARAM}`) {
+    return trimmed === cleaned ? { path: '/learn', param: HAND_PLAY_PARAM } : { path: '/learn', param: HAND_PLAY_PARAM, redirectTo: '/learn', redirectParam: HAND_PLAY_PARAM };
   }
 
   return fallbackRoute(lastMode);

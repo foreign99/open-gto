@@ -1,0 +1,506 @@
+/* ---- Play a hand ----
+   Three columns from 1240px: the hand, the chart, the table with its numbers. The chart is the
+   main element and keeps the app's grid size; the side columns take their height from it and end
+   level with the grid. Under 1100px everything stacks in one column: the hand, the spot, the
+   chart, the selected hand, the hand types, the table. */
+
+.hp-page {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-block: 0.5rem 1rem;
+  padding-inline: clamp(1rem, 2vw, 2rem);
+}
+
+/* Under three columns the page scrolls as the others do and the grid is as wide as the column allows. */
+.hp-grid {
+  width: min(100%, var(--hand-grid-size));
+  margin-inline: auto;
+}
+
+.hp-trio {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.hp-col {
+  display: contents;
+}
+
+/* The phone order. The columns do not exist here, so each panel says where it sits. */
+.hp-seats {
+  order: 1;
+}
+.hp-spot {
+  order: 2;
+}
+.hp-chart {
+  order: 3;
+}
+.hp-picked {
+  order: 4;
+}
+.hp-types {
+  order: 5;
+}
+.hp-table {
+  order: 6;
+}
+
+.hp-panel {
+  min-width: 0;
+  padding: 0.625rem;
+  border-radius: 1rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(255 255 255 / 0) 40%),
+    var(--bg-surface);
+  box-shadow: var(--edge-highlight), 0 0 0 1px var(--border-hairline), var(--shadow-2);
+}
+
+.hp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.hp-h {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.hp-note,
+.hp-types-note,
+.hp-seat-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.hp-link {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.hp-link:hover {
+  color: var(--ink-primary);
+}
+
+/* ---- The hand: six seats ---- */
+.hp-seat-list {
+  display: grid;
+  gap: 0.3125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hp-seat {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.3125rem 0.4375rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.5rem;
+  background: var(--bg-raised);
+}
+
+.hp-seat[data-acting] {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+
+.hp-seat[data-folded] {
+  opacity: 0.8;
+}
+
+.hp-seat-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.hp-seat-name {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.hp-seat-flag {
+  color: var(--brand-primary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hp-seat-stack {
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+
+.hp-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.hp-step-name {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.hp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* A small button sized to its text: the action, the bet, the share. */
+.hp-chip {
+  --k-fill: var(--act-fold-fill);
+  --k-ink: var(--act-fold-ink);
+  --k-edge: var(--act-fold-edge);
+  --k-pattern: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3125rem;
+  width: auto;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.5rem 0.125rem 0.375rem;
+  border: 1px solid var(--control-edge);
+  border-left: 0.3125rem solid var(--k-edge);
+  border-radius: 0.4375rem;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hp-chip[data-kind='call'] {
+  --k-fill: var(--act-call-fill);
+  --k-ink: var(--act-call-ink);
+  --k-edge: var(--act-call-edge);
+}
+
+.hp-chip[data-kind='raise'] {
+  --k-fill: var(--act-raise-fill);
+  --k-ink: var(--act-raise-ink);
+  --k-edge: var(--act-raise-edge);
+}
+
+.hp-chip[data-kind='reraise'] {
+  --k-fill: var(--act-reraise-fill);
+  --k-ink: var(--act-reraise-ink);
+  --k-edge: var(--act-reraise-edge);
+}
+
+.hp-chip[data-kind='allin'] {
+  --k-fill: var(--act-allin-fill);
+  --k-ink: var(--act-allin-ink);
+  --k-edge: var(--act-allin-edge);
+  --k-pattern: var(--act-allin-pattern);
+}
+
+.hp-chip:hover {
+  background: var(--bg-overlay);
+}
+
+.hp-chip-pct {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+/* The picked action is filled in its colour and ringed, so a dark fold fill still reads as picked. */
+.hp-chip[data-chosen] {
+  border-color: var(--k-edge);
+  background: var(--k-pattern), var(--k-fill);
+  box-shadow: inset 0 0 0 1px var(--k-edge);
+  color: var(--k-ink);
+  font-weight: 600;
+}
+
+.hp-chip[data-chosen] .hp-chip-pct {
+  color: var(--k-ink);
+}
+
+/* ---- The spot ---- */
+.hp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.hp-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.hp-stats dt {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.hp-stats dd {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.hp-spot .hp-note,
+.hp-end-line {
+  margin: 0.5rem 0 0;
+}
+
+.hp-end-line {
+  margin: 0 0 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.hp-end-line b {
+  color: var(--ink-primary);
+}
+
+/* ---- The chart ---- */
+.hp-style {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hp-style .segment {
+  min-height: 1.75rem;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.hp-totals {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.hp-totals .vr-totals-bar {
+  height: 0.5rem;
+}
+
+.hp-totals-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.hp-totals-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.hp-totals-list b {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.hp-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.1875rem;
+}
+
+.hp-over {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 14rem;
+}
+
+/* ---- Selected hand and hand types ---- */
+.hp-picked-hand {
+  color: var(--ink-primary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hp-picked-top {
+  margin: 0 0 0.375rem;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.hp-picked-top b {
+  color: var(--ink-primary);
+}
+
+.hp-picked-rows,
+.hp-type-rows {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hp-picked-rows li {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.hp-picked-name {
+  color: var(--ink-muted);
+}
+
+.hp-picked-pct {
+  color: var(--ink-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
+.hp-bar {
+  display: flex;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--act-cell-ring);
+}
+
+.hp-type {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 1.375rem;
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.4375rem;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hp-type:hover {
+  background: var(--bg-overlay);
+}
+
+.hp-type[aria-pressed='true'] {
+  border-color: var(--brand-primary);
+  background: var(--bg-overlay);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+
+.hp-type-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hp-type-top {
+  color: var(--ink-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hp-types-note {
+  font-size: 0.75rem;
+}
+
+/* ---- The table ---- */
+.hp-table {
+  padding: 0.5rem;
+}
+
+.hp-table .walk-table-wrap {
+  --seat-table-max: 15rem;
+}
+
+/* ---- Three columns ---- */
+@media (min-width: 1240px) {
+  .hp-page {
+    height: calc(100dvh - var(--shell-top-h) - 1px);
+    padding-block: 0.375rem 0.25rem;
+  }
+
+  /* The chart column is as wide as the grid plus its panel; the side columns share what is left. */
+  .hp-trio {
+    grid-template-columns: minmax(15rem, 22rem) calc(var(--hand-grid-size) + 1.25rem) minmax(17rem, 26rem);
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  /* The side columns do not add to the row's height: the chart sets it, and they end level with the grid. */
+  .hp-col-left,
+  .hp-col-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 0;
+    contain: size;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .hp-col-mid {
+    display: block;
+    min-width: 0;
+  }
+
+  .hp-panel {
+    order: 0;
+  }
+
+  /* Nothing stretches. Each panel keeps its own size; the first sits at the top, the last ends level with the grid's bottom, and spare height is shared between them. */
+  .hp-col > .hp-panel {
+    flex: none;
+  }
+
+
+  .hp-chart {
+    height: 100%;
+  }
+
+  /* One screen, as on the hand entry screen: the footer is left off while the three columns show. */
+  body:has(.hp-trio) .shell-foot {
+    display: none;
+  }
+}

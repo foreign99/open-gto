@@ -158,6 +158,22 @@ button.hand-grid-cell {
   cursor: pointer;
 }
 
+/* A hand outside the chosen group steps back: a dark veil over the fill, under the hand's name.
+   The name keeps its own colour, so the veil only raises its contrast against the fill. */
+.hand-grid-cell-dim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(12 11 10 / 0.62);
+  pointer-events: none;
+}
+
+.hand-grid-cell-dim .hand-grid-hand,
+.hand-grid-cell-dim .hand-grid-pct {
+  position: relative;
+  z-index: 1;
+}
+
 /* Under the pointer a cell lifts and the rest of the grid steps back, except the hand's own
    row and column (marked data-line by HandGrid), which work as a crosshair. Under a press the
    cell dips and then springs back. */
