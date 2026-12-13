@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACTION_KINDS,
   ANTE_TYPES,
+  HAND_CURRENCIES,
   HAND_KINDS,
   HAND_LIMITS,
   HAND_STATUSES,
@@ -14,8 +15,8 @@ import {
 } from '@schema/hand.types';
 import { canonicalJson, contentHash, sha256Hex } from '../../src/lib/hands/hash';
 import { MIGRATIONS, migrateHand, type Migration } from '../../src/lib/hands/migrate';
-import { formatHundredths, fromHundredths, isRecordAmount, toHundredths } from '../../src/lib/hands/money';
-import { parseHand } from '../../src/lib/hands/parse';
+import { bbEquivalent, displayUnitOf, formatAmount, formatHundredths, fromHundredths, isRecordAmount, toHundredths } from '../../src/lib/hands/money';
+import { handToJson, parseHand } from '../../src/lib/hands/parse';
 import type { JsonObject } from '../../src/lib/hands/raw';
 import { handA, handB } from './helpers';
 
@@ -50,6 +51,19 @@ describe('money', () => {
   it('accepts only finite amounts in range with at most two decimals', () => {
     for (const ok of [0, 1, 2.5, 99.99, 1e9]) expect(isRecordAmount(ok, 1e9)).toBe(true);
     for (const bad of [-1, 1.001, 0.1 + 0.2, 1e9 + 0.01, NaN, Infinity, '1', null, undefined, {}]) expect(isRecordAmount(bad, 1e9)).toBe(false);
+  });
+
+  it('formats big blinds, chips, and dollars with BB equivalents', () => {
+    expect(formatAmount(43000, 'usd', 'short')).toBe('$430');
+    expect(formatAmount(43000, 'usd', 'unit')).toBe('$430');
+    expect(formatAmount(-250, 'usd', 'unit')).toBe('-$2.5');
+    expect(formatAmount(2000000, 'chips', 'short')).toBe('20,000');
+    expect(formatAmount(2000000, 'chips', 'unit')).toBe('20,000 chips');
+    expect(formatAmount(1110, 'bb', 'unit')).toBe('11.1 BB');
+    expect(bbEquivalent(430, 2)).toBe('215 BB');
+    expect(displayUnitOf({ unit: 'bb' })).toBe('bb');
+    expect(displayUnitOf({ unit: 'chips' })).toBe('chips');
+    expect(displayUnitOf({ unit: 'chips', currency: 'USD' })).toBe('usd');
   });
 });
 
@@ -147,13 +161,26 @@ describe('migration chain', () => {
     expect(() => migrateHand(v1, 1, 2, {})).toThrow('This hand is from a version this app cannot read');
   });
 
-  it('keeps the version 1 fixtures readable for good', () => {
+  it('keeps the version 1 fixtures readable for good and round-trips optional currency', () => {
     for (const name of ['v1-hand-a', 'v1-hand-b']) {
       const input = JSON.parse(readFileSync(resolve(__dirname, `../fixtures/hands/${name}.json`), 'utf8')) as JsonObject;
       const result = parseHand(input);
       expect(result.ok).toBe(true);
       expect(result.ok && result.migratedFrom).toBeNull();
+      expect(result.ok && result.hand.game.currency).toBeUndefined();
     }
+    const base = JSON.parse(readFileSync(resolve(__dirname, '../fixtures/hands/v1-hand-a.json'), 'utf8')) as JsonObject;
+    const usdInput: JsonObject = { ...base, game: { ...(base.game as JsonObject), unit: 'chips', currency: 'USD' } };
+    const parsed = parseHand(usdInput);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.hand.game.unit).toBe('chips');
+    expect(parsed.hand.game.currency).toBe('USD');
+    const roundTripped = parseHand(handToJson(parsed.hand));
+    expect(roundTripped.ok && roundTripped.hand.game.currency).toBe('USD');
+
+    const badCurrency: JsonObject = { ...base, game: { ...(base.game as JsonObject), unit: 'bb', currency: 'USD' } };
+    expect(parseHand(badCurrency).ok).toBe(false);
   });
 });
 
@@ -164,6 +191,7 @@ describe('the JSON schema file agrees with the types', () => {
     expect(schema.properties.status.enum).toEqual([...HAND_STATUSES]);
     expect(schema.properties.kind.enum).toEqual([...HAND_KINDS]);
     expect(defs.game.properties.unit.enum).toEqual([...HAND_UNITS]);
+    expect(defs.game.properties.currency.enum).toEqual([...HAND_CURRENCIES]);
     expect(defs.game.properties.ante.properties.type.enum).toEqual([...ANTE_TYPES]);
     expect(defs.street.properties.street.enum).toEqual([...STREETS]);
     expect(defs.actionNote.properties.street.enum).toEqual([...STREETS]);

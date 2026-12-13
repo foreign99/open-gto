@@ -3,7 +3,22 @@ export { handToJson, parseHand, parseHandText, cleanText, type ParseFailureCode,
 export { contentHash, sha256Hex } from './hash';
 export { migrateHand, MIGRATIONS, type Migration } from './migrate';
 export { withUnknownFields, type JsonObject, type JsonValue } from './raw';
-export { formatHundredths, fromHundredths, isRecordAmount, toHundredths, type Hundredths } from './money';
+export {
+  bbEquivalent,
+  DISPLAY_UNITS,
+  displayUnitOf,
+  formatAmount,
+  formatHundredths,
+  fromHundredths,
+  isRecordAmount,
+  MAX_STACK_BB,
+  round2,
+  toHundredths,
+  unitShort,
+  unitWord,
+  type DisplayUnit,
+  type Hundredths,
+} from './money';
 export { positionsFor, clockwiseFrom } from './positions';
 export {
   activeSeats,

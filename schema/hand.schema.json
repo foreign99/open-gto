@@ -51,6 +51,7 @@
         "variant": { "const": "nlhe" },
         "tableSize": { "type": "integer", "minimum": 2, "maximum": 9 },
         "unit": { "enum": ["bb", "chips"] },
+        "currency": { "enum": ["USD"] },
         "smallBlind": { "$ref": "#/$defs/amount", "exclusiveMinimum": 0 },
         "bigBlind": { "$ref": "#/$defs/amount", "exclusiveMinimum": 0 },
         "ante": {

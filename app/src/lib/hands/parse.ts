@@ -1,6 +1,7 @@
 import {
   ACTION_KINDS,
   ANTE_TYPES,
+  HAND_CURRENCIES,
   HAND_FORMAT,
   HAND_KINDS,
   HAND_LIMITS,
@@ -162,10 +163,15 @@ function readGame(value: unknown): HandGame {
   const bigBlind = amount(own(game, 'bigBlind'), 'big blind', { positive: true });
   if (smallBlind > bigBlind) reject('The small blind is more than the big blind');
   if (straddle && straddle.amount <= bigBlind) reject('The straddle must be more than the big blind');
+  const unit = oneOf(own(game, 'unit'), HAND_UNITS, 'unit');
+  const currencyValue = own(game, 'currency');
+  const currency = currencyValue === undefined ? undefined : oneOf(currencyValue, HAND_CURRENCIES, 'currency');
+  if (currency && unit !== 'chips') reject('A currency can only be set on a chips hand');
   return {
     variant: 'nlhe',
     tableSize: integer(own(game, 'tableSize'), 'table size', 2, HAND_LIMITS.maxSeats),
-    unit: oneOf(own(game, 'unit'), HAND_UNITS, 'unit'),
+    unit,
+    ...(currency ? { currency } : {}),
     smallBlind,
     bigBlind,
     ante: { type: anteType, amount: anteType === 'none' ? 0 : amount(own(ante, 'amount'), 'ante') },
