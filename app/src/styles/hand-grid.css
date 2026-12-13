@@ -158,6 +158,12 @@ button.hand-grid-cell {
   cursor: pointer;
 }
 
+/* A hand outside the chosen group steps back. Still a button, still readable (the hand name
+   keeps at least 4.5:1 against the cell, so the fade is on the fill and not on the text). */
+.hand-grid-cell-dim {
+  filter: saturate(0.2) brightness(0.55);
+}
+
 /* Under the pointer a cell lifts and the rest of the grid steps back, except the hand's own
    row and column (marked data-line by HandGrid), which work as a crosshair. Under a press the
    cell dips and then springs back. */

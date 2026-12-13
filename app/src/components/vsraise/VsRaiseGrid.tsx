@@ -17,6 +17,8 @@ interface VsRaiseGridProps {
   evView?: { max: number; decimals: 1 | 2 };
   /** Simplified draws each hand as its most played action alone. Mixed, the default, splits the cell. */
   chartStyle?: ChartStyle;
+  /** Hands to fade back (see HandGrid). */
+  isDimmed?: (hand: string) => boolean;
 }
 
 const GREY_CELL_LABEL = 'Not in your range here';
@@ -26,7 +28,7 @@ const GREY_CELL_LABEL = 'Not in your range here';
  * left to right into one fill for each action the solve uses, as wide as that action's share.
  * A hand outside the hero's range is an empty hatched cell, never a fold.
  */
-export function VsRaiseGrid({ chart, selectedHand, onSelectHand, evView, chartStyle = 'mixed' }: VsRaiseGridProps) {
+export function VsRaiseGrid({ chart, selectedHand, onSelectHand, evView, chartStyle = 'mixed', isDimmed }: VsRaiseGridProps) {
   const cellFor = (hand: string): HandGridCell => {
     const cell = getVsRaiseCell(chart, hand);
     if (!cell || !cell.inRange) {
@@ -89,6 +91,7 @@ export function VsRaiseGrid({ chart, selectedHand, onSelectHand, evView, chartSt
       cellFor={cellFor}
       onSelectHand={onSelectHand}
       selectsOnFocus
+      isDimmed={isDimmed}
     />
   );
 }
