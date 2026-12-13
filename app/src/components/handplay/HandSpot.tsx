@@ -24,6 +24,11 @@ export function HandSpot({ state }: { state: PlayState }) {
         ))}
       </dl>
       {figures.note && <p className="hp-note">{figures.note}</p>}
+      <p className="hp-help">
+        {state.node
+          ? 'Pick an action for the highlighted seat. Pick a different one on an earlier seat to replay the hand from there.'
+          : 'Pick a different action on any seat, or start over, to see a chart.'}
+      </p>
     </section>
   );
 }
