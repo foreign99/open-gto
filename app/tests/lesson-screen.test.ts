@@ -55,7 +55,7 @@ describe('the fixture lessons', () => {
   it('are not in the shipped library', () => {
     expect(ladderIds()).toEqual(['seats', 'chart']);
     expect(isLessonId('text-choice-lesson')).toBe(false);
-    expect(resolveHash('#/basics/text-choice-lesson', null)).toEqual({ path: '/basics', redirectTo: '/basics' });
+    expect(resolveHash('#/basics/text-choice-lesson')).toEqual({ path: '/basics', redirectTo: '/basics' });
   });
 });
 
@@ -64,7 +64,7 @@ describe('opening a lesson from a test', () => {
     setLessonLibrary(libraryOf([TEXT_CHOICE]));
     expect(isLessonId('text-choice-lesson')).toBe(true);
     expect(getLesson('text-choice-lesson')?.title).toBe('Text and choice lesson');
-    expect(resolveHash('#/basics/text-choice-lesson', null)).toEqual({ path: '/basics', param: 'text-choice-lesson' });
+    expect(resolveHash('#/basics/text-choice-lesson')).toEqual({ path: '/basics', param: 'text-choice-lesson' });
     resetLessonLibrary();
     expect(isLessonId('text-choice-lesson')).toBe(false);
   });

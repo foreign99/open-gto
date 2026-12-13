@@ -128,8 +128,8 @@ describe('renamed ids', () => {
     }
   });
   it('an old address goes to the new one', () => {
-    expect(resolveHash('#/spots/turn-bluff-catcher', null)).toMatchObject({ path: '/spots', param: 'middle-pair-facing-turn-bet', redirectTo: '/spots' });
-    expect(resolveHash('#/spots/ak-top-pair', null)).toEqual({ path: '/spots', param: 'ak-top-pair' });
+    expect(resolveHash('#/spots/turn-bluff-catcher')).toMatchObject({ path: '/spots', param: 'middle-pair-facing-turn-bet', redirectTo: '/spots' });
+    expect(resolveHash('#/spots/ak-top-pair')).toEqual({ path: '/spots', param: 'ak-top-pair' });
   });
   it('no id gives away the action', () => {
     const ids = SPOTS.spots.flatMap((entry) => [entry.id, ...entry.whatChangesIt.map((change) => change.variation)]);
