@@ -43,11 +43,11 @@ describe('link preview tags', () => {
 });
 
 describe('robots.txt and headers', () => {
-  it('allows everything and names no sitemap', () => {
+  it('allows everything and points at sitemap.xml', () => {
     const text = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
     expect(text).toContain('User-agent: *');
     expect(text).toContain('Allow: /');
-    expect(text).not.toMatch(/sitemap/i);
+    expect(text).toContain('Sitemap: https://gtolibre.app/sitemap.xml');
     expect(text).not.toMatch(/disallow:\s*\S/i);
   });
 

@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { previewHeaders } from './scripts/site-headers.mjs';
+import { writeSitemap } from './scripts/sitemap.mjs';
 import { TITLE_NAME } from './src/lib/brand';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -31,13 +32,24 @@ function pageTitle(): Plugin {
   };
 }
 
+/** Generates dist/sitemap.xml listing only real HTML addresses after the bundle finishes. */
+function generateSitemap(): Plugin {
+  return {
+    name: 'generate-sitemap',
+    apply: 'build',
+    closeBundle() {
+      writeSitemap(path.resolve(__dirname, 'dist'));
+    },
+  };
+}
+
 const ISOLATION_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pageTitle(), dropOldChunks()],
+  plugins: [react(), tailwindcss(), pageTitle(), dropOldChunks(), generateSitemap()],
   resolve: {
     alias: {
       '@schema': path.resolve(__dirname, '../schema'),

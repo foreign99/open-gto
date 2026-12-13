@@ -25,9 +25,55 @@
     <meta name="twitter:title" content="%TITLE_NAME%: free poker opening charts and drills" />
     <meta name="twitter:description" content="GTO Libre: solver charts for which hands to raise from each seat at six-player and nine-player cash tables, and a drill to practice them. Free to use." />
     <meta name="twitter:image" content="https://gtolibre.app/og-image.png" />
+    <meta name="twitter:image:alt" content="GTO Libre. Free poker charts and practice." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "GTO Libre",
+        "description": "Free poker study app with solver preflop opening charts for six-player and nine-player 100bb cash tables, facing-a-raise charts in review, practice drills, beginner lessons, solved flops, and a browser hand replayer.",
+        "url": "https://gtolibre.app/",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body class="bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased selection:bg-[var(--brand-primary)] selection:text-[var(--brand-ink)]">
-    <div id="root"></div>
+    <div id="root">
+      <main class="landing">
+        <div class="page landing-hero">
+          <div class="landing-hero-copy">
+            <p class="landing-tagline">Find the equilibrium. Take the edge.</p>
+            <h1 class="landing-title">
+              <span>Unlimited GTO practice.</span> <span class="landing-metal-text">100% free.</span>
+            </h1>
+            <p class="landing-lede">
+              Solver charts for which hands to raise from each seat at six-player and nine-player cash
+              tables, and a drill you can run as often as you like. Free to use, with no account
+              needed.
+            </p>
+            <p class="landing-lede">
+              Browse opening ranges, facing-a-raise charts (in review), beginner lessons, common flop
+              and turn spots, solved flops in Explore, and a browser hand replayer.
+            </p>
+            <nav class="landing-ctas" aria-label="Main sections">
+              <a href="#/practice" class="focus-ring btn-metal landing-btn">Start practicing</a>
+              <a href="#/learn" class="focus-ring btn-quiet landing-btn">See the charts</a>
+              <a href="#/basics" class="focus-ring btn-quiet landing-btn">Start from the basics</a>
+              <a href="#/spots" class="focus-ring btn-quiet landing-btn">Common spots</a>
+              <a href="#/explore" class="focus-ring btn-quiet landing-btn">Explore solved flops</a>
+              <a href="#/hands" class="focus-ring btn-quiet landing-btn">Hand replayer</a>
+              <a href="#/about" class="focus-ring btn-quiet landing-btn">About GTO Libre</a>
+            </nav>
+          </div>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
