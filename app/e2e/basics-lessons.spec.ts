@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { currentAsk, openLesson, PROGRESS_KEY, seedPassed, stepHeading } from './lesson-helpers';
+import { sixPlayerOpeningShares } from './opening-shares';
 
 // The two shipped lessons, played through from start to finish at each width, the way a player
 // would. The answers come from the rules of the game, not from the lesson files.
@@ -114,8 +115,9 @@ test('lesson 1, seats and who acts when, can be passed from the first step to th
   await expect(page.locator('.lesson-board > *')).toHaveCount(3);
   await continueTo(page, /Why it matters/);
   // The raise shares come from the real six-player chart, not from the lesson text.
-  await expect(page.locator('.lesson-table')).toContainText('17%');
-  await expect(page.locator('.lesson-table')).toContainText('44%');
+  const shares = sixPlayerOpeningShares();
+  await expect(page.locator('.lesson-table')).toContainText(shares.get('UTG')!);
+  await expect(page.locator('.lesson-table')).toContainText(shares.get('BTN')!);
   await expectNoSidewaysScroll(page, 'seats, last step');
 
   await continueButton(page).click();
