@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { PreflopDataset, TableFormat } from '@schema/preflop.types';
-import { hasRaiseCharts, type WalkSource } from '../../lib/preflop-walk';
+import { hasRaiseCharts, type WalkSource } from '../../lib/hand-play';
 import { loadVsRaiseWalkData, type VsRaiseWalkData } from '../../lib/vs-raise';
 import { useOpeningDataset } from '../../shell/useOpeningDataset';
 

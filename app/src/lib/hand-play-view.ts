@@ -43,7 +43,11 @@ export function playTableView(state: PlayState): TableView {
     return `${seatSubject(s.seat)}${s.dealer ? ', has the dealer button' : ''}: ${s.doing}, ${front}, ${s.stack}bb behind.`;
   });
   const turn = state.node ? ` ${seatSubject(state.node.seat)} is to act.` : ' Nobody is to act.';
-  return { seats, pot: state.pot, summary: spellOutBigBlinds(`6 players, ${PLAY_STACK_BB}bb each. ${parts.join(' ')} Pot ${state.pot}bb.${turn}`) };
+  return {
+    seats,
+    pot: state.pot,
+    summary: spellOutBigBlinds(`${seats.length} players, ${PLAY_STACK_BB}bb each. ${parts.join(' ')} Pot ${state.pot}bb.${turn}`),
+  };
 }
 
 const trim = (n: number) => `${Math.round(n * 10) / 10}`;

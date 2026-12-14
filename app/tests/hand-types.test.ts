@@ -12,6 +12,8 @@ import { handAt } from '../src/lib/preflop';
 const dataset = raiseData as unknown as VsRaiseDataset;
 const status = raiseStatus as unknown as VsRaiseStatusFile;
 const src: PlaySource = {
+  format: '6max',
+  openSizeBb: 2.5,
   opening: open6 as unknown as PreflopDataset,
   vsRaise: createVsRaiseLibrary(dataset, status),
   held: heldVsRaiseReasons(dataset, status),
@@ -71,7 +73,7 @@ describe('hand type shares', () => {
 
   it('weights by how often the seat reaches the hand when facing a three-bet', () => {
     let differs = 0;
-    for (const chart of src.vsRaise.charts.filter((c) => c.situation === 'facing-3bet')) {
+    for (const chart of src.vsRaise!.charts.filter((c) => c.situation === 'facing-3bet')) {
       const ref = { kind: 'vs-raise' as const, chart };
       for (const row of handTypeRows(ref)) {
         let weight = 0;

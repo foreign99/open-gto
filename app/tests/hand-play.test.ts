@@ -6,27 +6,43 @@ import type { PreflopDataset } from '@schema/preflop.types';
 import type { VsRaiseDataset, VsRaiseStatusFile } from '@schema/vs-raise.types';
 import { describe, expect, it } from 'vitest';
 import open6 from '../src/data/preflop/cash-6max-100bb.json';
+import open9 from '../src/data/preflop/cash-9max-100bb.json';
 import raiseData from '../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.json';
 import raiseStatus from '../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.status.json';
 import {
   DEFAULT_PLAY_LINE,
   NO_CHART_TITLE,
   PLAY_SEATS,
+  actionsFromCodes,
+  buildWalkQuery,
   chartTotals,
+  onlyOpeningText,
+  parseWalkQuery,
   playCell,
   playHand,
+  walkSizes,
   type PlayAction,
   type PlaySource,
   type PlayState,
 } from '../src/lib/hand-play';
+import { playTableView } from '../src/lib/hand-play-view';
 import { createVsRaiseLibrary, heldVsRaiseReasons } from '../src/lib/vs-raise';
 
 const dataset = raiseData as unknown as VsRaiseDataset;
 const status = raiseStatus as unknown as VsRaiseStatusFile;
 const src: PlaySource = {
+  format: '6max',
+  openSizeBb: 2.5,
   opening: open6 as unknown as PreflopDataset,
   vsRaise: createVsRaiseLibrary(dataset, status),
   held: heldVsRaiseReasons(dataset, status),
+};
+const src9: PlaySource = {
+  format: '9max',
+  openSizeBb: 2.5,
+  opening: open9 as unknown as PreflopDataset,
+  vsRaise: null,
+  held: new Map(),
 };
 
 const play = (...actions: PlayAction[]): PlayState => playHand(src, actions);
@@ -178,7 +194,7 @@ describe('facing an all-in and held charts', () => {
   });
 
   it('every held chart id is missing from the ready library', () => {
-    for (const id of src.held.keys()) expect(src.vsRaise.charts.some((c) => c.id === id)).toBe(false);
+    for (const id of src.held.keys()) expect(src.vsRaise!.charts.some((c) => c.id === id)).toBe(false);
   });
 });
 
@@ -268,5 +284,60 @@ describe('chart cells', () => {
     expect(cell.top).toBe('raise');
     expect(cell.combos).toBe(6);
     expect(playCell(play().node!.ref, '72o')!.top).toBe('fold');
+  });
+});
+
+describe('nine players and open sizes', () => {
+  it('walks nine-player opening seats and ends with the nine-player reason after a raise', () => {
+    const mid = playHand(src9, [F, F, F]);
+    expect(mid.seats).toHaveLength(9);
+    expect(mid.seats.map((s) => s.seat)).toEqual(['UTG', 'UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB']);
+    expect(mid.node?.seat).toBe('LJ');
+    expect(playTableView(mid).summary).toMatch(/^9 players/);
+
+    const raised = playHand(src9, [F, F, R]);
+    expect(raised.node).toBeNull();
+    expect(raised.end).toEqual({
+      kind: 'no-chart',
+      title: NO_CHART_TITLE,
+      detail: onlyOpeningText('9max', 2.5),
+    });
+  });
+
+  it('walks every six-player open size and explains why 2bb and 3bb stop after a raise', () => {
+    for (const openSizeBb of walkSizes('6max')) {
+      const s: PlaySource = { ...src, openSizeBb, vsRaise: openSizeBb === 2.5 ? src.vsRaise : null };
+      const open = playHand(s, [F, F]);
+      expect(open.node?.seat).toBe('CO');
+      expect(open.node?.options[1].size).toBe(`${openSizeBb}bb`);
+
+      const raised = playHand(s, [F, F, R]);
+      if (openSizeBb === 2.5) {
+        expect(raised.node?.seat).toBe('BTN');
+      } else {
+        expect(raised.node).toBeNull();
+        expect(raised.end).toEqual({
+          kind: 'no-chart',
+          title: NO_CHART_TITLE,
+          detail: onlyOpeningText('6max', openSizeBb),
+        });
+      }
+    }
+  });
+});
+
+describe('address query round trip', () => {
+  it('parses and rebuilds six-player and nine-player addresses identically', () => {
+    for (const query of ['t=6&s=2.5', 't=6&s=2.5&a=f,f,r,r', 't=6&s=3&a=f,f', 't=9&s=2.5&a=f,f,f']) {
+      const parsed = parseWalkQuery(`?${query}`);
+      const rebuilt = buildWalkQuery(parsed.format, parsed.openSizeBb, actionsFromCodes(parsed.codes));
+      expect(rebuilt).toBe(query);
+    }
+  });
+
+  it('falls back to valid defaults on missing or odd query parameters', () => {
+    expect(parseWalkQuery('')).toEqual({ format: '6max', openSizeBb: 2.5, codes: [] });
+    expect(parseWalkQuery('?t=9&s=3&a=f,r')).toEqual({ format: '9max', openSizeBb: 2.5, codes: ['f', 'r'] });
+    expect(actionsFromCodes(['f', 'r', 'bogus', 'c'])).toEqual(['fold', 'raise']);
   });
 });

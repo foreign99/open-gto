@@ -1,4 +1,4 @@
-import type { WalkAction } from './preflop-walk';
+import type { WalkAction } from './hand-play';
 
 /**
  * The colour an action is drawn in. A raise is "raise" when it opens the betting and

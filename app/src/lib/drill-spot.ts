@@ -10,7 +10,7 @@ import type { VsRaiseAction, VsRaiseChart } from '@schema/vs-raise.types';
 import { raiseFrequency } from './charts';
 import { mostPlayedAction } from './chart-style';
 import { closeThresholdOf } from './close-mark';
-import type { WalkChartRef } from './preflop-walk';
+import type { WalkChartRef } from './hand-play';
 import { openingPercentage } from './preflop';
 import { getVsRaiseCell } from './vs-raise';
 import { seatSubject, vsRaiseTitle } from './vs-raise-labels';

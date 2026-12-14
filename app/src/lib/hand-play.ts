@@ -1,47 +1,65 @@
 /**
- * The line logic of "Play a hand": one hand at a six-player, 100bb table with a 2.5bb raise,
+ * The line logic of "Any situation": one hand at a six-player or nine-player 100bb table,
  * walked seat by seat with two players in the pot. Given the actions chosen so far, it says who
  * acts next, which chart that seat reads, what each seat has put in, the pot and the odds, or
  * how the hand ended. No React in here.
  *
  * What the charts can follow:
  * - Opening: each seat from the opening chart while everyone before it folded.
- * - Facing an open: the next seats read the facing-a-raise chart (fold, call, three-bet).
+ * - Facing an open (6-max 2.5bb): the next seats read the facing-a-raise chart (fold, call, three-bet).
  * - The opener facing a three-bet (fold, call, four-bet, all-in).
  * - The three-bettor facing an all-in, when that chart is ready.
  * A chart that is held back or missing is never shown: the line stops with "No chart for this
  * spot yet". A call with players still to act, and a cold four-bet, are planned and not solved.
  */
-import { getComboCount, type PreflopChart, type PreflopDataset, type Seat } from '@schema/preflop.types';
-import type { VsRaiseSituation } from '@schema/vs-raise.types';
+import { getComboCount, getSeatsForFormat, type PreflopChart, type PreflopDataset, type Seat, type TableFormat } from '@schema/preflop.types';
+import type { VsRaiseAction, VsRaiseChart, VsRaiseSituation } from '@schema/vs-raise.types';
 import { findOpenChart, raiseFrequency } from './charts';
-import { vsRaiseChartId, type WalkAction, type WalkChartRef } from './preflop-walk';
 import { findVsRaiseChart, type VsRaiseLibrary } from './vs-raise';
 import { actionLabel, seatSubject, vsRaiseTitle } from './vs-raise-labels';
 import { handAt, seatPhrase } from './preflop';
 
-export type PlayAction = WalkAction;
-export type PlayChartRef = WalkChartRef;
+export type PlayAction = VsRaiseAction;
+export type WalkAction = PlayAction;
+export type PlayChartRef = { kind: 'open'; chart: PreflopChart } | { kind: 'vs-raise'; chart: VsRaiseChart };
+export type WalkChartRef = PlayChartRef;
+
+export const ACTION_CODE: Record<PlayAction, string> = { fold: 'f', call: 'c', raise: 'r', allin: 'a' };
 
 /** The six seats in acting order, blinds last. */
 export const PLAY_SEATS: readonly Seat[] = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
 export const PLAY_STACK_BB = 100;
 export const PLAY_OPEN_SIZE_BB = 2.5;
+export const DEFAULT_WALK_SIZE_BB = PLAY_OPEN_SIZE_BB;
 const SMALL_BLIND_BB = 0.5;
 const BIG_BLIND_BB = 1;
 const ACTION_ORDER: readonly PlayAction[] = ['fold', 'call', 'raise', 'allin'];
 
-/** A hand already under way, so the first view shows what the page does: the big blind facing a cutoff raise. */
+/** A hand already under way: the big blind facing a cutoff raise at six players. */
 export const DEFAULT_PLAY_LINE: readonly PlayAction[] = ['fold', 'fold', 'raise', 'fold', 'fold'];
 
 export const NO_CHART_TITLE = 'No chart for this spot yet';
 
-/** Where the charts come from. The facing-a-raise library holds the ready charts; `held` the ids of the rest. */
+/** Why raising stops at a table whose facing-a-raise charts are not in the data. */
+export function onlyOpeningText(format: TableFormat, openSizeBb: number): string {
+  if (format === '9max') return 'Not solved yet. At nine players only the opening charts are solved.';
+  return `Not solved yet. At the ${openSizeBb}bb raise size only the opening charts are solved. Choose 2.5bb for the charts after a raise.`;
+}
+
+/** The id the data uses for a facing-a-raise chart. */
+export function vsRaiseChartId(format: TableFormat, hero: Seat, villain: Seat, situation: VsRaiseSituation, openSizeBb: number): string {
+  return `cash-100bb-${format}-${hero}-vs-${villain}-${situation}-${openSizeBb}`;
+}
+
+/** Where the charts come from. The vs-raise library is used only when it matches the table. */
 export interface PlaySource {
+  format: TableFormat;
+  openSizeBb: number;
   opening: PreflopDataset;
-  vsRaise: VsRaiseLibrary;
+  vsRaise: VsRaiseLibrary | null;
   held: ReadonlyMap<string, string | null>;
 }
+export type WalkSource = PlaySource;
 
 export type PlayNodeKind = 'open' | 'facing-open' | 'facing-3bet' | 'facing-allin';
 
@@ -103,6 +121,8 @@ export interface PlaySeat {
 }
 
 export interface PlayState {
+  format: TableFormat;
+  openSizeBb: number;
   seats: PlaySeat[];
   steps: PlayStep[];
   /** The decision to make, or null when the hand has ended. */
@@ -121,19 +141,25 @@ export interface PlayState {
 // Charts
 // ---------------------------------------------------------------------------
 
-type Lookup = { found: true; ref: PlayChartRef } | { found: false; held: boolean };
+type Lookup =
+  | { found: true; ref: PlayChartRef }
+  | { found: false; held: boolean; reason?: string | null };
 
 function lookup(src: PlaySource, kind: PlayNodeKind, seat: Seat, opener: Seat | null, bettor: Seat | null): Lookup {
   if (kind === 'open') {
-    const chart = findOpenChart(src.opening, seat, PLAY_OPEN_SIZE_BB);
+    const chart = findOpenChart(src.opening, seat, src.openSizeBb);
     return chart ? { found: true, ref: { kind: 'open', chart } } : { found: false, held: false };
+  }
+  const library = src.vsRaise;
+  if (!library || library.format !== src.format || library.openSizeBb !== src.openSizeBb) {
+    return { found: false, held: false, reason: onlyOpeningText(src.format, src.openSizeBb) };
   }
   const situation: VsRaiseSituation = kind === 'facing-open' ? 'facing-open' : kind === 'facing-3bet' ? 'facing-3bet' : 'facing-4bet-allin';
   const [hero, villain] = kind === 'facing-open' ? [seat, opener as Seat] : kind === 'facing-3bet' ? [seat, bettor as Seat] : [seat, opener as Seat];
-  const chart = findVsRaiseChart(src.vsRaise, situation, hero, villain);
+  const chart = findVsRaiseChart(library, situation, hero, villain);
   if (chart) return { found: true, ref: { kind: 'vs-raise', chart } };
-  const id = vsRaiseChartId(src.vsRaise.format, hero, villain, situation, src.vsRaise.openSizeBb);
-  return { found: false, held: src.held.has(id) };
+  const id = vsRaiseChartId(src.format, hero, villain, situation, src.openSizeBb);
+  return { found: false, held: src.held.has(id), reason: src.held.get(id) ?? null };
 }
 
 /** The share of the chart's hands that take each action, 0 to 100, each hand counted by its combinations and how often it reaches the spot. */
@@ -278,14 +304,14 @@ function titleOf(seat: Seat, ref: PlayChartRef): string {
   return vsRaiseTitle(ref.chart);
 }
 
-/** The raise size of an opening chart, "Raise to 2.5bb" to 2.5. The small blind raises to 3. */
-function openTo(chart: PreflopChart): number {
+/** The raise size of an opening chart, "Raise to 2.5bb" to 2.5. The small blind raises half a big blind more. */
+function openTo(chart: PreflopChart, fallbackBb: number): number {
   const found = /(\d+(?:\.\d+)?)bb/.exec(chart.raiseLabel);
-  return found ? Number(found[1]) : PLAY_OPEN_SIZE_BB;
+  return found ? Number(found[1]) : fallbackBb;
 }
 
-function raiseTo(ref: PlayChartRef): number | null {
-  if (ref.kind === 'open') return openTo(ref.chart);
+function raiseTo(ref: PlayChartRef, fallbackBb: number): number | null {
+  if (ref.kind === 'open') return openTo(ref.chart, fallbackBb);
   return ref.chart.sizes.raiseToBb ?? null;
 }
 
@@ -298,19 +324,22 @@ interface Frame {
   seat: Seat;
 }
 
-const seatAfter = (seat: Seat): Seat | null => PLAY_SEATS[PLAY_SEATS.indexOf(seat) + 1] ?? null;
 const win = (title: string, detail: string): PlayEnd => ({
   kind: 'win',
   title,
   detail,
 });
 
-function noChart(held: boolean, seat: Seat, versus: Seat, what: string): PlayEnd {
+function noChart(held: boolean, seat: Seat, versus: Seat, what: string, reason?: string | null): PlayEnd {
+  if (!held && reason) {
+    return { kind: 'no-chart', title: NO_CHART_TITLE, detail: reason };
+  }
   const why = held ? 'is still held for review' : 'is not in the charts yet';
+  const base = `${seatSubject(seat)} ${what} ${seatPhrase(versus)} ${why}.`;
   return {
     kind: 'no-chart',
     title: NO_CHART_TITLE,
-    detail: `${seatSubject(seat)} ${what} ${seatPhrase(versus)} ${why}.`,
+    detail: held && reason ? `${base} ${reason}` : base,
   };
 }
 
@@ -319,7 +348,9 @@ function noChart(held: boolean, seat: Seat, versus: Seat, what: string): PlayEnd
  * does not offer stops the replay there, so `actions` can be shorter than `wanted`.
  */
 export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlayState {
-  const put = new Map<Seat, number>(PLAY_SEATS.map((seat) => [seat, seat === 'SB' ? SMALL_BLIND_BB : seat === 'BB' ? BIG_BLIND_BB : 0]));
+  const order = getSeatsForFormat(src.format);
+  const seatAfter = (seat: Seat): Seat | null => order[order.indexOf(seat) + 1] ?? null;
+  const put = new Map<Seat, number>(order.map((seat) => [seat, seat === 'SB' ? SMALL_BLIND_BB : seat === 'BB' ? BIG_BLIND_BB : 0]));
   const folded = new Set<Seat>();
   const assumed = new Set<Seat>();
   const notes = new Map<Seat, string>();
@@ -328,14 +359,14 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
   let bettor: Seat | null = null;
   let bet = BIG_BLIND_BB;
   let end: PlayEnd | null = null;
-  let frame: Frame | null = { kind: 'open', seat: 'UTG' };
+  let frame: Frame | null = { kind: 'open', seat: order[0] };
 
   const nodeFor = (f: Frame): PlayNode | PlayEnd => {
     const found = lookup(src, f.kind, f.seat, opener, bettor);
     if (!found.found) {
       const versus = f.kind === 'facing-3bet' ? (bettor as Seat) : (opener as Seat);
       const what = f.kind === 'facing-3bet' ? 'facing a re-raise from' : f.kind === 'facing-allin' ? 'facing an all-in from' : 'facing a raise from';
-      return noChart(found.held, f.seat, versus ?? f.seat, f.kind === 'open' ? 'first to act' : what);
+      return noChart(found.held, f.seat, versus ?? f.seat, f.kind === 'open' ? 'first to act' : what, found.reason);
     }
     return {
       kind: f.kind,
@@ -367,7 +398,7 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
     if (node.kind === 'open') {
       if (action === 'raise') {
         opener = seat;
-        bet = raiseTo(node.ref) ?? PLAY_OPEN_SIZE_BB;
+        bet = raiseTo(node.ref, src.openSizeBb) ?? src.openSizeBb;
         put.set(seat, bet);
         const next = seatAfter(seat);
         frame = next ? { kind: 'facing-open', seat: next } : null;
@@ -398,7 +429,7 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
             detail: `${seatSubject(opener as Seat)} against the big blind in a single-raised pot.`,
           };
         else {
-          for (const behind of PLAY_SEATS.slice(PLAY_SEATS.indexOf(seat) + 1)) notes.set(behind, 'Three-player spot. Planned, not solved yet.');
+          for (const behind of order.slice(order.indexOf(seat) + 1)) notes.set(behind, 'Three-player spot. Planned, not solved yet.');
           end = {
             kind: 'planned',
             title: `${seatSubject(seat)} calls`,
@@ -407,9 +438,9 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
         }
       } else {
         bettor = seat;
-        bet = raiseTo(node.ref) ?? bet;
+        bet = raiseTo(node.ref, src.openSizeBb) ?? bet;
         put.set(seat, bet);
-        for (const behind of PLAY_SEATS.slice(PLAY_SEATS.indexOf(seat) + 1)) {
+        for (const behind of order.slice(order.indexOf(seat) + 1)) {
           assumed.add(behind);
           folded.add(behind);
           notes.set(behind, 'Cold four-bet spot. Planned. Folds for now.');
@@ -430,7 +461,7 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
           detail: `${seatSubject(seat)} against ${seatPhrase(bettor as Seat)} in a three-bet pot.`,
         };
       } else if (action === 'raise') {
-        bet = raiseTo(node.ref) ?? bet;
+        bet = raiseTo(node.ref, src.openSizeBb) ?? bet;
         put.set(seat, bet);
         frame = null;
         end = noChart(false, bettor as Seat, seat, 'facing a four-bet from');
@@ -458,7 +489,7 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
   }
 
   const toAct = node?.seat ?? null;
-  const seats = PLAY_SEATS.map((seat): PlaySeat => {
+  const seats = order.map((seat): PlaySeat => {
     const mine = steps.filter((step) => step.seat === seat);
     const putIn =
       folded.has(seat) && !mine.some((s) => s.action !== 'fold') && !assumed.has(seat)
@@ -484,5 +515,61 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
   const pot = seats.reduce((sum, s) => sum + s.put, 0);
   const toCall = node ? Math.max(0, bet - (put.get(node.seat) ?? 0)) : null;
   const potOddsPct = node && toCall !== null && toCall > 0 ? (toCall / (pot + toCall)) * 100 : null;
-  return { seats, steps, node, end, pot, toCall, potOddsPct, actions: applied };
+  return { format: src.format, openSizeBb: src.openSizeBb, seats, steps, node, end, pot, toCall, potOddsPct, actions: applied };
+}
+
+// ---------------------------------------------------------------------------
+// Address
+// ---------------------------------------------------------------------------
+
+export interface WalkQuery {
+  format: TableFormat;
+  openSizeBb: number;
+  /** The raw action codes, not yet checked against the data. */
+  codes: string[];
+}
+
+/** The table raise sizes that have opening charts: three at six players, one at nine. */
+export function walkSizes(format: TableFormat): readonly number[] {
+  return format === '9max' ? [DEFAULT_WALK_SIZE_BB] : [2, 2.5, 3];
+}
+
+/** True when the facing-a-raise charts apply: six players at the 2.5bb table size. */
+export function hasRaiseCharts(format: TableFormat, openSizeBb: number): boolean {
+  return format === '6max' && openSizeBb === DEFAULT_WALK_SIZE_BB;
+}
+
+/** Reads `?t=6&s=2.5&a=f,f,r`. Anything missing or odd falls back to six players and 2.5bb. */
+export function parseWalkQuery(search: string): WalkQuery {
+  const params = new URLSearchParams(search.replace(/^\?/, ''));
+  const format: TableFormat = params.get('t') === '9' ? '9max' : '6max';
+  const size = Number(params.get('s'));
+  const raw = params.get('a');
+  return {
+    format,
+    openSizeBb: walkSizes(format).includes(size) ? size : DEFAULT_WALK_SIZE_BB,
+    codes: raw ? raw.split(',') : [],
+  };
+}
+
+/** Turns codes into actions, stopping at the first one that is not a known code. */
+export function actionsFromCodes(codes: readonly string[]): PlayAction[] {
+  const actions: PlayAction[] = [];
+  for (const code of codes) {
+    const action = (Object.keys(ACTION_CODE) as PlayAction[]).find((key) => ACTION_CODE[key] === code);
+    if (!action) break;
+    actions.push(action);
+  }
+  return actions;
+}
+
+/** The codes of a line, as they sit in the address. */
+export function codesOf(actions: readonly PlayAction[]): string[] {
+  return actions.map((action) => ACTION_CODE[action]);
+}
+
+/** The query that holds a line: `t=6&s=2.5&a=f,f,r`. */
+export function buildWalkQuery(format: TableFormat, openSizeBb: number, actions: readonly PlayAction[]): string {
+  const line = codesOf(actions).join(',');
+  return `t=${format === '9max' ? 9 : 6}&s=${openSizeBb}${line ? `&a=${line}` : ''}`;
 }

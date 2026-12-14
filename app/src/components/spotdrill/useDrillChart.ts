@@ -1,7 +1,7 @@
 import type { TableFormat } from '@schema/preflop.types';
 import { useCallback, useEffect, useState } from 'react';
 import { canDrillOn, loadOpeningDataset } from '../../lib/charts';
-import type { WalkChartRef } from '../../lib/preflop-walk';
+import type { WalkChartRef } from '../../lib/hand-play';
 import { getVsRaiseChart } from '../../lib/vs-raise';
 import { loadVsRaiseLibraryOnce } from '../vsraise/useVsRaiseLibrary';
 
