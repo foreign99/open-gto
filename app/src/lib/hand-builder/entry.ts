@@ -21,6 +21,7 @@ import {
   knownHoleCards,
   MAX_STACK_BB,
   muckedSeats,
+  parsePositiveAmount,
   replayHand,
   round2,
   settle,
@@ -103,14 +104,7 @@ export function stackOf(setup: Pick<EntrySetup, 'stack' | 'stacks'>, seat: numbe
   return setup.stacks[seat] ?? setup.stack;
 }
 
-/** Parses a typed positive amount (allowing optional leading `$`, commas, and up to two decimals). */
-export function parsePositiveAmount(text: string): number | null {
-  const clean = text.trim().replace(/^\$/, '').replace(/,/g, '').replace(/\s+/g, '');
-  if (!/^\d{1,10}(\.\d{1,2})?$/.test(clean)) return null;
-  const value = Number(clean);
-  if (!Number.isFinite(value) || value <= 0 || value > HAND_LIMITS.maxAmount || round2(value) !== value) return null;
-  return value;
-}
+export { parsePositiveAmount };
 
 /** Checks that a stack is above zero, at most two decimals, and at most 1,000,000 big blinds' worth. */
 export function validateStackValue(value: number | null, bigBlind: number): { ok: true; value: number } | { ok: false; message: string } {
@@ -296,6 +290,51 @@ export function replaceBoardCard(entry: Entry, boardIndex: number, nextCard: str
     street: info.street,
     previousCard,
     invalidatedWinners: hadManualWinners,
+  };
+}
+
+export interface HistorySnap {
+  setup: EntrySetup;
+  entry: Entry | null;
+}
+
+export interface SwapNotice {
+  text: string;
+  canUndo: boolean;
+  /** History length right after the swap commit; if history moves on, the swap is no longer the latest step. */
+  historyLength?: number;
+}
+
+export interface SwapRevert {
+  reverted: boolean;
+  setup: EntrySetup;
+  entry: Entry | null;
+  history: readonly HistorySnap[];
+  notice: SwapNotice | null;
+}
+
+/**
+ * Reverts the latest board swap directly from `history`, whatever picker is currently open.
+ * Shows "Put back." only when the board cards actually changed back.
+ */
+export function revertLatestBoardSwap(current: HistorySnap, history: readonly HistorySnap[], notice: SwapNotice | null): SwapRevert {
+  if (!notice?.canUndo || notice.historyLength !== history.length || history.length === 0) {
+    return { reverted: false, setup: current.setup, entry: current.entry, history, notice: null };
+  }
+  const previous = history[history.length - 1];
+  const boardChanged =
+    previous.entry !== null &&
+    current.entry !== null &&
+    JSON.stringify(previous.entry.steps) !== JSON.stringify(current.entry.steps);
+  if (!boardChanged) {
+    return { reverted: false, setup: current.setup, entry: current.entry, history, notice: null };
+  }
+  return {
+    reverted: true,
+    setup: previous.setup,
+    entry: previous.entry,
+    history: history.slice(0, -1),
+    notice: { text: 'Put back.', canUndo: false },
   };
 }
 

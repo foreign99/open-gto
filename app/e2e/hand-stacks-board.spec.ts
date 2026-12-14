@@ -157,6 +157,50 @@ test.describe('per-seat stacks, units, and board card fixes', () => {
     }
   });
 
+  test('Put it back reverts a river swap at showdown even while Add cards is open, and only one picker ring shows at a time', async ({ page, isMobile }) => {
+    await page.goto('/#/hands/new');
+    const taps = new Taps(page, isMobile);
+
+    await taps.seat(6);
+    await taps.cards('Ah', 'Kd');
+    await taps.skipTo(6);
+    await taps.preset('p2.5');
+    await taps.fold();
+    await taps.main();
+    await taps.cards('Ks', '7d', '2c');
+    await taps.main();
+    await taps.main();
+    await taps.cards('5h');
+    await taps.main();
+    await taps.main();
+    await taps.cards('2d');
+    await taps.main();
+    await taps.main();
+
+    // Opening hero-card picker closes board picker so only one card carries the active ring.
+    await page.locator('[data-board-slot="4"]').click();
+    await expect(page.getByTestId('who')).toHaveText('Replace 2♦ on the river');
+    await expect(page.locator('[data-board-slot="4"].is-active')).toHaveCount(1);
+    await page.locator('[data-hero-slot="0"]').click();
+    await expect(page.getByTestId('who')).toHaveText('Your card 1: pick another');
+    await expect(page.locator('[data-board-slot="4"].is-active')).toHaveCount(0);
+    await expect(page.locator('[data-hero-slot="0"].is-active')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Cancel' }).click();
+
+    // Swap the river 2♦ -> 9♠ at showdown, open "Add cards" for BB, then press "Put it back".
+    await page.locator('[data-board-slot="4"]').click();
+    await page.locator('.hb-cell[data-card="9s"]').click();
+    await expect(page.locator('[data-board-slot="4"] .drill-card')).toHaveAttribute('aria-label', 'Nine of spades');
+    await expect(page.getByTestId('swap-status')).toContainText('River changed from 2♦ to 9♠.');
+
+    await page.getByRole('button', { name: /Add .*cards/i }).click();
+    await expect(page.getByTestId('who')).toContainText('pick two cards');
+
+    await page.getByRole('button', { name: 'Put it back' }).click();
+    await expect(page.locator('[data-board-slot="4"] .drill-card')).toHaveAttribute('aria-label', 'Two of diamonds');
+    await expect(page.getByTestId('swap-status')).toContainText('Put back.');
+  });
+
   test('phone widths 390 and 360 have no sideways scroll in settings or board swap', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phone width check');
     for (const width of [390, 360]) {

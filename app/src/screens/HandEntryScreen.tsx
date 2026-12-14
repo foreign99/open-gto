@@ -24,6 +24,7 @@ import {
   phaseOf,
   playOf,
   replaceBoardCard,
+  revertLatestBoardSwap,
   setShown,
   setWinners,
   setupReady,
@@ -34,6 +35,8 @@ import {
   type Entry,
   type EntryResult,
   type EntrySetup,
+  type HistorySnap,
+  type SwapNotice,
 } from '../lib/hand-builder/entry';
 import { isTextEntry } from '../lib/hand-builder/keys';
 import { layoutFor, longName } from '../lib/hand-builder/layout';
@@ -48,12 +51,6 @@ import '../styles/hands.css';
 
 const STREET_WORD = { preflop: 'Preflop', flop: 'Flop', turn: 'Turn', river: 'River' } as const;
 const PHONE = '(max-width: 860px)';
-
-/** One step back: what the table and the setup looked like before a tap. */
-interface Snap {
-  setup: EntrySetup;
-  entry: Entry | null;
-}
 
 interface Amount {
   text: string;
@@ -83,10 +80,10 @@ export function HandEntryScreen() {
   const [prefs, setPrefs] = useState<HandPrefs>(loadHandPrefs);
   const [setup, setSetup] = useState<EntrySetup>(() => applyPrefs(newSetup(), prefs));
   const [entry, setEntry] = useState<Entry | null>(null);
-  const [history, setHistory] = useState<Snap[]>([]);
+  const [history, setHistory] = useState<HistorySnap[]>([]);
   const [cardEdit, setCardEdit] = useState<number | null>(null);
   const [boardEdit, setBoardEdit] = useState<number | null>(null);
-  const [swapNotice, setSwapNotice] = useState<{ text: string; canUndo: boolean } | null>(null);
+  const [swapNotice, setSwapNotice] = useState<SwapNotice | null>(null);
   const [pending, setPending] = useState<string[]>([]);
   const [addFor, setAddFor] = useState<number | null>(null);
   const [amount, setAmount] = useState<Amount>(NO_AMOUNT);
@@ -172,6 +169,16 @@ export function HandEntryScreen() {
       else opener.el.focus();
     });
   }, []);
+
+  const openHeroCardEdit = (index: number) => {
+    if (savedId) return;
+    boardEditOpener.current = null;
+    setBoardEdit(null);
+    setAddFor(null);
+    setPending([]);
+    setRank(null);
+    setCardEdit(index);
+  };
 
   const openBoardEditFromTable = (index: number) => {
     if (savedId || !entry || !state || index >= state.board.length) return;
@@ -259,7 +266,7 @@ export function HandEntryScreen() {
       const extra = swapped.invalidatedWinners ? ' Pick the winner again.' : '';
       const text = `${STREET_WORD[swapped.street]} changed from ${cardLabel(swapped.previousCard)} to ${cardLabel(card)}. ${stayed}${extra}`;
       commit({ entry: swapped.entry }, { motion: 'entry' }, swapped.invalidatedWinners ? '[data-win]' : '[data-act="main"]');
-      setSwapNotice({ text, canUndo: true });
+      setSwapNotice({ text, canUndo: true, historyLength: history.length + 1 });
       return;
     }
     if (mode === 'addcards' && addFor !== null && entry) {
@@ -374,6 +381,28 @@ export function HandEntryScreen() {
     motionRef.current = { motion: 'undo' };
     focusRef.current = previous.entry ? '[data-act="main"]' : null;
   }, [savedId, keypad, pending, addFor, boardEdit, cardEdit, closeBoardEdit, history]);
+
+  const putSwapBack = () => {
+    if (savedId) return;
+    const res = revertLatestBoardSwap({ setup, entry }, history, swapNotice);
+    setKeypad(false);
+    setPending([]);
+    setAddFor(null);
+    setCardEdit(null);
+    setBoardEdit(null);
+    boardEditOpener.current = null;
+    setProblem(null);
+    setAmount(NO_AMOUNT);
+    setRank(null);
+    if (res.reverted) {
+      setHistory([...res.history]);
+      setSetup(res.setup);
+      setEntry(res.entry);
+      motionRef.current = { motion: 'undo' };
+      focusRef.current = res.entry ? '[data-act="main"]' : null;
+    }
+    setSwapNotice(res.notice);
+  };
 
   const save = async (details: SaveDetails) => {
     // Enter and Ctrl+S reach here while the button is disabled; a second call would save a copy.
@@ -624,7 +653,7 @@ export function HandEntryScreen() {
     boardTotal: state && (mode === 'board' || mode === 'runout') && due ? state.board.length + due.count : state?.board.length ?? 0,
     extraBoard: mode === 'board' || mode === 'runout' ? pending : [],
     boardTap: !savedId && Boolean(entry) && (state?.board.length ?? 0) > 0,
-    boardActive: boardEdit,
+    boardActive: mode === 'boardedit' ? boardEdit : null,
     faces,
     winners,
     ariaFor: mode === 'setup' ? (seat, plain) => `${plain.split(',')[0]}${seat === heroSeat ? ', your seat' : ''}. Choose as your seat` : undefined,
@@ -765,7 +794,7 @@ export function HandEntryScreen() {
               model={model}
               motionRef={motionRef}
               onSeat={pickSeat}
-              onHeroCard={(i) => !savedId && setCardEdit(i)}
+              onHeroCard={openHeroCardEdit}
               onBoardCard={openBoardEditFromTable}
               label="The table"
               onReady={(handle) => (table.current = handle)}
@@ -866,18 +895,11 @@ export function HandEntryScreen() {
                   )}
                 </div>
               </div>
-              {swapNotice && mode !== 'boardedit' && mode !== 'saved' && (
+              {swapNotice && mode !== 'boardedit' && mode !== 'saved' && (!swapNotice.canUndo || swapNotice.historyLength === history.length) && (
                 <p className="hb-swap-msg" role="status" data-testid="swap-status">
                   <span>{swapNotice.text}</span>
                   {swapNotice.canUndo && (
-                    <button
-                      type="button"
-                      className="hb-text hb-swap-undo focus-ring"
-                      onClick={() => {
-                        undo();
-                        setSwapNotice({ text: 'Put back.', canUndo: false });
-                      }}
-                    >
+                    <button type="button" className="hb-text hb-swap-undo focus-ring" onClick={putSwapBack}>
                       Put it back
                     </button>
                   )}
@@ -891,7 +913,14 @@ export function HandEntryScreen() {
                   contenders={contenders}
                   settlement={settlement}
                   namer={namer}
-                  onAddCards={(seat) => (setPending([]), setAddFor(seat))}
+                  onAddCards={(seat) => {
+                    boardEditOpener.current = null;
+                    setBoardEdit(null);
+                    setCardEdit(null);
+                    setPending([]);
+                    setRank(null);
+                    setAddFor(seat);
+                  }}
                   onMuck={(seat) => commit({ entry: setShown(entry, seat, 'muck') }, { motion: 'entry' }, '[data-win]')}
                   onClear={(seat) => commit({ entry: setShown(entry, seat, null) }, { motion: 'entry' }, '[data-win]')}
                   onWinner={(pot, seats) => commit({ entry: setWinners(entry, pot, seats) }, { motion: 'entry' }, '[data-save]')}

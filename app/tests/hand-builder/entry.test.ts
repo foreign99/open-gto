@@ -12,6 +12,7 @@ import {
   phaseOf,
   playOf,
   replaceBoardCard,
+  revertLatestBoardSwap,
   setShown,
   setWinners,
   setupReady,
@@ -269,7 +270,13 @@ describe('per-seat stacks and units', () => {
     expect(inChips.stacks).toEqual({ 3: 24000, 5: 51500, 6: 20000 });
   });
 
-  it('enforces stack bounds and two-decimal precision', () => {
+  it('enforces stack bounds, decimal commas, and two-decimal precision', () => {
+    expect(parsePositiveAmount('99,5')).toBe(99.5);
+    expect(parsePositiveAmount('0,5')).toBe(0.5);
+    expect(parsePositiveAmount('20,000')).toBe(20000);
+    expect(parsePositiveAmount('1,250.5')).toBe(1250.5);
+    expect(parsePositiveAmount('1,250.50')).toBe(1250.5);
+    expect(parsePositiveAmount('1,2,3')).toBeNull();
     expect(validateStackValue(parsePositiveAmount('0'), 1).ok).toBe(false);
     expect(validateStackValue(parsePositiveAmount('-5'), 1).ok).toBe(false);
     expect(validateStackValue(parsePositiveAmount('12.345'), 1).ok).toBe(false);
@@ -321,5 +328,34 @@ describe('replacing a board card in place', () => {
     expect(swapped.invalidatedWinners).toBe(true);
     expect(swapped.entry.winners).toEqual([]);
     expect(settlementOf(swapped.entry, playOf(swapped.entry)!.state)?.resolved).toBe(false);
+  });
+
+  it('reverts a river swap at showdown directly and clears the notice once another step is committed', () => {
+    const setup = setupAt(6, ['Ah', 'Kd']);
+    const before = play(setup, HAND_A);
+    expect(playOf(before)?.state.board[4]).toBe('2d');
+
+    const swapped = replaceBoardCard(before, 4, '9s');
+    expect(swapped.ok).toBe(true);
+    if (!swapped.ok) return;
+    expect(playOf(swapped.entry)?.state.board[4]).toBe('9s');
+
+    const history = [{ setup, entry: before }];
+    const notice = { text: 'River changed from 2♦ to 9♠.', canUndo: true, historyLength: history.length };
+
+    // Reverting directly restores 2d and shows "Put back." even if a UI picker (such as Add cards) was open.
+    const reverted = revertLatestBoardSwap({ setup, entry: swapped.entry }, history, notice);
+    expect(reverted.reverted).toBe(true);
+    expect(reverted.notice).toEqual({ text: 'Put back.', canUndo: false });
+    expect(reverted.history).toHaveLength(0);
+    expect(playOf(reverted.entry!)?.state.board[4]).toBe('2d');
+
+    // If another step is committed after the swap, the swap is no longer the latest step.
+    const afterShown = setShown(swapped.entry, 2, { cards: ['Qd', 'Jd'] });
+    const laterHistory = [...history, { setup, entry: swapped.entry }];
+    const stale = revertLatestBoardSwap({ setup, entry: afterShown }, laterHistory, notice);
+    expect(stale.reverted).toBe(false);
+    expect(stale.notice).toBeNull();
+    expect(playOf(stale.entry!)?.state.board[4]).toBe('9s');
   });
 });

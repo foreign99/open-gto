@@ -2,9 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { AnteType, HandKind } from '@schema/hand.types';
 import {
+  convertSetupUnit,
   parsePositiveAmount,
   stackOf,
-  UNIT_DEFAULTS,
   validateStackValue,
   type EntrySetup,
 } from '../../lib/hand-builder/entry';
@@ -80,24 +80,39 @@ export function SettingsSheet({ setup, locked, onApply, onClose }: SettingsSheet
 
   const changeUnit = (nextUnit: DisplayUnit) => {
     if (nextUnit === unit) return;
-    const oldBB = parsedBB > 0 ? parsedBB : 1;
-    const defaults = UNIT_DEFAULTS[nextUnit];
-    const scaleText = (raw: string): string => {
-      const parsed = parsePositiveAmount(raw);
-      if (parsed === null) return raw;
-      return String(Math.max(0.01, round2((parsed / oldBB) * defaults.bigBlind)));
-    };
+    const currentStacks: Record<number, number> = {};
+    for (const seat of layout.order) {
+      const parsed = parsePositiveAmount(stackTexts[seat] ?? '');
+      if (parsed !== null) currentStacks[seat] = parsed;
+    }
+    const parsedAnte = anteType !== 'none' ? parsePositiveAmount(ante) : null;
+    const parsedStraddle = straddle.trim() !== '' ? parsePositiveAmount(straddle) : null;
+    const parsedAll = allStack.trim() !== '' ? parsePositiveAmount(allStack) : null;
+    const converted = convertSetupUnit(
+      {
+        ...setup,
+        tableSize: size,
+        unit,
+        stack: parsedAll ?? setup.stack,
+        stacks: currentStacks,
+        smallBlind: parsePositiveAmount(small) ?? setup.smallBlind,
+        bigBlind: parsedBB,
+        ante: anteType === 'none' ? { type: 'none', amount: 0 } : { type: anteType, amount: parsedAnte ?? setup.ante.amount },
+        straddle: parsedStraddle !== null ? { amount: parsedStraddle } : null,
+      },
+      nextUnit,
+    );
     const nextStacks: Record<number, string> = {};
     for (const seat of layout.order) {
-      nextStacks[seat] = scaleText(stackTexts[seat] ?? String(setup.stack));
+      nextStacks[seat] = converted.stacks[seat] !== undefined ? String(converted.stacks[seat]) : (stackTexts[seat] ?? String(converted.stack));
     }
     setUnit(nextUnit);
-    setSmall(String(defaults.smallBlind));
-    setBig(String(defaults.bigBlind));
+    setSmall(String(converted.smallBlind));
+    setBig(String(converted.bigBlind));
     setStackTexts(nextStacks);
-    if (anteType !== 'none') setAnte(scaleText(ante));
-    if (straddle.trim() !== '') setStraddle(scaleText(straddle));
-    if (allStack.trim() !== '') setAllStack(scaleText(allStack));
+    if (anteType !== 'none' && parsedAnte !== null) setAnte(String(converted.ante.amount));
+    if (parsedStraddle !== null && converted.straddle) setStraddle(String(converted.straddle.amount));
+    if (parsedAll !== null) setAllStack(String(converted.stack));
     setAllBad(false);
     setError('');
   };

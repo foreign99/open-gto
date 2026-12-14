@@ -581,6 +581,7 @@ function update(t: Table, m: TableModel, o: SetOptions): void {
       changed.push(sl);
       if (code && !(prev && prev.heroCards[i] === code)) newCards.push(sl.firstElementChild);
     }
+    sl.classList.toggle('is-active', Boolean(code && m.heroActive === i));
     if (m.heroTap) {
       sl.setAttribute('role', 'button');
       sl.tabIndex = 0;
