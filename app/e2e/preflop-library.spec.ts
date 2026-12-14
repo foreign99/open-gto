@@ -101,7 +101,33 @@ test('a held chart shows why in place of the grid', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r,a');
   await expect(heading(page, 'No chart for this spot yet')).toBeVisible();
   await expect(page.getByText(/still held for review/).first()).toBeVisible();
+  await expect(page.getByText(/Held because four-bet pots are simplified/).first()).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
+});
+
+test('browser back and forward move between navigated lines', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
+  await expect(heading(page, 'Button facing a raise from the cutoff')).toBeVisible();
+  await page.goto(`/${THREE_BET_LINE}`);
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+  await page.goBack();
+  await expect(heading(page, 'Button facing a raise from the cutoff')).toBeVisible();
+  await page.goForward();
+  await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
+});
+
+test('shows chart notes and close decision legend on opening and facing-a-raise charts', async ({ page }) => {
+  await page.goto('/#/learn/library?t=6&s=2.5');
+  await expect(page.getByRole('list', { name: 'Close decision key' })).toBeVisible();
+  await expect(page.getByText(/small white dot in the corner of a cell/)).toBeVisible();
+  await page.locator('summary.hp-notes-toggle').click();
+  await expect(page.getByRole('region', { name: 'Notes on this chart' })).toBeVisible();
+
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,f,f');
+  await expect(page.getByRole('list', { name: 'Close decision key' })).toBeVisible();
+  await expect(page.getByText(/small white dot in the corner of a cell/)).toBeVisible();
+  await page.locator('summary.hp-notes-toggle').click();
+  await expect(page.getByRole('region', { name: 'Notes on this chart' })).toBeVisible();
 });
 
 test('the small blind raise leads to the big blind chart and on to the re-raise chart', async ({ page }) => {

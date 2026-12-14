@@ -108,7 +108,7 @@ describe('facing an open', () => {
     expect(s.node?.kind).toBe('facing-open');
     expect(s.node?.seat).toBe('BB');
     expect(s.node?.opener).toBe('CO');
-    expect(s.node?.options.map((x) => x.action)).toEqual(['fold', 'call', 'raise', 'allin']);
+    expect(s.node?.options.map((x) => x.action)).toEqual(['fold', 'call', 'raise']);
     expect(s.pot).toBe(4);
     expect(s.toCall).toBe(1.5);
     expect(s.potOddsPct).toBeCloseTo((1.5 / 5.5) * 100, 5);
@@ -176,7 +176,18 @@ describe('facing a three-bet', () => {
   });
 
   it('ends on no chart when the opener four-bets and that chart is not ready', () => {
-    const s = play(F, F, R, R, R);
+    const coVsBtn = dataset.charts.find((c) => c.id === 'cash-100bb-6max-CO-vs-BTN-facing-3bet-2.5')!;
+    const withFourBet = { ...coVsBtn, actions: ['fold', 'call', 'raise', 'allin'] as PlayAction[], totals: { ...coVsBtn.totals, raise: 5 } };
+    const customData: VsRaiseDataset = {
+      ...dataset,
+      charts: dataset.charts.map((c) => (c.id === coVsBtn.id ? withFourBet : c)),
+    };
+    const customSrc: PlaySource = {
+      ...src,
+      vsRaise: createVsRaiseLibrary(customData, status),
+      held: heldVsRaiseReasons(customData, status),
+    };
+    const s = playHand(customSrc, [F, F, R, R, R]);
     expect(s.node).toBeNull();
     expect(s.end?.kind).toBe('no-chart');
     expect(s.end?.title).toBe(NO_CHART_TITLE);
@@ -223,6 +234,42 @@ describe('rewind and branch', () => {
     const s = play(F, F, F, F, F, F, F);
     expect(s.actions).toHaveLength(5);
   });
+
+  it('does not offer a trace all-in facing an open, so a=f,f,r,f,f,a does not reach a facing-3bet chart', () => {
+    const s = playHand(src, actionsFromCodes(['f', 'f', 'r', 'f', 'f', 'a']));
+    expect(s.node?.kind).toBe('facing-open');
+    expect(s.node?.seat).toBe('BB');
+    expect(s.actions).toEqual([F, F, R, F, F]);
+  });
+
+  it('ends with EARLY_ALLIN and the all-in amount if a facing-open chart ever offers all-in', () => {
+    const bbVsCo = dataset.charts.find((c) => c.id === 'cash-100bb-6max-BB-vs-CO-facing-open-2.5')!;
+    const boosted = {
+      ...bbVsCo,
+      totals: { ...bbVsCo.totals, allin: 5 },
+      hands: {
+        ...bbVsCo.hands,
+        AA: { ...bbVsCo.hands.AA, inRange: true, heroWeight: 1, fold: 0, call: 0, raise: 0, allin: 100 },
+      },
+    };
+    const customData: VsRaiseDataset = {
+      ...dataset,
+      charts: dataset.charts.map((c) => (c.id === bbVsCo.id ? boosted : c)),
+    };
+    const customSrc: PlaySource = {
+      ...src,
+      vsRaise: createVsRaiseLibrary(customData, status),
+      held: heldVsRaiseReasons(customData, status),
+    };
+    const s = playHand(customSrc, [F, F, R, F, F, A]);
+    expect(s.node).toBeNull();
+    expect(s.end).toEqual({
+      kind: 'no-chart',
+      title: NO_CHART_TITLE,
+      detail: 'Not solved yet. The data has no chart after an all-in at this point.',
+    });
+    expect(s.seats.find((x) => x.seat === 'BB')!.put).toBe(100);
+  });
 });
 
 describe('every line the charts follow', () => {
@@ -268,6 +315,47 @@ describe('every line the charts follow', () => {
   it('keeps the seats in acting order', () => {
     expect(PLAY_SEATS).toEqual(['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB']);
   });
+
+  it('reaches every ready facing-a-raise chart and every held chart with its own reason', () => {
+    const library = src.vsRaise!;
+    const reachedCharts = new Set(visits.flatMap((v) => (v.state.node?.ref.kind === 'vs-raise' ? [v.state.node.ref.chart.id] : [])));
+    expect([...reachedCharts].sort()).toEqual(library.charts.map((c) => c.id).sort());
+
+    const readyThreeBet = new Set(
+      library.charts.filter((c) => c.situation === 'facing-3bet' && (c.totals.allin ?? 0) >= 0.05).map((c) => `${c.heroSeat}-${c.villainSeat}`),
+    );
+    const expectedHeld = dataset.charts.filter((c) => {
+      if (!src.held.has(c.id)) return false;
+      return c.situation === 'facing-3bet' || readyThreeBet.has(`${c.villainSeat}-${c.heroSeat}`);
+    });
+    const reachedHeld = visits.filter((v) => v.state.end?.kind === 'no-chart' && v.state.end.detail.includes('still held for review'));
+    expect(reachedHeld).toHaveLength(expectedHeld.length);
+    for (const chart of expectedHeld) {
+      expect(reachedHeld.some((v) => v.state.end!.detail.includes(src.held.get(chart.id)!))).toBe(true);
+    }
+  });
+
+  it('matches ready flags to the status file and has a held all-in chart for every ready three-bet chart', () => {
+    const library = src.vsRaise!;
+    const readyIds = Object.entries(status.charts)
+      .filter(([, entry]) => entry.ready)
+      .map(([id]) => id)
+      .sort();
+    const heldIds = Object.entries(status.charts)
+      .filter(([, entry]) => !entry.ready)
+      .map(([id]) => id)
+      .sort();
+    expect(library.charts.map((c) => c.id).sort()).toEqual(readyIds);
+    expect([...src.held.keys()].sort()).toEqual(heldIds);
+
+    for (const chart of library.charts.filter((c) => c.situation === 'facing-3bet')) {
+      const follow = dataset.charts.find(
+        (c) => c.situation === 'facing-4bet-allin' && c.heroSeat === chart.villainSeat && c.villainSeat === chart.heroSeat,
+      );
+      expect(follow, `missing facing-4bet-allin after ${chart.id}`).toBeDefined();
+      expect(src.held.has(follow!.id)).toBe(true);
+    }
+  });
 });
 
 describe('chart cells', () => {
@@ -312,17 +400,108 @@ describe('nine players and open sizes', () => {
       expect(open.node?.options[1].size).toBe(`${openSizeBb}bb`);
 
       const raised = playHand(s, [F, F, R]);
+      expect(raised.seats.find((x) => x.seat === 'CO')!.put).toBe(openSizeBb);
+      expect(raised.seats.find((x) => x.seat === 'CO')!.stack).toBe(100 - openSizeBb);
+      expect(raised.pot).toBeCloseTo(openSizeBb + 1.5, 6);
       if (openSizeBb === 2.5) {
         expect(raised.node?.seat).toBe('BTN');
+        expect(raised.toCall).toBe(2.5);
       } else {
         expect(raised.node).toBeNull();
+        expect(raised.toCall).toBeNull();
         expect(raised.end).toEqual({
           kind: 'no-chart',
           title: NO_CHART_TITLE,
           detail: onlyOpeningText('6max', openSizeBb),
         });
       }
+      const sbOpen = playHand(s, [F, F, F, F]);
+      expect(sbOpen.pot).toBe(1.5);
+      expect(sbOpen.toCall).toBe(0.5);
+      const sbRaised = playHand(s, [F, F, F, F, R]);
+      expect(sbRaised.seats.find((x) => x.seat === 'SB')!.put).toBe(openSizeBb + 0.5);
+      expect(sbRaised.pot).toBeCloseTo(openSizeBb + 1.5, 6);
     }
+  });
+
+  it('uses the nine-player small blind raise size of 3bb', () => {
+    const sb = playHand(src9, [F, F, F, F, F, F, F]);
+    expect(sb.node?.seat).toBe('SB');
+    expect(sb.node?.options[1].size).toBe('3bb');
+    expect(sb.pot).toBe(1.5);
+    expect(sb.toCall).toBe(0.5);
+
+    const raised = playHand(src9, [F, F, F, F, F, F, F, R]);
+    expect(raised.seats.find((x) => x.seat === 'SB')!.put).toBe(3);
+    expect(raised.seats.find((x) => x.seat === 'SB')!.stack).toBe(97);
+    expect(raised.pot).toBe(4);
+  });
+
+  it('keeps pot equal to chips in front on every reachable line across 6-max (2, 2.5, 3bb) and 9-max', () => {
+    const allSources: PlaySource[] = [
+      ...[2, 2.5, 3].map((openSizeBb) => ({ ...src, openSizeBb, vsRaise: openSizeBb === 2.5 ? src.vsRaise : null })),
+      src9,
+    ];
+    for (const s of allSources) {
+      const visit = (line: PlayAction[]) => {
+        const state = playHand(s, line);
+        const view = playTableView(state);
+        expect(state.pot).toBeCloseTo(
+          state.seats.reduce((sum, seat) => sum + seat.put, 0),
+          9,
+        );
+        expect(view.pot).toBeCloseTo(
+          view.seats.reduce((sum, seat) => sum + seat.put, 0),
+          9,
+        );
+        expect(view.seats.every((seat) => seat.stack >= 0 && seat.stack + seat.put === 100)).toBe(true);
+        for (const o of state.node?.options ?? []) visit([...line, o.action]);
+      };
+      visit([]);
+    }
+  });
+});
+
+describe('table view', () => {
+  const putOf = (view: ReturnType<typeof playTableView>, seat: string) => view.seats.find((s) => s.seat === seat)!.put;
+
+  it('posts the blinds before anyone acts', () => {
+    const view = playTableView(play());
+    expect(putOf(view, 'SB')).toBe(0.5);
+    expect(putOf(view, 'BB')).toBe(1);
+    expect(view.pot).toBe(1.5);
+    expect(view.seats.find((s) => s.seat === 'UTG')).toMatchObject({ acting: true, folded: false, stack: 100 });
+    expect(view.seats.filter((s) => s.dealer).map((s) => s.seat)).toEqual(['BTN']);
+  });
+
+  it('adds up an open, a re-raise and the assumed folds', () => {
+    const view = playTableView(play(F, F, R, R));
+    expect(putOf(view, 'CO')).toBe(2.5);
+    expect(putOf(view, 'BTN')).toBe(7.5);
+    expect(view.seats.find((s) => s.seat === 'BTN')!.stack).toBe(92.5);
+    expect(view.pot).toBe(2.5 + 7.5 + 0.5 + 1);
+    expect(view.seats.filter((s) => s.folded).map((s) => s.seat)).toEqual(['UTG', 'HJ', 'SB', 'BB']);
+    expect(view.seats.find((s) => s.acting)!.seat).toBe('CO');
+  });
+
+  it('matches a call to the highest bet and an all-in to the stack', () => {
+    expect(putOf(playTableView(play(F, F, R, R, C)), 'CO')).toBe(7.5);
+    const allin = playTableView(play(F, F, R, R, A));
+    expect(putOf(allin, 'CO')).toBe(100);
+    expect(allin.seats.find((s) => s.seat === 'BTN')!.acting).toBe(false);
+  });
+
+  it('raises the small blind from its posted half blind', () => {
+    const view = playTableView(play(F, F, F, F, R));
+    expect(putOf(view, 'SB')).toBe(3);
+    expect(view.pot).toBe(4);
+  });
+
+  it('says who put in what, the pot and who acts', () => {
+    const { summary } = playTableView(play(F, F, R));
+    expect(summary).toContain('Cutoff: raised to 2.5 big blinds, 2.5 big blinds in front, 97.5 big blinds behind.');
+    expect(summary).toContain('Button, has the dealer button: has not acted');
+    expect(summary).toContain('Pot 4 big blinds. Button is to act.');
   });
 });
 
