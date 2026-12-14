@@ -3,7 +3,7 @@ import { classifyOpen, raiseFrequency } from '../lib/charts';
 import { mostPlayedOpening, type ChartStyle } from '../lib/chart-style';
 import { closeDecisionText, isCloseHand } from '../lib/close-mark';
 import { cellPercent, exactFillStyle, OPEN_STATE_LABEL, openStateStyle } from '../lib/open-state-style';
-import { bestEv, evCellColours, formatEvShort, spokenEv } from '../lib/ev-view';
+import { bestEv, evCellColours, formatEvShort, openingEvDecimals, openingHandEv, spokenEv } from '../lib/ev-view';
 import { formatPercent, handName } from '../lib/preflop';
 import { CloseMark } from './grid/CloseMark';
 import { HandGrid, type HandGridCell } from './grid/HandGrid';
@@ -70,18 +70,19 @@ export function PreflopMatrix({
     const closeMark = isClose ? <CloseMark /> : null;
     const label = cellName(hand, raisePct, showExact, isClose ? closeDecisionText(closeThresholdBb) : null);
     if (evView) {
-      const best = bestEv(frequencies.evBb);
+      const best = bestEv(openingHandEv(frequencies));
       if (best === null) {
         return { label, style: {}, className: 'ev-cell ev-cell-none', marks: closeMark, isStatic: readOnly };
       }
+      const decimals = openingEvDecimals(frequencies);
       return {
-        label: `${label}, EV of the best action ${spokenEv(best, 2)}`,
+        label: `${label}, EV of the best action ${spokenEv(best, decimals)}`,
         style: evCellColours(best, evView.max),
         className: 'ev-cell hand-grid-cell-exact',
         marks: (
           <>
             <span className="hand-grid-pct" aria-hidden="true">
-              {formatEvShort(best, 2)}
+              {formatEvShort(best, decimals)}
             </span>
             {closeMark}
           </>

@@ -5,18 +5,22 @@ import { openRoute, pickRadio } from './helpers';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const opening = read('../src/data/preflop/cash-6max-100bb.json');
+const opening9Max = read('../src/data/preflop/cash-9max-100bb.json');
 const vsRaise = read('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.json');
 type Ev = Record<string, number>;
 const CO_ID = 'cash-100bb-6max-CO-open-2.5';
+const CO_3BB_ID = 'cash-100bb-6max-CO-open-3';
+const UTG_9MAX_ID = 'cash-100bb-9max-utg-open';
 const BB_ID = 'cash-100bb-6max-BB-vs-BTN-facing-open-2.5';
-const chartIn = (data: { charts: { id: string; hands: Record<string, { evBb?: Ev }> }[] }, id: string) =>
-  data.charts.find((c) => c.id === id)!;
+const chartIn = (
+  data: { charts: { id: string; hands: Record<string, { evBb?: Ev; evGapBb?: number }> }[] },
+  id: string,
+) => data.charts.find((c) => c.id === id)!;
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 const detail = (page: Page) =>
   page.viewportSize()!.width > 1280 ? page.getByRole('region', { name: 'Selected hand' }) : page.getByRole('dialog');
 const EV_NOTE =
   'EV is the average result of an action in big blinds, compared with folding. These values come from our own solve and will not match other solvers exactly.';
-const UNAVAILABLE = 'EV is not available for this chart yet.';
 
 const signed = (v: number, d: number) => (v === 0 ? '0bb' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}bb`);
 const evRadio = (page: Page) => page.getByRole('radio', { name: 'EV', exact: true });
@@ -81,14 +85,37 @@ test('the hand detail shows an EV beside each percentage, from the data file (fa
   }
 });
 
-test('a chart without EV disables the choice and says why, and the detail has no EV', async ({ page }) => {
+test('a nine-player opening chart enables EV from evGapBb at one decimal and shows no all-in row', async ({ page }) => {
+  await openRoute(page, 'learn');
+  await pickRadio(page, '9 players', { exact: true });
+  await pickRadio(page, 'UTG (under the gun)');
+  await expect(grid(page)).toBeVisible();
+  await expect(evRadio(page)).toBeEnabled();
+  await showEv(page);
+  const gap = chartIn(opening9Max, UTG_9MAX_ID).hands.AKs.evGapBb as number;
+  const cell = grid(page).locator('[data-hand="AKs"]');
+  await expect(cell).toHaveClass(/ev-cell/);
+  await expect(cell).toContainText(signed(Math.max(0, gap), 1).replace('bb', ''));
+  await cell.click();
+  const panel = detail(page);
+  await expect(panel).toContainText('EV 0bb');
+  await expect(panel).toContainText(`EV ${signed(gap, 1)}`);
+  await expect(panel).toContainText(EV_NOTE);
+  await expect(panel).not.toContainText('Go all in');
+});
+
+test('a six-player 3bb opening chart enables EV from evGapBb at one decimal and shows no all-in row', async ({ page }) => {
   await openCoOpen(page);
   await pickRadio(page, '3 big blinds', { exact: true });
-  await expect(evRadio(page)).toBeDisabled();
-  await expect(page.getByText(UNAVAILABLE)).toBeVisible();
+  await expect(evRadio(page)).toBeEnabled();
+  await showEv(page);
+  const gap = chartIn(opening, CO_3BB_ID).hands.AKs.evGapBb as number;
   await grid(page).locator('[data-hand="AKs"]').click();
-  await expect(detail(page)).not.toContainText('EV +');
-  await expect(detail(page)).not.toContainText(EV_NOTE);
+  const panel = detail(page);
+  await expect(panel).toContainText('EV 0bb');
+  await expect(panel).toContainText(`EV ${signed(gap, 1)}`);
+  await expect(panel).toContainText(EV_NOTE);
+  await expect(panel).not.toContainText('Go all in');
 });
 
 test('a held chart keeps its held look and shows no EV', async ({ page }) => {

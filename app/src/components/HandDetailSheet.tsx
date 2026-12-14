@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 're
 import { classifyOpen, raiseFrequency } from '../lib/charts';
 import { closeDecisionText, describeEvGap, isCloseHand } from '../lib/close-mark';
 import { explainHand } from '../lib/explain';
-import { evOf } from '../lib/ev-view';
+import { evOf, openingEvDecimals, openingHandEv } from '../lib/ev-view';
 import { OPEN_STATE_LABEL } from '../lib/open-state-style';
 import {
   comboCount,
@@ -115,12 +115,14 @@ function HandValue({ frequencies, thresholdBb }: { frequencies: HandFrequencies;
  * when the solve stored it, the all-in. Nothing for a chart or a hand that has no EV.
  */
 function HandEv({ frequencies, raiseLabel }: { frequencies: HandFrequencies; raiseLabel: string }) {
+  const ev = openingHandEv(frequencies);
+  const decimals = openingEvDecimals(frequencies);
   const rows = [
     { key: 'fold', label: 'Fold', share: frequencies.fold },
     { key: 'raise', label: spellOutBigBlinds(raiseLabel), share: raiseFrequency(frequencies) },
     { key: 'allin', label: 'Go all in', share: frequencies.allin ?? 0 },
   ]
-    .map((row) => ({ ...row, ev: evOf(frequencies.evBb, row.key) }))
+    .map((row) => ({ ...row, ev: evOf(ev, row.key) }))
     .filter((row) => row.ev !== null);
   if (rows.length === 0) return null;
   return (
@@ -131,7 +133,7 @@ function HandEv({ frequencies, raiseLabel }: { frequencies: HandFrequencies; rai
             <dt>{row.label}</dt>
             <dd className="font-num">
               {formatPercent(row.share)}
-              <EvValue value={row.ev as number} decimals={2} />
+              <EvValue value={row.ev as number} decimals={decimals} />
             </dd>
           </div>
         ))}

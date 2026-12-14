@@ -23,7 +23,7 @@ import { TableSizeSwitch, tableSizeWord } from '../components/table/TableSizeSwi
 import { findOpenChart, listOpenSizes } from '../lib/charts';
 import { returnTo } from '../lib/basics-entry';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
-import { chartEvMax, chartHasEv, type ChartView } from '../lib/ev-view';
+import { chartEvMax, chartHasEv, openingHandEv, type ChartView } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
 import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
 import type { ChartStyle } from '../lib/chart-style';
@@ -313,7 +313,7 @@ function chartParts({
     };
   }
   const hasClose = hasCloseHands(chart.hands);
-  const cells = Object.values(chart.hands).map((hand) => hand.evBb);
+  const cells = Object.values(chart.hands).map(openingHandEv);
   const hasEv = chartHasEv(cells);
   const evShown = hasEv && view === 'ev';
   return {

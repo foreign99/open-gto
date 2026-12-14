@@ -18,7 +18,7 @@ import { useWalkSource } from '../components/walk/useWalkSource';
 import { VsRaiseGrid } from '../components/vsraise/VsRaiseGrid';
 import { VsRaiseHandDetail, VsRaiseKey, VsRaiseLegendNotes, VsRaiseNotes } from '../components/vsraise/VsRaiseParts';
 import { closeThresholdOf, hasCloseHands } from '../lib/close-mark';
-import { chartEvMax, chartHasEv, type EvMap } from '../lib/ev-view';
+import { chartEvMax, chartHasEv, openingHandEv, type EvMap } from '../lib/ev-view';
 import { useChartView } from '../lib/ev-view-store';
 import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
 import type { ChartStyle } from '../lib/chart-style';
@@ -309,7 +309,7 @@ function evCellsOf(state: WalkState): EvMap[] {
   const ref = state.chart;
   if (!ref) return [];
   if (ref.kind === 'vs-raise') return Object.values(ref.chart.hands).map((cell) => cell.evBb);
-  return Object.values(ref.chart.hands).map((hand) => hand.evBb);
+  return Object.values(ref.chart.hands).map(openingHandEv);
 }
 
 interface ChartGridProps {

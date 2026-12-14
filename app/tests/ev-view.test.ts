@@ -1,17 +1,26 @@
+import type { PreflopDataset } from '@schema/preflop.types';
 import { describe, expect, it } from 'vitest';
+import cash6MaxData from '../src/data/preflop/cash-6max-100bb.json';
+import cash9MaxData from '../src/data/preflop/cash-9max-100bb.json';
 import {
   bestEv,
   chartEvMax,
   chartHasEv,
   evCellColours,
   evInk,
+  evOf,
   evRgb,
   evStrength,
   formatEv,
   formatEvShort,
   luminanceOf,
+  openingEvDecimals,
+  openingHandEv,
   spokenEv,
 } from '../src/lib/ev-view';
+
+const cash6Max = cash6MaxData as unknown as PreflopDataset;
+const cash9Max = cash9MaxData as unknown as PreflopDataset;
 
 const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
@@ -85,5 +94,55 @@ describe('the EV color scale', () => {
   it('gives a fold-only hand the neutral fill and the best hand the strongest', () => {
     expect(evCellColours(0, 6).background).toBe('rgb(38 36 32)');
     expect(evCellColours(6, 6).background).toBe('rgb(232 207 150)');
+  });
+});
+
+describe('opening hand EV fallback', () => {
+  it('returns evBb when present and uses two decimals', () => {
+    const hand = { evBb: { fold: 0, raise: 2.31, allin: 0.94 }, evGapBb: 2.31 };
+    expect(openingHandEv(hand)).toEqual({ fold: 0, raise: 2.31, allin: 0.94 });
+    expect(openingEvDecimals(hand)).toBe(2);
+  });
+
+  it('falls back to fold 0 and raise evGapBb with no all-in and one decimal', () => {
+    const positive = { evGapBb: 1.42 };
+    const ev = openingHandEv(positive);
+    expect(ev).toEqual({ fold: 0, raise: 1.42 });
+    expect(evOf(ev, 'allin')).toBeNull();
+    expect(openingEvDecimals(positive)).toBe(1);
+
+    expect(openingHandEv({ evBb: null, evGapBb: -0.35 })).toEqual({ fold: 0, raise: -0.35 });
+    expect(openingHandEv({ evGapBb: 0 })).toEqual({ fold: 0, raise: 0 });
+  });
+
+  it('returns null when neither evBb nor a finite evGapBb is present', () => {
+    expect(openingHandEv(null)).toBeNull();
+    expect(openingHandEv(undefined)).toBeNull();
+    expect(openingHandEv({})).toBeNull();
+    expect(openingHandEv({ evBb: null, evGapBb: null })).toBeNull();
+    expect(openingHandEv({ evGapBb: Number.NaN })).toBeNull();
+    expect(openingHandEv({ evGapBb: Number.POSITIVE_INFINITY })).toBeNull();
+  });
+
+  it('matches evBb.raise and evGapBb within 0.005 on every hand of the 6-max 2.5bb charts', () => {
+    const charts = cash6Max.charts.filter((c) => c.openSizeBb === 2.5);
+    expect(charts.length).toBe(5);
+    for (const chart of charts) {
+      for (const [hand, freq] of Object.entries(chart.hands)) {
+        const raiseEv = evOf(freq.evBb, 'raise');
+        expect(raiseEv, `${chart.id} ${hand} evBb.raise`).not.toBeNull();
+        expect(typeof freq.evGapBb, `${chart.id} ${hand} evGapBb`).toBe('number');
+        const diff = Math.abs((raiseEv as number) - (freq.evGapBb as number));
+        expect(diff, `${chart.id} ${hand}`).toBeLessThanOrEqual(0.005 + 1e-9);
+      }
+    }
+  });
+
+  it('reports chartHasEv true for every nine-player chart and every six-player opening chart', () => {
+    expect(cash9Max.charts.length).toBeGreaterThan(0);
+    for (const chart of [...cash9Max.charts, ...cash6Max.charts]) {
+      const cells = Object.values(chart.hands).map(openingHandEv);
+      expect(chartHasEv(cells), chart.id).toBe(true);
+    }
   });
 });
