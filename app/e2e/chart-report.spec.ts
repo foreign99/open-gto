@@ -7,7 +7,7 @@ const reportButton = (page: Page) => page.getByRole('button', { name: 'Report th
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Report this chart' });
 
 /** Opens the dialog from the keyboard and checks what it holds, copies, then closes and checks focus. */
-async function checkReportDialog(page: Page, mode: RegExp, extra: RegExp[]): Promise<void> {
+async function checkReportDialog(page: Page, mode: RegExp, extra: RegExp[], hand = '(fill in)'): Promise<void> {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   const opener = reportButton(page);
   await expect(opener).toBeVisible();
@@ -21,7 +21,7 @@ async function checkReportDialog(page: Page, mode: RegExp, extra: RegExp[]): Pro
   const report = await text.inputValue();
   expect(report).toMatch(mode);
   for (const part of extra) expect(report).toMatch(part);
-  expect(report).toContain('Hand: (fill in)');
+  expect(report).toContain(`Hand: ${hand}`);
   expect(report).toContain('What looks wrong: (fill in)');
   expect(report).toContain(`Link: ${page.url()}`);
 
@@ -52,7 +52,7 @@ test('Facing a raise: the report dialog opens, copies and returns focus', async 
 
 test('Any situation: the report dialog opens, copies and returns focus', async ({ page }) => {
   await page.goto('/#/learn/library');
-  await checkReportDialog(page, /^Chart: Any situation, (six|nine) players, [\d.]+bb\./, [/Spot: .+/]);
+  await checkReportDialog(page, /^Chart: Any situation, (six|nine) players, [\d.]+bb\./, [/Spot: .+/], 'AJo');
 });
 
 test('Explore: the report holds the board, who raised and the line', async ({ page }) => {

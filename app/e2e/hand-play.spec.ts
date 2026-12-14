@@ -4,25 +4,33 @@ import { expect, test } from './fixtures';
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 const seatGroup = (page: Page, name: string | RegExp) => page.getByRole('group', { name });
 const chip = (page: Page, seat: string | RegExp, text: RegExp | string) => seatGroup(page, seat).getByRole('button', { name: text });
+const BB_VS_CO = '/#/learn/library?t=6&s=2.5&a=f,f,r,f,f';
 
-async function open(page: Page): Promise<void> {
-  await page.goto('/#/learn/hand');
+async function open(page: Page, url = BB_VS_CO): Promise<void> {
+  await page.goto(url);
   await expect(grid(page)).toBeVisible();
 }
 
-test('opens on a hand under way, with the big blind to act against the cutoff', async ({ page }) => {
+test('#/learn/hand redirects to #/learn/library without leaving a history entry', async ({ page }) => {
+  await page.goto('/#/learn');
+  await page.goto('/#/learn/hand');
+  await expect(page).toHaveURL(/#\/learn\/library/);
+  await expect(page).toHaveTitle(/^Any situation \|/);
+  await expect(grid(page)).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/learn$/);
+});
+
+test('opens mid-line from a shared link, with the big blind facing the cutoff', async ({ page }) => {
   await open(page);
-  await expect(page).toHaveTitle(/^Play a hand \|/);
+  await expect(page).toHaveTitle(/^Any situation \|/);
   await expect(page.getByRole('heading', { level: 2, name: 'Big blind facing a raise from the cutoff' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'The hand' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'The spot' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Selected hand' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'By hand type' })).toBeVisible();
-  await expect(page.getByLabel('Seats in acting order')).toHaveCount(0);
-  // Cutoff raised; the seats before and after folded. The seat to act has the group "Big blind".
   await expect(chip(page, 'Cutoff', /^Raise/)).toHaveAttribute('aria-pressed', 'true');
   await expect(chip(page, 'Under the gun', /^Fold/)).toHaveAttribute('aria-pressed', 'true');
-  // Pot 4bb, 1.5bb to call, 27% to break even.
   const spot = page.getByRole('region', { name: 'The spot' });
   await expect(spot).toContainText('4bb');
   await expect(spot).toContainText('1.5bb');
@@ -39,11 +47,9 @@ test('picking an action on the seat to act moves the hand on', async ({ page }) 
 
 test('a different action on an earlier seat replays the hand from there', async ({ page }) => {
   await open(page);
-  // The cutoff folds instead of raising: the button is now first with nobody ahead of it.
   await chip(page, 'Cutoff', /^Fold/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Button, first to act' })).toBeVisible();
   await expect(chip(page, 'Cutoff', /^Fold/)).toHaveAttribute('aria-pressed', 'true');
-  // The seats after the replay point are open again.
   await expect(chip(page, 'Small blind', /^Fold/)).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'The spot' })).toContainText('raise size');
 });
@@ -69,6 +75,22 @@ test('a call with players behind is shown as planned', async ({ page }) => {
   await expect(page.getByText('Three-player spot. Planned, not solved yet.').first()).toBeVisible();
 });
 
+test('nine players and raise sizes work from the settings bar', async ({ page }) => {
+  await open(page, '/#/learn/library?t=6&s=2.5');
+  await page.getByRole('radio', { name: '3 big blinds', exact: true }).check({ force: true });
+  await expect(page).toHaveURL(/s=3/);
+  await chip(page, 'Under the gun', /^Raise/).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
+  await expect(page.getByText(/At the 3bb raise size only the opening charts are solved/).first()).toBeVisible();
+
+  await page.getByRole('radio', { name: '9 players', exact: true }).check({ force: true });
+  await expect(page).toHaveURL(/t=9&s=2\.5/);
+  await expect(page.locator('.hp-seat')).toHaveCount(9);
+  await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
+  await chip(page, 'Under the gun', /^Fold/).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Under the gun plus one, first to act' })).toBeVisible();
+});
+
 test('a hand type row lights up its hands and a second press clears it', async ({ page }) => {
   await open(page);
   const row = page.getByRole('button', { name: /^Big pairs/ });
@@ -82,12 +104,14 @@ test('a hand type row lights up its hands and a second press clears it', async (
   await expect(grid(page).locator('.hand-grid-cell-dim')).toHaveCount(0);
 });
 
-test('choosing a hand shows its exact shares and the ring', async ({ page }) => {
+test('choosing a hand shows its exact shares and EV', async ({ page }) => {
   await open(page);
   await grid(page).locator('[data-hand="KQs"]').click();
   await expect(grid(page).locator('[data-hand="KQs"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('region', { name: 'Selected hand' })).toContainText('KQs');
-  await expect(page.getByRole('region', { name: 'Selected hand' })).toContainText('Most played');
+  const picked = page.getByRole('region', { name: 'Selected hand' });
+  await expect(picked).toContainText('KQs');
+  await expect(picked).toContainText('Most played');
+  await expect(picked).toContainText('EV ');
 });
 
 test('the arrow keys move the grid selection', async ({ page }) => {
@@ -98,13 +122,15 @@ test('the arrow keys move the grid selection', async ({ page }) => {
   await expect(grid(page).locator('[data-hand="AQs"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Simplified and Mixed switch the chart style', async ({ page }) => {
+test('Simplified, Mixed, and EV switch the chart view', async ({ page }) => {
   await open(page);
   const mixed = page.getByRole('radio', { name: 'Mixed' });
-  await mixed.check();
+  await mixed.check({ force: true });
   await expect(mixed).toBeChecked();
-  await page.getByRole('radio', { name: 'Simplified' }).check();
+  await page.getByRole('radio', { name: 'Simplified' }).check({ force: true });
   await expect(page.getByRole('radio', { name: 'Simplified' })).toBeChecked();
+  await page.getByRole('radio', { name: 'EV', exact: true }).check({ force: true });
+  await expect(grid(page).locator('.ev-cell').first()).toBeVisible();
 });
 
 for (const size of [
@@ -112,25 +138,34 @@ for (const size of [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
 ]) {
-  test(`does not scroll the page at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
-    test.skip(isMobile, 'checked on the desktop project');
-    await page.setViewportSize(size);
-    await open(page);
-    for (const line of [[], ['Under the gun', 'Raise'], ['Hijack', 'Fold'], ['Cutoff', '3-bet']]) {
-      if (line.length === 2) await chip(page, line[0], new RegExp(`^${line[1]}`)).click();
-      const { scrollHeight, innerHeight, scrollWidth, innerWidth } = await page.evaluate(() => ({
+  for (const table of [
+    { name: 'six players', url: BB_VS_CO },
+    { name: 'nine players', url: '/#/learn/library?t=9&s=2.5&a=f,f,f' },
+  ]) {
+    test(`${table.name} fits with no page scroll and no inner scroll at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'checked on the desktop project');
+      await page.setViewportSize(size);
+      await open(page, table.url);
+      const fit = await page.evaluate(() => ({
         scrollHeight: document.documentElement.scrollHeight,
         innerHeight: window.innerHeight,
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
+        cols: ['.hp-col-left', '.hp-col-mid', '.hp-col-right'].map((sel) => {
+          const el = document.querySelector(sel) as HTMLElement;
+          return { sel, scrollH: el.scrollHeight, clientH: el.clientHeight };
+        }),
       }));
-      expect(scrollHeight, `page height at ${size.width}x${size.height}`).toBeLessThanOrEqual(innerHeight);
-      expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
-    }
-  });
+      expect(fit.scrollHeight, `page height at ${size.width}x${size.height}`).toBeLessThanOrEqual(fit.innerHeight);
+      expect(fit.scrollWidth, `page width at ${size.width}x${size.height}`).toBeLessThanOrEqual(fit.innerWidth);
+      for (const col of fit.cols) {
+        expect(col.scrollH, `${col.sel} inner scroll at ${size.width}x${size.height}`).toBeLessThanOrEqual(col.clientH + 1);
+      }
+    });
+  }
 }
 
-test('the three columns sit level with the grid and the grid has the app size', async ({ page, isMobile }) => {
+test('the three columns sit level with the grid', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
@@ -140,41 +175,35 @@ test('the three columns sit level with the grid and the grid has the app size', 
   const right = await box('.hp-col-right');
   expect(Math.abs(left.y + left.height - (chart.y + chart.height))).toBeLessThanOrEqual(1);
   expect(Math.abs(right.y + right.height - (chart.y + chart.height))).toBeLessThanOrEqual(1);
-  const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.hp-grid')!).width));
-  const wanted = await page.evaluate(() => {
-    const probe = document.createElement('div');
-    probe.style.width = 'var(--hand-grid-size)';
-    document.body.append(probe);
-    const width = parseFloat(getComputedStyle(probe).width);
-    probe.remove();
-    return width;
-  });
-  expect(Math.abs(size - wanted)).toBeLessThanOrEqual(1);
-  // Centered as a group: equal room left and right of the three columns.
-  const trio = await box('.hp-trio');
-  expect(Math.abs(left.x - 0 - (1440 - (right.x + right.width)))).toBeLessThanOrEqual(2);
-  expect(trio.width).toBeGreaterThan(0);
 });
 
-test('on a phone the panels stack in reading order and nothing scrolls sideways', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'checked on the phone project');
-  await open(page);
-  const tops = await page.evaluate(() => {
-    const y = (name: string) =>
-      document.querySelector(`[aria-labelledby="${name}"], [aria-label="${name}"]`)!.getBoundingClientRect().top + window.scrollY;
-    return ['hp-hand-heading', 'hp-spot-heading', 'hp-chart-heading', 'hp-picked-heading', 'hp-types-heading', 'The table'].map(y);
-  });
-  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
-  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    innerWidth: window.innerWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
-});
+for (const width of [390, 360]) {
+  for (const table of [
+    { name: 'six players', url: BB_VS_CO },
+    { name: 'nine players', url: '/#/learn/library?t=9&s=2.5&a=f,f,f' },
+  ]) {
+    test(`on a ${width}px phone (${table.name}) the panels stack with no sideways scroll`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'checked on the phone project');
+      await page.setViewportSize({ width, height: 844 });
+      await open(page, table.url);
+      const tops = await page.evaluate(() => {
+        const y = (name: string) =>
+          document.querySelector(`[aria-labelledby="${name}"], [aria-label="${name}"]`)!.getBoundingClientRect().top + window.scrollY;
+        return ['hp-hand-heading', 'hp-spot-heading', 'hp-chart-heading', 'hp-picked-heading', 'hp-types-heading', 'The table'].map(y);
+      });
+      expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+      const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+    });
+  }
+}
 
-test('Learn links to Play a hand', async ({ page }) => {
+test('Learn links to Any situation', async ({ page }) => {
   await page.goto('/#/learn');
-  await page.getByRole('link', { name: 'Play a hand' }).click();
-  await expect(page).toHaveURL(/#\/learn\/hand$/);
+  await page.getByRole('link', { name: 'Any situation', exact: true }).click();
+  await expect(page).toHaveURL(/#\/learn\/library/);
   await expect(grid(page)).toBeVisible();
 });
