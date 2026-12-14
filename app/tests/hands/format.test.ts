@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import {
   ACTION_KINDS,
   ANTE_TYPES,
-  HAND_CURRENCIES,
   HAND_KINDS,
   HAND_LIMITS,
   HAND_STATUSES,
@@ -56,7 +55,10 @@ describe('money', () => {
   it('formats big blinds, chips, and dollars with BB equivalents', () => {
     expect(formatAmount(43000, 'usd', 'short')).toBe('$430');
     expect(formatAmount(43000, 'usd', 'unit')).toBe('$430');
-    expect(formatAmount(-250, 'usd', 'unit')).toBe('-$2.5');
+    expect(formatAmount(20000, 'usd', 'short')).toBe('$200');
+    expect(formatAmount(250, 'usd', 'short')).toBe('$2.50');
+    expect(formatAmount(-250, 'usd', 'unit')).toBe('-$2.50');
+    expect(formatAmount(125050, 'usd', 'short')).toBe('$1,250.50');
     expect(formatAmount(2000000, 'chips', 'short')).toBe('20,000');
     expect(formatAmount(2000000, 'chips', 'unit')).toBe('20,000 chips');
     expect(formatAmount(1110, 'bb', 'unit')).toBe('11.1 BB');
@@ -64,6 +66,7 @@ describe('money', () => {
     expect(displayUnitOf({ unit: 'bb' })).toBe('bb');
     expect(displayUnitOf({ unit: 'chips' })).toBe('chips');
     expect(displayUnitOf({ unit: 'chips', currency: 'USD' })).toBe('usd');
+    expect(displayUnitOf({ unit: 'chips', currency: 'EUR' })).toBe('chips');
   });
 });
 
@@ -126,6 +129,14 @@ describe('content hash', () => {
   it('writes keys in sorted order at every level', () => {
     expect(canonicalJson({ b: 1, a: { d: [3, { z: 1, y: null }], c: 'x' } })).toBe('{"a":{"c":"x","d":[3,{"y":null,"z":1}]},"b":1}');
   });
+
+  it('pins the exact hash of existing bb and chips fixture hands without currency', () => {
+    const bbFixture = read(a());
+    const rawB = JSON.parse(readFileSync(resolve(__dirname, '../fixtures/hands/v1-hand-b.json'), 'utf8')) as JsonObject;
+    const chipsFixture = read({ ...rawB, game: { ...(rawB.game as JsonObject), unit: 'chips' } });
+    expect(contentHash(bbFixture)).toBe('2476d94618b1a4303dd34d26d9fadf60dc7c03a1bae049412b8d2e713786ff84');
+    expect(contentHash(chipsFixture)).toBe('2931f64f20ec992a4d254fab93a8a800de64fc7059d51f094471b63245a82f20');
+  });
 });
 
 describe('migration chain', () => {
@@ -179,6 +190,23 @@ describe('migration chain', () => {
     const roundTripped = parseHand(handToJson(parsed.hand));
     expect(roundTripped.ok && roundTripped.hand.game.currency).toBe('USD');
 
+    // Removing currency on an edit must not be undone by withUnknownFields (SHAPES.game includes currency).
+    const stripped: Hand = { ...parsed.hand, game: { ...parsed.hand.game } };
+    delete stripped.game.currency;
+    const exported = handToJson(stripped, parsed.raw);
+    expect((exported.game as JsonObject).currency).toBeUndefined();
+
+    // Unknown three-letter uppercase currency codes still open and display as plain numbers (no $).
+    const eurInput: JsonObject = { ...base, game: { ...(base.game as JsonObject), unit: 'chips', currency: 'EUR' } };
+    const eurParsed = parseHand(eurInput);
+    expect(eurParsed.ok).toBe(true);
+    if (eurParsed.ok) {
+      expect(eurParsed.hand.game.currency).toBe('EUR');
+      expect(displayUnitOf(eurParsed.hand.game)).toBe('chips');
+    }
+
+    expect(parseHand({ ...base, game: { ...(base.game as JsonObject), unit: 'chips', currency: 'usd' } }).ok).toBe(false);
+    expect(parseHand({ ...base, game: { ...(base.game as JsonObject), unit: 'chips', currency: 'EURO' } }).ok).toBe(false);
     const badCurrency: JsonObject = { ...base, game: { ...(base.game as JsonObject), unit: 'bb', currency: 'USD' } };
     expect(parseHand(badCurrency).ok).toBe(false);
   });
@@ -191,7 +219,9 @@ describe('the JSON schema file agrees with the types', () => {
     expect(schema.properties.status.enum).toEqual([...HAND_STATUSES]);
     expect(schema.properties.kind.enum).toEqual([...HAND_KINDS]);
     expect(defs.game.properties.unit.enum).toEqual([...HAND_UNITS]);
-    expect(defs.game.properties.currency.enum).toEqual([...HAND_CURRENCIES]);
+    expect(defs.game.properties.currency.pattern).toBe('^[A-Z]{3}$');
+    expect(defs.game.if).toEqual({ required: ['currency'] });
+    expect(defs.game.then).toEqual({ properties: { unit: { const: 'chips' } } });
     expect(defs.game.properties.ante.properties.type.enum).toEqual([...ANTE_TYPES]);
     expect(defs.street.properties.street.enum).toEqual([...STREETS]);
     expect(defs.actionNote.properties.street.enum).toEqual([...STREETS]);

@@ -51,7 +51,7 @@
         "variant": { "const": "nlhe" },
         "tableSize": { "type": "integer", "minimum": 2, "maximum": 9 },
         "unit": { "enum": ["bb", "chips"] },
-        "currency": { "enum": ["USD"] },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
         "smallBlind": { "$ref": "#/$defs/amount", "exclusiveMinimum": 0 },
         "bigBlind": { "$ref": "#/$defs/amount", "exclusiveMinimum": 0 },
         "ante": {
@@ -69,7 +69,9 @@
           ]
         },
         "stakesLabel": { "type": "string", "maxLength": 40 }
-      }
+      },
+      "if": { "required": ["currency"] },
+      "then": { "properties": { "unit": { "const": "chips" } } }
     },
     "seat": {
       "type": "object",

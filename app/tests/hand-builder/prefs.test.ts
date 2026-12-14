@@ -64,4 +64,15 @@ describe('remembered choices', () => {
     expect(parsed.bigBlind).toBe(2);
     expect(parsed.stacks).toEqual({ 1: 88, 3: 240, 5: 515.5 });
   });
+
+  it('falls back to the stored unit defaults when stored blinds are invalid', () => {
+    const badChips = parseHandPrefs(JSON.stringify({ unit: 'chips', smallBlind: 500, bigBlind: 200 }));
+    expect([badChips.smallBlind, badChips.bigBlind]).toEqual([100, 200]);
+
+    const badUsd = parseHandPrefs(JSON.stringify({ unit: 'usd', smallBlind: -1, bigBlind: 'bad' }));
+    expect([badUsd.smallBlind, badUsd.bigBlind]).toEqual([1, 2]);
+
+    const badBb = parseHandPrefs(JSON.stringify({ unit: 'bb', smallBlind: 5, bigBlind: 1 }));
+    expect([badBb.smallBlind, badBb.bigBlind]).toEqual([0.5, 1]);
+  });
 });

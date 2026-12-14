@@ -12,6 +12,7 @@ export {
   fromHundredths,
   isRecordAmount,
   MAX_STACK_BB,
+  parsePositiveAmount,
   round2,
   toHundredths,
   unitShort,

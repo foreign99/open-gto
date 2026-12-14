@@ -4,7 +4,7 @@
  * allows two decimals, so every amount converts exactly and sums never drift. Maximum
  * record amount 10^9 is 10^11 hundredths, far below 2^53.
  */
-import type { HandGame } from '@schema/hand.types';
+import { HAND_LIMITS, type HandGame } from '@schema/hand.types';
 
 /** Whole hundredths of the hand's unit. */
 export type Hundredths = number;
@@ -48,21 +48,49 @@ export function formatHundredths(value: Hundredths): string {
   return String(fromHundredths(value));
 }
 
-function commaNumber(amount: number): string {
+/**
+ * Parses a typed positive amount ("99.5", "99,5", "20,000", "1,250.50", "$25").
+ * A comma followed by one or two digits at the end is a decimal point; valid thousands
+ * separators are removed. Rejects malformed comma groups such as "1,2,3".
+ */
+export function parsePositiveAmount(text: string): number | null {
+  const trimmed = text.trim().replace(/^\$/, '');
+  let clean: string;
+  if (/^\d+,\d{1,2}$/.test(trimmed)) {
+    clean = trimmed.replace(',', '.');
+  } else if (/^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(trimmed)) {
+    clean = trimmed.replace(/,/g, '');
+  } else if (/^\d+(?:\.\d{1,2})?$/.test(trimmed)) {
+    clean = trimmed;
+  } else {
+    return null;
+  }
+  const value = Number(clean);
+  if (!Number.isFinite(value) || value <= 0 || value > HAND_LIMITS.maxAmount || round2(value) !== value) return null;
+  return value;
+}
+
+function commaNumber(amount: number, minDecimals = 0): string {
   const abs = Math.abs(amount);
+  if (minDecimals > 0) {
+    return abs.toLocaleString('en-US', { minimumFractionDigits: minDecimals, maximumFractionDigits: 2 });
+  }
   return abs >= 1000 ? Number(abs.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(abs);
 }
 
 /**
  * Formats an amount in hundredths for the given display unit.
- * - `short`: "99.5", "20,000", "$430" (used on seats, bets, action log, presets).
- * - `unit`: "99.5 BB", "20,000 chips", "$430" (used on pot, results, ranges, summaries).
+ * - `short`: "99.5", "20,000", "$430", "$2.50" (used on seats, bets, action log, presets).
+ * - `unit`: "99.5 BB", "20,000 chips", "$430", "$2.50" (used on pot, results, ranges, summaries).
  */
 export function formatAmount(value: Hundredths, unit: DisplayUnit, style: 'short' | 'unit' = 'unit'): string {
   const amount = fromHundredths(value);
   const sign = amount < 0 ? '-' : '';
+  if (unit === 'usd') {
+    const hasCents = Math.abs(value) % PER_UNIT !== 0;
+    return `${sign}$${commaNumber(amount, hasCents ? 2 : 0)}`;
+  }
   const digits = commaNumber(amount);
-  if (unit === 'usd') return `${sign}$${digits}`;
   if (unit === 'chips') return style === 'unit' ? `${sign}${digits} chips` : `${sign}${digits}`;
   return style === 'unit' ? `${sign}${formatHundredths(Math.abs(value))} BB` : `${sign}${formatHundredths(Math.abs(value))}`;
 }

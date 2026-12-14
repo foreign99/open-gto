@@ -71,7 +71,7 @@ const SHAPES: Readonly<Record<Kind, { keys: readonly string[]; children?: Readon
     children: { game: 'game', seats: 'seat', streets: 'street', showdown: 'showdown', actionNotes: 'note', links: 'links' },
   },
   game: {
-    keys: ['variant', 'tableSize', 'unit', 'smallBlind', 'bigBlind', 'ante', 'straddle', 'stakesLabel'],
+    keys: ['variant', 'tableSize', 'unit', 'currency', 'smallBlind', 'bigBlind', 'ante', 'straddle', 'stakesLabel'],
     children: { ante: 'ante', straddle: 'straddle' },
   },
   ante: { keys: ['type', 'amount'] },

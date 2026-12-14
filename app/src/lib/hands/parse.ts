@@ -1,7 +1,6 @@
 import {
   ACTION_KINDS,
   ANTE_TYPES,
-  HAND_CURRENCIES,
   HAND_FORMAT,
   HAND_KINDS,
   HAND_LIMITS,
@@ -75,6 +74,7 @@ const LONE_SURROGATES = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const LINK_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const CURRENCY = /^[A-Z]{3}$/;
 const TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?Z$/;
 
 const own = (object: Obj, key: string): unknown => (Object.hasOwn(object, key) ? object[key] : undefined);
@@ -165,7 +165,12 @@ function readGame(value: unknown): HandGame {
   if (straddle && straddle.amount <= bigBlind) reject('The straddle must be more than the big blind');
   const unit = oneOf(own(game, 'unit'), HAND_UNITS, 'unit');
   const currencyValue = own(game, 'currency');
-  const currency = currencyValue === undefined ? undefined : oneOf(currencyValue, HAND_CURRENCIES, 'currency');
+  const currency =
+    currencyValue === undefined
+      ? undefined
+      : typeof currencyValue === 'string' && CURRENCY.test(currencyValue)
+        ? currencyValue
+        : reject('currency must be three upper-case letters');
   if (currency && unit !== 'chips') reject('A currency can only be set on a chips hand');
   return {
     variant: 'nlhe',

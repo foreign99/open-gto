@@ -60,7 +60,6 @@ export const HAND_LIMITS = {
 export type HandStatus = 'draft' | 'complete' | 'ends-early';
 export type HandKind = 'played' | 'built';
 export type HandUnit = 'bb' | 'chips';
-export type HandCurrency = 'USD';
 export type AnteType = 'none' | 'every' | 'bb';
 export type Street = 'preflop' | 'flop' | 'turn' | 'river';
 export type ActionKind = 'fold' | 'check' | 'call' | 'bet' | 'raise';
@@ -68,7 +67,6 @@ export type ActionKind = 'fold' | 'check' | 'call' | 'bet' | 'raise';
 export const HAND_STATUSES: readonly HandStatus[] = ['draft', 'complete', 'ends-early'];
 export const HAND_KINDS: readonly HandKind[] = ['played', 'built'];
 export const HAND_UNITS: readonly HandUnit[] = ['bb', 'chips'];
-export const HAND_CURRENCIES: readonly HandCurrency[] = ['USD'];
 export const ANTE_TYPES: readonly AnteType[] = ['none', 'every', 'bb'];
 export const STREETS: readonly Street[] = ['preflop', 'flop', 'turn', 'river'];
 export const ACTION_KINDS: readonly ActionKind[] = ['fold', 'check', 'call', 'bet', 'raise'];
@@ -82,8 +80,8 @@ export interface HandGame {
   /** Physical seats at the table, 2 to 9. */
   tableSize: number;
   unit: HandUnit;
-  /** Optional currency when `unit` is `'chips'` (for example `'USD'`). Absent on plain chips and big blind hands. */
-  currency?: HandCurrency;
+  /** Optional three-letter currency code when `unit` is `'chips'` (for example `'USD'`). Absent on plain chips and big blind hands. */
+  currency?: string;
   smallBlind: number;
   bigBlind: number;
   ante: { type: AnteType; amount: number };

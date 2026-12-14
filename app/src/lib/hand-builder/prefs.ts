@@ -2,7 +2,7 @@ import { HAND_LIMITS, type AnteType } from '@schema/hand.types';
 import { STORAGE_PREFIX } from '../brand';
 import { DISPLAY_UNITS, MAX_STACK_BB, type DisplayUnit } from '../hands';
 import { readItem, writeItem } from '../safe-storage';
-import type { EntrySetup } from './entry';
+import { UNIT_DEFAULTS, type EntrySetup } from './entry';
 import type { TableSize } from './layout';
 
 /** localStorage key for what the hand builder remembers from the last hand. */
@@ -68,10 +68,12 @@ export function parseHandPrefs(text: string | null): HandPrefs {
   if (!isRecord(value)) return DEFAULT_HAND_PREFS;
   const d = DEFAULT_HAND_PREFS;
   const unit: DisplayUnit = typeof value.unit === 'string' && (DISPLAY_UNITS as readonly string[]).includes(value.unit) ? (value.unit as DisplayUnit) : d.unit;
-  const smallBlind = amount(value.smallBlind, d.smallBlind);
-  const bigBlind = amount(value.bigBlind, d.bigBlind);
+  const unitBlinds = UNIT_DEFAULTS[unit];
+  const smallBlind = amount(value.smallBlind, unitBlinds.smallBlind);
+  const bigBlind = amount(value.bigBlind, unitBlinds.bigBlind);
   const validBlinds = smallBlind <= bigBlind;
-  const effectiveBB = validBlinds ? bigBlind : d.bigBlind;
+  const effectiveSB = validBlinds ? smallBlind : unitBlinds.smallBlind;
+  const effectiveBB = validBlinds ? bigBlind : unitBlinds.bigBlind;
   const maxStack = Math.min(HAND_LIMITS.maxAmount, MAX_STACK_BB * effectiveBB);
   const ante = isRecord(value.ante) && ANTES.includes(value.ante.type as AnteType) ? (value.ante as HandPrefs['ante']) : d.ante;
   const straddle = isRecord(value.straddle) ? amount(value.straddle.amount, 0) : 0;
@@ -86,7 +88,7 @@ export function parseHandPrefs(text: string | null): HandPrefs {
     unit,
     stack: amount(value.stack, d.stack, maxStack),
     stacks: readStacks(value.stacks, maxStack),
-    smallBlind: validBlinds ? smallBlind : d.smallBlind,
+    smallBlind: effectiveSB,
     bigBlind: effectiveBB,
     ante: ante.type === 'none' ? d.ante : { type: ante.type, amount: amount(ante.amount, 1) },
     straddle: straddle > 0 ? { amount: straddle } : null,

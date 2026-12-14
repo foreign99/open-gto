@@ -40,7 +40,7 @@ describe('action text', () => {
   it('formats action lines in dollars and chips', () => {
     const step = run.steps[3];
     if (step.kind !== 'action') throw new Error('not an action');
-    expect(actionLine(run.states[3], step.action, namer, true, 'usd')).toBe('BTN raises to $2.5');
+    expect(actionLine(run.states[3], step.action, namer, true, 'usd')).toBe('BTN raises to $2.50');
     expect(actionLine(run.states[3], step.action, namer, true, 'chips')).toBe('BTN raises to 2.5');
   });
 

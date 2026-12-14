@@ -1,5 +1,5 @@
 import type { Street } from '@schema/hand.types';
-import { formatAmount, unitWord, type DisplayUnit, type Hundredths } from '../hands';
+import { formatAmount, parsePositiveAmount, toHundredths, unitWord, type DisplayUnit, type Hundredths } from '../hands';
 
 /** What the size control needs to know about the spot. All amounts are hundredths of the hand's unit. */
 export interface SizeSpot {
@@ -90,13 +90,10 @@ export function presetsFor(spot: SizeSpot): Preset[] {
   return list.filter((preset) => (seen.has(preset.to) ? false : (seen.add(preset.to), true)));
 }
 
-/** Reads a typed amount ("2.5", "2,5", "$25"): at most two decimals, more than zero. Null when it is not one. */
+/** Reads a typed amount ("2.5", "2,5", "20,000", "$25"): at most two decimals, more than zero. Null when it is not one. */
 export function parseAmount(text: string): Hundredths | null {
-  const trimmed = text.trim().replace(/^\$/, '');
-  const clean = /^\d+,\d{1,2}$/.test(trimmed) ? trimmed.replace(',', '.') : trimmed.replace(/,/g, '');
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(clean)) return null;
-  const hundredths = Math.round(Number(clean) * 100);
-  return hundredths > 0 ? hundredths : null;
+  const value = parsePositiveAmount(text);
+  return value === null ? null : toHundredths(value);
 }
 
 export type AmountCheck = { ok: true; to: Hundredths; allIn: boolean } | { ok: false; message: string };
