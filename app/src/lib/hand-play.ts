@@ -284,10 +284,17 @@ function labelOf(ref: PlayChartRef, action: PlayAction): string {
   return actionLabel(ref.chart, action);
 }
 
+/** Shares under this are not offered: the solve never takes the action here. */
+const MIN_OFFER_PCT = 0.05;
+
+const EARLY_ALLIN = 'Not solved yet. The data has no chart after an all-in at this point.';
+
 function optionsOf(kind: PlayNodeKind, ref: PlayChartRef): PlayOption[] {
   const totals = chartTotals(ref);
   const offered = ref.kind === 'open' ? (['fold', 'raise'] as const) : ref.chart.actions;
-  return ACTION_ORDER.filter((action) => offered.includes(action as never) && (action === 'fold' || totals[action] > 0)).map((action) => {
+  return ACTION_ORDER.filter(
+    (action) => offered.includes(action as never) && (action === 'fold' || totals[action] >= MIN_OFFER_PCT),
+  ).map((action) => {
     const label = labelOf(ref, action);
     return {
       action,
@@ -436,7 +443,7 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
             detail: 'With a caller in the pot, the seats behind are in a three-player spot. Those charts are planned.',
           };
         }
-      } else {
+      } else if (action === 'raise') {
         bettor = seat;
         bet = raiseTo(node.ref, src.openSizeBb) ?? bet;
         put.set(seat, bet);
@@ -446,6 +453,12 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
           notes.set(behind, 'Cold four-bet spot. Planned. Folds for now.');
         }
         frame = { kind: 'facing-3bet', seat: opener as Seat };
+      } else {
+        bettor = seat;
+        bet = (node.ref.kind === 'vs-raise' ? node.ref.chart.sizes.allinToBb : null) ?? PLAY_STACK_BB;
+        put.set(seat, bet);
+        frame = null;
+        end = { kind: 'no-chart', title: NO_CHART_TITLE, detail: EARLY_ALLIN };
       }
     } else if (node.kind === 'facing-3bet') {
       if (action === 'fold') {
