@@ -17,7 +17,7 @@ import { WhatsNextScreen } from './screens/WhatsNextScreen';
 import { WorkDoneScreen } from './screens/WorkDoneScreen';
 import { AppShell } from './shell/AppShell';
 import { ScreenChunk } from './shell/ScreenChunk';
-import { HAND_PLAY_PARAM, LIBRARY_PARAM, NEW_HAND_PARAM, parseSpotDrillParam, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
+import { LIBRARY_PARAM, NEW_HAND_PARAM, parseSpotDrillParam, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
 
 // The facing-a-raise screens bring a 2.4 MB data file with them, so they load only when opened.
 const VsRaiseLearnScreen = lazy(() => import('./screens/VsRaiseLearnScreen').then((m) => ({ default: m.VsRaiseLearnScreen })));
@@ -28,7 +28,6 @@ const VsRaisePractiseScreen = lazy(() =>
 const SpotDrillScreen = lazy(() => import('./screens/SpotDrillScreen').then((m) => ({ default: m.SpotDrillScreen })));
 // The preflop library brings the facing-a-raise data with it, so it loads only when opened.
 const HandPlayScreen = lazy(() => import('./screens/HandPlayScreen').then((m) => ({ default: m.HandPlayScreen })));
-const PreflopWalkScreen = lazy(() => import('./screens/PreflopWalkScreen').then((m) => ({ default: m.PreflopWalkScreen })));
 // The common spots bring their content file with them, so they load only when opened.
 const SpotsScreen = lazy(() => import('./screens/SpotsScreen').then((m) => ({ default: m.SpotsScreen })));
 const SpotScreen = lazy(() => import('./screens/SpotScreen').then((m) => ({ default: m.SpotScreen })));
@@ -52,7 +51,6 @@ export function App() {
   const vsRaise = parseVsRaiseParam(route.param);
   const drillId = route.path === '/practice' ? parseSpotDrillParam(route.param) : undefined;
   const isLibrary = route.path === '/learn' && route.param === LIBRARY_PARAM;
-  const isHandPlay = route.path === '/learn' && route.param === HAND_PLAY_PARAM;
   const openChart = (seat: AnyOpeningSeat, format: TableFormat) => {
     const { openSizeBb } = loadLearnPrefs();
     saveLearnPrefs({ seat, openSizeBb, ...(format === '9max' ? { format } : {}) });
@@ -64,15 +62,10 @@ export function App() {
     <>
       <AppShell route={route} onOpenGuide={openGuide} onOpenChart={openChart}>
         {route.path === '/' && <LandingScreen onOpenGuide={openGuide} />}
-        {route.path === '/learn' && !vsRaise.isVsRaise && !isLibrary && !isHandPlay && <LearnScreen key={learnKey} />}
-        {isHandPlay && (
-          <ScreenChunk fallback={<ScreenLoading text="Loading the charts" />}>
-            <HandPlayScreen />
-          </ScreenChunk>
-        )}
+        {route.path === '/learn' && !vsRaise.isVsRaise && !isLibrary && <LearnScreen key={learnKey} />}
         {isLibrary && (
           <ScreenChunk fallback={<ScreenLoading />}>
-            <PreflopWalkScreen />
+            <HandPlayScreen />
           </ScreenChunk>
         )}
         {route.path === '/learn' && vsRaise.isVsRaise && (

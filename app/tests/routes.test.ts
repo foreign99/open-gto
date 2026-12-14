@@ -187,9 +187,9 @@ describe('hands routes', () => {
 });
 
 describe('the play a hand route', () => {
-  it('opens at #/learn/hand', () => {
-    expect(resolveHash('#/learn/hand')).toEqual({ path: '/learn', param: 'hand' });
-    expect(resolveHash('#/learn/hand/')).toEqual({ path: '/learn', param: 'hand', redirectTo: '/learn', redirectParam: 'hand' });
+  it('redirects #/learn/hand to #/learn/library without a history entry', () => {
+    expect(resolveHash('#/learn/hand')).toEqual({ path: '/learn', param: 'library', redirectTo: '/learn', redirectParam: 'library' });
+    expect(resolveHash('#/learn/hand/')).toEqual({ path: '/learn', param: 'library', redirectTo: '/learn', redirectParam: 'library' });
   });
 });
 
@@ -197,6 +197,7 @@ describe('the preflop library route', () => {
   it('opens at #/learn/library with or without a line in the query', () => {
     expect(resolveHash('#/learn/library')).toEqual({ path: '/learn', param: 'library' });
     expect(resolveHash('#/learn/library?t=6&s=2.5&a=f,f,r')).toEqual({ path: '/learn', param: 'library' });
+    expect(resolveHash('#/learn/library?t=9&s=2.5&a=f,f,f')).toEqual({ path: '/learn', param: 'library' });
     expect(resolveHash('#/learn/library/')).toEqual({ path: '/learn', param: 'library', redirectTo: '/learn', redirectParam: 'library' });
   });
 });

@@ -1,30 +1,74 @@
-import { useCallback, useMemo, useState } from 'react';
+import type { TableFormat } from '@schema/preflop.types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { HandChart } from '../components/handplay/HandChart';
 import { HandPicked } from '../components/handplay/HandPicked';
 import { HandSeats } from '../components/handplay/HandSeats';
 import { HandSpot } from '../components/handplay/HandSpot';
 import { HandTypes } from '../components/handplay/HandTypes';
+import { RaiseSizeControl } from '../components/learn/RaiseSizeControl';
+import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
+import { TableSizeSwitch } from '../components/table/TableSizeSwitch';
+import { SpotTypeLinks } from '../components/vsraise/SpotTypeLinks';
 import { WalkTable } from '../components/walk/WalkTable';
 import { useWalkSource } from '../components/walk/useWalkSource';
-import { useStoredChartStyle } from '../components/preflop/useStoredChartStyle';
-import { DEFAULT_PLAY_LINE, playHand, type PlayAction, type PlaySource } from '../lib/hand-play';
+import { chartEvMax, chartHasEv, openingHandEv, type EvMap } from '../lib/ev-view';
+import { useChartView } from '../lib/ev-view-store';
+import {
+  actionsFromCodes,
+  buildWalkQuery,
+  codesOf,
+  DEFAULT_WALK_SIZE_BB,
+  parseWalkQuery,
+  playHand,
+  walkSizes,
+  type PlayAction,
+  type PlaySource,
+  type WalkQuery,
+} from '../lib/hand-play';
 import { playTableView } from '../lib/hand-play-view';
 import { handTypeById } from '../lib/hand-types';
+import { learnFormat, loadLearnPrefs, saveFormatPref } from '../lib/learn-prefs';
+import { spotMode } from '../lib/spot-modes';
 import { seatSubject } from '../lib/vs-raise-labels';
 import { PlaceholderBanner } from '../shell/PlaceholderBanner';
+import { LIBRARY_PARAM, routeHref } from '../shell/routes';
+import { useReportShownFormat } from '../shell/shown-format';
 import { usePageTitle } from '../shell/usePageTitle';
 import '../styles/hand-play.css';
 import '../styles/learn.css';
 import '../styles/vs-raise.css';
 import '../styles/walk.css';
 
-const TITLE = 'Play a hand';
+const TITLE = spotMode('library').label;
 const FIRST_HAND = 'AJo';
 
-/** One six-player hand, played seat by seat from the charts. The three columns are the hand, the chart and the table with its numbers. */
+/** The line in the address. With no table size in it, the size chosen on the other screens applies. */
+function readQuery(): WalkQuery {
+  const hash = window.location.hash;
+  const params = new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?')) : '');
+  if (!params.has('t')) params.set('t', learnFormat(loadLearnPrefs()) === '9max' ? '9' : '6');
+  return parseWalkQuery(params.toString());
+}
+
+/**
+ * Any situation: walk a preflop hand seat by seat at a six-player or nine-player table.
+ * The line lives in the address, as `#/learn/library?t=6&s=2.5&a=f,f,r`.
+ */
 export function HandPlayScreen() {
   usePageTitle(TITLE);
-  const loaded = useWalkSource('6max', 2.5);
+  const [query, setQuery] = useState<WalkQuery>(readQuery);
+  const loaded = useWalkSource(query.format, query.openSizeBb);
+  useReportShownFormat(query.format);
+
+  useEffect(() => {
+    const base = routeHref('/learn', LIBRARY_PARAM);
+    const onHashChange = () => {
+      if (window.location.hash === base || window.location.hash.startsWith(`${base}?`)) setQuery(readQuery());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   if (loaded.status === 'loading') {
     return (
       <main className="page learn-page">
@@ -35,64 +79,109 @@ export function HandPlayScreen() {
       </main>
     );
   }
-  if (loaded.status === 'error' || !loaded.source.vsRaise) {
-    const retry = loaded.status === 'error' ? loaded.retry : null;
+  if (loaded.status === 'error') {
     return (
       <main className="page learn-page">
         <h1 className="learn-title">{TITLE}</h1>
         <div className="learn-unavailable panel mt-4" role="alert">
           <p className="learn-unavailable-title">The charts did not load</p>
           <p className="learn-hint">Check your connection and try again.</p>
-          {retry && (
-            <button type="button" onClick={retry} className="practise-btn btn-quiet focus-ring mt-3 px-4">
-              Try again
-            </button>
-          )}
+          <button type="button" onClick={loaded.retry} className="practise-btn btn-quiet focus-ring mt-3 px-4">
+            Try again
+          </button>
         </div>
       </main>
     );
   }
-  const source: PlaySource = { opening: loaded.source.opening, vsRaise: loaded.source.vsRaise, held: loaded.source.held };
   return (
     <>
       <PlaceholderBanner dataset={loaded.dataset} className="learn-notice" />
-      <Play source={source} />
+      <Play source={loaded.source} query={query} onQuery={setQuery} />
     </>
   );
 }
 
-function Play({ source }: { source: PlaySource }) {
-  const [actions, setActions] = useState<readonly PlayAction[]>(DEFAULT_PLAY_LINE);
+interface PlayProps {
+  source: PlaySource;
+  query: WalkQuery;
+  onQuery: (query: WalkQuery) => void;
+}
+
+function Play({ source, query, onQuery }: PlayProps) {
+  const { format, openSizeBb } = source;
   const [selectedHand, setSelectedHand] = useState<string | null>(FIRST_HAND);
   const [typeId, setTypeId] = useState<string | null>(null);
   const [chartStyle, setChartStyle] = useStoredChartStyle();
+  const [chartView, setChartView] = useChartView();
+
+  const actions = useMemo(() => actionsFromCodes(query.codes), [query.codes]);
   const state = useMemo(() => playHand(source, actions), [source, actions]);
   const table = useMemo(() => playTableView(state), [state]);
   const type = typeId ? handTypeById(typeId) : undefined;
   const isDimmed = useMemo(() => (type ? (hand: string) => !type.has(hand) : undefined), [type]);
   const node = state.node;
 
+  const lineText = buildWalkQuery(format, openSizeBb, state.actions);
+  useEffect(() => {
+    const base = routeHref('/learn', LIBRARY_PARAM);
+    const next = `${base}?${lineText}`;
+    const current = window.location.hash;
+    if ((current === base || current.startsWith(`${base}?`)) && current !== next) {
+      window.history.replaceState(window.history.state, '', next);
+    }
+  }, [lineText]);
+
+  const setLine = useCallback(
+    (next: { format?: TableFormat; openSizeBb?: number; actions: readonly PlayAction[] }) => {
+      const nextFormat = next.format ?? format;
+      const sizes = walkSizes(nextFormat);
+      const wanted = next.openSizeBb ?? openSizeBb;
+      const nextSize = sizes.includes(wanted) ? wanted : DEFAULT_WALK_SIZE_BB;
+      if (next.format) saveFormatPref(nextFormat);
+      setTypeId(null);
+      onQuery({ format: nextFormat, openSizeBb: nextSize, codes: codesOf(next.actions) });
+    },
+    [format, openSizeBb, onQuery],
+  );
+
   const pick = useCallback(
     (stepIndex: number, action: PlayAction) => {
-      setActions(state.actions.slice(0, stepIndex).concat(action));
-      setTypeId(null);
+      setLine({ actions: state.actions.slice(0, stepIndex).concat(action) });
     },
-    [state.actions],
+    [setLine, state.actions],
   );
-  const reset = useCallback(() => {
-    setActions([]);
-    setTypeId(null);
-  }, []);
+  const reset = useCallback(() => setLine({ actions: [] }), [setLine]);
+
+  const evCells = useMemo<EvMap[]>(() => {
+    if (!node) return [];
+    if (node.ref.kind === 'vs-raise') return Object.values(node.ref.chart.hands).map((cell) => cell.evBb);
+    return Object.values(node.ref.chart.hands).map(openingHandEv);
+  }, [node]);
+  const hasEv = chartHasEv(evCells);
+  const evMax = chartEvMax(evCells);
+
+  const sizes = walkSizes(format);
   const announcement = node
     ? `${seatSubject(node.seat)} to act. ${node.title}.`
     : `${state.end?.title ?? 'The hand is over'}. ${state.end?.detail ?? ''}`;
 
   return (
-    <main className="hp-page">
-      <h1 className="sr-only">{TITLE}</h1>
-      <p role="status" className="sr-only">
+    <main className="hp-page" data-seats={state.seats.length}>
+      <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
+      <div className="hp-topbar">
+        <h1 className="hp-title">{TITLE}</h1>
+        <SpotTypeLinks base="/learn" current="library" />
+        <div className="hp-settings">
+          <TableSizeSwitch name="walk-table-size" format={format} onChange={(next) => setLine({ format: next, actions: [] })} />
+          {sizes.length > 1 ? (
+            <RaiseSizeControl seat="CO" sizes={sizes} openSizeBb={openSizeBb} onChange={(next) => setLine({ openSizeBb: next, actions: state.actions })} />
+          ) : (
+            <p className="hp-size-note">Raises are to {openSizeBb}bb at this table size.</p>
+          )}
+        </div>
+      </div>
       <div className="hp-trio">
         <div className="hp-col hp-col-left">
           <HandSeats state={state} onPick={pick} onStartOver={reset} />
@@ -102,6 +191,12 @@ function Play({ source }: { source: PlaySource }) {
           {node ? (
             <HandChart
               node={node}
+              format={format}
+              openSizeBb={openSizeBb}
+              view={chartView}
+              onView={setChartView}
+              hasEv={hasEv}
+              evMax={evMax}
               chartStyle={chartStyle}
               onChartStyle={setChartStyle}
               selectedHand={selectedHand}

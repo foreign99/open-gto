@@ -19,7 +19,7 @@ const STEP_NAMES: Record<string, string> = {
   'facing-allin': 'Facing the all-in',
 };
 
-/** The six seats in acting order. Each shows what it did as small chips; the picked one is filled. */
+/** The seats in acting order. Each shows what it did as small chips; the picked one is filled. */
 export function HandSeats({ state, onPick, onStartOver }: HandSeatsProps) {
   const list = useRef<HTMLOListElement | null>(null);
   const picked = useRef(false);
@@ -37,7 +37,7 @@ export function HandSeats({ state, onPick, onStartOver }: HandSeatsProps) {
   };
 
   return (
-    <section aria-labelledby="hp-hand-heading" className="hp-panel hp-seats">
+    <section aria-labelledby="hp-hand-heading" className="hp-panel hp-seats" data-seats={state.seats.length}>
       <div className="hp-head">
         <h2 id="hp-hand-heading" className="hp-h">
           The hand

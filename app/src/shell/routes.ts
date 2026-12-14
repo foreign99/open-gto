@@ -131,7 +131,7 @@ export function resolveHash(
   }
 
   if (trimmed === `/learn/${HAND_PLAY_PARAM}`) {
-    return trimmed === cleaned ? { path: '/learn', param: HAND_PLAY_PARAM } : { path: '/learn', param: HAND_PLAY_PARAM, redirectTo: '/learn', redirectParam: HAND_PLAY_PARAM };
+    return { path: '/learn', param: LIBRARY_PARAM, redirectTo: '/learn', redirectParam: LIBRARY_PARAM };
   }
 
   return LANDING_FALLBACK;

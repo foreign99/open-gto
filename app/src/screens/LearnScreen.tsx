@@ -15,7 +15,6 @@ import { ChartHeader, PreflopShell } from '../components/preflop/PreflopShell';
 import { useCountUp } from '../shell/useCountUp';
 import { HandDetailPanel, HandDetailSheet, type HandSpot } from '../components/HandDetailSheet';
 import { BasicsEntry } from '../components/basics/BasicsEntry';
-import { HandPlayEntry } from '../components/handplay/HandPlayEntry';
 import { SpotsEntry } from '../components/spots/SpotsEntry';
 import { PreflopMatrix } from '../components/PreflopMatrix';
 import { SeatSelectorNotes, SeatSelectorTable } from '../components/SeatSelector';
@@ -159,7 +158,6 @@ export function LearnScreen() {
             onOpen={returnTo('/learn', 'the charts')}
           />
           <SpotsEntry variant="button" fill helper="Eight situations after the flop, with the answer." />
-          <HandPlayEntry fill helper="Follow one six-player hand seat by seat." />
         </>
       }
       {...chartParts({
