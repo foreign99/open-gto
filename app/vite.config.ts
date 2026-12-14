@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { previewHeaders } from './scripts/site-headers.mjs';
+import { generateChartPages } from './scripts/generate-chart-pages.mjs';
 import { writeSitemap } from './scripts/sitemap.mjs';
 import { TITLE_NAME } from './src/lib/brand';
 
@@ -32,13 +33,15 @@ function pageTitle(): Plugin {
   };
 }
 
-/** Generates dist/sitemap.xml listing only real HTML addresses after the bundle finishes. */
-function generateSitemap(): Plugin {
+/** Generates static /charts/ HTML pages and then writes dist/sitemap.xml for all real HTML addresses. */
+function generateStaticSeoPages(): Plugin {
   return {
-    name: 'generate-sitemap',
+    name: 'generate-static-seo-pages',
     apply: 'build',
     closeBundle() {
-      writeSitemap(path.resolve(__dirname, 'dist'));
+      const distDir = path.resolve(__dirname, 'dist');
+      generateChartPages(distDir);
+      writeSitemap(distDir);
     },
   };
 }
@@ -49,7 +52,7 @@ const ISOLATION_HEADERS = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pageTitle(), dropOldChunks(), generateSitemap()],
+  plugins: [react(), tailwindcss(), pageTitle(), dropOldChunks(), generateStaticSeoPages()],
   resolve: {
     alias: {
       '@schema': path.resolve(__dirname, '../schema'),
