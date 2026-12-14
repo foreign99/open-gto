@@ -1,11 +1,17 @@
 /**
- * Expected value (EV) for the six-player 2.5bb charts. A cell's `evBb` holds the average result of
- * each action in big blinds, counted from that decision and compared with folding, so fold is 0.
- * Everything the screens print about EV comes from here: the numbers, the spoken form, the
- * colour scale of the EV view and the copy.
+ * Expected value (EV) for preflop charts. A cell's `evBb` holds the average result of each
+ * action in big blinds, counted from that decision and compared with folding, so fold is 0.
+ * Opening charts without `evBb` fall back to `{ fold: 0, raise: evGapBb }`. Everything the
+ * screens print about EV comes from here: the numbers, the spoken form, the color scale of
+ * the EV view and the copy.
  */
 
 export type EvMap = Partial<Record<string, number | null>> | null | undefined;
+
+export interface OpeningEvInput {
+  evBb?: EvMap;
+  evGapBb?: number | null;
+}
 
 export type ChartView = 'strategy' | 'ev';
 
@@ -42,6 +48,24 @@ export function spokenEv(value: number, decimals: EvDecimals): string {
   const shown = rounded(value, decimals);
   if (shown === 0) return '0 big blinds';
   return `${shown > 0 ? 'plus' : 'minus'} ${Math.abs(shown).toFixed(decimals)} big blinds`;
+}
+
+/**
+ * EV map for an opening-chart hand: stored `evBb` when present, otherwise
+ * `{ fold: 0, raise: evGapBb }` when `evGapBb` is a finite number, otherwise null.
+ */
+export function openingHandEv(hand: OpeningEvInput | null | undefined): EvMap {
+  if (!hand) return null;
+  if (hand.evBb != null) return hand.evBb;
+  if (typeof hand.evGapBb === 'number' && Number.isFinite(hand.evGapBb)) {
+    return { fold: 0, raise: hand.evGapBb };
+  }
+  return null;
+}
+
+/** Two decimals for stored `evBb`, one decimal for the `evGapBb` fallback. */
+export function openingEvDecimals(hand: OpeningEvInput | null | undefined): EvDecimals {
+  return hand?.evBb != null ? 2 : 1;
 }
 
 /** One action's EV, or null when the cell has none stored for it. */
