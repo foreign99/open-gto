@@ -1,5 +1,5 @@
 import type { TableFormat } from '@schema/preflop.types';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { HandChart } from '../components/handplay/HandChart';
 import { HandPicked } from '../components/handplay/HandPicked';
 import { HandSeats } from '../components/handplay/HandSeats';
@@ -122,7 +122,7 @@ function Play({ source, query, onQuery }: PlayProps) {
   const node = state.node;
 
   const lineText = buildWalkQuery(format, openSizeBb, state.actions);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const base = routeHref('/learn', LIBRARY_PARAM);
     const next = `${base}?${lineText}`;
     const current = window.location.hash;
@@ -185,7 +185,7 @@ function Play({ source, query, onQuery }: PlayProps) {
       <div className="hp-trio">
         <div className="hp-col hp-col-left">
           <HandSeats state={state} onPick={pick} onStartOver={reset} />
-          <HandSpot state={state} />
+          <HandSpot state={state} vsRaise={source.vsRaise} />
         </div>
         <div className="hp-col hp-col-mid">
           {node ? (
