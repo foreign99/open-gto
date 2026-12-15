@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { previewHeaders } from './scripts/site-headers.mjs';
 import { generateChartPages } from './scripts/generate-chart-pages.mjs';
+import { generateLearningPages } from './scripts/generate-learning-pages.mjs';
 import { writeSitemap } from './scripts/sitemap.mjs';
 import { TITLE_NAME } from './src/lib/brand';
 
@@ -33,7 +34,7 @@ function pageTitle(): Plugin {
   };
 }
 
-/** Generates static /charts/ HTML pages and then writes dist/sitemap.xml for all real HTML addresses. */
+/** Generates static /charts/ and /learn-poker/ HTML pages, then writes dist/sitemap.xml. */
 function generateStaticSeoPages(): Plugin {
   return {
     name: 'generate-static-seo-pages',
@@ -41,6 +42,7 @@ function generateStaticSeoPages(): Plugin {
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist');
       generateChartPages(distDir);
+      generateLearningPages(distDir);
       writeSitemap(distDir);
     },
   };

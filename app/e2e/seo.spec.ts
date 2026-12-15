@@ -5,22 +5,29 @@ import { expect, test } from './fixtures';
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 
-test('built dist has sitemap.xml, 404.html, static chart pages, and valid JSON-LD in index.html', () => {
+test('built dist has sitemap.xml, 404.html, static chart and learning pages, and valid JSON-LD in index.html', () => {
   const sitemapPath = join(DIST, 'sitemap.xml');
   const notFoundPath = join(DIST, '404.html');
   const indexPath = join(DIST, 'index.html');
   const chartsIndexPath = join(DIST, 'charts', 'index.html');
   const utgChartPath = join(DIST, 'charts', '6max', 'utg-open-2-5bb', 'index.html');
+  const learnIndexPath = join(DIST, 'learn-poker', 'index.html');
+  const glossaryPath = join(DIST, 'learn-poker', 'glossary', 'index.html');
 
   expect(existsSync(sitemapPath)).toBe(true);
   expect(existsSync(notFoundPath)).toBe(true);
   expect(existsSync(chartsIndexPath)).toBe(true);
   expect(existsSync(utgChartPath)).toBe(true);
+  expect(existsSync(learnIndexPath)).toBe(true);
+  expect(existsSync(glossaryPath)).toBe(true);
 
   const sitemap = readFileSync(sitemapPath, 'utf8');
   expect(sitemap).toContain('<loc>https://gtolibre.app/</loc>');
   expect(sitemap).toContain('<loc>https://gtolibre.app/charts/</loc>');
   expect(sitemap).toContain('<loc>https://gtolibre.app/charts/6max/utg-open-2-5bb/</loc>');
+  expect(sitemap).toContain('<loc>https://gtolibre.app/learn-poker/</loc>');
+  expect(sitemap).toContain('<loc>https://gtolibre.app/learn-poker/how-the-charts-were-made/</loc>');
+  expect(sitemap).toContain('<loc>https://gtolibre.app/learn-poker/glossary/</loc>');
   expect(sitemap).not.toContain('404.html');
   expect(sitemap).not.toContain('4bet');
   expect(sitemap).not.toContain('#');

@@ -549,6 +549,66 @@ ${barRules.join('\n')}
   color: var(--ink-faint);
 }
 
+.prose { max-width: 46rem; margin-top: 1.75rem; }
+.prose p { margin: 0.85rem 0; color: var(--ink-muted); }
+.prose strong { color: var(--ink-primary); }
+.prose code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  font-size: 0.88em;
+}
+.prose-list { margin: 0.85rem 0; padding-left: 1.35rem; color: var(--ink-muted); }
+.prose-list li + li { margin-top: 0.4rem; }
+.prose-section { margin-top: 1.5rem; }
+.doc-pre {
+  margin: 1rem 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.table-wrap { margin: 1.15rem 0; overflow-x: auto; }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+.data-table th,
+.data-table td {
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.data-table th { color: var(--ink-primary); background: var(--bg-raised); font-weight: 600; }
+.data-table td { color: var(--ink-muted); }
+
+.faq-list,
+.glossary-list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.25rem 0 0;
+  max-width: 48rem;
+}
+.faq-item,
+.glossary-item {
+  padding: 0.95rem 1.05rem;
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+.faq-item dt,
+.glossary-item dt { font-weight: 600; color: var(--ink-primary); }
+.faq-item dd,
+.glossary-item dd { margin: 0.35rem 0 0; color: var(--ink-muted); }
+
 @media (max-width: 40rem) {
   .hand-grid td { height: 1.8rem; font-size: 0.56rem; }
   .matrix-card, .panel { padding: 0.85rem; }
@@ -600,9 +660,9 @@ function pageShell({ title, description, canonicalPath, crumbs, bodyHtml, dataAt
         <a class="brand" href="/">GTO LIBRE</a>
         <nav class="top-nav" aria-label="Site navigation">
           <a href="/charts/">All charts</a>
+          <a href="/learn-poker/">Learn poker</a>
           <a href="/#/learn">Interactive charts</a>
           <a href="/#/practice">Practice drill</a>
-          <a href="/#/basics">Basics</a>
           <a href="/#/about">About</a>
         </nav>
       </div>
@@ -611,7 +671,7 @@ function pageShell({ title, description, canonicalPath, crumbs, bodyHtml, dataAt
       <ol class="crumbs" aria-label="Breadcrumb">${crumbsHtml}</ol>
 ${bodyHtml}
       <footer class="site-footer">
-        <p>GTO Libre is a free poker study tool for use away from the table. No account needed. <a href="/#/about">How the charts were made</a>.</p>
+        <p>GTO Libre is a free poker study tool for use away from the table. No account needed. <a href="/learn-poker/how-the-charts-were-made/">How the charts were made</a>.</p>
       </footer>
     </main>
   </body>
@@ -843,7 +903,12 @@ function buildOpeningPage(chart, sixMax, nineMax, readyVsRaise) {
             ${reviewParagraph}
             <p>
               Computed with a simplified preflop model assuming 5% rake capped at 3bb and no ante.
-              <a href="/#/about">Read how the charts were made</a>.
+              <a href="/learn-poker/how-the-charts-were-made/">Read how the charts were made</a>.
+            </p>
+            <p>
+              New to range charts? <a href="/learn-poker/chart/">How to read a chart</a>,
+              <a href="/learn-poker/seats/">seats and acting order</a>, or the
+              <a href="/learn-poker/glossary/">poker glossary</a>.
             </p>
           </div>
         </aside>
@@ -996,7 +1061,12 @@ function buildVsRaisePage(chart, sixMax, readyVsRaise) {
             </p>
             <p>
               Computed with a simplified preflop model (5% rake capped at 3bb, 39 sample flops, no ante).
-              <a href="/#/about">Read how the charts were made</a>.
+              <a href="/learn-poker/how-the-charts-were-made/">Read how the charts were made</a>.
+            </p>
+            <p>
+              New to range charts? <a href="/learn-poker/chart/">How to read a chart</a>,
+              <a href="/learn-poker/seats/">seats and acting order</a>, or the
+              <a href="/learn-poker/glossary/">poker glossary</a>.
             </p>
           </div>
         </aside>
