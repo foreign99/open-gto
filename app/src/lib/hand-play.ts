@@ -552,8 +552,9 @@ export function leadsToNoChart(src: PlaySource, actions: readonly PlayAction[], 
 
 /** The raise sizes that would leave this line without a chart: every size but 2.5bb once someone has raised. */
 export function sizesWithoutChart(format: TableFormat, actions: readonly PlayAction[]): number[] {
-  if (!actions.some((a) => a !== 'fold')) return [];
-  return walkSizes(format).filter((size) => !hasRaiseCharts(format, size));
+  const sizes = walkSizes(format);
+  if (sizes.length < 2 || !actions.some((a) => a !== 'fold')) return [];
+  return sizes.filter((size) => !hasRaiseCharts(format, size));
 }
 
 /** The table raise sizes that have opening charts: three at six players, one at nine. */
