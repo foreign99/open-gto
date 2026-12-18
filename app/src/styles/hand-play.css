@@ -253,13 +253,13 @@
 }
 
 .hp-chip:disabled {
-  opacity: 0.38;
+  opacity: 0.4;
   cursor: not-allowed;
   background: transparent;
 }
 
 .hp-topbar .segment[data-off] {
-  opacity: 0.38;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
