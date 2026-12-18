@@ -67,7 +67,7 @@ test('a choice with no chart behind it is dimmed, and its address says so plainl
   await expect(allIn).toHaveAttribute('title', 'Not solved yet');
   await expect(chip(page, /^Cutoff, facing the three-bet/, /^Call/)).toBeEnabled();
 
-  await open(page, '/#/learn/library?t=6&s=2.5&a=f,f,r,r,a');
+  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,r,a');
   await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
 });
@@ -85,7 +85,7 @@ test('nine players and raise sizes work from the settings bar', async ({ page })
   await page.getByRole('radio', { name: '3 big blinds', exact: true }).check({ force: true });
   await expect(page).toHaveURL(/s=3/);
   await expect(chip(page, 'Under the gun', /^Raise/)).toBeDisabled();
-  await open(page, '/#/learn/library?t=6&s=3&a=r');
+  await page.goto('/#/learn/library?t=6&s=3&a=r');
   await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
   await expect(page.getByText(/At the 3bb raise size only the opening charts are solved/).first()).toBeVisible();
 
