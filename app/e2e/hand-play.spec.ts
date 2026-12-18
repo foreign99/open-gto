@@ -54,7 +54,7 @@ test('a different action on an earlier seat replays the hand from there', async 
   await expect(page.getByRole('region', { name: 'The spot' })).toContainText('raise size');
 });
 
-test('a three-bet ends in a chart that is held back, and says so plainly', async ({ page }) => {
+test('a choice with no chart behind it is dimmed, and its address says so plainly', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Start over' }).click();
   await chip(page, 'Under the gun', /^Fold/).click();
@@ -62,7 +62,12 @@ test('a three-bet ends in a chart that is held back, and says so plainly', async
   await chip(page, 'Cutoff', /^Raise/).click();
   await chip(page, 'Button', /^3-bet/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Cutoff facing a re-raise from the button' })).toBeVisible();
-  await chip(page, /^Cutoff, facing the three-bet/, /^All-in/).click();
+  const allIn = chip(page, /^Cutoff, facing the three-bet/, /^All-in/);
+  await expect(allIn).toBeDisabled();
+  await expect(allIn).toHaveAttribute('title', 'Not solved yet');
+  await expect(chip(page, /^Cutoff, facing the three-bet/, /^Call/)).toBeEnabled();
+
+  await open(page, '/#/learn/library?t=6&s=2.5&a=f,f,r,r,a');
   await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
 });
@@ -79,14 +84,21 @@ test('nine players and raise sizes work from the settings bar', async ({ page })
   await open(page, '/#/learn/library?t=6&s=2.5');
   await page.getByRole('radio', { name: '3 big blinds', exact: true }).check({ force: true });
   await expect(page).toHaveURL(/s=3/);
-  await chip(page, 'Under the gun', /^Raise/).click();
+  await expect(chip(page, 'Under the gun', /^Raise/)).toBeDisabled();
+  await open(page, '/#/learn/library?t=6&s=3&a=r');
   await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
   await expect(page.getByText(/At the 3bb raise size only the opening charts are solved/).first()).toBeVisible();
+
+  await open(page, '/#/learn/library?t=6&s=2.5&a=f,f,r');
+  await expect(page.getByRole('radio', { name: '3 big blinds', exact: true })).toBeDisabled();
+  await expect(page.getByRole('radio', { name: '2 big blinds', exact: true })).toBeDisabled();
+  await expect(page.getByRole('radio', { name: '2.5 big blinds', exact: true })).toBeEnabled();
 
   await page.getByRole('radio', { name: '9 players', exact: true }).check({ force: true });
   await expect(page).toHaveURL(/t=9&s=2\.5/);
   await expect(page.locator('.hp-seat')).toHaveCount(9);
   await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
+  await expect(chip(page, 'Under the gun', /^Raise/)).toBeDisabled();
   await chip(page, 'Under the gun', /^Fold/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Under the gun plus one, first to act' })).toBeVisible();
 });
