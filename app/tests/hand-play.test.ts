@@ -532,9 +532,8 @@ describe('choices that lead to a spot with no chart', () => {
   });
 
   it('flags every raise at nine players, where only opening charts are solved', () => {
-    const nine: PlaySource = { ...src, format: '9max', opening: open9 as unknown as PreflopDataset };
-    expect(leadsToNoChart(nine, [], 0, R)).toBe(true);
-    expect(leadsToNoChart(nine, [], 0, F)).toBe(false);
+    expect(leadsToNoChart(src9, [], 0, R)).toBe(true);
+    expect(leadsToNoChart(src9, [], 0, F)).toBe(false);
   });
 
   it('offers only 2.5bb once the line has a raise', () => {
