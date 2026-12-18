@@ -252,6 +252,21 @@
   background: color-mix(in srgb, var(--k-fill) 34%, transparent);
 }
 
+.hp-chip:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.hp-topbar .segment[data-off] {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.hp-topbar .segment[data-off] input {
+  cursor: not-allowed;
+}
+
 .hp-chip-pct {
   font-weight: 400;
 }

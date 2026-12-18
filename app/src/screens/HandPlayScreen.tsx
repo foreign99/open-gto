@@ -18,8 +18,10 @@ import {
   buildWalkQuery,
   codesOf,
   DEFAULT_WALK_SIZE_BB,
+  leadsToNoChart,
   parseWalkQuery,
   playHand,
+  sizesWithoutChart,
   walkSizes,
   type PlayAction,
   type PlaySource,
@@ -41,6 +43,7 @@ import '../styles/walk.css';
 
 const TITLE = spotMode('library').label;
 const FIRST_HAND = 'AJo';
+const SIZE_OFF_HINT = 'Not solved yet. After a raise, only the 2.5bb size has charts.';
 
 /** The line in the address. With no table size in it, the size chosen on the other screens applies. */
 function readQuery(): WalkQuery {
@@ -161,6 +164,11 @@ function Play({ source, query, onQuery }: PlayProps) {
   const evMax = chartEvMax(evCells);
 
   const sizes = walkSizes(format);
+  const sizesOff = useMemo(() => sizesWithoutChart(format, state.actions), [format, state.actions]);
+  const isUnsolved = useCallback(
+    (stepIndex: number, action: PlayAction) => leadsToNoChart(source, state.actions, stepIndex, action),
+    [source, state.actions],
+  );
   const announcement = node
     ? `${seatSubject(node.seat)} to act. ${node.title}.`
     : `${state.end?.title ?? 'The hand is over'}. ${state.end?.detail ?? ''}`;
@@ -176,7 +184,14 @@ function Play({ source, query, onQuery }: PlayProps) {
         <div className="hp-settings">
           <TableSizeSwitch name="walk-table-size" format={format} onChange={(next) => setLine({ format: next, actions: [] })} />
           {sizes.length > 1 ? (
-            <RaiseSizeControl seat="CO" sizes={sizes} openSizeBb={openSizeBb} onChange={(next) => setLine({ openSizeBb: next, actions: state.actions })} />
+            <RaiseSizeControl
+              seat="CO"
+              sizes={sizes}
+              openSizeBb={openSizeBb}
+              unavailable={sizesOff}
+              unavailableHint={SIZE_OFF_HINT}
+              onChange={(next) => setLine({ openSizeBb: next, actions: state.actions })}
+            />
           ) : (
             <p className="hp-size-note">Raises are to {openSizeBb}bb at this table size.</p>
           )}
@@ -184,7 +199,7 @@ function Play({ source, query, onQuery }: PlayProps) {
       </div>
       <div className="hp-trio">
         <div className="hp-col hp-col-left">
-          <HandSeats state={state} onPick={pick} onStartOver={reset} />
+          <HandSeats state={state} onPick={pick} isUnsolved={isUnsolved} onStartOver={reset} />
           <HandSpot state={state} vsRaise={source.vsRaise} />
         </div>
         <div className="hp-col hp-col-mid">

@@ -542,6 +542,20 @@ export interface WalkQuery {
   codes: string[];
 }
 
+/** What a control that cannot be picked says, in a tooltip and to a screen reader. */
+export const NOT_SOLVED_HINT = 'Not solved yet';
+
+/** True when taking `action` at the decision with this index leads to a spot the data has no chart for. */
+export function leadsToNoChart(src: PlaySource, actions: readonly PlayAction[], stepIndex: number, action: PlayAction): boolean {
+  return playHand(src, actions.slice(0, stepIndex).concat(action)).end?.kind === 'no-chart';
+}
+
+/** The raise sizes that would leave this line without a chart: every size but 2.5bb once someone has raised. */
+export function sizesWithoutChart(format: TableFormat, actions: readonly PlayAction[]): number[] {
+  if (!actions.some((a) => a !== 'fold')) return [];
+  return walkSizes(format).filter((size) => !hasRaiseCharts(format, size));
+}
+
 /** The table raise sizes that have opening charts: three at six players, one at nine. */
 export function walkSizes(format: TableFormat): readonly number[] {
   return format === '9max' ? [DEFAULT_WALK_SIZE_BB] : [2, 2.5, 3];

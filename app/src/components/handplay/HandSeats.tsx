@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { actionKind } from '../../lib/action-kind';
-import type { PlayAction, PlayOption, PlaySeat, PlayState } from '../../lib/hand-play';
+import { NOT_SOLVED_HINT, type PlayAction, type PlayOption, type PlaySeat, type PlayState } from '../../lib/hand-play';
 import { bb } from '../../lib/hand-play-view';
 import { formatShare, seatSubject } from '../../lib/vs-raise-labels';
 import '../../styles/hand-play.css';
@@ -9,8 +9,13 @@ interface HandSeatsProps {
   state: PlayState;
   /** Take `action` at the decision with this index. The hand is replayed from there. */
   onPick: (stepIndex: number, action: PlayAction) => void;
+  /** True when this pick leads to a spot with no chart. Such a chip is dimmed and cannot be picked. */
+  isUnsolved?: (stepIndex: number, action: PlayAction) => boolean;
   onStartOver: () => void;
 }
+
+type Unsolved = (stepIndex: number, action: PlayAction) => boolean;
+const ALL_SOLVED: Unsolved = () => false;
 
 const STEP_NAMES: Record<string, string> = {
   open: 'Opening',
@@ -20,7 +25,7 @@ const STEP_NAMES: Record<string, string> = {
 };
 
 /** The seats in acting order. Each shows what it did as small chips; the picked one is filled. */
-export function HandSeats({ state, onPick, onStartOver }: HandSeatsProps) {
+export function HandSeats({ state, onPick, isUnsolved = ALL_SOLVED, onStartOver }: HandSeatsProps) {
   const list = useRef<HTMLOListElement | null>(null);
   const picked = useRef(false);
 
@@ -28,7 +33,7 @@ export function HandSeats({ state, onPick, onStartOver }: HandSeatsProps) {
   useEffect(() => {
     if (!picked.current) return;
     picked.current = false;
-    list.current?.querySelector<HTMLElement>('[data-acting] button')?.focus();
+    list.current?.querySelector<HTMLElement>('[data-acting] button:not(:disabled)')?.focus();
   }, [state.steps.length]);
 
   const pick = (index: number, action: PlayAction) => {
@@ -48,14 +53,21 @@ export function HandSeats({ state, onPick, onStartOver }: HandSeatsProps) {
       </div>
       <ol ref={list} className="hp-seat-list">
         {state.seats.map((seat) => (
-          <SeatRow key={seat.seat} seat={seat} state={state} onPick={pick} />
+          <SeatRow key={seat.seat} seat={seat} state={state} onPick={pick} isUnsolved={isUnsolved} />
         ))}
       </ol>
     </section>
   );
 }
 
-function SeatRow({ seat, state, onPick }: { seat: PlaySeat; state: PlayState; onPick: (index: number, action: PlayAction) => void }) {
+interface SeatRowProps {
+  seat: PlaySeat;
+  state: PlayState;
+  onPick: (index: number, action: PlayAction) => void;
+  isUnsolved: Unsolved;
+}
+
+function SeatRow({ seat, state, onPick, isUnsolved }: SeatRowProps) {
   const acting = seat.isToAct && state.node;
   const steps: { index: number; node: PlayState['steps'][number]['node']; chosen: PlayAction | null }[] = seat.steps.map((s) => ({
     index: s.index,
@@ -85,7 +97,13 @@ function SeatRow({ seat, state, onPick }: { seat: PlaySeat; state: PlayState; on
           {many && <span className="hp-step-name">{STEP_NAMES[step.node.kind]}</span>}
           <div className="hp-chips">
             {step.node.options.map((option) => (
-              <Chip key={option.action} option={option} chosen={step.chosen === option.action} onPick={() => onPick(step.index, option.action)} />
+              <Chip
+                key={option.action}
+                option={option}
+                chosen={step.chosen === option.action}
+                unsolved={step.chosen !== option.action && isUnsolved(step.index, option.action)}
+                onPick={() => onPick(step.index, option.action)}
+              />
             ))}
           </div>
         </div>
@@ -95,7 +113,7 @@ function SeatRow({ seat, state, onPick }: { seat: PlaySeat; state: PlayState; on
   );
 }
 
-function Chip({ option, chosen, onPick }: { option: PlayOption; chosen: boolean; onPick: () => void }) {
+function Chip({ option, chosen, unsolved, onPick }: { option: PlayOption; chosen: boolean; unsolved: boolean; onPick: () => void }) {
   return (
     <button
       type="button"
@@ -103,6 +121,8 @@ function Chip({ option, chosen, onPick }: { option: PlayOption; chosen: boolean;
       data-kind={actionKind(option.action, option.label)}
       data-chosen={chosen ? '' : undefined}
       aria-pressed={chosen}
+      disabled={unsolved}
+      title={unsolved ? NOT_SOLVED_HINT : undefined}
       onClick={onPick}
     >
       <span className="hp-chip-name">{option.name}</span>
@@ -110,7 +130,10 @@ function Chip({ option, chosen, onPick }: { option: PlayOption; chosen: boolean;
       <span className="hp-chip-pct font-num" aria-hidden="true">
         {option.pct > 0 && option.pct < 1 ? '<1%' : formatShare(option.pct)}
       </span>
-      <span className="sr-only">{formatShare(option.pct)}</span>
+      <span className="sr-only">
+        {formatShare(option.pct)}
+        {unsolved ? `. ${NOT_SOLVED_HINT}` : ''}
+      </span>
     </button>
   );
 }

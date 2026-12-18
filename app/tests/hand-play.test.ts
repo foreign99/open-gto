@@ -16,10 +16,12 @@ import {
   actionsFromCodes,
   buildWalkQuery,
   chartTotals,
+  leadsToNoChart,
   onlyOpeningText,
   parseWalkQuery,
   playCell,
   playHand,
+  sizesWithoutChart,
   walkSizes,
   type PlayAction,
   type PlaySource,
@@ -518,5 +520,27 @@ describe('address query round trip', () => {
     expect(parseWalkQuery('')).toEqual({ format: '6max', openSizeBb: 2.5, codes: [] });
     expect(parseWalkQuery('?t=9&s=3&a=f,r')).toEqual({ format: '9max', openSizeBb: 2.5, codes: ['f', 'r'] });
     expect(actionsFromCodes(['f', 'r', 'bogus', 'c'])).toEqual(['fold', 'raise']);
+  });
+});
+
+describe('choices that lead to a spot with no chart', () => {
+  it('flags an all-in facing an open, and nothing else on the default line', () => {
+    const actions = [...DEFAULT_PLAY_LINE];
+    expect(leadsToNoChart(src, actions, 3, 'allin')).toBe(playHand(src, [F, F, R, 'allin']).end?.kind === 'no-chart');
+    expect(leadsToNoChart(src, actions, 2, R)).toBe(false);
+    expect(leadsToNoChart(src, actions, 0, F)).toBe(false);
+  });
+
+  it('flags every raise at nine players, where only opening charts are solved', () => {
+    const nine: PlaySource = { ...src, format: '9max', opening: open9 as unknown as PreflopDataset };
+    expect(leadsToNoChart(nine, [], 0, R)).toBe(true);
+    expect(leadsToNoChart(nine, [], 0, F)).toBe(false);
+  });
+
+  it('offers only 2.5bb once the line has a raise', () => {
+    expect(sizesWithoutChart('6max', [])).toEqual([]);
+    expect(sizesWithoutChart('6max', [F, F])).toEqual([]);
+    expect(sizesWithoutChart('6max', [F, F, R])).toEqual([2, 3]);
+    expect(sizesWithoutChart('9max', [F, R])).toEqual([]);
   });
 });
