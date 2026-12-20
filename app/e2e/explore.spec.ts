@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { DecodedChunkNode, DecodedNodeAction, PostflopActionKind } from '@schema/postflop.types';
 import { describeCellStrategy, findFirstMixedDecision } from '../src/lib/postflop';
 import { expect, test } from './fixtures';
-import { board, notice, picker, showGrid, typeFlop } from './explore-helpers';
+import { board, decision, notice, openPicker, showGrid, typeFlop } from './explore-helpers';
 import { openRoute, visibleText } from './helpers';
 import {
   DEFAULT_FLOP,
@@ -19,9 +19,8 @@ import { raiserTitle } from '../src/lib/library/matchup';
 
 // Runs on whatever library scripts/install-library.mjs installed; flops come from its manifest.
 const BANNED_TERMS = /\b(IP|OOP|SRP|3BP)\b|exploitability/i;
-const CHECK_BUTTON = /^Check, \d+% of the time$/;
-const CALL_BUTTON = /^Call, \d+% of the time$/;
-const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
+const CHECK_BUTTON = /^Check, [\d.<]+% of the range/;
+const CALL_BUTTON = /^Call, [\d.<]+% of the range/;
 
 async function expectPlainWords(page: Page): Promise<void> {
   expect(await visibleText(page)).not.toMatch(BANNED_TERMS);
@@ -59,8 +58,10 @@ const freeCard = (dealt: number[], from: number[]) => from.find((c) => !dealt.in
 test('Explore opens the default solved flop of the default match-up', async ({ page }) => {
   await openRoute(page, 'explore');
   await expect(board(page, boardWords(DEFAULT_FLOP))).toBeVisible();
-  await expect(picker(page).getByRole('button', { name: raiserTitle(DEFAULT_MATCHUP), pressed: true })).toBeVisible();
-  await expect(decision(page).getByRole('heading', { name: /to act$/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Spots', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Spots' }).getByRole('button', { name: raiserTitle(DEFAULT_MATCHUP), pressed: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(decision(page)).toBeVisible();
   await expect(notice(page)).toHaveText('');
   await expect(page.getByRole('region', { name: 'About this solve' })).toContainText('a third of the pot or three quarters');
   await expectPlainWords(page);
@@ -109,9 +110,9 @@ test('a bad flop gets a plain message', async ({ page }) => {
   await openRoute(page, 'explore');
   await expect(decision(page)).toBeVisible();
   await openFlop(page, 'Ks9d');
-  await expect(picker(page).getByRole('alert')).toHaveText('Use three cards, like Kh8c4d.');
+  await expect((await openPicker(page)).getByRole('alert')).toHaveText('Use three cards, like Kh8c4d.');
   await openFlop(page, 'KsKs3h');
-  await expect(picker(page).getByRole('alert')).toHaveText('That flop has the same card twice.');
+  await expect((await openPicker(page)).getByRole('alert')).toHaveText('That flop has the same card twice.');
 });
 
 interface RefAction {

@@ -1,0 +1,1015 @@
+/* The one layout: a slim setup row, the hand's line as one strip of cards, the chart at about
+   62 percent of the width beside one right panel. Learn, Drill and Explore all draw this
+   frame, so the strip, the chart and the grid keep one size and one place on every tab. */
+
+.of-page {
+  /* Room the grid gives up to the top bar, the setup row, the strip and the chart header. */
+  --of-chrome: calc(var(--shell-top-h) + 16.25rem);
+  --of-strip-h: 6.6rem;
+  --of-card-ratio: 1.38;
+  /* The one grid width rule. The grid fills its panel, and gets no taller than the window leaves room for. */
+  --of-grid-max: calc((100dvh - var(--of-chrome)) * var(--of-card-ratio) + 2.25rem);
+  display: flex;
+  max-width: 97.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-inline: auto;
+  padding-block: 0.5rem 1.5rem;
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
+}
+
+/* ---- Setup row ---- */
+.of-setup {
+  display: flex;
+  min-height: 2.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.of-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1875rem 0.25rem 0.1875rem 0.625rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.5rem;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.of-btn {
+  min-height: 1.75rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.375rem;
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.of-btn:hover {
+  background: var(--bg-overlay);
+}
+
+.of-btn[aria-expanded='true'] {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.of-chip .of-btn {
+  border-color: transparent;
+  color: var(--brand-primary);
+}
+
+.of-menu {
+  position: relative;
+}
+
+.of-pop {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  display: flex;
+  min-width: 14rem;
+  max-width: calc(100vw - 2rem);
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.625rem;
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-3);
+}
+
+.of-pop-list {
+  gap: 0.125rem;
+  padding: 0.25rem;
+}
+
+.of-pop-group {
+  padding: 0.375rem 0.5rem 0.125rem;
+  color: var(--ink-faint);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.of-pop-item {
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.of-pop-item:hover,
+.of-pop-item[aria-pressed='true'] {
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+}
+
+.of-pop .segments {
+  flex-wrap: wrap;
+}
+
+.of-setup-end {
+  margin-left: auto;
+}
+
+/* ---- The line strip ---- */
+.of-strip-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.of-strip {
+  display: flex;
+  height: var(--of-strip-h);
+  align-items: stretch;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+}
+
+.of-strip > li {
+  display: flex;
+  flex: none;
+}
+
+.of-step {
+  display: flex;
+  min-width: 6.5rem;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.375rem 0.5625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+button.of-step {
+  cursor: pointer;
+}
+
+button.of-step:hover {
+  border-color: var(--control-edge);
+  background: var(--bg-raised);
+}
+
+.of-step-who {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.625rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.of-step-opt {
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+
+.of-step-opt[data-taken] {
+  color: var(--ink-primary);
+}
+
+.of-step-opt[data-taken]::before {
+  content: '\2713\00a0';
+}
+
+.of-step[data-now] {
+  border-color: var(--brand-primary);
+  background: var(--bg-raised);
+}
+
+.of-step[data-now] .of-step-who {
+  color: var(--brand-primary);
+}
+
+.of-step-choice {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.of-step-choice:hover:not(:disabled) {
+  color: var(--brand-hi);
+  text-decoration: underline;
+}
+
+.of-step-choice:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.of-step-slim {
+  min-width: 0;
+  justify-content: center;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.of-step-board {
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.of-step-board .drill-card {
+  --card-w: 2.4rem;
+}
+
+/* ---- Main frame ---- */
+.of-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  align-items: stretch;
+  gap: 0.625rem;
+}
+
+.of-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.625rem;
+  background: var(--bg-surface);
+}
+
+.of-bar {
+  display: flex;
+  min-height: 1.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+}
+
+.of-title {
+  min-width: 0;
+  flex: 0 1 auto;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.of-tag {
+  background: transparent;
+  cursor: pointer;
+  padding: 0 0.4375rem;
+  border: 1px solid var(--brand-primary);
+  border-radius: 999px;
+  color: var(--brand-primary);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+.of-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+.of-seg {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.375rem;
+}
+
+.of-seg label {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.of-seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.of-seg span {
+  padding: 0.1875rem 0.5625rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.of-seg input:checked + span {
+  background: var(--brand-primary);
+  color: var(--brand-ink);
+}
+
+.of-seg input:disabled + span {
+  opacity: 0.45;
+}
+
+.of-seg input:focus-visible + span {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.of-chart {
+  position: relative;
+}
+
+/* The help opens over the chart, so the grid does not move when it shows. */
+.of-help {
+  position: absolute;
+  z-index: 8;
+  top: 2.75rem;
+  right: 0.625rem;
+  left: 0.625rem;
+  max-width: 36rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-3);
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* The report and drill buttons come from components that draw their own classes. */
+.of-tools .pf-report-button,
+.of-tools .pf-drill-link,
+.of-tools .of-btn {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0.375rem;
+  background: var(--bg-raised);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.of-tools .pf-drill-link {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--brand-ink);
+}
+
+.of-gridbox {
+  position: relative;
+  width: 100%;
+  max-width: var(--of-grid-max);
+}
+
+.of-cover {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  background: rgb(14 14 13 / 0.95);
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.of-legend {
+  display: flex;
+  min-height: 2.25rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem 1rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.of-legend p,
+.of-legend ul {
+  margin: 0;
+}
+
+.of-ev-ramp {
+  display: inline-block;
+  width: 5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* ---- The grid, the same size and place on every tab ---- */
+.of-chart .hand-grid {
+  --hand-grid-pad: 0.1875rem;
+  --hand-grid-head: 1.125rem;
+  --hand-grid-gap: 1px;
+  --hand-grid-radius: 2px;
+  max-width: none;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+.of-chart .hand-grid-slot {
+  aspect-ratio: var(--of-card-ratio);
+}
+
+.of-chart .hand-grid-head {
+  font-size: clamp(0.625rem, 1.2cqw, 0.75rem);
+}
+
+.of-chart .hand-grid-cell {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 2px 0 0 3px;
+  font-size: clamp(0.5625rem, 1.5cqw, 0.875rem);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.of-chart .hand-grid-hand {
+  position: relative;
+  z-index: 1;
+}
+
+.of-chart .hand-grid-pct {
+  position: absolute;
+  z-index: 1;
+  right: 3px;
+  bottom: 1px;
+  font-size: clamp(0.5rem, 1.15cqw, 0.6875rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.of-chart .hand-grid-ring {
+  aspect-ratio: var(--of-card-ratio);
+}
+
+@media (max-width: 639px) {
+  .of-chart .hand-grid-cell {
+    padding: 1px 0 0 2px;
+  }
+
+  .of-chart .hand-grid-pct {
+    right: 2px;
+    font-size: 0.5rem;
+  }
+
+  /* A phone cell is too narrow for the name and the mark side by side: the mark takes the lower left. */
+  .of-chart .hand-grid-close {
+    top: auto;
+    right: auto;
+    bottom: 2px;
+    left: 2px;
+  }
+}
+
+/* ---- The right panel ---- */
+.of-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: 0.375rem;
+}
+
+.of-tile {
+  --k-fill: var(--act-call-fill);
+  --k-ink: var(--act-call-ink);
+  display: flex;
+  min-height: 4.75rem;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--k-fill);
+  color: var(--k-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.of-tile[data-kind='fold'] {
+  --k-fill: var(--act-fold-fill);
+  --k-ink: var(--act-fold-ink);
+}
+
+.of-tile[data-kind='call'] {
+  --k-fill: var(--act-call-fill);
+  --k-ink: var(--act-call-ink);
+}
+
+.of-tile[data-kind='raise'],
+.of-tile[data-kind='reraise'] {
+  --k-fill: var(--act-raise-fill);
+  --k-ink: var(--act-raise-ink);
+}
+
+.of-tile[data-kind='allin'] {
+  --k-fill: var(--act-allin-fill);
+  --k-ink: var(--act-allin-ink);
+  background-image: var(--act-allin-pattern);
+}
+
+.of-tile[data-hatch] {
+  background-image: var(--act-allin-pattern);
+}
+
+.of-tile:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.of-tile:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.of-tile-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.of-tile-name small {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.of-tile-pct {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.of-tile-sub {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-totals-bar.of-share {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.of-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.of-facts div {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.of-facts dt {
+  color: var(--ink-muted);
+}
+
+.of-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.of-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.of-h strong {
+  color: var(--ink-primary);
+  font-size: 0.875rem;
+}
+
+.of-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.of-rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.of-rows > li {
+  display: contents;
+}
+
+.vr-detail-bar.of-bar-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-raised);
+}
+
+.of-rows b {
+  font-weight: 700;
+}
+
+.of-ev {
+  color: var(--ink-muted);
+}
+
+.of-types {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.of-type {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.of-type:hover {
+  background: var(--bg-raised);
+}
+
+.of-type[aria-pressed='true'] {
+  border-color: var(--brand-primary);
+  background: var(--bg-raised);
+}
+
+.of-type-top {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.of-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.of-hero-cards {
+  --card-w: 3.4rem;
+  display: flex;
+  gap: 0.375rem;
+}
+
+.of-verdict {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--brand-primary);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.of-verdict-title {
+  display: block;
+  font-weight: 700;
+}
+
+.of-flop {
+  display: flex;
+  min-height: 12rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-raised);
+}
+
+.of-flop h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.of-flop p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.of-flop a {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+/* ---- Under the frame ---- */
+.of-notes {
+  display: flex;
+  max-width: 62rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 899px) {
+  .of-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .of-type {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .of-tile {
+    transition: none;
+  }
+}
+
+.of-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.of-notes h2 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.of-notes p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* The tabs of the screen sit in the setup row, smaller than on the Practice pages. */
+.of-setup .vr-spot-links {
+  width: auto;
+  flex-wrap: nowrap;
+  padding: 0.125rem;
+  border-radius: 0.5rem;
+}
+
+.of-setup .vr-spot-link {
+  min-height: 1.75rem;
+  padding-inline: 0.625rem;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+/* On a wide screen the header stays on one line: a long title gives way with an ellipsis. */
+@media (min-width: 900px) {
+  .of-bar {
+    flex-wrap: nowrap;
+  }
+
+  .of-title {
+    min-width: 6rem;
+  }
+
+  .of-tag,
+  .of-tools {
+    flex: none;
+  }
+}
+
+/* Explore and the flop: the runout pickers sit inside the grid box, which keeps its size. */
+.of-runout {
+  display: flex;
+  height: 100%;
+  min-height: 12rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  overflow: auto;
+}
+
+.of-cover-text {
+  margin: 0;
+  max-width: 28rem;
+}
+
+.of-solved {
+  padding: 0.25rem 0.5rem;
+  border-left: 2px solid var(--brand-primary);
+}
+
+.of-suits {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line, var(--bg-raised));
+}
+
+.of-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.of-type-static {
+  cursor: default;
+}
+
+.of-type-static:hover {
+  background: transparent;
+}
+
+.vr-fill[data-hatch] {
+  background-image: var(--act-allin-pattern);
+}
+
+/* ---- The drill ---- */
+/* "My answers": how each hand went. The glyph is a second cue next to the colour. */
+.hand-grid-cell.sd-mark {
+  color: var(--ink-primary);
+}
+
+.hand-grid-cell.sd-mark-none {
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--matrix-oor-edge);
+  color: var(--ink-muted);
+}
+
+.hand-grid-cell.sd-mark-good {
+  background: var(--act-call-fill);
+  color: var(--act-call-ink);
+}
+
+.hand-grid-cell.sd-mark-ok {
+  background: var(--brand-primary);
+  color: var(--brand-ink);
+}
+
+.hand-grid-cell.sd-mark-bad {
+  background: var(--act-raise-fill);
+  color: var(--act-raise-ink);
+}
+
+.sd-mark-glyph {
+  position: absolute;
+  top: 6%;
+  left: 9%;
+  font-size: 0.6em;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.sd-mark-swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.25rem;
+}
+
+.sd-mark-swatch.sd-mark-good {
+  background: var(--act-call-fill);
+}
+
+.sd-mark-swatch.sd-mark-ok {
+  background: var(--brand-primary);
+}
+
+.sd-mark-swatch.sd-mark-bad {
+  background: var(--act-raise-fill);
+}
+
+.of-question {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.of-feedback {
+  display: flex;
+  min-height: 5.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+.of-verdict-title[data-outcome='best'] {
+  color: var(--act-call-text);
+}
+
+.of-verdict-title[data-outcome='fine'] {
+  color: var(--brand-primary);
+}
+
+.of-verdict-title[data-outcome='small-miss'],
+.of-verdict-title[data-outcome='mistake'] {
+  color: var(--act-raise-text);
+}
+
+.of-next {
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--brand-lo);
+  border-radius: 0.5rem;
+  background: var(--brand-metal);
+  color: var(--brand-ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.of-score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8125rem;
+}
+
+.of-missed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.625rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.of-tile[data-picked] {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 1px;
+}
+
+.of-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+/* On a phone the popovers open across the row, so they never run off the screen. */
+@media (max-width: 639px) {
+  .of-setup {
+    position: relative;
+  }
+
+  .of-menu {
+    position: static;
+  }
+
+  .of-pop {
+    right: 0;
+    max-width: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { cardToDisplay, remapFlopChunkSuits } from '@schema/postflop-chunk';
+import { TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import notes from '../content/library/notes.json';
 import { describeLibraryTree, LIVE_RIVER } from '../lib/library/describe';
@@ -10,8 +11,16 @@ import { availableMatchups, libraryEntries, type LibraryManifest } from '../lib/
 import { describePreflopLine, formatFlopString } from '../lib/postflop';
 import { BUTTON_BASE } from './explore/cardStyle';
 import { Alert, ExploreWalk, LoadingLine, type WalkSpot } from './explore/ExploreWalk';
-import { LibraryPicker, type FlopNotice } from './explore/LibraryPicker';
+import { FlopSheetModal, LibraryPicker } from './explore/LibraryPicker';
+import { matchupLine, raiserTitle } from '../lib/library/matchup';
 import { LoadLine } from './explore/LoadLine';
+
+interface FlopNotice {
+  text: string;
+  level: 'mild' | 'strong';
+  /** What differs and how to read it: the second line of a strong notice. */
+  detail?: string;
+}
 
 interface Request {
   matchup: string;
@@ -40,7 +49,8 @@ function progressText(p: Progress | null): string {
 /** The first rainbow, unpaired flop of the match-up, else its first flop: where Explore opens. */
 function defaultRequest(manifest: LibraryManifest): Request | null {
   const matchups = availableMatchups(manifest);
-  const matchup = matchups.includes('btn-vs-bb') ? 'btn-vs-bb' : matchups[0];
+  const asked = new URLSearchParams(window.location.hash.includes('?') ? window.location.hash.slice(window.location.hash.indexOf('?')) : '').get('m');
+  const matchup = asked && matchups.includes(asked) ? asked : matchups.includes('btn-vs-bb') ? 'btn-vs-bb' : matchups[0];
   if (!matchup) return null;
   const have = new Set(libraryEntries(manifest, matchup).map((e) => e.flop));
   const flops = manifest.flops.filter((f) => have.has(f));
@@ -82,6 +92,7 @@ export function LibraryExplore() {
   const [loading, setLoading] = useState<Progress | null>(null);
   const [spotError, setSpotError] = useState<string | null>(null);
   const [spotTry, setSpotTry] = useState(0);
+  const [sheet, setSheet] = useState<{ slot: number | null } | null>(null);
   const [turns, setTurns] = useState<{ progress: Progress | null; failed: boolean }>({ progress: null, failed: false });
 
   useEffect(() => {
@@ -173,27 +184,7 @@ export function LibraryExplore() {
   const matchups = manifest ? availableMatchups(manifest) : [];
   const turnsLoading = turns.progress !== null && turns.progress.loaded < turns.progress.total;
 
-  const header = (
-    <header className="explore-intro">
-      <h1 className="learn-title">Explore the flop, turn and river</h1>
-      <p className="explore-preview">
-        <span className="explore-chip">
-          <span aria-hidden="true" className="notice-dot" />
-          <span>Preview</span>
-        </span>
-        <span>Answers from our own solve, still in review.</span>
-      </p>
-      <details className="explore-more">
-        <summary className="focus-ring">More</summary>
-        <p>
-          Each flop here comes from our own solve of two players. The reviews of these solves are still running, so
-          treat the answers as a preview.
-        </p>
-      </details>
-    </header>
-  );
-
-  const controls = manifest && request && (
+  const settings = manifest && request && (
     <LibraryPicker
       matchups={matchups}
       matchup={request.matchup}
@@ -201,12 +192,61 @@ export function LibraryExplore() {
       cards={request.cards}
       flopText={showCards(request.cards)}
       onFlop={(cards) => setRequest({ matchup: request.matchup, cards })}
+      onRandom={openRandom}
+      onOpenSheet={(slot) => setSheet({ slot })}
+    />
+  );
+
+  const onSpot = (id: string) => {
+    if (id === 'random') openRandom();
+    else if (request) setRequest({ matchup: id, cards: request.cards });
+  };
+  const spots = matchups.length
+    ? [
+        ...matchups.map((id) => ({ id, label: raiserTitle(id), group: 'Who raised', current: id === request?.matchup })),
+        { id: 'random', label: 'Random solved flop', group: 'Flop' },
+      ]
+    : [];
+  const setup = {
+    summary: `Cash 100bb · ${request ? matchupLine(request.matchup) : 'two players'}`,
+    settings,
+    settingsLabel: 'Match-up and flop',
+    spots,
+    onSpot,
+  };
+
+  const overlay = manifest && request && (
+    <FlopSheetModal
+      sheet={sheet}
+      onClose={() => setSheet(null)}
+      cards={request.cards}
+      flopText={showCards(request.cards)}
+      matchup={request.matchup}
       solved={solved}
       shownFlop={match && match.kind !== 'none' ? match.flop : null}
+      onFlop={(cards) => setRequest({ matchup: request.matchup, cards })}
       onSolved={openFlop}
       onRandom={openRandom}
-      notice={notice}
-    >
+    />
+  );
+
+  const legendExtra = (
+    <>
+      {/* Always mounted, so a screen reader hears the notice when it appears. */}
+      <div role="status" aria-label="Flop notice" className={notice ? 'flop-notice' : 'sr-only'} data-level={notice?.level}>
+        {notice?.level === 'strong' && (
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn-ink)]" strokeWidth={1.75} aria-hidden="true" />
+        )}
+        <span>
+          {notice?.text}
+          {notice?.detail && (
+            <>
+              {' '}
+              <strong className="font-semibold">{notice.detail}</strong>
+            </>
+          )}
+        </span>
+      </div>
       {spotError && (
         <Alert message={spotError}>
           <button type="button" className={BUTTON_BASE} onClick={() => setSpotTry((n) => n + 1)}>
@@ -215,7 +255,7 @@ export function LibraryExplore() {
         </Alert>
       )}
       {loading && <LoadLine progress={loading} />}
-    </LibraryPicker>
+    </>
   );
 
   const footer = opened && (
@@ -259,10 +299,11 @@ export function LibraryExplore() {
   return (
     <ExploreWalk
       spot={opened?.walk ?? null}
-      header={header}
+      setup={setup}
       footer={footer}
       status={status}
-      controls={controls}
+      legendExtra={legendExtra}
+      overlay={overlay}
       dimmed={loading !== null || spotError !== null}
     />
   );

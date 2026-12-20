@@ -8,7 +8,7 @@ const NEW_SEATS = [
   'LJ (lojack)',
 ] as const;
 
-const sentence = (page: Page) => page.getByText(/you raise about (\d+|under 1)% of hands/);
+const nowSeat = (page: Page) => page.locator('.of-strip [data-now]');
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 
 /** Checks a radio by the start of its name: a seat's name can end with the share it raises. */
@@ -26,18 +26,17 @@ async function expectNoSidewaysScroll(page: Page): Promise<void> {
 
 test('Learn shows a chart for every seat of the nine-player table', async ({ page }) => {
   await openRoute(page, 'learn');
-  await expect(page.getByRole('radio', { name: 'LJ (lojack)' })).toHaveCount(0);
+  await expect(page.locator('.of-chip')).toContainText('6 players');
 
   await pick(page, '9 players');
-  await expect(page.getByText('in a nine-player cash game')).toBeVisible();
+  await expect(page.locator('.of-chip')).toContainText('9 players');
   for (const seat of NEW_SEATS) {
     await pick(page, seat);
-    await expect(sentence(page), seat).toBeVisible();
+    await expect(nowSeat(page), seat).toContainText(seat.split(' ')[0]);
     await expect(grid(page).getByRole('button')).toHaveCount(169);
     await expect(page.getByText('Not available yet')).toHaveCount(0);
   }
-  await expect(sentence(page)).toContainText('From the lojack');
-  await expect(page.getByText('Five players are still to act behind you.')).toBeVisible();
+  await expect(nowSeat(page)).toContainText('LJ');
   await expectNoSidewaysScroll(page);
 });
 
@@ -45,15 +44,15 @@ test('the table size and a nine-player seat survive a reload, and six players fa
   await openRoute(page, 'learn');
   await pick(page, '9 players');
   await pick(page, 'UTG+1 (under the gun plus one)');
-  await expect(sentence(page)).toContainText('From under the gun plus one');
+  await expect(nowSeat(page)).toContainText('UTG+1');
 
   await freshLoad(page, '/#/learn');
-  await expect(page.getByRole('radio', { name: '9 players' })).toBeChecked();
-  await expect(page.getByRole('radio', { name: 'UTG+1 (under the gun plus one)' })).toBeChecked();
+  await expect(page.locator('.of-chip')).toContainText('9 players');
+  await expect(nowSeat(page)).toContainText('UTG+1');
 
   await pick(page, '6 players');
-  await expect(page.getByRole('radio', { name: 'UTG+1 (under the gun plus one)' })).toHaveCount(0);
-  await expect(sentence(page)).toContainText('From the cutoff');
+  await expect(page.locator('.of-chip')).toContainText('6 players');
+  await expect(nowSeat(page)).toContainText('UTG');
 });
 
 test('the landing table switches to nine players', async ({ page }) => {

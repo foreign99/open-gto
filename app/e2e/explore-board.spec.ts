@@ -1,38 +1,25 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { notice, showGrid, typeFlop } from './explore-helpers';
+import { decision, notice, showGrid, typeFlop } from './explore-helpers';
 import { openRoute } from './helpers';
-import { DEFAULT_FLOP, DEFAULT_MATCHUP, boardWords, expectedView, unsolvedFlop } from './library-data';
+import { DEFAULT_MATCHUP, expectedView, unsolvedFlop } from './library-data';
 
 const SIZES = [
-  { width: 1440, height: 900, minCard: 80 },
-  { width: 390, height: 844, minCard: 52 },
-  { width: 360, height: 640, minCard: 52 },
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
 ];
 
-const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
-
-async function openGridView(page: Page): Promise<void> {
-  await openRoute(page, 'explore');
-  await expect(decision(page)).toBeVisible();
-  await showGrid(page);
-}
-
 for (const { width, height } of SIZES) {
-  test(`the board is a compact strip in the grid heading at ${width} wide`, async ({ page, isMobile }) => {
+  test(`the flop is three real cards at the start of the strip, with the pot in the panel, at ${width} wide`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set in the test');
     await page.setViewportSize({ width, height });
-    await openGridView(page);
+    await openRoute(page, 'explore');
+    await expect(decision(page)).toBeVisible();
+    await showGrid(page);
 
-    const board = page.getByRole('img', { name: `Board: ${boardWords(DEFAULT_FLOP)}` });
-    await expect(board).toBeVisible();
-    const boardBox = (await board.boundingBox())!;
-    const grid = (await page.getByRole('grid').boundingBox())!;
-    expect(boardBox.y + boardBox.height, 'the board is above the grid').toBeLessThanOrEqual(grid.y);
-    expect(boardBox.height, 'a strip, not a row of big cards').toBeLessThanOrEqual(48);
-    await expect(page.locator('.explore-strip-line')).toContainText(/^Pot \d+\.\d big blinds/);
-    await expect(page.locator('.board-card')).toHaveCount(0);
-
+    const flop = page.locator('.of-strip').getByRole('group', { name: 'Flop' });
+    await expect(flop.getByRole('img')).toHaveCount(3);
+    await expect(page.locator('dl[aria-label="The spot"]').getByText('Pot', { exact: true })).toBeVisible();
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,

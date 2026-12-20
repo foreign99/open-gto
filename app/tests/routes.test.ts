@@ -201,3 +201,14 @@ describe('the preflop library route', () => {
     expect(resolveHash('#/learn/library/')).toEqual({ path: '/learn', param: 'library', redirectTo: '/learn', redirectParam: 'library' });
   });
 });
+
+describe('the Explore route', () => {
+  it('opens at #/explore with or without a match-up in the query', () => {
+    expect(resolveHash('#/explore')).toEqual({ path: '/explore' });
+    expect(resolveHash('#/explore?m=btn-vs-bb')).toEqual({ path: '/explore' });
+  });
+
+  it('keeps a query on no other page', () => {
+    expect(resolveHash('#/learn?m=btn-vs-bb')).toEqual({ path: '/' , redirectTo: '/' });
+  });
+});

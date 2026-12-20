@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { actionName, type PlayChartRef } from '../../lib/hand-play';
 import { handTypeRows } from '../../lib/hand-types';
 import { formatShare } from '../../lib/vs-raise-labels';
-import '../../styles/hand-play.css';
+import '../../styles/frame.css';
 
 interface HandTypesProps {
   chart: PlayChartRef;
@@ -19,36 +19,29 @@ export function HandTypes({ chart, kind, selected, onSelect }: HandTypesProps) {
   const rows = handTypeRows(chart);
   const chosen = rows.find((r) => r.type.id === selected);
   return (
-    <section aria-labelledby="hp-types-heading" className="hp-panel hp-types">
-      <div className="hp-head">
-        <h2 id="hp-types-heading" className="hp-h">
-          By hand type
-        </h2>
-        <p className="hp-types-note">{chosen ? chosen.type.what : 'Select a row to light up those hands'}</p>
-      </div>
-      <ul className="hp-type-rows">
+    <section aria-label="By hand type" className="of-block">
+      <h3 className="of-h">By hand type</h3>
+      <p className="of-note">{chosen ? chosen.type.what : 'Select a row to light up those hands.'}</p>
+      <ul className="of-types">
         {rows.map((r) => {
           const on = r.type.id === selected;
-          const topShare = r.shares[r.top];
-          const name = actionName(kind, r.top);
           return (
             <li key={r.type.id}>
               <button
                 type="button"
-                className="hp-type focus-ring"
-                data-kind={r.top}
+                className="of-type focus-ring"
                 aria-pressed={on}
                 onClick={() => onSelect(on ? null : r.type.id)}
                 title={`${r.type.name} (${r.type.what}): ${r.hands} hands`}
               >
-                <span className="hp-type-name">{r.type.name}</span>
-                <span className="vr-detail-bar hp-bar" aria-hidden="true">
+                <span>{r.type.name}</span>
+                <span className="vr-detail-bar of-bar-track" aria-hidden="true">
                   {ORDER.filter((a) => r.shares[a] > 0.5).map((a) => (
                     <i key={a} className="vr-fill" data-action={a} style={{ flexBasis: `${r.shares[a]}%` } as CSSProperties} />
                   ))}
                 </span>
-                <span className="hp-type-top font-num">
-                  {name} {formatShare(topShare)}
+                <span className="of-type-top">
+                  {actionName(kind, r.top)} {formatShare(r.shares[r.top])}
                 </span>
               </button>
             </li>

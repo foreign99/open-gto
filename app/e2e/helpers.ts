@@ -53,6 +53,12 @@ export async function freshLoad(page: Page, path = '/'): Promise<void> {
  * hidden, and a forced click on it can miss while the page is still settling.
  */
 export async function pickRadio(page: Page, name: string, options: { exact?: boolean } = {}): Promise<void> {
+  if (page.url().includes('#/learn')) {
+    // The Learn screens keep the seat in the Spots menu and the table and raise size in the Change menu.
+    const seat = /^([A-Z][A-Z0-9+]*) \(/.exec(name);
+    if (seat) return pickSpot(page, `${seat[1]} first to act`);
+    return pickSetting(page, name);
+  }
   const radio = page.getByRole('radio', { name, ...options });
   await page.locator('label').filter({ has: radio }).click();
   await expect(radio).toBeChecked();
@@ -76,4 +82,47 @@ export async function visibleText(page: Page): Promise<string> {
 /** Switches the Learn charts from Simplified, the default, to Mixed, where cells say their split. */
 export async function chooseMixedView(page: Page): Promise<void> {
   await page.getByRole('radio', { name: 'Mixed', exact: true }).check({ force: true });
+}
+
+/** The strip of cards that holds the hand's line on the Learn screens. */
+export function lineStrip(page: Page): Locator {
+  return page.getByRole('region', { name: 'The hand so far' });
+}
+
+/** The card of the seat to act. Its choices are the buttons inside it. */
+export function seatToAct(page: Page, seat: string | RegExp): Locator {
+  return lineStrip(page).getByRole('group', { name: typeof seat === 'string' ? new RegExp(`^${seat} to act`) : seat });
+}
+
+/** Opens one of the two menus in the setup row (Change or Spots) when it is not open yet. */
+export async function openSetupMenu(page: Page, name: 'Change' | 'Spots'): Promise<void> {
+  const trigger = page.getByRole('button', { name, exact: true });
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+}
+
+/** Picks a spot from the Spots menu, for example "BTN first to act" or "BB facing a CO raise". */
+export async function pickSpot(page: Page, name: string): Promise<void> {
+  await openSetupMenu(page, 'Spots');
+  await page.getByRole('group', { name: 'Spots' }).getByRole('button', { name, exact: true }).click();
+}
+
+/** Picks a table size or raise size from the Change menu, as a person does, by its label. */
+export async function pickSetting(page: Page, name: string): Promise<void> {
+  await openSetupMenu(page, 'Change');
+  // A new table size reloads the chart and closes the menu, so the radio is not checked afterwards.
+  await page.locator('label').filter({ has: page.getByRole('radio', { name, exact: true }) }).click();
+}
+
+/** The tile for one action in the right panel, found by the start of its name. */
+export function actionTile(page: Page, name: string | RegExp): Locator {
+  return page.getByRole('group', { name: /^Actions for / }).getByRole('button', { name });
+}
+
+/** The share of the range an action takes, read from its tile, as a number. */
+export async function tileShare(page: Page, name: string | RegExp): Promise<number> {
+  const label = (await actionTile(page, name).first().getAttribute('aria-label')) ?? '';
+  const match = /, (\d+(?:\.\d+)?)% of the range/.exec(label);
+  if (!match) throw new Error(`No share in "${label}"`);
+  return Number(match[1]);
 }

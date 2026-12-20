@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
   CHART_STYLE_KEY,
+  chartLine,
   DEFAULT_CHART_STYLE,
   mostPlayedAction,
   mostPlayedOpening,
@@ -10,7 +11,7 @@ import {
 } from '../src/lib/chart-style';
 import { simplifiedCellName, simplifiedFills } from '../src/lib/vs-raise-view';
 import { ChartLegend } from '../src/components/learn/ChartLegend';
-import { ChartStyleLine, EvViewToggle } from '../src/components/preflop/EvViewToggle';
+import { ViewSwitches } from '../src/components/frame/ViewSwitches';
 import type { VsRaiseAction } from '@schema/vs-raise.types';
 import type { VsRaiseCellView } from '../src/lib/vs-raise';
 
@@ -95,30 +96,21 @@ describe('simplified fills of a facing-a-raise cell', () => {
 
 describe('the switch and the legend', () => {
   const noop = () => undefined;
+  const switches = (view: 'strategy' | 'ev', chartStyle: 'simplified' | 'mixed') =>
+    renderToStaticMarkup(createElement(ViewSwitches, { view, onView: noop, hasEv: true, chartStyle, onChartStyle: noop }));
+
   it('shows both options and the one line in Simplified', () => {
-    const html = renderToStaticMarkup(
-      createElement(EvViewToggle, { view: 'strategy', onChange: noop, available: true, chartStyle: 'simplified', onChartStyle: noop }),
-    );
+    const html = switches('strategy', 'simplified');
     expect(html).toContain('>Simplified<');
     expect(html).toContain('>Mixed<');
-    const line = renderToStaticMarkup(createElement(ChartStyleLine, { chartStyle: 'simplified', view: 'strategy' }));
-    expect(line).toContain('Each hand shows its most played action. Switch to Mixed for the exact split.');
+    expect(chartLine('simplified', 'strategy')).toBe('Each hand shows its most played action. Switch to Mixed for the exact split.');
   });
 
-  it('drops the line in Mixed and disables the switch in the EV view', () => {
-    const mixed = renderToStaticMarkup(
-      createElement(EvViewToggle, { view: 'strategy', onChange: noop, available: true, chartStyle: 'mixed', onChartStyle: noop }),
-    );
-    const mixedLine = renderToStaticMarkup(createElement(ChartStyleLine, { chartStyle: 'mixed', view: 'strategy' }));
-    expect(mixedLine).not.toContain('Each hand shows its most played action');
-    expect(mixedLine).toContain('pf-head-line');
-    expect(mixed).toContain('name="chart-style"');
-    const ev = renderToStaticMarkup(
-      createElement(EvViewToggle, { view: 'ev', onChange: noop, available: true, chartStyle: 'simplified', onChartStyle: noop }),
-    );
-    const evLine = renderToStaticMarkup(createElement(ChartStyleLine, { chartStyle: 'simplified', view: 'ev' }));
-    expect(evLine).not.toContain('Each hand shows its most played action');
-    const styleInputs = ev.split('<input').filter((part) => part.includes('name="chart-style"'));
+  it('says what Mixed shows, and disables the switch in the EV view, which has its own key', () => {
+    expect(chartLine('mixed', 'strategy')).toBe('Each hand is split by how often the solver takes each action.');
+    expect(switches('strategy', 'mixed')).toContain('name="chart-style"');
+    expect(chartLine('simplified', 'ev')).toBeNull();
+    const styleInputs = switches('ev', 'simplified').split('<input').filter((part) => part.includes('name="chart-style"'));
     expect(styleInputs).toHaveLength(2);
     for (const part of styleInputs) expect(part).toContain('disabled');
   });

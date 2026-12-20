@@ -51,7 +51,7 @@ test('Mixed shows the split and drops the line', async ({ page }) => {
   await expect(line(page)).toHaveCount(0);
   const names = await cellNames(page);
   expect(names.some((name) => /sometimes raise/i.test(name))).toBe(true);
-  await expect(page.getByRole('list', { name: 'Legend' })).toContainText('Sometimes raise');
+  await expect(page.getByText('Each hand is split by how often the solver takes each action.')).toBeVisible();
 });
 
 test('the choice is kept across a reload and across the three modes', async ({ page }) => {
@@ -71,27 +71,19 @@ test('the choice is kept across a reload and across the three modes', async ({ p
   await expect(simplified(page)).toBeChecked();
 });
 
-test('the totals above the chart are the same in both views', async ({ page }) => {
-  await page.goto('/#/learn/raise');
-  const totals = page.getByRole('region', { name: 'Totals for this chart' });
-  await expect(totals).toBeVisible();
-  const before = await totals.innerText();
-  expect(before).toMatch(/\d+%/);
-  await chooseMixed(page);
-  expect(await totals.innerText()).toBe(before);
-
-  await page.goto('about:blank');
-  await page.goto('/#/learn');
-  const heading = page.locator('.pf-head-top');
-  await expect(heading).toContainText(/of hands raised/);
-  await simplified(page).check({ force: true });
-  await expect(simplified(page)).toBeChecked();
-  // The figure counts up when the chart opens, so let it settle before reading it.
-  await page.waitForTimeout(1500);
-  const open = await heading.innerText();
-  await chooseMixed(page);
-  await page.waitForTimeout(500);
-  expect(await heading.innerText()).toBe(open);
+test('the action tiles hold the same figures in both views', async ({ page }) => {
+  for (const mode of ['/#/learn/raise', '/#/learn']) {
+    await page.goto('about:blank');
+    await page.goto(mode);
+    await simplified(page).check({ force: true });
+    await expect(simplified(page)).toBeChecked();
+    const tiles = page.getByRole('group', { name: /^Actions for / });
+    await expect(tiles).toBeVisible();
+    const before = await tiles.innerText();
+    expect(before).toMatch(/\d+(\.\d+)?%/);
+    await chooseMixed(page);
+    expect(await tiles.innerText(), mode).toBe(before);
+  }
 });
 
 test('the hand detail shows the exact mix in Simplified', async ({ page }) => {

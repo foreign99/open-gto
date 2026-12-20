@@ -27,7 +27,6 @@ import {
   type PlaySource,
   type PlayState,
 } from '../src/lib/hand-play';
-import { playTableView } from '../src/lib/hand-play-view';
 import { createVsRaiseLibrary, heldVsRaiseReasons } from '../src/lib/vs-raise';
 
 const dataset = raiseData as unknown as VsRaiseDataset;
@@ -383,7 +382,6 @@ describe('nine players and open sizes', () => {
     expect(mid.seats).toHaveLength(9);
     expect(mid.seats.map((s) => s.seat)).toEqual(['UTG', 'UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB']);
     expect(mid.node?.seat).toBe('LJ');
-    expect(playTableView(mid).summary).toMatch(/^9 players/);
 
     const raised = playHand(src9, [F, F, R]);
     expect(raised.node).toBeNull();
@@ -447,16 +445,11 @@ describe('nine players and open sizes', () => {
     for (const s of allSources) {
       const visit = (line: PlayAction[]) => {
         const state = playHand(s, line);
-        const view = playTableView(state);
         expect(state.pot).toBeCloseTo(
           state.seats.reduce((sum, seat) => sum + seat.put, 0),
           9,
         );
-        expect(view.pot).toBeCloseTo(
-          view.seats.reduce((sum, seat) => sum + seat.put, 0),
-          9,
-        );
-        expect(view.seats.every((seat) => seat.stack >= 0 && seat.stack + seat.put === 100)).toBe(true);
+        expect(state.seats.every((seat) => seat.stack >= 0 && seat.stack + seat.put === 100)).toBe(true);
         for (const o of state.node?.options ?? []) visit([...line, o.action]);
       };
       visit([]);
@@ -464,46 +457,45 @@ describe('nine players and open sizes', () => {
   });
 });
 
-describe('table view', () => {
-  const putOf = (view: ReturnType<typeof playTableView>, seat: string) => view.seats.find((s) => s.seat === seat)!.put;
+describe('chips on the table', () => {
+  const seatOf = (state: ReturnType<typeof play>, seat: string) => state.seats.find((s) => s.seat === seat)!;
 
   it('posts the blinds before anyone acts', () => {
-    const view = playTableView(play());
-    expect(putOf(view, 'SB')).toBe(0.5);
-    expect(putOf(view, 'BB')).toBe(1);
-    expect(view.pot).toBe(1.5);
-    expect(view.seats.find((s) => s.seat === 'UTG')).toMatchObject({ acting: true, folded: false, stack: 100 });
-    expect(view.seats.filter((s) => s.dealer).map((s) => s.seat)).toEqual(['BTN']);
+    const state = play();
+    expect(seatOf(state, 'SB').put).toBe(0.5);
+    expect(seatOf(state, 'BB').put).toBe(1);
+    expect(state.pot).toBe(1.5);
+    expect(seatOf(state, 'UTG')).toMatchObject({ isToAct: true, folded: false, stack: 100 });
   });
 
   it('adds up an open, a re-raise and the assumed folds', () => {
-    const view = playTableView(play(F, F, R, R));
-    expect(putOf(view, 'CO')).toBe(2.5);
-    expect(putOf(view, 'BTN')).toBe(7.5);
-    expect(view.seats.find((s) => s.seat === 'BTN')!.stack).toBe(92.5);
-    expect(view.pot).toBe(2.5 + 7.5 + 0.5 + 1);
-    expect(view.seats.filter((s) => s.folded).map((s) => s.seat)).toEqual(['UTG', 'HJ', 'SB', 'BB']);
-    expect(view.seats.find((s) => s.acting)!.seat).toBe('CO');
+    const state = play(F, F, R, R);
+    expect(seatOf(state, 'CO').put).toBe(2.5);
+    expect(seatOf(state, 'BTN').put).toBe(7.5);
+    expect(seatOf(state, 'BTN').stack).toBe(92.5);
+    expect(state.pot).toBe(2.5 + 7.5 + 0.5 + 1);
+    expect(state.seats.filter((s) => s.folded).map((s) => s.seat)).toEqual(['UTG', 'HJ', 'SB', 'BB']);
+    expect(state.seats.find((s) => s.isToAct)!.seat).toBe('CO');
   });
 
   it('matches a call to the highest bet and an all-in to the stack', () => {
-    expect(putOf(playTableView(play(F, F, R, R, C)), 'CO')).toBe(7.5);
-    const allin = playTableView(play(F, F, R, R, A));
-    expect(putOf(allin, 'CO')).toBe(100);
-    expect(allin.seats.find((s) => s.seat === 'BTN')!.acting).toBe(false);
+    expect(seatOf(play(F, F, R, R, C), 'CO').put).toBe(7.5);
+    const allin = play(F, F, R, R, A);
+    expect(seatOf(allin, 'CO').put).toBe(100);
+    expect(seatOf(allin, 'BTN').isToAct).toBe(false);
   });
 
   it('raises the small blind from its posted half blind', () => {
-    const view = playTableView(play(F, F, F, F, R));
-    expect(putOf(view, 'SB')).toBe(3);
-    expect(view.pot).toBe(4);
+    const state = play(F, F, F, F, R);
+    expect(seatOf(state, 'SB').put).toBe(3);
+    expect(state.pot).toBe(4);
   });
 
-  it('says who put in what, the pot and who acts', () => {
-    const { summary } = playTableView(play(F, F, R));
-    expect(summary).toContain('Cutoff: raised to 2.5 big blinds, 2.5 big blinds in front, 97.5 big blinds behind.');
-    expect(summary).toContain('Button, has the dealer button: has not acted');
-    expect(summary).toContain('Pot 4 big blinds. Button is to act.');
+  it('gives the pot and what the seat to act faces', () => {
+    const state = play(F, F, R);
+    expect(state.pot).toBe(4);
+    expect(state.toCall).toBe(2.5);
+    expect(state.node?.seat).toBe('BTN');
   });
 });
 

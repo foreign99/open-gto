@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
-import { chooseMixedView } from './helpers';
+import { chooseMixedView, pickSpot } from './helpers';
 
 const dataset = JSON.parse(
   readFileSync(new URL('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.json', import.meta.url), 'utf8'),
@@ -15,14 +15,10 @@ const OPEN_ID = 'cash-100bb-6max-BTN-vs-CO-facing-open-2.5';
 const REREAISE_ID = 'cash-100bb-6max-BTN-vs-BB-facing-3bet-2.5';
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 
-test('a facing-an-open chart: pickers work and a cell name matches the data', async ({ page }) => {
+test('a facing-an-open chart: the Spots menu works and a cell name matches the data', async ({ page }) => {
   await page.goto('/#/learn/raise');
   await expect(page.getByRole('heading', { level: 1, name: 'Facing a raise' })).toBeVisible();
-  // On a phone the pickers are in a closed disclosure.
-  const changeSeats = page.locator('summary').filter({ hasText: 'Change seats' });
-  if (page.viewportSize()!.width < 1100) await changeSeats.click();
-  await page.getByRole('group', { name: 'Your seat' }).locator('label').filter({ hasText: 'BTN' }).click();
-  await page.getByRole('group', { name: 'Their seat' }).locator('label').filter({ hasText: 'CO' }).click();
+  await pickSpot(page, 'BTN facing a CO raise');
   await expect(page.getByRole('heading', { level: 2, name: 'Button facing a raise from the cutoff' })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(OPEN_ID));
 
@@ -54,7 +50,7 @@ test('a split cell has fills as wide as the frequencies', async ({ page }) => {
   }
 });
 
-test('a hand outside your range is marked, and the detail and legend say so', async ({ page }) => {
+test('a hand outside your range is marked, and the detail and the legend line say so', async ({ page }) => {
   await page.goto(`/#/learn/raise/${REREAISE_ID}`);
   const hands = chartOf(REREAISE_ID).hands as Record<string, Cell>;
   const hand = Object.keys(hands).find((h) => !hands[h].inRange || hands[h].heroWeight < 0.05)!;
@@ -62,7 +58,7 @@ test('a hand outside your range is marked, and the detail and legend say so', as
   await expect(cell).toHaveAttribute('aria-label', /not in your range here$/);
   await expect(cell).toHaveClass(/vr-cell-grey/);
   await expect(cell.locator('.vr-fill')).toHaveCount(0);
-  await expect(page.getByRole('list', { name: 'Legend', exact: true }).getByText('Not in your range', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Chart', exact: true })).toContainText('Not in your range here.');
   await cell.click();
   await expect(page.getByRole('region', { name: 'Selected hand' })).toContainText('Not in your range here');
 });
@@ -72,7 +68,8 @@ test('tapping a cell shows its frequencies and the notes are on the page', async
   await grid(page).locator('[data-hand="AA"]').click();
   const detail = page.getByRole('region', { name: 'Selected hand' });
   await expect(detail).toContainText('Pair of Aces');
-  await expect(detail).toContainText('Three-bet to 7.5bb');
+  await expect(detail).toContainText('3-bet');
+  await expect(detail).toContainText('100%');
   const first = status.noteTexts[status.charts[OPEN_ID].notes[0]] as string;
   await expect(page.getByRole('region', { name: 'Notes on this chart' })).toContainText(first.slice(0, 60));
   await expect(page.getByRole('region', { name: 'Notes on this chart' }).getByRole('listitem').first()).toBeVisible();
@@ -80,7 +77,8 @@ test('tapping a cell shows its frequencies and the notes are on the page', async
 
 test('a chart that is not ready cannot be opened', async ({ page }) => {
   await page.goto('/#/learn/raise/cash-100bb-6max-BB-vs-UTG-facing-4bet-allin-2.5');
-  await expect(page.getByText('Not available yet')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
+  await expect(page.getByText(/still held for review/).first()).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
   await page.goto('/#/practice/raise/cash-100bb-6max-BB-vs-UTG-facing-4bet-allin-2.5');
   await expect(page.getByText('That chart is not available yet')).toBeVisible();
@@ -141,7 +139,7 @@ test('no dash punctuation in the visible text of the raise screens', async ({ pa
 
 const IN_REVIEW = 'In review. These charts are from a solve that is still being checked, and some hands will change.';
 
-test('facing-a-raise charts carry the in-review note once, and it is not a live region', async ({ page }) => {
+test('facing-a-raise charts carry the in-review note once, reachable from the tag, and it is not a live region', async ({ page }) => {
   await page.goto(`/#/learn/raise/${OPEN_ID}`);
   const note = page.getByText(IN_REVIEW, { exact: true });
   await expect(note).toHaveCount(1);
@@ -168,7 +166,7 @@ test('first to act and held charts have no in-review note', async ({ page }) => 
   await expect(grid(page)).toBeVisible();
   await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
   await page.goto('/#/learn/raise/cash-100bb-6max-BB-vs-UTG-facing-4bet-allin-2.5');
-  await expect(page.getByText('Not available yet')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
   await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(0);
 });
 

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { decision } from './explore-helpers';
 import { openRoute } from './helpers';
 
 const SIZES = [
@@ -8,7 +9,6 @@ const SIZES = [
   { width: 1600, height: 900 },
   { width: 1920, height: 1080 },
 ];
-const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
 const grid = (page: Page) => page.getByRole('grid', { name: /Strategy for every starting hand|Starting hands, 13 by 13/ });
 
 async function gridBox(page: Page) {
@@ -24,8 +24,7 @@ async function expectWholeGridInView(page: Page, height: number, label: string) 
 }
 
 async function pickFirst(page: Page) {
-  const buttons = decision(page).getByRole('button');
-  await buttons.first().click();
+  await decision(page).getByRole('button').first().click();
 }
 
 for (const size of SIZES) {
@@ -55,18 +54,15 @@ for (const size of SIZES) {
       if (await decision(page).isVisible()) await expectWholeGridInView(page, size.height, `step ${step + 1}`);
     }
 
-    // The left and right boxes scroll inside themselves, not the page.
-    const side = await page.locator('.pf-side').evaluate((el) => ({ h: el.getBoundingClientRect().height }));
-    expect(side.h).toBeLessThanOrEqual(size.height);
   });
 }
 
-test('on a phone the settings, then the grid, then the line and the decision, with no sideways scroll', async ({ page, isMobile }) => {
+test('on a phone the setup row, the strip, the grid, then the panel, with no sideways scroll', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone project only');
   await openRoute(page, 'explore');
   await expect(decision(page)).toBeVisible();
   const g = await gridBox(page);
-  const d = (await decision(page).boundingBox())!;
+  const d = (await page.locator('.of-side').boundingBox())!;
   expect(g.y, 'the grid starts within the first screen').toBeLessThan(844);
   expect(d.y, 'the decision comes after the grid').toBeGreaterThan(g.y + g.height - 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);

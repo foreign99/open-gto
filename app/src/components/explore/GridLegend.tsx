@@ -18,6 +18,7 @@ export interface Swatch {
   label: string;
   fill: string;
   isFold: boolean;
+  hatch?: boolean;
 }
 
 const SIMPLIFIED_NOTES: Record<keyof typeof SIMPLIFIED_BUCKET_TOKENS, string> = {

@@ -1,5 +1,4 @@
-import { TriangleAlert } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef } from 'react';
 import { matchupLine, raiserTitle } from '../../lib/library/matchup';
 import { BUTTON_BASE } from './cardStyle';
 import { FlopSheet } from './FlopSheet';
@@ -22,46 +21,19 @@ interface LibraryPickerProps {
   cards: readonly number[];
   flopText: string;
   onFlop: (cards: number[]) => void;
-  solved: readonly string[];
-  /** The solved flop on screen, as its stored name. */
-  shownFlop: string | null;
-  onSolved: (flop: string) => void;
   onRandom: () => void;
-  notice: FlopNotice | null;
-  /** Under the controls: the progress of a flop that is loading, or an error. */
-  children?: ReactNode;
+  /** Opens the picker sheet on one card slot, or on the list of solved flops when the slot is null. */
+  onOpenSheet: (slot: number | null) => void;
 }
 
 /**
- * Match-up and flop controls, one compact row under the board. On a phone the flop controls
- * are one button that opens the picker as a sheet.
+ * Match-up and flop controls, as they sit in the Change menu of the setup row. The sheet that
+ * lists the solved flops opens above the page, so it is rendered by the screen (see FlopSheetModal).
  */
-export function LibraryPicker({
-  matchups,
-  matchup,
-  onMatchup,
-  cards,
-  flopText,
-  onFlop,
-  solved,
-  shownFlop,
-  onSolved,
-  onRandom,
-  notice,
-  children,
-}: LibraryPickerProps) {
-  const [sheet, setSheet] = useState<{ slot: number | null } | null>(null);
-  const escape = useRef<() => boolean>(() => false);
-  const close = () => setSheet(null);
-  /** Opening a flop from the sheet closes the sheet. */
-  const andClose = <A extends unknown[]>(action: (...args: A) => void) => (...args: A) => {
-    close();
-    action(...args);
-  };
-
+export function LibraryPicker({ matchups, matchup, onMatchup, cards, flopText, onFlop, onRandom, onOpenSheet }: LibraryPickerProps) {
   return (
-    <section aria-label="Choose a spot" className="explore-controls">
-      <div className="explore-bar panel">
+    <div className="explore-controls">
+      <div className="explore-bar">
         <div className="explore-bar-group">
           <h2 className="eyebrow">Who raised</h2>
           <div role="group" aria-label="Who raised" className="explore-segments explore-segments-wrap">
@@ -80,7 +52,7 @@ export function LibraryPicker({
           <p className="text-[0.8125rem] text-[var(--ink-muted)]">{matchupLine(matchup)}</p>
         </div>
 
-        <div className="explore-bar-group explore-wide-only">
+        <div className="explore-bar-group">
           <h2 className="eyebrow">Flop</h2>
           <div className="flex items-center gap-2">
             {cards.map((card, i) => {
@@ -92,7 +64,7 @@ export function LibraryPicker({
                   className="pick-slot focus-ring"
                   data-suit={suit}
                   aria-label={`${['First', 'Second', 'Third'][i]} card: ${cardWords(card).toLowerCase()}. Change it`}
-                  onClick={() => setSheet({ slot: i })}
+                  onClick={() => onOpenSheet(i)}
                 >
                   <span aria-hidden="true">{rank}</span>
                   <span aria-hidden="true">{symbol}</span>
@@ -102,57 +74,61 @@ export function LibraryPicker({
           </div>
         </div>
 
-        <FlopTextField value={flopText} onSubmit={onFlop} className="explore-bar-group explore-wide-only explore-field" />
+        <FlopTextField value={flopText} onSubmit={onFlop} className="explore-bar-group explore-field" />
 
         <div className="explore-bar-actions">
-          <button type="button" className={`${BUTTON_BASE} explore-wide-only`} onClick={() => setSheet({ slot: null })}>
+          <button type="button" className={BUTTON_BASE} onClick={() => onOpenSheet(null)}>
             Solved flops
           </button>
-          <button type="button" className={`${BUTTON_BASE} explore-wide-only`} onClick={onRandom}>
+          <button type="button" className={BUTTON_BASE} onClick={onRandom}>
             Random solved flop
-          </button>
-          <button type="button" className={`${BUTTON_BASE} explore-narrow-only`} onClick={() => setSheet({ slot: null })}>
-            Change flop
           </button>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Always mounted, so a screen reader hears the notice when it appears. */}
-      <div role="status" aria-label="Flop notice" className={notice ? 'flop-notice' : 'sr-only'} data-level={notice?.level}>
-        {notice?.level === 'strong' && (
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn-ink)]" strokeWidth={1.75} aria-hidden="true" />
-        )}
-        <span>
-          {notice?.text}
-          {notice?.detail && (
-            <>
-              {' '}
-              <strong className="font-semibold">{notice.detail}</strong>
-            </>
-          )}
-        </span>
-      </div>
+interface FlopSheetModalProps {
+  /** Null while the sheet is closed. */
+  sheet: { slot: number | null } | null;
+  onClose: () => void;
+  cards: readonly number[];
+  flopText: string;
+  matchup: string;
+  solved: readonly string[];
+  shownFlop: string | null;
+  onFlop: (cards: number[]) => void;
+  onSolved: (flop: string) => void;
+  onRandom: () => void;
+}
 
-      {children}
-
-      <Modal open={sheet !== null} onClose={close} title="Pick a flop" onEscape={() => escape.current()}>
-        {sheet && (
-          <FlopSheet
-            cards={cards}
-            initialSlot={sheet.slot}
-            flopText={flopText}
-            solved={solved}
-            shownFlop={shownFlop}
-            caption={matchupLine(matchup)}
-            onApply={andClose(onFlop)}
-            onSolved={andClose(onSolved)}
-            onRandom={andClose(onRandom)}
-            registerEscape={(handler) => {
-              escape.current = handler;
-            }}
-          />
-        )}
-      </Modal>
-    </section>
+/** The sheet that picks a flop card by card, or from the list of solved flops. */
+export function FlopSheetModal({ sheet, onClose, cards, flopText, matchup, solved, shownFlop, onFlop, onSolved, onRandom }: FlopSheetModalProps) {
+  const escape = useRef<() => boolean>(() => false);
+  /** Opening a flop from the sheet closes the sheet. */
+  const andClose = <A extends unknown[]>(action: (...args: A) => void) => (...args: A) => {
+    onClose();
+    action(...args);
+  };
+  return (
+    <Modal open={sheet !== null} onClose={onClose} title="Pick a flop" onEscape={() => escape.current()}>
+      {sheet && (
+        <FlopSheet
+          cards={cards}
+          initialSlot={sheet.slot}
+          flopText={flopText}
+          solved={solved}
+          shownFlop={shownFlop}
+          caption={matchupLine(matchup)}
+          onApply={andClose(onFlop)}
+          onSolved={andClose(onSolved)}
+          onRandom={andClose(onRandom)}
+          registerEscape={(handler) => {
+            escape.current = handler;
+          }}
+        />
+      )}
+    </Modal>
   );
 }

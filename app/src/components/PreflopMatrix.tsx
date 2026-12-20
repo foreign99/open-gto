@@ -68,7 +68,7 @@ export function PreflopMatrix({
     const raisePct = raiseFrequency(frequencies);
     const isClose = closeThresholdBb !== undefined && isCloseHand(frequencies);
     const closeMark = isClose ? <CloseMark /> : null;
-    const label = cellName(hand, raisePct, showExact, isClose ? closeDecisionText(closeThresholdBb) : null);
+    const label = cellName(hand, raisePct, showExact || (chartStyle === 'mixed' && raisePct > 0 && raisePct < 100), isClose ? closeDecisionText(closeThresholdBb) : null);
     if (evView) {
       const best = bestEv(openingHandEv(frequencies));
       if (best === null) {

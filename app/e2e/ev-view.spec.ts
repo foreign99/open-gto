@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
-import { openRoute, pickRadio } from './helpers';
+import { openRoute, pickSetting, pickSpot } from './helpers';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const opening = read('../src/data/preflop/cash-6max-100bb.json');
@@ -17,8 +17,7 @@ const chartIn = (
   id: string,
 ) => data.charts.find((c) => c.id === id)!;
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
-const detail = (page: Page) =>
-  page.viewportSize()!.width > 1280 ? page.getByRole('region', { name: 'Selected hand' }) : page.getByRole('dialog');
+const detail = (page: Page) => page.getByRole('region', { name: 'Selected hand' });
 const EV_NOTE =
   'EV is the average result of an action in big blinds, compared with folding. These values come from our own solve and will not match other solvers exactly.';
 
@@ -31,7 +30,7 @@ const showEv = async (page: Page) => {
 
 async function openCoOpen(page: Page) {
   await openRoute(page, 'learn');
-  await pickRadio(page, 'CO (cutoff)');
+  await pickSpot(page, 'CO first to act');
   await expect(grid(page)).toBeVisible();
 }
 
@@ -69,7 +68,6 @@ test('the hand detail shows an EV beside each percentage, from the data file (fi
     await expect(panel).toContainText(`EV ${signed(ev.fold, 2)}`);
     await expect(panel).toContainText(`EV ${signed(ev.raise, 2)}`);
     await expect(panel).toContainText(EV_NOTE);
-    if ((page.viewportSize()!.width <= 1280)) await page.keyboard.press('Escape');
   }
 });
 
@@ -87,8 +85,8 @@ test('the hand detail shows an EV beside each percentage, from the data file (fa
 
 test('a nine-player opening chart enables EV from evGapBb at one decimal and shows no all-in row', async ({ page }) => {
   await openRoute(page, 'learn');
-  await pickRadio(page, '9 players', { exact: true });
-  await pickRadio(page, 'UTG (under the gun)');
+  await pickSetting(page, '9 players');
+  await pickSpot(page, 'UTG first to act');
   await expect(grid(page)).toBeVisible();
   await expect(evRadio(page)).toBeEnabled();
   await showEv(page);
@@ -106,7 +104,7 @@ test('a nine-player opening chart enables EV from evGapBb at one decimal and sho
 
 test('a six-player 3bb opening chart enables EV from evGapBb at one decimal and shows no all-in row', async ({ page }) => {
   await openCoOpen(page);
-  await pickRadio(page, '3 big blinds', { exact: true });
+  await pickSetting(page, '3 big blinds');
   await expect(evRadio(page)).toBeEnabled();
   await showEv(page);
   const gap = chartIn(opening, CO_3BB_ID).hands.AKs.evGapBb as number;
@@ -147,13 +145,13 @@ for (const size of [
 }
 
 for (const width of [1366, 1440, 1600]) {
-  test(`the hand detail with EV rows fits its column at ${width}px`, async ({ page, isMobile }) => {
+  test(`the selected hand with EV rows fits the right panel at ${width}px`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sized by the test');
     await page.setViewportSize({ width, height: 900 });
     await openCoOpen(page);
     await grid(page).locator('[data-hand="AKs"]').click();
     const fit = await page.evaluate(() => {
-      const el = document.querySelector('.pf-detail') as HTMLElement;
+      const el = document.querySelector('.of-side') as HTMLElement;
       return { scroll: el.scrollWidth, client: el.clientWidth };
     });
     expect(fit.scroll).toBeLessThanOrEqual(fit.client);

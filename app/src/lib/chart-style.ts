@@ -18,6 +18,15 @@ export const CHART_STYLE_KEY = `${STORAGE_PREFIX}.chartStyle.v1`;
 /** The line near the switch that says what Simplified shows. */
 export const SIMPLIFIED_LINE = 'Each hand shows its most played action. Switch to Mixed for the exact split.';
 
+/** The line under the chart that says what Mixed shows. */
+export const MIXED_LINE = 'Each hand is split by how often the solver takes each action.';
+
+/** The line under the chart for a style, or null in the EV view, which has its own key. */
+export function chartLine(style: ChartStyle, view: 'strategy' | 'ev'): string | null {
+  if (view === 'ev') return null;
+  return style === 'simplified' ? SIMPLIFIED_LINE : MIXED_LINE;
+}
+
 /** Stored text to a style. Anything else, including nothing, is the default. */
 export function parseChartStyle(raw: string | null): ChartStyle {
   return raw === 'mixed' || raw === 'simplified' ? raw : DEFAULT_CHART_STYLE;

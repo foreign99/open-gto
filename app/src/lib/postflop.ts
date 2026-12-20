@@ -25,6 +25,8 @@ export interface ActionColorToken {
   lightInk: boolean;
   simplifiedGroup: 'fold' | 'check-call' | 'bet-small' | 'bet-mid' | 'bet-big';
   simplifiedLabel: string;
+  /** The big bet and all in carry a stripe over the fill, so they read without color. */
+  hatch: boolean;
 }
 
 const FOLD_FILL = 'var(--action-fold)';
@@ -35,7 +37,7 @@ export function getPostflopActionToken(
   potPct: number,
 ): ActionColorToken {
   if (kind === 'Fold') {
-    return { bg: FOLD_FILL, ink: FOLD_INK, lightInk: true, simplifiedGroup: 'fold', simplifiedLabel: 'Fold' };
+    return { bg: FOLD_FILL, ink: FOLD_INK, lightInk: true, simplifiedGroup: 'fold', simplifiedLabel: 'Fold', hatch: false };
   }
   if (kind === 'Check' || kind === 'Call') {
     return {
@@ -44,6 +46,7 @@ export function getPostflopActionToken(
       lightInk: false,
       simplifiedGroup: 'check-call',
       simplifiedLabel: kind === 'Check' ? 'Check' : 'Call',
+      hatch: false,
     };
   }
   // Three sizes: up to 40% of the pot, 41% to 105%, and more than that or all in.
@@ -54,6 +57,7 @@ export function getPostflopActionToken(
       lightInk: true,
       simplifiedGroup: 'bet-big',
       simplifiedLabel: 'Bet big',
+      hatch: true,
     };
   }
   if (potPct >= 41) {
@@ -63,20 +67,22 @@ export function getPostflopActionToken(
       lightInk: true,
       simplifiedGroup: 'bet-mid',
       simplifiedLabel: 'Bet medium',
+      hatch: false,
     };
   }
   return {
     bg: 'var(--action-raise-small)',
     ink: 'var(--action-raise-small-ink)',
-    lightInk: false,
+    lightInk: true,
     simplifiedGroup: 'bet-small',
     simplifiedLabel: 'Bet small',
+    hatch: false,
   };
 }
 
 export const SIMPLIFIED_BUCKET_TOKENS: Record<
   ActionColorToken['simplifiedGroup'],
-  { bg: string; ink: string; lightInk: boolean; label: string }
+  { bg: string; ink: string; lightInk: boolean; label: string; hatch?: boolean }
 > = {
   fold: { bg: FOLD_FILL, ink: FOLD_INK, lightInk: true, label: 'Fold' },
   'check-call': {
@@ -88,7 +94,7 @@ export const SIMPLIFIED_BUCKET_TOKENS: Record<
   'bet-small': {
     bg: 'var(--action-raise-small)',
     ink: 'var(--action-raise-small-ink)',
-    lightInk: false,
+    lightInk: true,
     label: 'Bet small',
   },
   'bet-mid': {
@@ -102,6 +108,7 @@ export const SIMPLIFIED_BUCKET_TOKENS: Record<
     ink: 'var(--action-raise-big-ink)',
     lightInk: true,
     label: 'Bet big',
+    hatch: true,
   },
 };
 
@@ -547,3 +554,6 @@ export function buildPlainEnglishPostflopSummary(
   }
   return `${subject} checks ${pct(checkOrCall?.aggFreqPct ?? 0)}% of the time and bets ${pct(aggTotal)}%, ${sizingNote}.`;
 }
+
+/** Actions used less often than this are left off the strip and the tiles when a more common one exists. */
+export const MIN_TILE_PCT = 3;

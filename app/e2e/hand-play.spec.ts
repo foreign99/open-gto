@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { lineStrip, openSetupMenu, pickRadio, seatToAct } from './helpers';
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
-const seatGroup = (page: Page, name: string | RegExp) => page.getByRole('group', { name });
-const chip = (page: Page, seat: string | RegExp, text: RegExp | string) => seatGroup(page, seat).getByRole('button', { name: text });
+/** A choice of the seat to act, on its card in the strip. */
+const chip = (page: Page, seat: string | RegExp, text: RegExp | string) => seatToAct(page, seat).getByRole('button', { name: text });
 const BB_VS_CO = '/#/learn/library?t=6&s=2.5&a=f,f,r,f,f';
 
 async function open(page: Page, url = BB_VS_CO): Promise<void> {
@@ -24,34 +25,36 @@ test('#/learn/hand redirects to #/learn/library without leaving a history entry'
 test('opens mid-line from a shared link, with the big blind facing the cutoff', async ({ page }) => {
   await open(page);
   await expect(page).toHaveTitle(/^Any situation \|/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Any situation' })).toBeAttached();
   await expect(page.getByRole('heading', { level: 2, name: 'Big blind facing a raise from the cutoff' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'The hand' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'The spot' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Selected hand' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'By hand type' })).toBeVisible();
-  await expect(chip(page, 'Cutoff', /^Raise/)).toHaveAttribute('aria-pressed', 'true');
-  await expect(chip(page, 'Under the gun', /^Fold/)).toHaveAttribute('aria-pressed', 'true');
-  const spot = page.getByRole('region', { name: 'The spot' });
+  await expect(lineStrip(page)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Selected hand' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'By hand type' })).toBeVisible();
+  await expect(lineStrip(page).getByRole('button', { name: /^Cutoff, .*Took Raise/ })).toBeVisible();
+  await expect(lineStrip(page).getByRole('button', { name: /^UTG, HJ fold/ })).toBeVisible();
+  await expect(seatToAct(page, 'Big blind')).toBeVisible();
+  const spot = page.getByRole('definition').locator('xpath=ancestor::dl[1]');
   await expect(spot).toContainText('4bb');
   await expect(spot).toContainText('1.5bb');
   await expect(spot).toContainText('27%');
-  await expect(spot).toContainText('Pot odds only');
 });
 
 test('picking an action on the seat to act moves the hand on', async ({ page }) => {
   await open(page);
   await chip(page, 'Big blind', /^Call/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'To the flop' })).toBeVisible();
-  await expect(chip(page, 'Big blind', /^Call/)).toHaveAttribute('aria-pressed', 'true');
+  await expect(lineStrip(page).getByRole('button', { name: /^Big blind, .*Took Call/ })).toBeVisible();
 });
 
-test('a different action on an earlier seat replays the hand from there', async ({ page }) => {
+test('clicking an earlier card steps the hand back to that decision', async ({ page }) => {
   await open(page);
+  await lineStrip(page).getByRole('button', { name: /^Cutoff, .*Took Raise/ }).click();
+  await expect(seatToAct(page, 'Cutoff')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Cutoff, facing the first to act' }).or(page.getByRole('heading', { level: 2 }).first())).toBeVisible();
   await chip(page, 'Cutoff', /^Fold/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Button, first to act' })).toBeVisible();
-  await expect(chip(page, 'Cutoff', /^Fold/)).toHaveAttribute('aria-pressed', 'true');
-  await expect(chip(page, 'Small blind', /^Fold/)).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'The spot' })).toContainText('raise size');
+  await expect(lineStrip(page).getByRole('button', { name: /^UTG, HJ, CO fold/ })).toBeVisible();
+  await expect(seatToAct(page, 'Button')).toBeVisible();
 });
 
 test('a choice with no chart behind it is dimmed, and its address says so plainly', async ({ page }) => {
@@ -62,10 +65,10 @@ test('a choice with no chart behind it is dimmed, and its address says so plainl
   await chip(page, 'Cutoff', /^Raise/).click();
   await chip(page, 'Button', /^3-bet/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Cutoff facing a re-raise from the button' })).toBeVisible();
-  const allIn = chip(page, /^Cutoff, facing the three-bet/, /^All-in/);
+  const allIn = chip(page, 'Cutoff', /^All-in/);
   await expect(allIn).toBeDisabled();
   await expect(allIn).toHaveAttribute('title', 'Not solved yet');
-  await expect(chip(page, /^Cutoff, facing the three-bet/, /^Call/)).toBeEnabled();
+  await expect(chip(page, 'Cutoff', /^Call/)).toBeEnabled();
 
   await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,r,a');
   await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
@@ -77,12 +80,13 @@ test('a call with players behind is shown as planned', async ({ page }) => {
   await page.getByRole('button', { name: 'Start over' }).click();
   await chip(page, 'Under the gun', /^Raise/).click();
   await chip(page, 'Hijack', /^Call/).click();
-  await expect(page.getByText('Three-player spot. Planned, not solved yet.').first()).toBeVisible();
+  await expect(page.getByText(/the seats behind are in a three-player spot/).first()).toBeVisible();
 });
 
-test('nine players and raise sizes work from the settings bar', async ({ page }) => {
+test('nine players and raise sizes work from the Change menu', async ({ page }) => {
   await open(page, '/#/learn/library?t=6&s=2.5');
-  await page.getByRole('radio', { name: '3 big blinds', exact: true }).check({ force: true });
+  await openSetupMenu(page, 'Change');
+  await pickRadio(page, '3 big blinds', { exact: true });
   await expect(page).toHaveURL(/s=3/);
   await expect(chip(page, 'Under the gun', /^Raise/)).toBeDisabled();
   await page.goto('/#/learn/library?t=6&s=3&a=r');
@@ -90,14 +94,14 @@ test('nine players and raise sizes work from the settings bar', async ({ page })
   await expect(page.getByText(/At the 3bb raise size only the opening charts are solved/).first()).toBeVisible();
 
   await open(page, '/#/learn/library?t=6&s=2.5&a=f,f,r');
+  await openSetupMenu(page, 'Change');
   await expect(page.getByRole('radio', { name: '3 big blinds', exact: true })).toBeDisabled();
   await expect(page.getByRole('radio', { name: '2 big blinds', exact: true })).toBeDisabled();
   await expect(page.getByRole('radio', { name: '2.5 big blinds', exact: true })).toBeEnabled();
 
-  await page.getByRole('radio', { name: '9 players', exact: true }).check({ force: true });
+  await page.locator('label').filter({ has: page.getByRole('radio', { name: '9 players', exact: true }) }).click();
   await expect(page).toHaveURL(/t=9&s=2\.5/);
-  await expect(page.locator('.hp-seat')).toHaveCount(9);
-  await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
+  await expect(page.getByText(/^Cash 100bb · 9 players/)).toBeVisible();
   await expect(chip(page, 'Under the gun', /^Raise/)).toBeDisabled();
   await chip(page, 'Under the gun', /^Fold/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Under the gun plus one, first to act' })).toBeVisible();
@@ -122,7 +126,7 @@ test('choosing a hand shows its exact shares and EV', async ({ page }) => {
   await expect(grid(page).locator('[data-hand="KQs"]')).toHaveAttribute('aria-pressed', 'true');
   const picked = page.getByRole('region', { name: 'Selected hand' });
   await expect(picked).toContainText('KQs');
-  await expect(picked).toContainText('Most played');
+  await expect(picked).toContainText('Call');
   await expect(picked).toContainText('EV ');
 });
 
@@ -154,39 +158,42 @@ for (const size of [
     { name: 'six players', url: BB_VS_CO },
     { name: 'nine players', url: '/#/learn/library?t=9&s=2.5&a=f,f,f' },
   ]) {
-    test(`${table.name} fits with no page scroll and no inner scroll at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
+    test(`${table.name} shows the whole grid without scrolling, and nothing scrolls sideways, at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
       test.skip(isMobile, 'checked on the desktop project');
       await page.setViewportSize(size);
       await open(page, table.url);
       const fit = await page.evaluate(() => ({
-        scrollHeight: document.documentElement.scrollHeight,
+        gridBottom: document.querySelector('.hand-grid')!.getBoundingClientRect().bottom,
+        scrollY: window.scrollY,
         innerHeight: window.innerHeight,
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
-        cols: ['.hp-col-left', '.hp-col-mid', '.hp-col-right'].map((sel) => {
+        panels: ['.of-chart', '.of-side'].map((sel) => {
           const el = document.querySelector(sel) as HTMLElement;
           return { sel, scrollH: el.scrollHeight, clientH: el.clientHeight };
         }),
       }));
-      expect(fit.scrollHeight, `page height at ${size.width}x${size.height}`).toBeLessThanOrEqual(fit.innerHeight);
+      expect(fit.scrollY).toBe(0);
+      expect(fit.gridBottom, `last grid row at ${size.width}x${size.height}`).toBeLessThanOrEqual(fit.innerHeight);
       expect(fit.scrollWidth, `page width at ${size.width}x${size.height}`).toBeLessThanOrEqual(fit.innerWidth);
-      for (const col of fit.cols) {
-        expect(col.scrollH, `${col.sel} inner scroll at ${size.width}x${size.height}`).toBeLessThanOrEqual(col.clientH + 1);
+      for (const panel of fit.panels) {
+        expect(panel.scrollH, `${panel.sel} inner scroll at ${size.width}x${size.height}`).toBeLessThanOrEqual(panel.clientH + 1);
       }
     });
   }
 }
 
-test('the three columns sit level with the grid', async ({ page, isMobile }) => {
+test('the chart panel and the right panel start level and end level', async ({ page, isMobile }) => {
   test.skip(isMobile, 'checked on the desktop project');
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
   const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
-  const chart = await box('.hp-chart');
-  const left = await box('.hp-col-left');
-  const right = await box('.hp-col-right');
-  expect(Math.abs(left.y + left.height - (chart.y + chart.height))).toBeLessThanOrEqual(1);
-  expect(Math.abs(right.y + right.height - (chart.y + chart.height))).toBeLessThanOrEqual(1);
+  const chart = await box('.of-chart');
+  const side = await box('.of-side');
+  expect(Math.abs(side.y - chart.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(side.y + side.height - (chart.y + chart.height))).toBeLessThanOrEqual(1);
+  expect(chart.width / (chart.width + side.width)).toBeGreaterThan(0.58);
+  expect(chart.width / (chart.width + side.width)).toBeLessThan(0.66);
 });
 
 for (const width of [390, 360]) {
@@ -194,15 +201,13 @@ for (const width of [390, 360]) {
     { name: 'six players', url: BB_VS_CO },
     { name: 'nine players', url: '/#/learn/library?t=9&s=2.5&a=f,f,f' },
   ]) {
-    test(`on a ${width}px phone (${table.name}) the panels stack with no sideways scroll`, async ({ page, isMobile }) => {
+    test(`on a ${width}px phone (${table.name}) the strip, chart and right panel stack with no sideways scroll`, async ({ page, isMobile }) => {
       test.skip(!isMobile, 'checked on the phone project');
       await page.setViewportSize({ width, height: 844 });
       await open(page, table.url);
-      const tops = await page.evaluate(() => {
-        const y = (name: string) =>
-          document.querySelector(`[aria-labelledby="${name}"], [aria-label="${name}"]`)!.getBoundingClientRect().top + window.scrollY;
-        return ['hp-hand-heading', 'hp-spot-heading', 'hp-chart-heading', 'hp-picked-heading', 'hp-types-heading', 'The table'].map(y);
-      });
+      const tops = await page.evaluate(() =>
+        ['.of-strip-wrap', '.of-chart', '.of-side'].map((sel) => document.querySelector(sel)!.getBoundingClientRect().top + window.scrollY),
+      );
       expect([...tops].sort((a, b) => a - b)).toEqual(tops);
       const { scrollWidth, innerWidth } = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,

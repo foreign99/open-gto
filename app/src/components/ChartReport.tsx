@@ -40,8 +40,8 @@ export function ChartReport({ buildReport }: { buildReport: () => string }) {
 
   return (
     <>
-      <button type="button" className="pf-report-button focus-ring" onClick={() => setReport(buildReport())}>
-        Report this chart
+      <button type="button" className="pf-report-button focus-ring" aria-label="Report this chart" onClick={() => setReport(buildReport())}>
+        Report
       </button>
       <Modal open={report !== null} onClose={close} title="Report this chart">
         {report !== null && (

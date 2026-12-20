@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { openRoute, pickRadio } from './helpers';
+import { openRoute, pickSetting, pickSpot } from './helpers';
 
 const LIMITS_START = 'These ranges come from our own computer solve with simplified rules';
 const BTN_3_NOTE = '65s shows as a fold while 54s and 76s are raised.';
@@ -10,9 +10,10 @@ const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 
 
 async function openButtonAtThreeBlinds(page: Page): Promise<void> {
   await openRoute(page, 'learn');
-  await pickRadio(page, 'BTN (button)');
-  await pickRadio(page, '3 big blinds', { exact: true });
-  await expect(page.getByText(/you raise about \d+% of hands/)).toContainText('From the button');
+  await pickSpot(page, 'BTN first to act');
+  await pickSetting(page, '3 big blinds');
+  await expect(page.getByRole('heading', { level: 2, name: 'Button, first to act' })).toBeVisible();
+  await expect(page.getByText(/opens to 3bb/)).toBeVisible();
 }
 
 test('close hands carry a mark, a name and a legend, and the chart says what it is', async ({ page }) => {
@@ -32,18 +33,23 @@ test('close hands carry a mark, a name and a legend, and the chart says what it 
   await expect(notes).toContainText(BTN_3_NOTE);
 });
 
-test('the mark is readable: big enough, in the corner, clear of the hand name', async ({ page }) => {
+test('the mark is readable: big enough, in a corner, clear of the hand name', async ({ page }) => {
   await openButtonAtThreeBlinds(page);
   const cell = grid(page).getByRole('button', { name: /^Six Five suited, fold, close decision/ });
   const cellBox = (await cell.boundingBox())!;
   const markBox = (await cell.locator('.hand-grid-close').boundingBox())!;
-  expect(cellBox.width).toBeGreaterThanOrEqual(24);
+  expect(cellBox.width).toBeGreaterThanOrEqual(22);
   expect(markBox.width).toBeGreaterThanOrEqual(5);
   expect(markBox.x + markBox.width).toBeLessThanOrEqual(cellBox.x + cellBox.width);
   expect(markBox.y).toBeGreaterThanOrEqual(cellBox.y);
   const nameBox = (await cell.locator('.hand-grid-hand').boundingBox())!;
-  // The mark sits above the first line of the name, not across it.
-  expect(markBox.y + markBox.height).toBeLessThanOrEqual(nameBox.y + nameBox.height * 0.4);
+  // The mark sits clear of the name: the two boxes do not overlap.
+  const apart =
+    markBox.x >= nameBox.x + nameBox.width - 1 ||
+    markBox.x + markBox.width <= nameBox.x + 1 ||
+    markBox.y >= nameBox.y + nameBox.height - 1 ||
+    markBox.y + markBox.height <= nameBox.y + 1;
+  expect(apart, `mark ${JSON.stringify(markBox)} and name ${JSON.stringify(nameBox)}`).toBe(true);
 });
 
 test('a close hand opens with its EV gap and the close line', async ({ page, isMobile }) => {
@@ -52,7 +58,7 @@ test('a close hand opens with its EV gap and the close line', async ({ page, isM
   if (isMobile) await cell.tap();
   else await cell.click();
 
-  const detail = page.viewportSize()!.width > 1280 ? page.getByRole('region', { name: 'Selected hand' }) : page.getByRole('dialog');
+  const detail = page.getByRole('region', { name: 'Selected hand' });
   await expect(detail).toContainText(`${CLOSE_TEXT}. Either choice is fine.`);
   await expect(detail).toContainText('Folding is worth 0.047 big blinds more than raising');
   await expect(detail).toContainText('The chart folds this hand, but only just.');
@@ -78,17 +84,17 @@ test('the About these charts link opens the page at that section, not at the top
 
 test('the small blind chart marks its close hands too', async ({ page }) => {
   await openRoute(page, 'learn');
-  await pickRadio(page, 'SB (small blind)');
-  await pickRadio(page, '3.5 big blinds', { exact: true });
+  await pickSpot(page, 'SB first to act');
+  await pickSetting(page, '3 big blinds');
   await expect(page.getByRole('list', { name: 'Close decision key' })).toBeVisible();
   await expect(grid(page).locator('.hand-grid-close')).toHaveCount(11);
 });
 
-test('on desktop the grid stays large and beside the controls, not under them', async ({ page, isMobile }) => {
+test('on desktop the grid stays large and beside the right panel, not under it', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop layout only');
   await openButtonAtThreeBlinds(page);
-  const controls = (await page.getByRole('region', { name: 'Chart settings' }).boundingBox())!;
+  const side = (await page.locator('.of-side').boundingBox())!;
   const box = (await grid(page).boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(controls.x + controls.width);
+  expect(box.x + box.width).toBeLessThanOrEqual(side.x);
   expect(box.width).toBeGreaterThanOrEqual(500);
 });

@@ -3,13 +3,12 @@ import { canonicalFlop, flopCards, flopFeatures } from '../src/lib/library/flops
 import type { LibraryManifest } from '../src/lib/library/manifest';
 import { flopMatchesFilter, groupFlops } from '../src/lib/library/texture';
 import { multiMatchupManifest } from '../tests/fixtures/library/multi-manifest';
-import { anyBoard, board, notice, openGrid, openSheet, picker, sheet } from './explore-helpers';
+import { anyBoard, board, decision, notice, openGrid, openPicker, openSheet, sheet } from './explore-helpers';
 import { expect, test } from './fixtures';
 import { openRoute } from './helpers';
 import { DEFAULT_FLOP, DEFAULT_MATCHUP, boardWords, expectedView, flopsOf, manifest, version } from './library-data';
 
 // Runs on whatever library is installed; flops come from its manifest (library-data.ts).
-const decision = (page: Page) => page.getByRole('region', { name: 'Current decision' });
 const OPENING = boardWords(DEFAULT_FLOP);
 const SOLVED = flopsOf(DEFAULT_MATCHUP);
 const OPEN_CARDS = flopCards(DEFAULT_FLOP).sort((a, b) => b - a);
@@ -87,8 +86,7 @@ test('a flop picked with the card grid by keyboard', async ({ page, isMobile }) 
 
 test('Escape closes the grid, then the dialog, and focus goes back', async ({ page }) => {
   await openExplore(page);
-  const phone = await page.getByRole('button', { name: 'Change flop' }).isVisible();
-  const opener = phone ? page.getByRole('button', { name: 'Change flop' }) : picker(page).getByRole('button', { name: /^Third card/ });
+  const opener = (await openPicker(page)).getByRole('button', { name: /^Third card/ });
   const grid = await openGrid(page, 'Third');
 
   await page.keyboard.press('Escape');
@@ -143,9 +141,7 @@ test('the solved list filters by ranks and by group', async ({ page }) => {
 
 test('Random solved flop opens another solved flop', async ({ page }) => {
   await openExplore(page);
-  const phone = await page.getByRole('button', { name: 'Change flop' }).isVisible();
-  if (phone) await openSheet(page);
-  const random = (phone ? sheet(page) : picker(page)).getByRole('button', { name: 'Random solved flop' });
+  const random = (await openPicker(page)).getByRole('button', { name: 'Random solved flop' });
   await random.click();
   await expect(sheet(page)).toBeHidden();
   await expect(anyBoard(page)).not.toHaveAttribute('aria-label', `Board: ${OPENING}`);
@@ -168,13 +164,13 @@ test('the flop on screen stays, dimmed, with a progress bar while the next one l
   await dialog.getByRole('button', { name: boardWords(OTHER), exact: true }).click();
 
   await expect(page.getByRole('progressbar', { name: 'Loading this flop' })).toBeVisible();
-  await expect(page.locator('.explore-board')).toHaveAttribute('data-dimmed', 'true');
+  await expect(page.locator('.of-chart [data-dimmed]')).toHaveAttribute('data-dimmed', 'true');
   await expect(board(page, OPENING)).toBeVisible();
 
   release();
   await expect(page.getByRole('progressbar')).toBeHidden();
   await expect(board(page, boardWords(OTHER))).toBeVisible();
-  await expect(page.locator('.explore-board')).not.toHaveAttribute('data-dimmed', 'true');
+  await expect(page.locator('.of-chart [data-dimmed="true"]')).toHaveCount(0);
 });
 
 test('a file that fails its check keeps the old flop, dimmed, and Try again recovers', async ({ page }) => {
@@ -188,7 +184,7 @@ test('a file that fails its check keeps the old flop, dimmed, and Try again reco
   const alert = page.getByRole('alert').filter({ hasText: 'did not pass its check' });
   await expect(alert).toBeVisible();
   await expect(board(page, OPENING)).toBeVisible();
-  await expect(page.locator('.explore-board')).toHaveAttribute('data-dimmed', 'true');
+  await expect(page.locator('.of-chart [data-dimmed]')).toHaveAttribute('data-dimmed', 'true');
   fail = false;
   await alert.getByRole('button', { name: 'Try again' }).click();
   await expect(board(page, boardWords(OTHER))).toBeVisible();
@@ -210,10 +206,11 @@ test('every match-up in the manifest gets a button and its own flop list', async
   await page.route(`**/library/${version}/manifest.json`, (route) => route.fulfill({ json: multiMatchupManifest(source, plan) }));
   await openExplore(page);
 
-  const group = picker(page).getByRole('group', { name: 'Who raised' });
+  const group = (await openPicker(page)).getByRole('group', { name: 'Who raised' });
   expect(await group.getByRole('button').allInnerTexts()).toEqual(['Under the gun', 'Hijack', 'Cutoff', 'Button']);
   await expect(group.getByRole('button', { name: 'Button', pressed: true })).toBeVisible();
-  await expect(picker(page).getByText('Button raised, big blind called')).toBeVisible();
+  const summary = page.locator('.of-chip');
+  await expect(summary).toContainText('Button raised, big blind called');
 
   const listCount = async (n: number) => {
     const dialog = await openSheet(page);
@@ -224,7 +221,7 @@ test('every match-up in the manifest gets a button and its own flop list', async
   await listCount(plan['btn-vs-bb'].length);
 
   await group.getByRole('button', { name: 'Cutoff' }).click();
-  await expect(picker(page).getByText('Cutoff raised, big blind called')).toBeVisible();
+  await expect(summary).toContainText('Cutoff raised, big blind called');
   await expect(decision(page)).toBeVisible();
   await expect(board(page, OPENING)).toBeVisible();
   await listCount(plan['co-vs-bb'].length);
@@ -245,7 +242,7 @@ const SIZES = [
 ];
 
 for (const { width, height } of SIZES) {
-  test(`the controls lead, nothing scrolls sideways and targets are big enough at ${width} wide`, async ({ page, isMobile }) => {
+  test(`the setup row leads, nothing scrolls sideways and targets are big enough at ${width} wide`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set in the test');
     await page.setViewportSize({ width, height });
     await openExplore(page);
@@ -257,22 +254,19 @@ for (const { width, height } of SIZES) {
       expect(scrollWidth, where).toBeLessThanOrEqual(innerWidth);
     };
 
-    // Order: the controls, then the board strip and grid, then (stacked) the line and decision.
-    const pickerBox = (await picker(page).boundingBox())!;
-    const boardBox = (await anyBoard(page).boundingBox())!;
-    const gridBox = (await page.getByRole('grid').boundingBox())!;
-    const railBox = (await page.locator('.explore-rail').boundingBox())!;
-    expect(boardBox.y + boardBox.height, 'the board strip is above the grid').toBeLessThanOrEqual(gridBox.y + 1);
-    if (width < 1100) {
-      expect(pickerBox.y + pickerBox.height, 'the grid is under the controls').toBeLessThanOrEqual(boardBox.y + 1);
-      expect(gridBox.y + gridBox.height, 'the rail is under the grid').toBeLessThanOrEqual(railBox.y + 1);
-    } else {
-      expect(pickerBox.x + pickerBox.width, 'the controls are left of the grid').toBeLessThanOrEqual(gridBox.x + 1);
-    }
+    // Order: the setup row, the strip, the chart, then (stacked) the right panel.
+    const setupBox = (await page.locator('.of-setup').boundingBox())!;
+    const stripBox = (await page.locator('.of-strip-wrap').boundingBox())!;
+    const chartBox = (await page.locator('.of-chart').boundingBox())!;
+    const sideBox = (await page.locator('.of-side').boundingBox())!;
+    expect(setupBox.y + setupBox.height, 'the strip is under the setup row').toBeLessThanOrEqual(stripBox.y + 1);
+    expect(stripBox.y + stripBox.height, 'the chart is under the strip').toBeLessThanOrEqual(chartBox.y + 1);
+    if (width < 900) expect(chartBox.y + chartBox.height, 'the right panel is under the chart').toBeLessThanOrEqual(sideBox.y + 1);
+    else expect(chartBox.x + chartBox.width, 'the right panel is right of the chart').toBeLessThanOrEqual(sideBox.x + 1);
     await noSideways('page');
 
     // Touch targets in the controls.
-    for (const control of await picker(page).locator('button:visible, input:visible').all()) {
+    for (const control of await (await openPicker(page)).locator('button:visible, input:visible').all()) {
       const box = (await control.boundingBox())!;
       const name = (await control.getAttribute('aria-label')) ?? (await control.innerText());
       expect(box.height, `${name} height`).toBeGreaterThanOrEqual(39.5);

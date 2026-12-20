@@ -581,7 +581,7 @@
 }
 
 [data-tone='allin'] {
-  background: var(--spot-allin);
+  background: var(--spot-allin) var(--act-allin-pattern);
 }
 
 .fkey {

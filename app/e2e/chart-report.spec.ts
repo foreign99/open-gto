@@ -42,12 +42,12 @@ async function checkReportDialog(page: Page, mode: RegExp, extra: RegExp[], hand
 
 test('First to act: the report dialog opens, copies and returns focus', async ({ page }) => {
   await page.goto('/#/learn');
-  await checkReportDialog(page, /^Chart: First to act, (six|nine) players, [\d.]+bb\./, [/Spot: Raise first from /]);
+  await checkReportDialog(page, /^Chart: First to act, (six|nine) players, [\d.]+bb\./, [/Spot: Raise first from /], 'AJo');
 });
 
 test('Facing a raise: the report dialog opens, copies and returns focus', async ({ page }) => {
   await page.goto('/#/learn/raise');
-  await checkReportDialog(page, /^Chart: Facing a raise, (six|nine) players, [\d.]+bb\./, [/Spot: .*facing a raise/i]);
+  await checkReportDialog(page, /^Chart: Facing a raise, (six|nine) players, [\d.]+bb\./, [/Spot: .*facing a raise/i], 'AJo');
 });
 
 test('Any situation: the report dialog opens, copies and returns focus', async ({ page }) => {
@@ -68,9 +68,7 @@ test('the dialog closes from its close button too', async ({ page }) => {
   await expect(reportButton(page)).toBeFocused();
 });
 
-test('a picked hand goes into the report', async ({ page, isMobile }) => {
-  // On a phone the hand opens a dialog that closes with its selection, so there is no hand to carry over.
-  test.skip(isMobile, 'the hand sheet clears the pick on close');
+test('a picked hand goes into the report', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('/#/learn');
   await page.getByRole('button', { name: /^Ace King suited, / }).click();

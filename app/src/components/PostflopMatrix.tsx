@@ -20,7 +20,8 @@ interface PostflopMatrixProps {
 type ActionToken = ReturnType<typeof getPostflopActionToken>;
 
 const LIGHT_INK = 'var(--ink-primary)';
-const DARK_INK = 'var(--action-raise-small-ink)';
+const DARK_INK = 'var(--act-call-ink)';
+const HATCH = 'repeating-linear-gradient(135deg, var(--act-allin-stripe) 0 2px, transparent 2px 5px)';
 const LIGHT_INK_SHARE_PCT = 45;
 const CELL_EDGE = 'inset 0 0 0 1px var(--cell-edge)';
 
@@ -73,16 +74,26 @@ function buildBands(
   let cursor = 0;
   let lightShare = 0;
   const stops: string[] = [];
+  const hatches: string[] = [];
   tokens.forEach((token, idx) => {
     const pct = cell.freqs[idx] ?? 0;
     if (pct <= 0) return;
     const next = Math.min(100, cursor + pct);
     stops.push(`${token.bg} ${cursor.toFixed(1)}% ${next.toFixed(1)}%`);
+    if (token.hatch) hatches.push(hatchLayer(cursor, next));
     if (token.lightInk) lightShare += pct;
     cursor = next;
   });
   if (cursor < 100) stops.push(`var(--bg-raised) ${cursor.toFixed(1)}% 100%`);
-  return { background: `linear-gradient(90deg, ${stops.join(', ')})`, lightShare };
+  const base = `linear-gradient(90deg, ${stops.join(', ')})`;
+  return { background: [...hatches, base].join(', '), lightShare };
+}
+
+/** The stripe over one band of a cell, from `from` to `to` percent across. */
+function hatchLayer(from: number, to: number): string {
+  const width = to - from;
+  const x = width >= 100 ? 0 : (from / (100 - width)) * 100;
+  return `${HATCH} ${x.toFixed(2)}% 0 / ${width.toFixed(2)}% 100% no-repeat`;
 }
 
 /** The strategy for every starting hand at one decision, on the shared 13 by 13 grid. */
@@ -107,7 +118,7 @@ export function PostflopMatrix({
     return {
       label: describeCellStrategy(hand, cell.freqs, actions),
       style: {
-        background: isSimplifiedView ? solid.bg : bands.background,
+        background: isSimplifiedView ? (solid.hatch ? `${HATCH}, ${solid.bg}` : solid.bg) : bands.background,
         boxShadow: CELL_EDGE,
         color: ink,
       },

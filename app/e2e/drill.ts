@@ -50,7 +50,6 @@ export function handClassFromCards(groupName: string): string {
  */
 export async function readLearnChart(page: Page): Promise<Map<string, number>> {
   await chooseMixedView(page);
-  await page.getByRole('switch', { name: 'Show exact percentages' }).check();
   const cells = await page
     .getByRole('grid', { name: 'Starting hands, 13 by 13' })
     .getByRole('button')
@@ -59,8 +58,8 @@ export async function readLearnChart(page: Page): Promise<Map<string, number>> {
     );
   const chart = new Map<string, number>();
   for (const [hand, label] of cells) {
-    const match = /raise (\d+)%/.exec(label);
-    chart.set(hand, match ? Number(match[1]) : 0);
+    const match = /raise (\d+(?:\.\d+)?)%/.exec(label);
+    chart.set(hand, match ? Number(match[1]) : /always raise|, raise$/.test(label) ? 100 : 0);
   }
   return chart;
 }

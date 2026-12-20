@@ -7,6 +7,17 @@ import type {
 } from '@schema/postflop.types';
 import { AlertCircle, Cpu, Loader2, Square } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { reportForExplore } from '../../lib/chart-report';
+import {
+  chartTitle,
+  choicesOf,
+  exploreStrip,
+  postflopFacts,
+  tenthsToBb,
+  type LineEnd,
+  type Street,
+  type TrailStep,
+} from '../../lib/explore-line';
 import {
   aggregateHandGroups,
   aggregateMatrixCells,
@@ -16,28 +27,21 @@ import {
 } from '../../lib/postflop';
 import { loadSimplifiedView, saveSimplifiedView } from '../../lib/storage';
 import { useRiverSolver } from '../../wasm/useRiverSolver';
-import { ComboInspector } from '../ComboInspector';
-import { HandGroupsPanel } from '../HandGroupsPanel';
+import { ChartReport } from '../ChartReport';
+import { ActionTiles } from '../frame/ActionTiles';
+import { ChartFrame, OneLayout } from '../frame/ChartFrame';
+import { LineStrip } from '../frame/LineStrip';
+import { SetupChip, type SetupChipProps } from '../frame/SetupChip';
+import { ViewSwitches } from '../frame/ViewSwitches';
 import { PostflopMatrix } from '../PostflopMatrix';
 import { RunoutPicker } from '../RunoutPicker';
-import { useMediaQuery } from '../../shell/useMediaQuery';
-import { boardLabel, BoardStrip } from './BoardBand';
-import { MiniCards } from './Cards';
-import { ChartHeader } from '../preflop/PreflopShell';
-import { ChartReport } from '../ChartReport';
-import { reportForExplore } from '../../lib/chart-report';
+import { boardLabel } from './BoardBand';
 import { ALERT_CLASS, BUTTON_BASE, PANEL } from './cardStyle';
-import { DecisionPanel } from './DecisionPanel';
 import { colourKey, GridLegend } from './GridLegend';
-import { ActionKey } from './StrategyBar';
-import { LineBreadcrumb, type BreadcrumbStep } from './LineBreadcrumb';
+import { PostflopHand, PostflopTypes, postflopTiles } from './PostflopSide';
 import { RunoutIntro } from './RunoutIntro';
-import { ViewControls } from './ViewControls';
+import { ActionKey } from './StrategyBar';
 import '../../styles/explore.css';
-
-type Street = 'flop' | 'turn' | 'river';
-
-const STACKED_QUERY = '(max-width: 1099px)';
 
 /** One opened flop, whatever it was loaded from. Amounts are in tenths of a big blind. */
 export interface WalkSpot {
@@ -57,15 +61,17 @@ export interface WalkSpot {
 
 interface ExploreWalkProps {
   spot: WalkSpot | null;
-  /** Top of the rail panel: the title and whatever picks the spot. */
-  header: ReactNode;
-  /** Bottom of the rail panel, under the decision: notes on the open spot. */
+  /** The setup row: what is open, the controls that change it and the shortcuts. */
+  setup: Omit<SetupChipProps, 'tabs' | 'end'>;
+  /** Under the frame: notes on the open spot. */
   footer?: ReactNode;
-  /** Main column, above the walk: loading and error lines for the manifest. */
+  /** In the chart's place while there is no flop: loading and error lines for the manifest. */
   status?: ReactNode;
-  /** Under the board band, full width: what picks the spot, and its notices. */
-  controls?: ReactNode;
-  /** A new flop is on its way: the one on screen stays, dimmed and out of reach. */
+  /** Under the grid: the flop notice and the progress of a flop on its way. */
+  legendExtra?: ReactNode;
+  /** Dialogs that sit above the page, such as the flop picker sheet. */
+  overlay?: ReactNode;
+  /** A new flop is on its way: the one on screen stays, covered and out of reach. */
   dimmed?: boolean;
 }
 
@@ -101,20 +107,25 @@ function formatBlinds(tenths: number): string {
   return `${(tenths / 10).toFixed(1)} big blinds`;
 }
 
-/** Steps from the first decision to the one the screen opens on, as breadcrumb entries. */
-function buildOpeningTrail(spot: WalkSpot): { nodeIdx: number; trail: BreadcrumbStep[] } {
+/** Steps from the first decision to the one the screen opens on, as strip entries. */
+function buildOpeningTrail(spot: WalkSpot): { nodeIdx: number; trail: TrailStep[] } {
   const chunk = spot.flop;
   const { nodeIdx, path } = findFirstMixedDecision(chunk.nodes);
   const flop = sortedFlop(chunk.board);
-  const trail: BreadcrumbStep[] = [
-    { label: `Flop ${flop.map(cardToDisplay).join(' ')}`, street: 'flop', nodeIdx: 0, cards: flop },
-  ];
+  const trail: TrailStep[] = [{ label: `Flop ${flop.map(cardToDisplay).join(' ')}`, street: 'flop', nodeIdx: 0, cards: flop }];
   for (const step of path) {
     const node = chunk.nodes[step.fromNodeIdx];
     if (node?.type !== 'decision') continue;
     const action = node.actions[step.actionIdx];
     const seat = node.actingPlayer === 'oop' ? spot.oopSeat : spot.ipSeat;
-    trail.push({ label: describeLineStep(seat, action), street: 'flop', nodeIdx: action.childNodeIdx });
+    trail.push({
+      label: describeLineStep(seat, action),
+      street: 'flop',
+      nodeIdx: action.childNodeIdx,
+      seat,
+      stack: tenthsToBb(node.remainingStack),
+      choices: choicesOf(node, step.actionIdx),
+    });
   }
   return { nodeIdx, trail };
 }
@@ -123,7 +134,7 @@ function buildOpeningTrail(spot: WalkSpot): { nodeIdx: number; trail: Breadcrumb
  * The Explore walk for one opened flop: breadcrumb, decision panel, hand groups or grid, the
  * turn picker over stored turns, and the river solved live in the browser.
  */
-export function ExploreWalk({ spot, header, footer, status, controls, dimmed = false }: ExploreWalkProps) {
+export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay, dimmed = false }: ExploreWalkProps) {
   const flopChunk = spot?.flop ?? null;
   const [turnChunk, setTurnChunk] = useState<DecodedPostflopChunk | null>(null);
   const [activeTurnCard, setActiveTurnCard] = useState<number | null>(null);
@@ -133,12 +144,9 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
 
   const [street, setStreet] = useState<Street>('flop');
   const [nodeIdx, setNodeIdx] = useState<number>(0);
-  const [trail, setTrail] = useState<BreadcrumbStep[]>([]);
+  const [trail, setTrail] = useState<TrailStep[]>([]);
 
-  // Below 1100px the layout stacks: settings, the grid, then the line and the decision.
-  const isStacked = useMediaQuery(STACKED_QUERY);
   const [isSimplifiedView, setIsSimplifiedView] = useState<boolean>(() => loadSimplifiedView());
-  const [showGuides, setShowGuides] = useState<boolean>(true);
   const [selectedHand, setSelectedHand] = useState<string | null>(null);
 
   const riverSolver = useRiverSolver();
@@ -197,7 +205,17 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
     if (!action || action.childNodeIdx >= activeChunk.nodes.length) return;
     setSelectedHand(null);
     setNodeIdx(action.childNodeIdx);
-    setTrail((prev) => [...prev, { label: describeLineStep(actingSeat, action), street, nodeIdx: action.childNodeIdx }]);
+    setTrail((prev) => [
+      ...prev,
+      {
+        label: describeLineStep(actingSeat, action),
+        street,
+        nodeIdx: action.childNodeIdx,
+        seat: actingSeat,
+        stack: tenthsToBb(decisionNode.remainingStack),
+        choices: choicesOf(decisionNode, actionIdx),
+      },
+    ]);
   };
 
   const handleJumpBreadcrumb = (index: number) => {
@@ -293,12 +311,9 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
     });
   }, [riverSolver.result, activeRiverCard]);
 
-  const toggleSimplified = () => {
-    setIsSimplifiedView((prev) => {
-      const next = !prev;
-      saveSimplifiedView(next);
-      return next;
-    });
+  const setSimplified = (next: boolean) => {
+    setIsSimplifiedView(next);
+    saveSimplifiedView(next);
   };
 
   const selectedCell = selectedHand ? (matrixCells[selectedHand] ?? null) : null;
@@ -310,186 +325,223 @@ export function ExploreWalk({ spot, header, footer, status, controls, dimmed = f
     if (street === 'river' && activeRiverCard !== null) cards.push(activeRiverCard);
     return cards;
   }, [flopChunk, street, activeTurnCard, activeRiverCard]);
-  const viewControls =
-    spot && decisionNode ? (
-      <ViewControls
-        viewTab="grid"
-        onViewTab={() => undefined}
-        isSimplified={isSimplifiedView}
-        onToggleSimplified={toggleSimplified}
-        showGuides={showGuides}
-        onShowGuides={setShowGuides}
-        showTabs={false}
-      />
-    ) : null;
   const boardMoves = trail.filter((step) => !step.cards).map((step) => step.label);
-  const lastMove = boardMoves.length > 0 ? boardMoves[boardMoves.length - 1].replace(/^./, (c) => c.toLowerCase()) : null;
-  const dimProps = { 'data-dimmed': dimmed || undefined, inert: dimmed };
+  const potNow = currentNode && 'pot' in currentNode ? currentNode.pot : null;
 
   const runoutPicker = spot && !turnLoading && flopChunk && (chanceNode || turnLeafNode || currentNode?.type === 'terminal');
-  const heading = !spot ? null : showDecision ? (
-    <BoardStrip
-      cards={boardCards}
-      street={street}
-      pot={currentNode && 'pot' in currentNode ? currentNode.pot : null}
-      lastMove={lastMove}
-    />
-  ) : (
-    <>
-      <h2 className="pf-heading explore-strip">
-        <span className="board-street">{street === 'flop' ? 'Flop' : street === 'turn' ? 'Turn' : 'River'}</span>
-        <span role="img" aria-label={boardLabel(boardCards)} className="explore-strip-cards">
-          <MiniCards cards={boardCards} />
-        </span>
-      </h2>
-    </>
+  const end: LineEnd = !runoutPicker ? null : chanceNode ? 'turn' : turnLeafNode ? 'river' : 'over';
+  const tiles = useMemo(() => (showDecision ? postflopTiles(decisionNode, matrixCells) : []), [showDecision, decisionNode, matrixCells]);
+
+  const strip = exploreStrip(
+    trail,
+    showDecision ? { seat: actingSeat, stack: tenthsToBb(decisionNode.remainingStack), node: decisionNode } : null,
+    end,
+  );
+  const onStripChoice = (id: string) => handleTakeAction(Number(id.replace('act-', '')));
+  const onStripBack = (id: string) => handleJumpBreadcrumb(Number(id.replace('back-', '')) - 1);
+
+  const facts = showDecision ? postflopFacts(decisionNode) : null;
+  const heading = chartTitle(street, showDecision ? actingSeat : null, end);
+
+  const cover = dimmed ? (
+    <p role="status" className="of-cover-text">
+      Loading this flop...
+    </p>
+  ) : turnLoading ? (
+    <p role="status" className="of-cover-text">
+      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} aria-hidden="true" /> Loading this turn...
+    </p>
+  ) : riverSolver.solving ? (
+    <div role="status" className="of-cover-text">
+      <span className="inline-flex items-center gap-2">
+        <Cpu className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+        Solving this river in your browser...
+      </span>
+      <button type="button" onClick={riverSolver.cancel} className={BUTTON_BASE}>
+        <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+        Cancel
+      </button>
+    </div>
+  ) : null;
+
+  const chart = (
+    <ChartFrame
+      title={spot ? heading : 'Flop'}
+      inReview
+      reviewNote={IN_REVIEW_EXPLORE}
+      help={<p className="m-0">{HELP}</p>}
+      switches={
+        <ViewSwitches
+          view="strategy"
+          onView={() => undefined}
+          hasEv={false}
+          chartStyle={isSimplifiedView ? 'simplified' : 'mixed'}
+          onChartStyle={(next) => setSimplified(next === 'simplified')}
+        />
+      }
+      actions={
+        spot ? (
+          <ChartReport
+            buildReport={() =>
+              reportForExplore({
+                board: boardCards.map(cardToDisplay).join(' '),
+                street: street === 'flop' ? 'Flop' : street === 'turn' ? 'Turn' : 'River',
+                preflopLine: spot.preflopLine,
+                moves: boardMoves,
+                potBb: potNow === null ? null : potNow / 10,
+                hand: selectedHand,
+                url: window.location.href,
+              })
+            }
+          />
+        ) : null
+      }
+      cover={cover}
+      legend={
+        <>
+          {showDecision && <ActionKey swatches={colourKey(decisionNode.actions, isSimplifiedView)} label="Grid color key" />}
+          {legendExtra}
+        </>
+      }
+    >
+      {spot && showDecision && (
+        <div {...dimProps(dimmed)}>
+          <PostflopMatrix
+            cells={matrixCells}
+            actions={decisionNode.actions}
+            isSimplifiedView={isSimplifiedView}
+            showBeginnerGuides
+            selectedHand={selectedHand}
+            onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
+          />
+        </div>
+      )}
+      {runoutPicker && chanceNode && (
+        <div className="of-runout" {...dimProps(dimmed)}>
+          <RunoutPicker
+            title="Pick the turn card"
+            subtitle="Cards already on the board are grayed out."
+            deadCards={flopChunk.board}
+            selectedCard={activeTurnCard}
+            onSelectCard={handleSelectTurnCard}
+          />
+        </div>
+      )}
+      {runoutPicker && turnLeafNode && turnChunk && (
+        <div className="of-runout" {...dimProps(dimmed)}>
+          <RunoutPicker
+            title="Pick the river card"
+            subtitle="Cards already on the board are grayed out."
+            deadCards={turnChunk.board}
+            selectedCard={activeRiverCard}
+            disabled={riverSolver.solving}
+            onSelectCard={handleSelectRiverCard}
+          />
+        </div>
+      )}
+      {runoutPicker && currentNode?.type === 'terminal' && (
+        <div className="of-runout" {...dimProps(dimmed)}>
+          <RunoutIntro title="The hand ends here">
+            {`The pot is ${formatBlinds(currentNode.pot)}. Use the cards in the line to go back and try another action.`}
+          </RunoutIntro>
+        </div>
+      )}
+      {!spot && <div className="of-runout">{status}</div>}
+    </ChartFrame>
   );
 
-  // The line, the decision and the notes: in the left box on a wide screen, after the grid below 1100px.
-  const rail = spot ? (
-    <div className="explore-rail" {...dimProps}>
-      {trail.length > 0 && <LineBreadcrumb trail={trail} onJump={handleJumpBreadcrumb} />}
-      {showDecision && (
-        <DecisionPanel
-          node={decisionNode}
-          actingSeat={actingSeat}
-          preflopLine={spot.preflopLine}
-          riverSolveMs={street === 'river' && riverSolver.result ? riverSolver.result.elapsedMs : null}
-          onTakeAction={handleTakeAction}
-        />
+  const side = (
+    <section aria-label="Current decision" className="of-panel of-side" {...dimProps(dimmed)}>
+      {spot && <span role="img" aria-label={boardLabel(boardCards)} className="sr-only" />}
+      {trail.length > 1 && (
+        <div className="of-steps">
+          <button type="button" className="of-btn focus-ring" onClick={() => handleJumpBreadcrumb(trail.length - 2)}>
+            Back one step
+          </button>
+          <button type="button" className="of-btn focus-ring" onClick={() => handleJumpBreadcrumb(0)}>
+            Start of the flop
+          </button>
+        </div>
       )}
-      {showDecision && (
-        <details className="explore-howto">
-          <summary className="focus-ring">How to read the grid</summary>
-          <GridLegend actions={decisionNode.actions} isSimplified={isSimplifiedView} showGuides={showGuides} />
-        </details>
+      {walkError && <Alert message={walkError} />}
+      {riverSolver.error && <Alert message={riverSolver.error} />}
+      {street === 'river' && riverSolver.result && showDecision && (
+        <p className="of-note of-solved">
+          This river was solved just now in your browser ({(riverSolver.result.elapsedMs / 1000).toFixed(1)} seconds).
+        </p>
       )}
-      {footer}
-    </div>
-  ) : (
-    footer
+      {spot && showDecision && (
+        <>
+          <ActionTiles
+            tiles={tiles}
+            showFigures
+            label={`Actions for ${seatWords(actingSeat)}`}
+            onTake={(id) => handleTakeAction(Number(id))}
+          />
+          <div className="vr-totals-bar of-share" aria-hidden="true">
+            {[...tiles].reverse().map((tile) => (
+              <i key={tile.id} className="vr-fill" data-hatch={tile.hatch ? '' : undefined} style={{ flexBasis: `${tile.pct ?? 0}%`, backgroundColor: tile.fill }} />
+            ))}
+          </div>
+          {facts && (
+            <dl className="of-facts" aria-label="The spot">
+              {[
+                ['Pot', facts.pot],
+                ['To call', facts.toCall],
+                ['Pot odds', facts.odds],
+              ].map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <PostflopHand cell={selectedCell} actions={decisionNode.actions} />
+          <PostflopTypes groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
+        </>
+      )}
+      {spot && runoutPicker && chanceNode && (
+        <RunoutIntro title="The flop betting is over. Choose a turn card.">
+          {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
+        </RunoutIntro>
+      )}
+      {spot && runoutPicker && turnLeafNode && (
+        <RunoutIntro title="The turn betting is over. Choose a river card.">
+          {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
+        </RunoutIntro>
+      )}
+      {!spot && <p className="of-note">The actions of the seat to act show here once a flop is open.</p>}
+    </section>
   );
 
   return (
-    <main className="page learn-page">
-      <div className="learn-layout pf-layout explore-shell" aria-busy={dimmed || undefined}>
-        <section aria-label="Spot settings" className="learn-inspector panel pf-side">
-          {header}
-          <div className="pf-side-scroll explore-side-scroll">
-            {controls}
-            {status}
-            {walkError && <Alert message={walkError} />}
-            {turnLoading && <LoadingLine>Loading this turn...</LoadingLine>}
-            {riverSolver.solving && (
-              <div role="status" className={PANEL}>
-                <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-[var(--ink-primary)]">
-                  <span className="inline-flex items-center gap-2">
-                    <Cpu className="h-4 w-4 text-[var(--brand-primary)]" strokeWidth={1.5} aria-hidden="true" />
-                    Solving this river in your browser...
-                  </span>
-                  <button type="button" onClick={riverSolver.cancel} className={BUTTON_BASE}>
-                    <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )}
-            {riverSolver.error && <Alert message={riverSolver.error} />}
-            {!isStacked && rail}
-          </div>
-        </section>
-
-        <section aria-label="Strategy explorer" className="learn-chart pf-chart explore-main explore-board" {...dimProps}>
-          {spot && (
-            <div className="pf-fit">
-              <ChartHeader
-                heading={heading}
-                legend={
-                  showDecision ? (
-                    <ActionKey swatches={colourKey(decisionNode.actions, isSimplifiedView)} label="Grid color key" />
-                  ) : undefined
-                }
-                view={viewControls}
-                reserveLine
-                report={
-                  <ChartReport
-                    buildReport={() =>
-                      reportForExplore({
-                        board: boardCards.map(cardToDisplay).join(' '),
-                        street: street === 'flop' ? 'Flop' : street === 'turn' ? 'Turn' : 'River',
-                        preflopLine: spot.preflopLine,
-                        moves: boardMoves,
-                        potBb: currentNode && 'pot' in currentNode ? currentNode.pot : null,
-                        hand: selectedHand,
-                        url: window.location.href,
-                      })
-                    }
-                  />
-                }
-              />
-              <div className="pf-grid-slot">
-                {showDecision && (
-                  <PostflopMatrix
-                    cells={matrixCells}
-                    actions={decisionNode.actions}
-                    isSimplifiedView={isSimplifiedView}
-                    showBeginnerGuides={showGuides}
-                    selectedHand={selectedHand}
-                    onSelectHand={(hand) => setSelectedHand((prev) => (prev === hand ? null : hand))}
-                  />
-                )}
-                {runoutPicker && chanceNode && (
-                  <div className="explore-runout">
-                    <RunoutIntro title="The flop betting is over. Choose a turn card.">
-                      {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
-                    </RunoutIntro>
-                    <RunoutPicker
-                      title="Pick the turn card"
-                      subtitle="Cards already on the board are grayed out."
-                      deadCards={flopChunk.board}
-                      selectedCard={activeTurnCard}
-                      onSelectCard={handleSelectTurnCard}
-                    />
-                  </div>
-                )}
-                {runoutPicker && turnLeafNode && turnChunk && (
-                  <div className="explore-runout">
-                    <RunoutIntro title="The turn betting is over. Choose a river card.">
-                      {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
-                    </RunoutIntro>
-                    <RunoutPicker
-                      title="Pick the river card"
-                      subtitle="Cards already on the board are grayed out."
-                      deadCards={turnChunk.board}
-                      selectedCard={activeRiverCard}
-                      disabled={riverSolver.solving}
-                      onSelectCard={handleSelectRiverCard}
-                    />
-                  </div>
-                )}
-                {runoutPicker && currentNode?.type === 'terminal' && (
-                  <div className={`${PANEL} explore-runout`}>
-                    <RunoutIntro title="The hand ends here">
-                      {`The pot is ${formatBlinds(currentNode.pot)}. Use the moves in the line to go back and try another action.`}
-                    </RunoutIntro>
-                  </div>
-                )}
-              </div>
-            </div>
+    <OneLayout
+      heading="Explore the flop, turn and river"
+      setup={<SetupChip {...setup} />}
+      strip={<LineStrip items={strip} onBack={onStripBack} onChoose={onStripChoice} label="The line so far" />}
+      chart={chart}
+      side={side}
+      notes={
+        <>
+          {showDecision && (
+            <details className="explore-howto">
+              <summary className="focus-ring">How to read the grid</summary>
+              <GridLegend actions={decisionNode.actions} isSimplified={isSimplifiedView} showGuides />
+            </details>
           )}
-        </section>
-
-        {spot && showDecision && (
-          <div className="learn-detail pf-detail explore-detail" {...dimProps}>
-            <HandGroupsPanel groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
-            <div data-empty={selectedHand === null}>
-              <ComboInspector cell={selectedCell} actions={decisionNode.actions} onClose={() => setSelectedHand(null)} />
-            </div>
-          </div>
-        )}
-
-        {isStacked && rail && <div className="learn-chart panel explore-rail-below">{rail}</div>}
-      </div>
-    </main>
+          {footer}
+          {overlay}
+        </>
+      }
+    />
   );
 }
+
+const IN_REVIEW_EXPLORE =
+  'Answers from our own solve, still in review. Each flop here comes from our own solve of two players. The reviews of these solves are still running, so treat the answers as a preview.';
+const HELP =
+  'Each cell is a starting hand the player could hold here. Simplified shows the action played most with the hand. Mixed splits the cell by how often each action is played. A diagonal marks the pairs. Press an action on the right, or on the strip, to see what happens next.';
+
+/** A flop on its way keeps the old one on screen, out of reach. */
+const dimProps = (dimmed: boolean) => ({ 'data-dimmed': dimmed || undefined, inert: dimmed });

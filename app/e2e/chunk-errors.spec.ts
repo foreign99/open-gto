@@ -4,11 +4,11 @@ import { expect, test } from '@playwright/test';
 // plain Playwright test, not the fixture that fails on console errors.
 
 test('a screen chunk that does not load shows a message, and Try again loads it', async ({ page }) => {
-  await page.route('**/VsRaiseLearnScreen*', (route) => route.abort());
+  await page.route('**/HandPlayScreen*', (route) => route.abort());
   await page.goto('/#/learn/raise');
   const alert = page.getByRole('alert');
   await expect(alert).toContainText('This page did not load');
-  await page.unroute('**/VsRaiseLearnScreen*');
+  await page.unroute('**/HandPlayScreen*');
   await alert.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Facing a raise' })).toBeVisible();
 });

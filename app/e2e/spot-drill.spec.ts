@@ -7,12 +7,15 @@ const NINE = 'cash-100bb-9max-utg+1-open';
 const drillUrl = (id: string) => `/#/practice/spot/${id}`;
 
 const buttons = (page: Page) => page.getByRole('group', { name: 'Your answer' }).getByRole('button');
-const verdict = (page: Page) => page.locator('.sd-verdict');
-const question = (page: Page) => page.locator('.sd-question');
+const verdict = (page: Page) => page.locator('.of-verdict-title');
+const question = (page: Page) => page.locator('.of-question');
+const strip = (page: Page) => page.getByRole('region', { name: 'Action so far' });
+const tile = (page: Page, name: RegExp | string) =>
+  page.getByRole('group', { name: 'Your answer' }).getByRole('button', { name: typeof name === 'string' ? new RegExp(`^${name}`) : name });
 
 /** The hand on the table, such as "AJs" or "77", from the question line. */
 async function handOnTable(page: Page): Promise<string> {
-  const text = (await page.locator('.sd-hand').innerText()).trim();
+  const text = (await page.locator('.of-question b').innerText()).trim();
   return text.split(' ')[0];
 }
 
@@ -63,34 +66,36 @@ test.describe('a six-player spot, big blind facing a button raise', () => {
     await expect(buttons(page)).toHaveCount(4);
   });
 
-  test('shows the settings, the action so far, the table and the question', async ({ page }) => {
-    for (const fact of ['Six players', '100bb deep', 'Raise to 2.5bb', '1.5bb to call']) await expect(page.getByText(fact, { exact: true })).toBeVisible();
+  test('shows the settings, the action so far, the cards and the question', async ({ page }) => {
+    const chip = page.locator('.of-chip');
+    for (const fact of ['Six players', '100bb deep', 'Raise to 2.5bb', '1.5bb to call']) await expect(chip).toContainText(fact);
     await expect(page.getByText('20 in a row marks this spot learned. 0 of 20.')).toBeVisible();
-    const line = page.getByRole('list', { name: 'Action so far' });
-    await expect(line.getByRole('listitem')).toHaveText(['UTG fold', 'HJ fold', 'CO fold', 'BTN raise 2.5bb', 'SB fold', 'BB your turn']);
-    const table = page.getByRole('img', { name: /^6 players, 100 big blinds each\./ });
-    await expect(table).toBeVisible();
-    await expect(table).toHaveAttribute('aria-label', /Button: raise 2\.5bb, 97\.5 big blinds behind/);
-    await expect(table).toHaveAttribute('aria-label', /Pot 4 big blinds/);
+    await expect(strip(page).getByRole('group', { name: /to act/ })).toBeVisible();
+    await expect(strip(page).getByRole('button', { name: /Took Raise 2\.5bb/ })).toBeVisible();
+    await expect(strip(page)).toContainText('UTG, HJ, CO fold');
     await expect(page.getByRole('img', { name: / of (spades|hearts|diamonds|clubs)$/ })).toHaveCount(2);
     await expect(question(page)).toContainText('What do you do with');
     await expect(buttons(page)).toHaveCount(4);
-    await expect(buttons(page).nth(0)).toContainText('Give up the 1bb');
-    await expect(buttons(page).nth(1)).toContainText('Put in 1.5bb more');
-    await expect(page.getByText('In review. These charts are from a solve that is still being checked')).toBeVisible();
+    await expect(tile(page, 'Fold')).toBeVisible();
+    await expect(tile(page, 'Call')).toContainText('1.5bb');
+    await expect(page.getByRole('button', { name: 'In review' })).toBeVisible();
+    // The chart is covered until an answer is given.
+    await expect(page.locator('.of-cover')).toBeVisible();
   });
 
-  test('an answer shows the solver split, the value of each action and the verdict', async ({ page }) => {
+  test('an answer opens the chart, shows the split, the value of each action and the verdict', async ({ page }) => {
     await page.keyboard.press('c');
     await expect(verdict(page)).toBeVisible();
+    await expect(page.locator('.of-cover')).toHaveCount(0);
     await expect(verdict(page)).toHaveText(/^(Best play\.|Fine\. The solver also plays call here \d+% of the time\.|Small miss\. .+ is the play\.|Mistake\. .+ is the play\.)$/);
-    await expect(page.getByText('Your pick', { exact: false }).first()).toBeVisible();
+    await expect(page.getByText(/Your pick/).first()).toBeVisible();
     await expect(page.getByText(/most played/i).first()).toBeVisible();
-    await expect(buttons(page).first()).toContainText('Baseline, 0bb');
-    await expect(buttons(page).nth(1)).toContainText(/vs folding/);
+    await expect(tile(page, 'Fold')).toContainText('Baseline, 0bb');
+    await expect(tile(page, 'Call')).toContainText(/vs folding/);
     for (const label of await buttons(page).allInnerTexts()) expect(label).toMatch(/\d+%/);
-    await expect(page.getByText(/^1 hand$/)).toBeVisible();
+    await expect(page.getByText(/of 1 hand$/)).toBeVisible();
     await expect(page.getByRole('button', { name: /Next hand/ })).toBeFocused();
+    await expect(page.locator('.of-chart .hand-grid-ring, .of-chart [aria-selected="true"], .of-chart [aria-pressed="true"]').first()).toBeVisible();
   });
 
   test('Space deals the next hand, keys answer, and no hand repeats', async ({ page }) => {
@@ -103,7 +108,7 @@ test.describe('a six-player spot, big blind facing a button raise', () => {
       await expect(verdict(page)).toBeHidden();
     }
     for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
-    await expect(page.getByText(/^4 hands$/)).toBeVisible();
+    await expect(page.getByText(/of 4 hands$/)).toBeVisible();
     // After a new hand the keyboard stays with the question, on the group and not on a button.
     await expect(page.getByRole('group', { name: 'Your answer' })).toBeFocused();
   });
@@ -118,43 +123,42 @@ test.describe('a six-player spot, big blind facing a button raise', () => {
       else await page.keyboard.press('Space');
     }
     expect(missed).not.toBe('');
-    await expect(page.locator('.sd-stat b').first()).toHaveText('0');
+    await expect(page.getByRole('group', { name: 'Score' }).locator('b').first()).toHaveText('0');
     await expect(page.getByRole('list', { name: 'Missed this session' })).toContainText(missed);
     const radio = page.getByRole('radio', { name: /^Missed/ });
     await expect(radio).toBeEnabled();
     await radio.check({ force: true });
     await expect(radio).toBeChecked();
-    await expect(page.locator('.sd-hand')).toContainText(missed);
+    await expect(page.locator('.of-question b')).toContainText(missed);
   });
 
   test('Start this spot again clears the score and the missed list', async ({ page }) => {
     await page.keyboard.press('f');
     await expect(verdict(page)).toBeVisible();
     await page.getByRole('button', { name: 'Start this spot again' }).click();
-    await expect(page.getByText(/^0 hands$/)).toBeVisible();
+    await expect(page.getByText(/of 0 hands$/)).toBeVisible();
     await expect(page.getByText('Nothing missed yet.')).toBeVisible();
     await expect(verdict(page)).toBeHidden();
   });
 
   test('"My answers" fills in; "Solver chart" shows the real chart and the split of a chosen hand', async ({ page }) => {
     const hand = await handOnTable(page);
-    const mine = page.getByRole('grid', { name: 'Your answers, 13 by 13' });
-    await expect(mine.getByRole('img', { name: `${hand}, not seen yet` })).toBeVisible();
     await page.keyboard.press('r');
     await expect(verdict(page)).toBeVisible();
+    await page.getByRole('radio', { name: 'My answers' }).check({ force: true });
+    const mine = page.getByRole('grid', { name: 'Your answers, 13 by 13' });
     await expect(mine.getByRole('img', { name: new RegExp(`^${hand}, (best play|also played|missed)$`) })).toBeVisible();
     await page.getByRole('radio', { name: 'Solver chart' }).check({ force: true });
     await expect(page.getByText('Each hand shows its most played action. Switch to Mixed for the exact split.')).toBeVisible();
-    await expect(page.getByRole('list', { name: 'Legend with the solver totals' })).toContainText('Fold');
-    await expect(page.getByText('Select a hand to see its exact split and value.')).toBeVisible();
     await page.getByRole('grid', { name: 'Starting hands, 13 by 13' }).getByRole('button', { name: /^Ace King suited/ }).click();
-    await expect(page.locator('.sd-detail')).toContainText(/^AKs: fold \d+%, call \d+% \(/);
+    await expect(page.getByText(/^AKs: fold \d+%, call \d+% \(/)).toBeVisible();
     await page.getByRole('radio', { name: 'Mixed', exact: true }).check({ force: true });
     await expect(page.getByText('Each hand is split by how often the solver takes each action.')).toBeVisible();
   });
 
   test('the Simplified or Mixed choice is the one stored for the Learn screens', async ({ page }) => {
-    await page.getByRole('radio', { name: 'Solver chart' }).check({ force: true });
+    await page.keyboard.press('f');
+    await expect(verdict(page)).toBeVisible();
     await page.getByRole('radio', { name: 'Mixed', exact: true }).check({ force: true });
     await page.goto(`/#/learn/raise/${SIX}`);
     await expect(page.getByRole('radio', { name: 'Mixed', exact: true })).toBeChecked();
@@ -174,7 +178,7 @@ test.describe('a six-player spot, big blind facing a button raise', () => {
     await expect(page.getByRole('group', { name: 'Deal me' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Chart shows' })).toBeVisible();
     await expect(page.getByRole('radio', { name: /^All hands/ })).toBeChecked();
-    await expect(page.getByRole('radio', { name: 'My answers' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Solver chart' })).toBeChecked();
   });
 
   test('no page scrolls sideways', async ({ page }) => {
@@ -187,9 +191,9 @@ test.describe('a re-raised spot', () => {
   test('names the four-bet and the all-in and puts the re-raiser in order', async ({ page }) => {
     await page.goto(drillUrl(SIX_THREE_BET));
     await expect(page.getByRole('heading', { level: 1 })).toContainText('facing a re-raise');
-    const line = page.getByRole('list', { name: 'Action so far' });
-    await expect(line.getByRole('listitem').first()).toHaveText('UTG raise 2.5bb');
-    await expect(line.getByRole('listitem').nth(1)).toHaveText('HJ re-raise 7.5bb');
+    const items = strip(page).getByRole('listitem');
+    await expect(items.first()).toContainText('Raise 2.5bb');
+    await expect(items.nth(1)).toContainText('Re-raise 7.5bb');
     await expect(buttons(page).filter({ hasText: 'Four-bet' })).toBeVisible();
     await expect(buttons(page).filter({ hasText: 'All-in' })).toBeVisible();
   });
@@ -199,24 +203,23 @@ test.describe('a nine-player spot, under the gun plus one first to act', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(drillUrl(NINE));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Under the gun plus one, first to act');
+    await expect(buttons(page)).toHaveCount(2);
   });
 
   test('draws nine seats and offers fold and raise', async ({ page }) => {
-    await expect(page.getByText('Nine players', { exact: true })).toBeVisible();
-    const table = page.getByRole('img', { name: /^9 players, 100 big blinds each\./ });
-    await expect(table).toBeVisible();
-    await expect(page.getByRole('list', { name: 'Action so far' }).getByRole('listitem')).toHaveText(['UTG fold', 'UTG+1 your turn']);
+    await expect(page.locator('.of-chip')).toContainText('Nine players');
+    await expect(strip(page)).toContainText('UTG folds');
+    await expect(strip(page).getByRole('group', { name: /to act/ })).toBeVisible();
     await expect(buttons(page)).toHaveCount(2);
-    await expect(buttons(page).nth(0)).toContainText('Fold');
-    await expect(buttons(page).nth(1)).toContainText('Raise to 2.5bb');
-    await expect(page.locator('.sd-seat')).toHaveCount(9);
+    await expect(tile(page, 'Fold')).toBeVisible();
+    await expect(tile(page, 'Raise')).toContainText('2.5bb');
   });
 
   test('grades an answer with the chart values', async ({ page }) => {
     await page.keyboard.press('r');
     await expect(verdict(page)).toBeVisible();
-    await expect(buttons(page).nth(0)).toContainText('Baseline, 0bb');
-    await expect(buttons(page).nth(1)).toContainText(/vs folding/);
+    await expect(tile(page, 'Fold')).toContainText('Baseline, 0bb');
+    await expect(tile(page, 'Raise')).toContainText(/vs folding/);
     await expect(page.getByRole('button', { name: /Next hand/ })).toBeVisible();
   });
 
@@ -241,28 +244,20 @@ test('a held chart cannot be drilled', async ({ page }) => {
 });
 
 test.describe('layout by width', () => {
-  test('the question and the answers sit above the chart on a phone, and beside it on a wide window', async ({ page }) => {
+  test('the strip, the chart and the panel come in that order', async ({ page }) => {
     await page.goto(drillUrl(SIX));
-    const table = await page.getByRole('region', { name: 'Table' }).boundingBox();
-    const chart = await page.getByRole('region', { name: 'Chart for this spot' }).boundingBox();
-    expect(table).not.toBeNull();
-    expect(chart).not.toBeNull();
-    const width = page.viewportSize()!.width;
-    if (width <= 1080) expect(chart!.y).toBeGreaterThan(table!.y + table!.height - 1);
-    else expect(Math.abs(chart!.y - table!.y)).toBeLessThan(40);
+    const stripBox = (await page.locator('.of-strip-wrap').boundingBox())!;
+    const chart = (await page.locator('.of-chart').boundingBox())!;
+    const side = (await page.locator('.of-side').boundingBox())!;
+    expect(chart.y).toBeGreaterThanOrEqual(stripBox.y + stripBox.height - 1);
+    if (page.viewportSize()!.width < 900) expect(side.y).toBeGreaterThanOrEqual(chart.y + chart.height - 1);
+    else expect(Math.abs(side.y - chart.y)).toBeLessThan(40);
   });
 
-  test('the answer buttons stack on a phone', async ({ page }) => {
+  test('the answer tiles fit the panel without sideways scroll', async ({ page }) => {
     await page.goto(drillUrl(SIX));
     await expect(buttons(page)).toHaveCount(4);
-    const boxes = await buttons(page).evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y })));
-    if (page.viewportSize()!.width <= 520) {
-      for (let i = 1; i < boxes.length; i++) {
-        expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y);
-        expect(Math.abs(boxes[i].x - boxes[0].x)).toBeLessThan(2);
-      }
-    } else {
-      expect(Math.abs(boxes[1].y - boxes[0].y)).toBeLessThan(2);
-    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 });

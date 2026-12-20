@@ -1,16 +1,20 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { lineStrip } from './helpers';
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 2, name });
-const actingGroup = (page: Page) => page.locator('.hp-seat[data-acting] [role="group"]').last();
+/** The card of the seat to act. There is only ever one. */
+const actingGroup = (page: Page) => lineStrip(page).getByRole('group', { name: / to act, / });
 const pick = (page: Page, name: RegExp | string) => actingGroup(page).getByRole('button', { name }).click();
+const tiles = (page: Page) => page.getByRole('group', { name: /^Actions for / });
+const pastCard = (page: Page, name: RegExp) => lineStrip(page).getByRole('button', { name });
 const THREE_BET_LINE = '#/learn/library?t=6&s=2.5&a=f,f,r,r';
 const CO_OPEN_3BET = 'Cutoff facing a re-raise from the button';
 
 test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await page.goto('/#/learn/library');
-  await expect(page.getByRole('heading', { level: 1, name: 'Any situation' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Any situation' })).toBeAttached();
   await expect(page).toHaveTitle(/^Any situation \|/);
   await expect(heading(page, 'Under the gun, first to act')).toBeVisible();
   await expect(grid(page)).toBeVisible();
@@ -20,19 +24,19 @@ test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await expect(heading(page, 'Cutoff, first to act')).toBeVisible();
   await pick(page, /^Raise 2\.5bb/);
   await expect(heading(page, 'Button facing a raise from the cutoff')).toBeVisible();
-  await expect(page.locator('.hp-totals-list')).toContainText('3-bet');
+  await expect(tiles(page)).toContainText('3-bet');
 
   await pick(page, /^3-bet 7\.5bb/);
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
-  await expect(page.locator('.hp-totals-list')).toContainText('All-in');
+  await expect(tiles(page)).toContainText('All-in');
   await expect(page).toHaveURL(/#\/learn\/library\?t=6&s=2\.5&a=f,f,r,r$/);
 
-  const opening = page.getByRole('group', { name: 'Cutoff, opening' });
-  await expect(opening.getByRole('button', { name: /^Raise 2\.5bb/ })).toHaveAttribute('aria-pressed', 'true');
-  await opening.getByRole('button', { name: /^Fold/ }).click();
+  await pastCard(page, /^Cutoff, .*Took Raise 2\.5bb/).click();
+  await expect(actingGroup(page)).toHaveAccessibleName(/^Cutoff to act/);
+  await pick(page, /^Fold/);
   await expect(heading(page, 'Button, first to act')).toBeVisible();
   await expect(page).toHaveURL(/a=f,f,f$/);
-  await expect(page.getByRole('group', { name: 'Cutoff' }).getByRole('button', { name: /^Fold/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(pastCard(page, /^UTG, HJ, CO fold/)).toBeVisible();
   await expect(actingGroup(page).getByRole('button').first()).toBeFocused();
 
   await page.getByRole('button', { name: 'Start over' }).click();
@@ -45,47 +49,45 @@ test('a linked line opens and survives a reload', async ({ page }) => {
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
   await page.reload();
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Cutoff, opening' }).getByRole('button', { name: /^Raise 2\.5bb/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('group', { name: 'Cutoff, facing the three-bet' })).toBeVisible();
+  await expect(pastCard(page, /^Cutoff, .*Took Raise 2\.5bb/)).toBeVisible();
+  await expect(pastCard(page, /^Button, .*Took 3-bet 7\.5bb/)).toBeVisible();
+  await expect(actingGroup(page)).toHaveAccessibleName(/^Cutoff to act/);
 });
 
 test('changing an earlier seat drops the rest of the line and moves on to the next seat', async ({ page }) => {
   await page.goto(`/${THREE_BET_LINE}`);
-  await page.getByRole('group', { name: 'Hijack' }).getByRole('button', { name: /^Raise 2\.5bb/ }).click();
+  await pastCard(page, /^UTG, HJ fold/).click();
+  await pick(page, /^Fold/);
+  await expect(actingGroup(page)).toHaveAccessibleName(/^Hijack to act/);
+  await pick(page, /^Raise 2\.5bb/);
   await expect(heading(page, 'Cutoff facing a raise from the hijack')).toBeVisible();
   await expect(page).toHaveURL(/a=f,r$/);
   await expect(actingGroup(page).getByRole('button').first()).toBeFocused();
 });
 
-test('seat rows show seats still to come as waiting and folded blinds after a three-bet', async ({ page }) => {
-  await page.goto(`/${THREE_BET_LINE}`);
-  const seats = page.locator('.hp-seat');
-  await expect(seats).toHaveCount(6);
-  await expect(seats.nth(5)).toContainText('Cold four-bet spot. Planned. Folds for now.');
-  await expect(seats.nth(5).getByRole('button')).toHaveCount(0);
+test('seats still to come show as waiting, and the seat to act is the only one with choices', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=f');
-  await expect(seats.nth(2)).toContainText('Waiting');
-  await expect(seats.nth(2).getByRole('button')).toHaveCount(0);
-  await expect(seats.nth(1)).toHaveAttribute('data-acting', '');
+  await expect(lineStrip(page).getByText('CO, BTN, SB, BB wait')).toBeVisible();
+  await expect(actingGroup(page)).toHaveAccessibleName(/^Hijack to act/);
+  await expect(lineStrip(page).getByRole('group')).toHaveCount(1);
 });
 
-test('the table mirrors the line in words and in the picture', async ({ page }) => {
+test('the line says what the pot is and what the seat to act faces', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
-  const table = page.getByRole('img', { name: /^6 players/ });
-  await expect(table).toHaveAccessibleName(/Cutoff: raised to 2\.5 big blinds, 2\.5 big blinds in front, 97\.5 big blinds behind\./);
-  await expect(table).toHaveAccessibleName(/Pot 4 big blinds\. Button is to act\.$/);
-  await expect(table.locator('.walk-pot')).toHaveText('4bb');
-  await expect(table.locator('.walk-bet')).toHaveText(['2.5bb', '0.5bb', '1bb']);
-  await expect(table.locator('.seat-table-dealer')).toHaveCount(1);
-  await expect(table.locator('.walk-seat[data-acting]')).toHaveCount(1);
-  await expect(table.locator('.walk-seat[data-state="folded"]')).toHaveCount(2);
+  await expect(actingGroup(page)).toHaveAccessibleName('Button to act, 100bb behind');
+  await expect(pastCard(page, /^Cutoff, 100bb\. Took Raise 2\.5bb/)).toBeVisible();
+  const spot = page.getByLabel('The spot');
+  await expect(spot).toContainText('Pot');
+  await expect(spot).toContainText('4bb');
+  await expect(spot).toContainText('2.5bb');
 });
 
-test('nine players show nine seat rows and the fourth seat to act', async ({ page }) => {
+test('nine players show the fourth seat to act and the seats waiting', async ({ page }) => {
   await page.goto('/#/learn/library?t=9&s=2.5&a=f,f,f');
-  await expect(page.locator('.hp-seat')).toHaveCount(9);
-  await expect(page.locator('.hp-seat').nth(3)).toHaveAttribute('data-acting', '');
-  await expect(page.getByRole('img', { name: /^9 players/ })).toBeVisible();
+  await expect(actingGroup(page)).toHaveAccessibleName(/^Lojack to act/);
+  await expect(pastCard(page, /^UTG, UTG\+1, UTG\+2 fold/)).toBeVisible();
+  await expect(lineStrip(page).getByText('HJ, CO, BTN, SB, BB wait')).toBeVisible();
+  await expect(page.getByText(/^Cash 100bb · 9 players/)).toBeVisible();
 });
 
 test('a line the data cannot follow falls back to its longest valid prefix', async ({ page }) => {
@@ -116,18 +118,13 @@ test('browser back and forward move between navigated lines', async ({ page }) =
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
 });
 
-test('shows chart notes and close decision legend on opening and facing-a-raise charts', async ({ page }) => {
-  await page.goto('/#/learn/library?t=6&s=2.5');
-  await expect(page.getByRole('list', { name: 'Close decision key' })).toBeVisible();
-  await expect(page.getByText(/small white dot in the corner of a cell/)).toBeVisible();
-  await page.locator('summary.hp-notes-toggle').click();
-  await expect(page.getByRole('region', { name: 'Notes on this chart' })).toBeVisible();
-
-  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,f,f');
-  await expect(page.getByRole('list', { name: 'Close decision key' })).toBeVisible();
-  await expect(page.getByText(/small white dot in the corner of a cell/)).toBeVisible();
-  await page.locator('summary.hp-notes-toggle').click();
-  await expect(page.getByRole('region', { name: 'Notes on this chart' })).toBeVisible();
+test('shows chart notes and the close decision key on opening and facing-a-raise charts', async ({ page }) => {
+  for (const url of ['/#/learn/library?t=6&s=2.5', '/#/learn/library?t=6&s=2.5&a=f,f,r,f,f']) {
+    await page.goto(url);
+    await expect(page.getByRole('list', { name: 'Close decision key' })).toBeVisible();
+    await expect(page.getByText(/small white dot in the corner of a cell/)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Notes on this chart' })).toBeVisible();
+  }
 });
 
 test('the small blind raise leads to the big blind chart and on to the re-raise chart', async ({ page }) => {
@@ -159,7 +156,7 @@ test('a whole line works from the keyboard and announces each step', async ({ pa
   await expect(first()).toBeFocused();
 });
 
-test('the line fits at phone width with 44px touch targets', async ({ page, isMobile }) => {
+test('the line fits at phone width, and the action tiles are 44px touch targets', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'checked on the phone project');
   await page.goto(`/${THREE_BET_LINE}`);
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
@@ -168,9 +165,11 @@ test('the line fits at phone width with 44px touch targets', async ({ page, isMo
     innerWidth: window.innerWidth,
   }));
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
-  const buttons = actingGroup(page).getByRole('button');
+  const buttons = tiles(page).getByRole('button');
   await expect(buttons.first()).toBeVisible();
   for (const button of await buttons.all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  // The choices on the strip card are smaller, never below the 24px minimum for a touch target.
+  for (const button of await actingGroup(page).getByRole('button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(24);
 });
 
 test('the learn page links to the library', async ({ page }) => {

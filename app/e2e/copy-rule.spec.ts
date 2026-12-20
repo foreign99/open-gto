@@ -30,12 +30,9 @@ test('no dash punctuation appears in visible text on any screen', async ({ page,
 
   await openRoute(page, 'learn');
   await chooseMixedView(page);
-  await page.getByRole('switch', { name: 'Show exact percentages' }).check();
-  await check('learn, exact view');
+  await check('learn, mixed view');
   await page.getByRole('button', { name: /^King Ten suited, / }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await check('learn, hand dialog');
-  await page.keyboard.press('Escape');
+  await check('learn, hand selected');
 
   await openRoute(page, 'explore');
   await showGrid(page);

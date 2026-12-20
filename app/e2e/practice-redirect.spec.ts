@@ -19,7 +19,7 @@ test.describe('old #/practise addresses', () => {
   test('#/practise/spot/<chart id> keeps the one-spot drill', async ({ page }) => {
     await page.goto(`/#/practise/spot/${SIX}`);
     await expect(page).toHaveURL((url) => url.hash === `#/practice/spot/${SIX}`);
-    await expect(page.locator('.sd-question')).toBeVisible();
+    await expect(page.locator('.of-question')).toBeVisible();
   });
 
   test('an empty address opens the home page even when an old visit stored a mode', async ({ page }) => {

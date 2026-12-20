@@ -1,10 +1,10 @@
-import type { PreflopChart, PreflopDataset } from '@schema/preflop.types';
+import type { HandFrequencies, PreflopChart, PreflopDataset } from '@schema/preflop.types';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ChartNotes } from '../src/components/learn/ChartNotes';
 import { CloseLegend } from '../src/components/learn/ChartLegend';
-import { HandDetail, type HandSpot } from '../src/components/HandDetailSheet';
+import { OpeningHandLines } from '../src/components/handplay/HandPicked';
 import { ResultPanel } from '../src/components/drill/DrillPlay';
 import type { DrillCard } from '../src/lib/drill';
 import { PreflopMatrix } from '../src/components/PreflopMatrix';
@@ -183,39 +183,35 @@ describe('the drill result for a close hand', () => {
   });
 });
 
-describe('the hand detail', () => {
-  const spot: HandSpot = { format: '6max', seat: 'BTN', openSizeBb: 3, raiseLabel: 'Raise to 3bb', closeThresholdBb: 0.05 };
-  const detail = (hand: string) =>
+describe('the selected hand', () => {
+  const lines = (hand: string, frequencies: HandFrequencies = BTN_3.hands[hand]) =>
     textOf(
       renderToStaticMarkup(
-        createElement(HandDetail, { hand, frequencies: BTN_3.hands[hand], spot, titleId: 't' }),
+        createElement(OpeningHandLines, { hand, frequencies, seat: 'BTN', format: '6max', openSizeBb: 3, thresholdBb: 0.05 }),
       ),
     );
 
   it('says a close hand is close and shows what folding is worth against raising', () => {
-    const text = detail('65s');
+    const text = lines('65s');
     expect(text).toContain('Close decision: raising and folding are within 0.05 big blinds of each other. Either choice is fine.');
     expect(text).toContain('Folding is worth 0.047 big blinds more than raising each time you are dealt this hand with everyone folding to you.');
   });
 
   it('gives a close hand no hand-type reason, only that it is close and which way it went', () => {
-    const text = detail('65s');
+    const text = lines('65s');
     const side = BTN_3.hands['65s'].raise >= 50 ? 'raises' : 'folds';
     expect(text).toContain(`The chart ${side} this hand, but only just. Raising and folding are worth almost the same here, so there is no poker lesson in which way it went.`);
-    expect(detail('AA')).not.toContain('only just');
+    expect(lines('AA')).not.toContain('only just');
   });
 
   it('shows the gap for a clear hand without the close line', () => {
-    const text = detail('AA');
+    const text = lines('AA');
     expect(text).toContain('Raising is worth 7.72 big blinds more than folding');
     expect(text).not.toContain('Close decision');
   });
 
   it('shows neither on a chart with no values', () => {
-    const plain = { raise: 0, call: 0, fold: 100 };
-    const text = textOf(
-      renderToStaticMarkup(createElement(HandDetail, { hand: '72o', frequencies: plain, spot, titleId: 't' })),
-    );
+    const text = lines('72o', { raise: 0, call: 0, fold: 100 } as HandFrequencies);
     expect(text).not.toContain('Close decision');
     expect(text).not.toContain('is worth');
   });

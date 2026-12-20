@@ -20,7 +20,7 @@ async function openNineSeatChart(page: Page, seat: string): Promise<void> {
   await openRoute(page, 'learn');
   await pickRadio(page, '9 players');
   await pickRadio(page, seat);
-  await expect(page.getByText('in a nine-player cash game')).toBeVisible();
+  await expect(page.locator('.of-chip')).toContainText('9 players');
   await expect(grid(page).getByRole('button')).toHaveCount(169);
 }
 
@@ -57,7 +57,6 @@ test('UTG shows its notes, and T9s and JTs at their solved shares with the close
   await expect(grid(page).locator('.hand-grid-close')).toHaveCount(23);
 
   await chooseMixedView(page);
-  await page.locator('label').filter({ has: page.getByRole('switch', { name: 'Show exact percentages' }) }).click();
   await expect(cell(page, /^Ten Nine suited, /)).toHaveAccessibleName(/raise 19%/);
 });
 
@@ -85,7 +84,7 @@ test('a hand detail on a nine-player chart shows its EV gap and the close line',
   const t9s = cell(page, /^Ten Nine suited, /);
   if (isMobile) await t9s.tap();
   else await t9s.click();
-  const detail = page.viewportSize()!.width > 1280 ? page.getByRole('region', { name: 'Selected hand' }) : page.getByRole('dialog');
+  const detail = page.getByRole('region', { name: 'Selected hand' });
   await expect(detail).toContainText('Either choice is fine.');
   await expect(detail).toContainText('Raising and folding are worth the same');
 });

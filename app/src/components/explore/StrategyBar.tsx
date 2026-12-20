@@ -6,6 +6,7 @@ export interface ActionSwatch {
   label: string;
   fill: string;
   isFold: boolean;
+  hatch?: boolean;
 }
 
 /** One colour key entry per action, in the order the bars draw them. */
@@ -15,6 +16,7 @@ export function actionSwatches(actions: DecodedNodeAction[]): ActionSwatch[] {
     label: describeActionLabel(act),
     fill: getPostflopActionToken(act.kind, act.potPct).bg,
     isFold: act.kind === 'Fold',
+    hatch: getPostflopActionToken(act.kind, act.potPct).hatch,
   }));
 }
 

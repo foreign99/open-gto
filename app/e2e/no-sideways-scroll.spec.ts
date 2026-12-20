@@ -24,14 +24,12 @@ test('no sideways scrolling in the busiest states', async ({ page, isMobile }) =
 
   await openRoute(page, 'learn');
   await chooseMixedView(page);
-  await page.getByRole('switch', { name: 'Show exact percentages' }).check();
-  await expectNoSidewaysScroll(page, 'learn, exact view');
+  await expectNoSidewaysScroll(page, 'learn, mixed view');
   await page.getByRole('button', { name: /^King Ten suited, / }).tap();
-  await expectNoSidewaysScroll(page, 'learn, hand dialog');
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).tap();
+  await expectNoSidewaysScroll(page, 'learn, hand selected');
 
   await openRoute(page, 'explore');
-  await expect(page.getByRole('region', { name: 'Current decision' })).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Actions for/ })).toBeVisible();
   await expectNoSidewaysScroll(page, 'explore, hand groups and grid');
   await expectNoSidewaysScroll(page, 'explore, grid');
 

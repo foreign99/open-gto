@@ -10,7 +10,6 @@ import { HandEntryScreen } from './screens/HandEntryScreen';
 import { HandReplayScreen } from './screens/HandReplayScreen';
 import { HandsScreen } from './screens/HandsScreen';
 import { LandingScreen } from './screens/LandingScreen';
-import { LearnScreen } from './screens/LearnScreen';
 import { LessonScreen } from './screens/LessonScreen';
 import { PractiseScreen } from './screens/PractiseScreen';
 import { WhatsNextScreen } from './screens/WhatsNextScreen';
@@ -20,7 +19,6 @@ import { ScreenChunk } from './shell/ScreenChunk';
 import { LIBRARY_PARAM, NEW_HAND_PARAM, parseSpotDrillParam, parseVsRaiseParam, routeHref, useRoute } from './shell/routes';
 
 // The facing-a-raise screens bring a 2.4 MB data file with them, so they load only when opened.
-const VsRaiseLearnScreen = lazy(() => import('./screens/VsRaiseLearnScreen').then((m) => ({ default: m.VsRaiseLearnScreen })));
 const VsRaisePractiseScreen = lazy(() =>
   import('./screens/VsRaisePractiseScreen').then((m) => ({ default: m.VsRaisePractiseScreen })),
 );
@@ -62,15 +60,15 @@ export function App() {
     <>
       <AppShell route={route} onOpenGuide={openGuide} onOpenChart={openChart}>
         {route.path === '/' && <LandingScreen onOpenGuide={openGuide} />}
-        {route.path === '/learn' && !vsRaise.isVsRaise && !isLibrary && <LearnScreen key={learnKey} />}
-        {isLibrary && (
+        {route.path === '/learn' && (
           <ScreenChunk fallback={<ScreenLoading />}>
-            <HandPlayScreen />
-          </ScreenChunk>
-        )}
-        {route.path === '/learn' && vsRaise.isVsRaise && (
-          <ScreenChunk fallback={<ScreenLoading />}>
-            <VsRaiseLearnScreen chartId={vsRaise.chartId} />
+            {isLibrary ? (
+              <HandPlayScreen key="library" mode="library" />
+            ) : vsRaise.isVsRaise ? (
+              <HandPlayScreen key={`raise-${vsRaise.chartId ?? ''}`} mode="raise" chartId={vsRaise.chartId} />
+            ) : (
+              <HandPlayScreen key={`opening-${learnKey}`} mode="opening" />
+            )}
           </ScreenChunk>
         )}
         {route.path === '/practice' && !vsRaise.isVsRaise && drillId === undefined && <PractiseScreen />}

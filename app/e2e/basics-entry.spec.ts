@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DEV_URL } from './dev-url';
 import { expect, test } from './fixtures';
-import { openRoute } from './helpers';
+import { openRoute, pickRadio } from './helpers';
 import { seedPassed, TICKET_KEY, useFixtures } from './lesson-helpers';
 
 // The entry points are checked against the fixture library with the two release 1 lesson ids.
@@ -36,7 +36,7 @@ test.describe('Learn', () => {
     await expect(page.getByText('Seats, and how to read this chart.')).toBeVisible();
     await expectTouchTarget(link, 'the Learn entry');
 
-    await page.getByRole('radio', { name: 'BTN (button)' }).check({ force: true });
+    await pickRadio(page, 'BTN (button)');
     await link.click();
     await expect(page).toHaveURL(/#\/basics\/seats$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Seats and who acts when' })).toBeVisible();
@@ -46,7 +46,7 @@ test.describe('Learn', () => {
     await back.click();
     await expect(page).toHaveURL(/#\/learn$/);
     await expect(page.getByRole('heading', { level: 1, name: 'First to act' })).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'BTN (button)' })).toBeChecked();
+    await expect(page.locator('.of-strip [data-now]')).toContainText('BTN');
   });
 
   test('opens the next lesson once the first is passed, and the home once both are', async ({ page }) => {

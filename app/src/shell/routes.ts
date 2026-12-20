@@ -109,8 +109,9 @@ export function resolveHash(
 ): ResolvedRoute {
   const raw = hash.replace(/^#/, '');
   if (raw.length > MAX_HASH_LENGTH) return LANDING_FALLBACK;
-  // Only the preflop library keeps a query (its line) after the route.
-  const cleaned = raw.startsWith(`/learn/${LIBRARY_PARAM}?`) ? raw.slice(0, raw.indexOf('?')) : raw;
+  // Only the preflop library (its line) and Explore (its match-up) keep a query after the route.
+  const keepsQuery = raw.startsWith(`/learn/${LIBRARY_PARAM}?`) || raw.startsWith('/explore?');
+  const cleaned = keepsQuery ? raw.slice(0, raw.indexOf('?')) : raw;
   if (cleaned === '/') return { path: '/' };
   if (LEGACY_PRACTICE.test(cleaned)) return redirectedLegacyPractice(cleaned, isLesson);
 
