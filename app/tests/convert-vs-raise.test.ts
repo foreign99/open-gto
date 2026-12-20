@@ -30,7 +30,17 @@ function solverExport(): Record<string, unknown> {
     anteBb: raw.anteBb,
     rakeProfile: raw.rakeProfile,
     source: raw.source,
-    notes: { status: 'draft', general: committedStatus.noteTexts.general, allinFourBet: committedStatus.noteTexts.allinFourBet, nearEqual: NEAR_EQUAL_NOTE },
+    notes: {
+      status: 'draft',
+      general: committedStatus.noteTexts.general,
+      measured: committedStatus.noteTexts.measured,
+      facingOpenSplit: committedStatus.noteTexts.facingOpenSplit,
+      fourBetSizes: committedStatus.noteTexts.fourBetSizes,
+      fourBetPot: committedStatus.noteTexts.fourBetPot,
+      allinFourBet: committedStatus.noteTexts.allinFourBet,
+      fiveBetAllin: committedStatus.noteTexts.fiveBetAllin,
+      nearEqual: NEAR_EQUAL_NOTE,
+    },
     isDevPlaceholder: false,
     charts: raw.charts.map((chart) => ({ ...chart, limitsNote: 'x', allinNote: 'y', solverOnly: 1 })),
   };
@@ -58,6 +68,11 @@ describe('convertVsRaiseExport', () => {
     expect(convertVsRaiseExport(solverExport(), { name: NAME, sha256: SHA })).toEqual(stripEvBb(committed));
   });
 
+  it('reads a file it wrote before: the evBb values and the export version stay', () => {
+    const again = convertVsRaiseExport(structuredClone(committed), { name: NAME, sha256: SHA });
+    expect(again).toEqual(committed);
+  });
+
   it('keeps notes out of the chart data', () => {
     const chart = convertVsRaiseExport(solverExport(), { name: NAME, sha256: SHA }).charts[0] as unknown as Record<string, unknown>;
     expect(chart.limitsNote).toBeUndefined();
@@ -79,25 +94,47 @@ describe('convertVsRaiseExport', () => {
 });
 
 describe('seedVsRaiseStatus', () => {
+  const idOf = (situation: string) => committed.charts.find((c) => c.situation === situation)!.id;
+  const nearEqualId = idOf('facing-open');
   const verdicts = {
     rows: [
-      { key: 'facing-open:HJ-vs-UTG', reasons: ['unstable near-equal hands: 66 moves 20.9 points'] },
+      { key: `facing-open:${nearEqualId.split('-6max-')[1].replace('-facing-open-2.5', '')}`, reasons: ['unstable near-equal hands: 66 moves 20.9 points'] },
       { key: 'facing-4bet-allin:SB-vs-UTG', reasons: ['all-in four-bet note', 'hole: QQ folds while TT calls'] },
+      { key: 'facing-5bet-allin:SB-vs-BB', held: true, heldNote: 'heldFewCombos', reasons: [] },
     ],
   };
   const seeded = seedVsRaiseStatus(solverExport(), committed, NAME, verdicts);
+  const heldId = 'cash-100bb-6max-SB-vs-BB-facing-5bet-allin-2.5';
 
-  it('makes every facing-open and facing-3bet chart ready and holds back every facing-the-all-in chart', () => {
-    for (const chart of committed.charts) {
-      expect(seeded.charts[chart.id].ready).toBe(chart.situation !== 'facing-4bet-allin');
-    }
+  it('never holds a chart because of its kind: every chart is ready unless the verdicts hold it by name', () => {
+    for (const chart of committed.charts) expect(seeded.charts[chart.id].ready, chart.id).toBe(chart.id !== heldId);
+    const plain = seedVsRaiseStatus(solverExport(), committed, NAME);
+    for (const entry of Object.values(plain.charts)) expect(entry.ready).toBe(true);
   });
 
-  it('gives every chart the general note, the all-in note after a three-bet, and the named notes from the verdicts', () => {
-    expect(seeded.charts['cash-100bb-6max-HJ-vs-UTG-facing-open-2.5'].notes).toEqual(['general', 'nearEqual']);
-    expect(seeded.charts['cash-100bb-6max-CO-vs-UTG-facing-open-2.5'].notes).toEqual(['general']);
-    expect(seeded.charts['cash-100bb-6max-UTG-vs-HJ-facing-3bet-2.5'].notes).toEqual(['general', 'allinFourBet']);
-    expect(seeded.charts['cash-100bb-6max-SB-vs-UTG-facing-4bet-allin-2.5'].notes).toEqual(['general', 'allinFourBet', 'nearBreakEven']);
+  it('gives a held chart the note key the verdicts name, and a ready chart none', () => {
+    expect(seeded.charts[heldId].heldNote).toBe('heldFewCombos');
+    for (const [id, entry] of Object.entries(seeded.charts)) if (id !== heldId) expect(entry.heldNote).toBeUndefined();
+  });
+
+  it('gives every chart the general and measured notes, then the one note of its kind, then the named notes from the verdicts', () => {
+    const tail = (situation: string) => seeded.charts[idOf(situation)].notes;
+    expect(tail('facing-open').slice(0, 3)).toEqual(['general', 'measured', 'facingOpenSplit']);
+    expect(tail('facing-3bet')).toEqual(['general', 'measured', 'fourBetSizes']);
+    expect(tail('facing-4bet')).toEqual(['general', 'measured', 'fourBetPot']);
+    expect(tail('facing-4bet-allin')).toEqual(['general', 'measured', 'allinFourBet']);
+    expect(tail('facing-5bet-allin')).toEqual(['general', 'measured', 'fiveBetAllin']);
+    expect(seeded.charts[nearEqualId].notes).toContain('nearEqual');
+    expect(seeded.charts['cash-100bb-6max-SB-vs-UTG-facing-4bet-allin-2.5'].notes).toEqual(['general', 'measured', 'allinFourBet', 'nearBreakEven']);
+  });
+
+  it('keeps the export note texts it has and leaves out keys with no text', () => {
+    expect(seeded.noteTexts.fiveBetAllin).toBe(committedStatus.noteTexts.fiveBetAllin);
+    expect(Object.values(seeded.noteTexts).every((text) => text.length > 0)).toBe(true);
+  });
+
+  it('writes a status file the validator accepts', () => {
+    expect(() => convertVsRaiseFile({ in: writeExport(tempFolder()), 'out-dir': path.join(tempFolder(), 'out') })).not.toThrow();
   });
 });
 

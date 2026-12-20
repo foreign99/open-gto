@@ -52,7 +52,7 @@ import { handTypeById } from '../lib/hand-types';
 import { learnFormat, loadLearnPrefs, saveFormatPref, saveLearnPrefs } from '../lib/learn-prefs';
 import { openingSeats, seatPhrase, type AnyOpeningSeat } from '../lib/preflop';
 import { spotMode, type SpotKind } from '../lib/spot-modes';
-import { getVsRaiseChart, situationsWithCharts } from '../lib/vs-raise';
+import { getVsRaiseChart, situationsWithCharts, vsRaiseReviewNote } from '../lib/vs-raise';
 import { seatSubject } from '../lib/vs-raise-labels';
 import { settlePick } from '../lib/vs-raise-view';
 import { findVsRaiseChart } from '../lib/vs-raise';
@@ -196,7 +196,13 @@ function addressOf(mode: PlayMode, state: PlayState, lineText: string): { base: 
   return null;
 }
 
-const GROUPS: Record<string, string> = { open: 'First to act', raise: 'Facing a raise', '3bet': 'Facing a three-bet' };
+const GROUPS: Record<string, string> = {
+  open: 'First to act',
+  raise: 'Facing a raise',
+  '3bet': 'Facing a three-bet',
+  '4bet': 'Facing a four-bet',
+  '5bet': 'Facing an all-in after a four-bet',
+};
 
 function menuItems(list: readonly SpotShortcut[], actions: readonly PlayAction[]): SpotMenuItem[] {
   const current = codesOf(actions).join(',');
@@ -352,6 +358,7 @@ function Play({ mode, chartId, source, dataset, query, onQuery }: PlayProps) {
             <NodeChart
               mode={mode}
               state={state}
+              reviewNote={vsRaiseReviewNote(source.vsRaise, node.ref.chart.id)}
               format={format}
               openSizeBb={openSizeBb}
               hasEv={hasEv}
@@ -420,6 +427,8 @@ function Facts({ state }: { state: PlayState }) {
 
 interface NodeChartProps {
   mode: PlayMode;
+  /** The In review note of a chart with the review mark; the shared note when absent. */
+  reviewNote: string | undefined;
   state: PlayState;
   format: TableFormat;
   openSizeBb: number;
@@ -443,6 +452,7 @@ function NodeChart(props: NodeChartProps) {
     <ChartFrame
       title={node.title}
       inReview={ref.kind === 'vs-raise'}
+      reviewNote={props.reviewNote}
       help={<p className="m-0">{CHART_HELP}</p>}
       switches={<ViewSwitches view={props.view} onView={props.onView} hasEv={hasEv} chartStyle={chartStyle} onChartStyle={props.onChartStyle} />}
       actions={

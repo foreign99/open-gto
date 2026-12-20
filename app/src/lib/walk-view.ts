@@ -110,9 +110,19 @@ export function vsRaiseTableView(chart: VsRaiseChart): TableView {
             { seat: heroSeat, toBb: sizes.openToBb, kind: 'raise' },
             { seat: villainSeat, toBb: sizes.threeBetToBb ?? 0, kind: 'reraise' },
           ]
-        : [
-            { seat: heroSeat, toBb: sizes.threeBetToBb ?? 0, kind: 'reraise' },
-            { seat: villainSeat, toBb: STACK_BB, kind: 'allin' },
-          ];
+        : situation === 'facing-4bet'
+          ? [
+              { seat: heroSeat, toBb: sizes.threeBetToBb ?? 0, kind: 'reraise' },
+              { seat: villainSeat, toBb: sizes.fourBetToBb ?? 0, kind: 'reraise' },
+            ]
+          : situation === 'facing-5bet-allin'
+            ? [
+                { seat: heroSeat, toBb: sizes.fourBetToBb ?? 0, kind: 'reraise' },
+                { seat: villainSeat, toBb: STACK_BB, kind: 'allin' },
+              ]
+            : [
+                { seat: heroSeat, toBb: sizes.threeBetToBb ?? 0, kind: 'reraise' },
+                { seat: villainSeat, toBb: STACK_BB, kind: 'allin' },
+              ];
   return spotTableView(chart.format, heroSeat, bets);
 }

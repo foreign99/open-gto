@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { heldAllinSpots } from './vs-raise-data';
 
 const MODES = [
   { name: 'First to act', url: '/#/learn' },
@@ -19,10 +20,11 @@ const LIBRARY_STATES = [
   { name: 'big blind facing the small blind raise', url: '/#/learn/library?t=6&s=2.5&a=f,f,f,f,r' },
 ] as const;
 /** Lines with no grid: the message that stands in for it must be in view too. */
+const HELD_SPOTS = heldAllinSpots();
 const MESSAGE_STATES = [
-  { name: 'four-bet all-in, chart held back', url: '/#/learn/library?t=6&s=2.5&a=f,f,r,r,a' },
-  { name: 'held chart', url: '/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r,a' },
-] as const;
+  { name: 'four-bet all-in, chart held back', url: `/#/learn/library?t=6&s=2.5&a=${HELD_SPOTS[0].allinLine}` },
+  { name: 'held chart', url: `/#/learn/library?t=6&s=2.5&a=${(HELD_SPOTS[1] ?? HELD_SPOTS[0]).allinLine}` },
+];
 
 const SHELL_MODES = [
   { name: 'First to act', url: '/#/learn' },

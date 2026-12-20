@@ -15,6 +15,9 @@ import { seatPhrase, spellOutBigBlinds } from './preflop';
 /** The note shown with every facing-a-raise chart while the solve behind them is being checked. */
 export const IN_REVIEW_NOTE = 'In review. These charts are from a solve that is still being checked, and some hands will change.';
 
+/** The note of a chart with the review mark, when the status file has no `inReview` text of its own. */
+export const MARKED_REVIEW_NOTE = 'In review. This chart differs from published solver ranges on one total, and the difference is being checked.';
+
 /** The seat as the subject at the start of a sentence: "Cutoff", "Under the gun". */
 const SEAT_SUBJECT: Record<Seat, string> = {
   UTG: 'Under the gun',
@@ -45,13 +48,17 @@ const SEAT_AT: Record<Seat, string> = {
 export const SITUATION_LABEL: Record<VsRaiseSituation, string> = {
   'facing-open': 'Facing a raise',
   'facing-3bet': 'Facing a re-raise',
+  'facing-4bet': 'Facing a four-bet',
   'facing-4bet-allin': 'Facing an all-in',
+  'facing-5bet-allin': 'Facing an all-in after a four-bet',
 };
 
 const TITLE_TAIL: Record<VsRaiseSituation, string> = {
   'facing-open': 'facing a raise from',
   'facing-3bet': 'facing a re-raise from',
+  'facing-4bet': 'facing a four-bet from',
   'facing-4bet-allin': 'facing an all-in from',
+  'facing-5bet-allin': 'facing an all-in from',
 };
 
 type ChartWords = Pick<VsRaiseChart, 'situation' | 'heroSeat' | 'villainSeat' | 'sizes'>;
@@ -86,8 +93,12 @@ export function vsRaiseDescription(chart: ChartWords): string {
       return `${seatSubject(villainSeat)} raised to ${open} and it is your turn ${seatAt(heroSeat)}.`;
     case 'facing-3bet':
       return `${seatSubject(heroSeat)} raised to ${open} and ${seatPhrase(villainSeat)} re-raised to ${threeBet}.`;
+    case 'facing-4bet':
+      return `${seatSubject(villainSeat)} raised to ${open}, ${seatPhrase(heroSeat)} re-raised to ${threeBet} and ${seatPhrase(villainSeat)} four-bet to ${bigBlinds(sizes.fourBetToBb ?? 0)}.`;
     case 'facing-4bet-allin':
       return `${seatSubject(villainSeat)} raised to ${open}, ${seatPhrase(heroSeat)} re-raised to ${threeBet} and ${seatPhrase(villainSeat)} went all-in for ${bigBlinds(sizes.stackBb)}.`;
+    case 'facing-5bet-allin':
+      return `${seatSubject(heroSeat)} raised to ${open}, ${seatPhrase(villainSeat)} re-raised to ${threeBet}, ${seatPhrase(heroSeat)} four-bet to ${bigBlinds(sizes.fourBetToBb ?? 0)} and ${seatPhrase(villainSeat)} went all-in for ${bigBlinds(sizes.stackBb)}.`;
   }
 }
 
@@ -101,8 +112,12 @@ export function vsRaisePrompt(chart: ChartWords): string {
       return `You are ${seatAt(heroSeat)}. ${villain} raised to ${bigBlinds(sizes.openToBb)}. ${ask}`;
     case 'facing-3bet':
       return `You raised to ${bigBlinds(sizes.openToBb)} from ${seatPhrase(heroSeat)}. ${villain} re-raised to ${bigBlinds(sizes.threeBetToBb ?? 0)}. ${ask}`;
+    case 'facing-4bet':
+      return `You re-raised to ${bigBlinds(sizes.threeBetToBb ?? 0)} from ${seatPhrase(heroSeat)}. ${villain} four-bet to ${bigBlinds(sizes.fourBetToBb ?? 0)}. ${ask}`;
     case 'facing-4bet-allin':
       return `You re-raised to ${bigBlinds(sizes.threeBetToBb ?? 0)} from ${seatPhrase(heroSeat)}. ${villain} went all-in for ${bigBlinds(sizes.stackBb)}. ${ask}`;
+    case 'facing-5bet-allin':
+      return `You raised to ${bigBlinds(sizes.openToBb)} from ${seatPhrase(heroSeat)}, ${seatPhrase(villainSeat)} re-raised to ${bigBlinds(sizes.threeBetToBb ?? 0)} and you four-bet to ${bigBlinds(sizes.fourBetToBb ?? 0)}. ${villain} went all-in for ${bigBlinds(sizes.stackBb)}. ${ask}`;
   }
 }
 

@@ -171,7 +171,9 @@ export function totalRows(chart: VsRaiseChart): TotalRow[] {
 export const SITUATION_CHOICE_LABEL: Record<VsRaiseSituation, string> = {
   'facing-open': 'Facing a raise',
   'facing-3bet': 'Raised and re-raised',
-  'facing-4bet-allin': 'Facing an all-in',
+  'facing-4bet': 'Four-bet',
+  'facing-4bet-allin': 'All-in four-bet',
+  'facing-5bet-allin': 'Five-bet all-in',
 };
 
 export interface Pick3 {

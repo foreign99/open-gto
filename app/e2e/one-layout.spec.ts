@@ -1,5 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { readyThreeBet, SUBJECT } from './vs-raise-data';
+
+const THREE_BET = readyThreeBet();
+const THREE_BET_URL = `/#/learn/library?t=6&s=2.5&a=${THREE_BET.line}`;
 
 /**
  * One layout on every tab: the chart keeps one size and one place whatever the spot, and the
@@ -62,8 +66,8 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void>; /** The box 
   {
     name: 'facing a three-bet',
     open: async (page) => {
-      await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,f,f,r');
-      await expect(page.getByRole('group', { name: /^Cutoff to act/ })).toBeVisible();
+      await page.goto(THREE_BET_URL);
+      await expect(page.getByRole('group', { name: new RegExp(`^${SUBJECT[THREE_BET.opener]} to act`) })).toBeVisible();
     },
   },
   {
@@ -148,7 +152,7 @@ test('the grid does not move after the first action of a hand', async ({ page })
   await expect(page.getByRole('group', { name: /^Hijack to act/ })).toBeVisible();
   expectSameBox(await gridBox(page), before, 'after the first fold');
   await page.getByRole('group', { name: /^Hijack to act/ }).getByRole('button', { name: /^Raise/ }).click();
-  await expect(page.getByRole('group', { name: /^Cutoff to act/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: new RegExp(`^${SUBJECT[THREE_BET.opener]} to act`) })).toBeVisible();
   expectSameBox(await gridBox(page), before, 'facing a raise');
 });
 
@@ -211,7 +215,7 @@ test('the strip keeps one height from the first screen down to the Explore river
   await page.goto('/#/learn');
   await gridBox(page);
   await check('learn first to act');
-  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,f,f,r');
+  await page.goto(THREE_BET_URL);
   await gridBox(page);
   await check('learn facing a three-bet');
   await page.goto('/#/learn/raise');
@@ -226,7 +230,7 @@ test('the strip keeps one height from the first screen down to the Explore river
 test('no two rows of the selected hand share a label, on Learn and on the river', async ({ page }) => {
   test.setTimeout(150_000);
   const labels = async () => page.getByRole('region', { name: 'Selected hand' }).locator('.of-row-name').allInnerTexts();
-  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,f,f,r');
+  await page.goto(THREE_BET_URL);
   await gridBox(page);
   let rows = await labels();
   expect(rows.length).toBeGreaterThan(1);

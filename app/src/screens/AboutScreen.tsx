@@ -57,7 +57,7 @@ const BETA_LISTS = [
   {
     title: 'In review',
     items: [
-      'Six-player charts for facing a raise and for re-raised pots. These carry an In review note and some hands will change as more solves finish. A few are held back while they are checked.',
+      'Six-player charts for facing a raise, for re-raised pots and for four-bet pots. These carry an In review note and some hands will change as more solves finish. A few are held back while they are checked.',
       'EV numbers. They are on the six-player charts with a 2.5 big blind raise and on the charts for facing a raise, and not yet on the others.',
       'Explore, with solved flops for raised pots. It is marked as a preview.',
     ],

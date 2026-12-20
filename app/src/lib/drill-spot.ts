@@ -89,6 +89,8 @@ export interface DrillSpot {
   closeThresholdBb: number;
   /** True for the charts from a solve that is still being checked. */
   inReview: boolean;
+  /** The In review text of a chart with the review mark. Absent: the shared note applies. */
+  reviewNote?: string;
   table: SpotTable;
   strip: StripStep[];
   /** The line right of the question: "Pot 4bb, 1.5bb to call". */
@@ -150,13 +152,28 @@ function actsVsRaise(order: readonly Seat[], chart: VsRaiseChart): Act[] {
       ...after(villain),
     ];
   }
+  if (situation === 'facing-5bet-allin') {
+    return [
+      ...before(hero),
+      { seat: heroSeat, kind: 'raise', toBb: sizes.openToBb },
+      ...between(hero, villain),
+      { seat: villainSeat, kind: 'reraise', toBb: threeBetTo },
+      ...after(villain),
+      { seat: heroSeat, kind: 'reraise', toBb: sizes.fourBetToBb ?? 0 },
+      { seat: villainSeat, kind: 'allin', toBb: sizes.stackBb },
+    ];
+  }
+  const answer: Act =
+    situation === 'facing-4bet'
+      ? { seat: villainSeat, kind: 'reraise', toBb: sizes.fourBetToBb ?? 0 }
+      : { seat: villainSeat, kind: 'allin', toBb: sizes.stackBb };
   return [
     ...before(villain),
     { seat: villainSeat, kind: 'raise', toBb: sizes.openToBb },
     ...between(villain, hero),
     { seat: heroSeat, kind: 'reraise', toBb: threeBetTo },
     ...after(hero),
-    { seat: villainSeat, kind: 'allin', toBb: sizes.stackBb },
+    answer,
   ];
 }
 
@@ -346,10 +363,10 @@ function vsRaiseSpot(chart: VsRaiseChart): DrillSpot {
  * The drill for one chart, or null when the chart cannot be drilled: an opening chart that is
  * not an opening chart, or a chart with no hand the solve stored.
  */
-export function drillSpotFor(ref: WalkChartRef): DrillSpot | null {
+export function drillSpotFor(ref: WalkChartRef, reviewNote?: string): DrillSpot | null {
   const spot = ref.kind === 'open' ? openSpot(ref.chart) : vsRaiseSpot(ref.chart);
   if (!spot || Object.keys(spot.hands).length === 0) return null;
-  return spot;
+  return reviewNote ? { ...spot, reviewNote } : spot;
 }
 
 /** True when the chart can be drilled, without building the spot. The Learn screens use it to decide on the button. */

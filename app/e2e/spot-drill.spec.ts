@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { heldChartId } from './vs-raise-data';
 
 const SIX = 'cash-100bb-6max-BB-vs-BTN-facing-open-2.5';
 const SIX_THREE_BET = 'cash-100bb-6max-UTG-vs-HJ-facing-3bet-2.5';
@@ -239,7 +240,7 @@ test('a chart id that names nothing says so', async ({ page }) => {
 });
 
 test('a held chart cannot be drilled', async ({ page }) => {
-  await page.goto(drillUrl('cash-100bb-6max-HJ-vs-UTG-facing-4bet-allin-2.5'));
+  await page.goto(drillUrl(heldChartId()));
   await expect(page.getByText('Not available yet')).toBeVisible();
 });
 

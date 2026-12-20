@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { lineStrip, openSetupMenu, pickRadio, seatToAct } from './helpers';
+import { firstHeldAllin, SUBJECT } from './vs-raise-data';
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 /** A choice of the seat to act, on its card in the strip. */
@@ -58,19 +59,15 @@ test('clicking an earlier card steps the hand back to that decision', async ({ p
 });
 
 test('a choice with no chart behind it is dimmed, and its address says so plainly', async ({ page }) => {
-  await open(page);
-  await page.getByRole('button', { name: 'Start over' }).click();
-  await chip(page, 'Under the gun', /^Fold/).click();
-  await chip(page, 'Hijack', /^Fold/).click();
-  await chip(page, 'Cutoff', /^Raise/).click();
-  await chip(page, 'Button', /^3-bet/).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Cutoff facing a re-raise from the button' })).toBeVisible();
-  const allIn = chip(page, 'Cutoff', /^All-in/);
+  const spot = firstHeldAllin();
+  await open(page, `/#/learn/library?t=6&s=2.5&a=${spot.line}`);
+  await expect(page.getByRole('heading', { level: 2, name: spot.title })).toBeVisible();
+  const allIn = chip(page, SUBJECT[spot.opener], /^All-in/);
   await expect(allIn).toBeDisabled();
   await expect(allIn).toHaveAttribute('title', 'Not solved yet');
-  await expect(chip(page, 'Cutoff', /^Call/)).toBeEnabled();
+  await expect(chip(page, SUBJECT[spot.opener], /^Call/)).toBeEnabled();
 
-  await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r,r,a');
+  await page.goto(`/#/learn/library?t=6&s=2.5&a=${spot.allinLine}`);
   await expect(page.getByRole('heading', { level: 2, name: 'No chart for this spot yet' })).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
 });

@@ -2,7 +2,7 @@ import type { VsRaiseDataset, VsRaiseStatusFile } from '@schema/vs-raise.types';
 import { describe, expect, it } from 'vitest';
 import data from '../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.json';
 import statusFile from '../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.status.json';
-import { createVsRaiseLibrary, getVsRaiseCell } from '../src/lib/vs-raise';
+import { createVsRaiseLibrary, getVsRaiseCell, heroSeatsFor, situationsWithCharts, villainSeatsFor } from '../src/lib/vs-raise';
 import {
   actionForKey,
   cellAccessibleName,
@@ -11,6 +11,7 @@ import {
   detailRows,
   settlePick,
   settleSetup,
+  SITUATION_CHOICE_LABEL,
   shortActionName,
   totalRows,
   villainOptions,
@@ -64,19 +65,42 @@ describe('names and rows', () => {
 });
 
 describe('pickers', () => {
+  const situations = situationsWithCharts(library);
+
   it('keeps a seat that still exists and otherwise takes the first', () => {
-    expect(settlePick(library, { situation: 'facing-3bet', hero: 'HJ', villain: 'BTN' })).toEqual({ situation: 'facing-3bet', hero: 'HJ', villain: 'BTN' });
-    expect(settlePick(library, { situation: 'facing-3bet', hero: 'BTN', villain: 'HJ' })).toEqual({ situation: 'facing-3bet', hero: 'BTN', villain: 'SB' });
-    expect(settlePick(library, { situation: 'facing-3bet', hero: 'BB' })).toEqual({ situation: 'facing-3bet', hero: 'UTG', villain: 'HJ' });
-    expect(settlePick(library, { situation: 'facing-open', hero: 'BB', villain: 'SB' })?.villain).toBe('SB');
-    expect(settlePick(library, { situation: 'facing-open', hero: 'SB', villain: 'BB' })?.villain).toBe('UTG');
+    for (const situation of situations) {
+      const chart = library.charts.find((c) => c.situation === situation)!;
+      const own = { situation, hero: chart.heroSeat, villain: chart.villainSeat };
+      expect(settlePick(library, own)).toEqual(own);
+      const first = settlePick(library, { situation });
+      expect(first?.hero).toBe(heroSeatsFor(library, situation)[0]);
+      expect(first?.villain).toBe(villainSeatsFor(library, situation, first!.hero)[0]);
+    }
+  });
+
+  it('takes the first villain when the villain asked for has no chart for this hero', () => {
+    for (const situation of situations) {
+      const hero = heroSeatsFor(library, situation)[0];
+      const villains = villainSeatsFor(library, situation, hero);
+      const missing = (['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'] as const).find((seat) => !villains.includes(seat) && seat !== hero);
+      if (missing) expect(settlePick(library, { situation, hero, villain: missing })?.villain).toBe(villains[0]);
+    }
   });
 
   it('turns seats with no chart back to all', () => {
-    expect(settleSetup(library, { situation: 'facing-3bet', hero: 'BB', villain: 'SB' })).toEqual({ situation: 'facing-3bet', hero: 'all', villain: 'SB' });
-    expect(settleSetup(library, { situation: 'facing-3bet', hero: 'BTN', villain: 'CO' })).toEqual({ situation: 'facing-3bet', hero: 'BTN', villain: 'all' });
-    expect(villainOptions(library, 'facing-3bet', 'all')).toEqual(['HJ', 'CO', 'BTN', 'SB', 'BB']);
-    expect(chartsForSetup(library, { situation: 'facing-open', hero: 'all', villain: 'all' })).toHaveLength(15);
+    for (const situation of situations) {
+      const heroes = heroSeatsFor(library, situation);
+      const noChart = (['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'] as const).find((seat) => !heroes.includes(seat));
+      if (noChart) expect(settleSetup(library, { situation, hero: noChart, villain: 'all' }).hero).toBe('all');
+      const all = villainOptions(library, situation, 'all');
+      expect(new Set(all)).toEqual(new Set(library.charts.filter((c) => c.situation === situation).map((c) => c.villainSeat)));
+      expect(chartsForSetup(library, { situation, hero: 'all', villain: 'all' })).toHaveLength(library.charts.filter((c) => c.situation === situation).length);
+    }
+  });
+
+  it('names every one of the five situations on the picker, each differently', () => {
+    expect(Object.keys(SITUATION_CHOICE_LABEL)).toEqual(['facing-open', 'facing-3bet', 'facing-4bet', 'facing-4bet-allin', 'facing-5bet-allin']);
+    expect(new Set(Object.values(SITUATION_CHOICE_LABEL)).size).toBe(5);
   });
 });
 

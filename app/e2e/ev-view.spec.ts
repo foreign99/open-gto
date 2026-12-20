@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
 import { openRoute, pickSetting, pickSpot } from './helpers';
+import { firstHeldAllin } from './vs-raise-data';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const opening = read('../src/data/preflop/cash-6max-100bb.json');
@@ -117,7 +118,7 @@ test('a six-player 3bb opening chart enables EV from evGapBb at one decimal and 
 });
 
 test('a held chart keeps its held look and shows no EV', async ({ page }) => {
-  await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r,a');
+  await page.goto(`/#/learn/library?t=6&s=2.5&a=${firstHeldAllin().allinLine}`);
   await expect(page.locator('.ev-cell')).toHaveCount(0);
   await expect(page.getByText('EV of the best action')).toHaveCount(0);
 });

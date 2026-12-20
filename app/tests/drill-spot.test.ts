@@ -56,6 +56,43 @@ describe('every chart the app ships can be drilled', () => {
   });
 });
 
+describe('the spots of the four-bet kinds', () => {
+  const dataset = vsData as unknown as VsRaiseDataset;
+  const ofKind = (situation: string) => dataset.charts.filter((c) => c.situation === situation);
+
+  it('add up to the pot the chart states, on every chart of the data held or not, for all five kinds', () => {
+    for (const chart of dataset.charts) {
+      const spot = drillSpotFor({ kind: 'vs-raise', chart });
+      if (!spot) continue;
+      expect(spot.table.pot, chart.id).toBeCloseTo(chart.sizes.potBb, 5);
+      expect(spot.table.seats.filter((seat) => seat.state === 'hero'), chart.id).toHaveLength(1);
+      expect(spot.options.map((o) => o.action), chart.id).toEqual(chart.actions);
+    }
+    expect(ofKind('facing-4bet').length).toBeGreaterThan(0);
+    expect(ofKind('facing-5bet-allin').length).toBeGreaterThan(0);
+  });
+
+  it('say what the three-bettor and the opener are facing in the chart sizes', () => {
+    const four = ofKind('facing-4bet').find((c) => drillSpotFor({ kind: 'vs-raise', chart: c }))!;
+    const fourSpot = drillSpotFor({ kind: 'vs-raise', chart: four })!;
+    expect(fourSpot.title).toContain('facing a four-bet from');
+    expect(fourSpot.options.map((o) => o.name)).toEqual(['Fold', 'Call', 'All-in']);
+    expect(fourSpot.options.find((o) => o.action === 'call')!.size).toBe(`Put in ${four.sizes.toCallBb}bb more`);
+    const five = ofKind('facing-5bet-allin').find((c) => drillSpotFor({ kind: 'vs-raise', chart: c }))!;
+    const fiveSpot = drillSpotFor({ kind: 'vs-raise', chart: five })!;
+    expect(fiveSpot.options.map((o) => o.name)).toEqual(['Fold', 'Call']);
+    expect(fiveSpot.table.seats.find((s) => s.seat === five.villainSeat)!.put).toBe(100);
+    expect(fiveSpot.table.seats.find((s) => s.seat === five.heroSeat)!.put).toBe(five.sizes.fourBetToBb);
+  });
+
+  it('carry the review note of a marked chart, and none otherwise', () => {
+    const chart = ofKind('facing-4bet').find((c) => drillSpotFor({ kind: 'vs-raise', chart: c }))!;
+    expect(drillSpotFor({ kind: 'vs-raise', chart })!.reviewNote).toBeUndefined();
+    expect(drillSpotFor({ kind: 'vs-raise', chart }, 'In review. Marked.')!.reviewNote).toBe('In review. Marked.');
+    expect(drillSpotFor({ kind: 'vs-raise', chart })!.inReview).toBe(true);
+  });
+});
+
 describe('the spot of an opening chart', () => {
   it('shows a six-player cutoff first to act with nothing in front of it', () => {
     const spot = openSpot('cash-100bb-6max-CO-open-2.5');

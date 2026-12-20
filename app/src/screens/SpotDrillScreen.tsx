@@ -95,7 +95,7 @@ export function SpotDrillScreen({ chartId }: { chartId: string }) {
       </Message>
     );
   }
-  const spot = state.status === 'ready' ? drillSpotFor(state.ref) : null;
+  const spot = state.status === 'ready' ? drillSpotFor(state.ref, state.reviewNote) : null;
   if (!spot) return <Message title="Not available yet" text="There is no drill for this chart. It may not be ready, or the address may be wrong." />;
   return <Drill spot={spot} />;
 }
@@ -334,6 +334,7 @@ function Drill({ spot }: { spot: DrillSpot }) {
     <ChartFrame
       title={spot.title}
       inReview={spot.inReview}
+      reviewNote={spot.reviewNote}
       help={<p className="m-0">{solver ? CHART_HELP : MINE_LINE}</p>}
       switches={
         <>

@@ -8,7 +8,9 @@
  * - Opening: each seat from the opening chart while everyone before it folded.
  * - Facing an open (6-max 2.5bb): the next seats read the facing-a-raise chart (fold, call, three-bet).
  * - The opener facing a three-bet (fold, call, four-bet, all-in).
- * - The three-bettor facing an all-in, when that chart is ready.
+ * - The three-bettor facing the sized four-bet (fold, call, all-in), then the opener facing that
+ *   all-in (fold, call).
+ * - The three-bettor facing an all-in four-bet, when that chart is ready.
  * A chart that is held back or missing is never shown: the line stops with "No chart for this
  * spot yet". A call with players still to act, and a cold four-bet, are planned and not solved.
  */
@@ -61,7 +63,7 @@ export interface PlaySource {
 }
 export type WalkSource = PlaySource;
 
-export type PlayNodeKind = 'open' | 'facing-open' | 'facing-3bet' | 'facing-allin';
+export type PlayNodeKind = 'open' | 'facing-open' | 'facing-3bet' | 'facing-4bet' | 'facing-allin' | 'facing-5bet-allin';
 
 export interface PlayOption {
   action: PlayAction;
@@ -145,6 +147,26 @@ type Lookup =
   | { found: true; ref: PlayChartRef }
   | { found: false; held: boolean; reason?: string | null };
 
+const SITUATION_OF_NODE: Record<Exclude<PlayNodeKind, 'open'>, VsRaiseSituation> = {
+  'facing-open': 'facing-open',
+  'facing-3bet': 'facing-3bet',
+  'facing-4bet': 'facing-4bet',
+  'facing-allin': 'facing-4bet-allin',
+  'facing-5bet-allin': 'facing-5bet-allin',
+};
+
+/** At these decisions the seat to act is the opener, so the other player is the three-bettor. */
+const VILLAIN_IS_BETTOR: ReadonlySet<PlayNodeKind> = new Set(['facing-3bet', 'facing-5bet-allin']);
+
+const WHAT_FACED: Record<PlayNodeKind, string> = {
+  open: 'first to act',
+  'facing-open': 'facing a raise from',
+  'facing-3bet': 'facing a re-raise from',
+  'facing-4bet': 'facing a four-bet from',
+  'facing-allin': 'facing an all-in from',
+  'facing-5bet-allin': 'facing an all-in from',
+};
+
 function lookup(src: PlaySource, kind: PlayNodeKind, seat: Seat, opener: Seat | null, bettor: Seat | null): Lookup {
   if (kind === 'open') {
     const chart = findOpenChart(src.opening, seat, src.openSizeBb);
@@ -154,8 +176,9 @@ function lookup(src: PlaySource, kind: PlayNodeKind, seat: Seat, opener: Seat | 
   if (!library || library.format !== src.format || library.openSizeBb !== src.openSizeBb) {
     return { found: false, held: false, reason: onlyOpeningText(src.format, src.openSizeBb) };
   }
-  const situation: VsRaiseSituation = kind === 'facing-open' ? 'facing-open' : kind === 'facing-3bet' ? 'facing-3bet' : 'facing-4bet-allin';
-  const [hero, villain] = kind === 'facing-open' ? [seat, opener as Seat] : kind === 'facing-3bet' ? [seat, bettor as Seat] : [seat, opener as Seat];
+  const situation = SITUATION_OF_NODE[kind];
+  const villain = VILLAIN_IS_BETTOR.has(kind) ? (bettor as Seat) : (opener as Seat);
+  const hero = seat;
   const chart = findVsRaiseChart(library, situation, hero, villain);
   if (chart) return { found: true, ref: { kind: 'vs-raise', chart } };
   const id = vsRaiseChartId(src.format, hero, villain, situation, src.openSizeBb);
@@ -371,9 +394,8 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
   const nodeFor = (f: Frame): PlayNode | PlayEnd => {
     const found = lookup(src, f.kind, f.seat, opener, bettor);
     if (!found.found) {
-      const versus = f.kind === 'facing-3bet' ? (bettor as Seat) : (opener as Seat);
-      const what = f.kind === 'facing-3bet' ? 'facing a re-raise from' : f.kind === 'facing-allin' ? 'facing an all-in from' : 'facing a raise from';
-      return noChart(found.held, f.seat, versus ?? f.seat, f.kind === 'open' ? 'first to act' : what, found.reason);
+      const versus = VILLAIN_IS_BETTOR.has(f.kind) ? (bettor as Seat) : (opener as Seat);
+      return noChart(found.held, f.seat, versus ?? f.seat, WHAT_FACED[f.kind], found.reason);
     }
     return {
       kind: f.kind,
@@ -476,12 +498,43 @@ export function playHand(src: PlaySource, wanted: readonly PlayAction[]): PlaySt
       } else if (action === 'raise') {
         bet = raiseTo(node.ref, src.openSizeBb) ?? bet;
         put.set(seat, bet);
-        frame = null;
-        end = noChart(false, bettor as Seat, seat, 'facing a four-bet from');
+        frame = { kind: 'facing-4bet', seat: bettor as Seat };
       } else {
         bet = PLAY_STACK_BB;
         put.set(seat, PLAY_STACK_BB);
         frame = { kind: 'facing-allin', seat: bettor as Seat };
+      }
+    } else if (node.kind === 'facing-4bet') {
+      if (action === 'fold') {
+        folded.add(seat);
+        frame = null;
+        end = win(`${seatSubject(opener as Seat)} wins the pot`, `${seatSubject(seat)} folds to the four-bet.`);
+      } else if (action === 'call') {
+        put.set(seat, bet);
+        frame = null;
+        end = {
+          kind: 'flop',
+          title: 'To the flop',
+          detail: `${seatSubject(opener as Seat)} against ${seatPhrase(seat)} in a four-bet pot.`,
+        };
+      } else {
+        bet = PLAY_STACK_BB;
+        put.set(seat, PLAY_STACK_BB);
+        frame = { kind: 'facing-5bet-allin', seat: opener as Seat };
+      }
+    } else if (node.kind === 'facing-5bet-allin') {
+      if (action === 'fold') {
+        folded.add(seat);
+        frame = null;
+        end = win(`${seatSubject(bettor as Seat)} wins the pot`, `${seatSubject(seat)} folds to the all-in.`);
+      } else {
+        put.set(seat, PLAY_STACK_BB);
+        frame = null;
+        end = {
+          kind: 'allin',
+          title: 'All-in before the flop',
+          detail: `${seatSubject(bettor as Seat)} against ${seatPhrase(seat)} for ${PLAY_STACK_BB}bb each.`,
+        };
       }
     } else {
       if (action === 'fold') {

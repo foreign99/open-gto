@@ -733,6 +733,11 @@
   margin-bottom: 1.75rem;
 }
 
+/* Five spots share one row of the wide setup box. */
+.practise-fields .segment {
+  padding-inline: 0.75rem;
+}
+
 .practise-review-note {
   margin-top: 0.875rem;
 }

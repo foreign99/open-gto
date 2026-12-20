@@ -2,12 +2,12 @@ import type { TableFormat } from '@schema/preflop.types';
 import { useCallback, useEffect, useState } from 'react';
 import { canDrillOn, loadOpeningDataset } from '../../lib/charts';
 import type { WalkChartRef } from '../../lib/hand-play';
-import { getVsRaiseChart } from '../../lib/vs-raise';
+import { getVsRaiseChart, vsRaiseReviewNote } from '../../lib/vs-raise';
 import { loadVsRaiseLibraryOnce } from '../vsraise/useVsRaiseLibrary';
 
 export type DrillChartState =
   | { status: 'loading' }
-  | { status: 'ready'; ref: WalkChartRef }
+  | { status: 'ready'; ref: WalkChartRef; reviewNote?: string }
   | { status: 'missing' }
   | { status: 'error'; retry: () => void };
 
@@ -21,16 +21,22 @@ export function formatOfChartId(chartId: string): TableFormat {
   return chartId.includes('-9max-') ? '9max' : '6max';
 }
 
-async function findChart(chartId: string): Promise<WalkChartRef | null> {
+interface FoundChart {
+  ref: WalkChartRef;
+  reviewNote?: string;
+}
+
+async function findChart(chartId: string): Promise<FoundChart | null> {
   if (isVsRaiseChartId(chartId)) {
-    const chart = getVsRaiseChart(await loadVsRaiseLibraryOnce(), chartId);
-    return chart ? { kind: 'vs-raise', chart } : null;
+    const library = await loadVsRaiseLibraryOnce();
+    const chart = getVsRaiseChart(library, chartId);
+    return chart ? { ref: { kind: 'vs-raise', chart }, reviewNote: vsRaiseReviewNote(library, chartId) } : null;
   }
   const dataset = await loadOpeningDataset(formatOfChartId(chartId));
   // Placeholder data is never drilled in a production build.
   if (!canDrillOn(dataset)) return null;
   const chart = dataset.charts.find((candidate) => candidate.id === chartId && candidate.situation === 'open');
-  return chart ? { kind: 'open', chart } : null;
+  return chart ? { ref: { kind: 'open', chart } } : null;
 }
 
 /**
@@ -47,7 +53,7 @@ export function useDrillChart(chartId: string): DrillChartState {
   useEffect(() => {
     let active = true;
     findChart(chartId).then(
-      (ref) => active && setState(ref ? { status: 'ready', ref } : { status: 'missing' }),
+      (found) => active && setState(found ? { status: 'ready', ...found } : { status: 'missing' }),
       () => active && setState({ status: 'error', retry }),
     );
     return () => {

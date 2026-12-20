@@ -28,6 +28,7 @@ import {
   type PlayState,
 } from '../src/lib/hand-play';
 import { createVsRaiseLibrary, heldVsRaiseReasons } from '../src/lib/vs-raise';
+import { fullSource, fullSourceHolding, offeredDataset, readyStatus, sourceOf } from './vs-raise-source';
 
 const dataset = raiseData as unknown as VsRaiseDataset;
 const status = raiseStatus as unknown as VsRaiseStatusFile;
@@ -46,7 +47,9 @@ const src9: PlaySource = {
   held: new Map(),
 };
 
-const play = (...actions: PlayAction[]): PlayState => playHand(src, actions);
+/** The walk behaviour is checked with every chart ready and offered, so no test depends on which charts one export holds back. */
+const fullSrc = fullSource();
+const play = (...actions: PlayAction[]): PlayState => playHand(fullSrc, actions);
 const F: PlayAction = 'fold';
 const R: PlayAction = 'raise';
 const C: PlayAction = 'call';
@@ -176,17 +179,19 @@ describe('facing a three-bet', () => {
     expect(threeBet.seats[5].note).toContain('Cold four-bet');
   });
 
-  it('ends on no chart when the opener four-bets and that chart is not ready', () => {
+  it('ends on no chart when the opener four-bets and the three-bettor chart is not ready', () => {
     const coVsBtn = dataset.charts.find((c) => c.id === 'cash-100bb-6max-CO-vs-BTN-facing-3bet-2.5')!;
     const withFourBet = { ...coVsBtn, actions: ['fold', 'call', 'raise', 'allin'] as PlayAction[], totals: { ...coVsBtn.totals, raise: 5 } };
     const customData: VsRaiseDataset = {
       ...dataset,
       charts: dataset.charts.map((c) => (c.id === coVsBtn.id ? withFourBet : c)),
     };
+    const heldStatus = structuredClone(status);
+    heldStatus.charts['cash-100bb-6max-BTN-vs-CO-facing-4bet-2.5'].ready = false;
     const customSrc: PlaySource = {
       ...src,
-      vsRaise: createVsRaiseLibrary(customData, status),
-      held: heldVsRaiseReasons(customData, status),
+      vsRaise: createVsRaiseLibrary(customData, heldStatus),
+      held: heldVsRaiseReasons(customData, heldStatus),
     };
     const s = playHand(customSrc, [F, F, R, R, R]);
     expect(s.node).toBeNull();
@@ -197,10 +202,12 @@ describe('facing a three-bet', () => {
 
 describe('facing an all-in and held charts', () => {
   it('never shows a chart that is held, and says so plainly', () => {
-    const s = play(F, F, R, R, A);
+    const holding = fullSourceHolding(['cash-100bb-6max-BTN-vs-CO-facing-4bet-allin-2.5']);
+    const s = playHand(holding, [F, F, R, R, A]);
     expect(s.node).toBeNull();
     expect(s.end?.kind).toBe('no-chart');
     expect(s.end?.title).toBe(NO_CHART_TITLE);
+    expect(s.end?.detail).toContain('Held because this test says so.');
     expect(s.pot).toBe(100 + 7.5 + 1.5);
     expect(s.seats[2].put).toBe(100);
   });
@@ -317,45 +324,179 @@ describe('every line the charts follow', () => {
     expect(PLAY_SEATS).toEqual(['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB']);
   });
 
-  it('reaches every ready facing-a-raise chart and every held chart with its own reason', () => {
+  it('only ever shows a chart the status file marks ready', () => {
     const library = src.vsRaise!;
-    const reachedCharts = new Set(visits.flatMap((v) => (v.state.node?.ref.kind === 'vs-raise' ? [v.state.node.ref.chart.id] : [])));
-    expect([...reachedCharts].sort()).toEqual(library.charts.map((c) => c.id).sort());
-
-    const readyThreeBet = new Set(
-      library.charts.filter((c) => c.situation === 'facing-3bet' && (c.totals.allin ?? 0) >= 0.05).map((c) => `${c.heroSeat}-${c.villainSeat}`),
-    );
-    const expectedHeld = dataset.charts.filter((c) => {
-      if (!src.held.has(c.id)) return false;
-      return c.situation === 'facing-3bet' || readyThreeBet.has(`${c.villainSeat}-${c.heroSeat}`);
-    });
-    const reachedHeld = visits.filter((v) => v.state.end?.kind === 'no-chart' && v.state.end.detail.includes('still held for review'));
-    expect(reachedHeld).toHaveLength(expectedHeld.length);
-    for (const chart of expectedHeld) {
-      expect(reachedHeld.some((v) => v.state.end!.detail.includes(src.held.get(chart.id)!))).toBe(true);
+    const ready = new Set(library.charts.map((c) => c.id));
+    for (const { state } of visits) {
+      const ref = state.node?.ref;
+      if (ref?.kind === 'vs-raise') expect(ready.has(ref.chart.id), ref.chart.id).toBe(true);
     }
   });
 
-  it('matches ready flags to the status file and has a held all-in chart for every ready three-bet chart', () => {
+  it('matches ready flags to the status file and keeps held ids out of the library', () => {
     const library = src.vsRaise!;
-    const readyIds = Object.entries(status.charts)
-      .filter(([, entry]) => entry.ready)
-      .map(([id]) => id)
-      .sort();
-    const heldIds = Object.entries(status.charts)
-      .filter(([, entry]) => !entry.ready)
-      .map(([id]) => id)
-      .sort();
-    expect(library.charts.map((c) => c.id).sort()).toEqual(readyIds);
-    expect([...src.held.keys()].sort()).toEqual(heldIds);
+    const idsWhere = (ready: boolean) =>
+      Object.entries(status.charts)
+        .filter(([, entry]) => entry.ready === ready)
+        .map(([id]) => id)
+        .sort();
+    expect(library.charts.map((c) => c.id).sort()).toEqual(idsWhere(true));
+    expect([...src.held.keys()].sort()).toEqual(idsWhere(false));
+  });
 
-    for (const chart of library.charts.filter((c) => c.situation === 'facing-3bet')) {
-      const follow = dataset.charts.find(
-        (c) => c.situation === 'facing-4bet-allin' && c.heroSeat === chart.villainSeat && c.villainSeat === chart.heroSeat,
-      );
-      expect(follow, `missing facing-4bet-allin after ${chart.id}`).toBeDefined();
-      expect(src.held.has(follow!.id)).toBe(true);
+  it('has, for every facing-3bet pair, the charts that follow it in the data', () => {
+    for (const chart of dataset.charts.filter((c) => c.situation === 'facing-3bet')) {
+      const has = (situation: string, hero: string, villain: string) =>
+        dataset.charts.some((c) => c.situation === situation && c.heroSeat === hero && c.villainSeat === villain);
+      expect(has('facing-4bet', chart.villainSeat, chart.heroSeat), `facing-4bet after ${chart.id}`).toBe(true);
+      expect(has('facing-4bet-allin', chart.villainSeat, chart.heroSeat), `facing-4bet-allin after ${chart.id}`).toBe(true);
+      expect(has('facing-5bet-allin', chart.heroSeat, chart.villainSeat), `facing-5bet-allin after ${chart.id}`).toBe(true);
     }
+  });
+});
+
+describe('every line with all the charts ready', () => {
+  const full = fullSource();
+  const visits: { line: PlayAction[]; state: PlayState }[] = [];
+  const walk = (line: PlayAction[]) => {
+    const state = playHand(full, line);
+    visits.push({ line, state });
+    for (const o of state.node?.options ?? []) walk([...line, o.action]);
+  };
+  walk([]);
+
+  it('reaches every chart of the data', () => {
+    const reached = new Set(visits.flatMap((v) => (v.state.node?.ref.kind === 'vs-raise' ? [v.state.node.ref.chart.id] : [])));
+    expect([...reached].sort()).toEqual(dataset.charts.map((c) => c.id).sort());
+  });
+
+  it('has the pot and the call the chart itself expects at every facing node of every kind', () => {
+    for (const { state } of visits) {
+      const ref = state.node?.ref;
+      if (ref?.kind !== 'vs-raise') continue;
+      expect(state.pot, ref.chart.id).toBeCloseTo(ref.chart.sizes.potBb, 6);
+      expect(state.toCall, ref.chart.id).toBeCloseTo(ref.chart.sizes.toCallBb, 6);
+    }
+  });
+
+  it('gives each kind the seats and the node kind the contract names', () => {
+    const kindOf: Record<string, string> = {
+      'facing-open': 'facing-open',
+      'facing-3bet': 'facing-3bet',
+      'facing-4bet': 'facing-4bet',
+      'facing-4bet-allin': 'facing-allin',
+      'facing-5bet-allin': 'facing-5bet-allin',
+    };
+    for (const { state } of visits) {
+      const node = state.node;
+      if (node?.ref.kind !== 'vs-raise') continue;
+      const chart = node.ref.chart;
+      expect(node.kind, chart.id).toBe(kindOf[chart.situation]);
+      expect(node.seat, chart.id).toBe(chart.heroSeat);
+      const other = chart.situation === 'facing-3bet' || chart.situation === 'facing-5bet-allin' ? node.bettor : node.opener;
+      expect(other, chart.id).toBe(chart.villainSeat);
+    }
+  });
+
+  it('ends every line on a result the app words: a win, the flop, an all-in or no chart', () => {
+    for (const { state } of visits) {
+      if (state.node) continue;
+      expect(['win', 'flop', 'allin', 'planned', 'no-chart']).toContain(state.end?.kind);
+    }
+  });
+});
+
+describe('the four-bet and the five-bet all-in', () => {
+  const full = fullSource();
+  const seatOf = (state: PlayState, seat: string) => state.seats.find((x) => x.seat === seat)!;
+  const pair = dataset.charts.find((c) => c.situation === 'facing-3bet' && c.heroSeat === 'CO' && c.villainSeat === 'BTN')!;
+  const toFourBet = [F, F, R, R, R];
+
+  it('sends the sized four-bet to the three-bettor at a facing-4bet node', () => {
+    const s = playHand(full, toFourBet);
+    expect(s.node).toMatchObject({ kind: 'facing-4bet', seat: 'BTN', opener: 'CO', bettor: 'BTN' });
+    expect(s.node?.ref.kind === 'vs-raise' && s.node.ref.chart.situation).toBe('facing-4bet');
+    expect(s.node?.title).toBe('Button facing a four-bet from the cutoff');
+    const chart = s.node!.ref.kind === 'vs-raise' ? s.node!.ref.chart : null;
+    expect(chart!.sizes.fourBetToBb).toBe(pair.sizes.raiseToBb);
+    expect(seatOf(s, 'CO').put).toBe(pair.sizes.raiseToBb);
+    expect(s.toCall).toBeCloseTo(chart!.sizes.toCallBb, 6);
+    expect(s.node?.options.map((o) => o.action)).toEqual(['fold', 'call', 'allin']);
+  });
+
+  it('names the actions of the four-bet chart in the chart words', () => {
+    const labels = playHand(full, toFourBet).node!.options.map((o) => o.name);
+    expect(labels).toEqual(['Fold', 'Call', 'All-in']);
+  });
+
+  it('ends a fold to the four-bet with the opener winning', () => {
+    const s = playHand(full, [...toFourBet, F]);
+    expect(s.end).toMatchObject({ kind: 'win', title: 'Cutoff wins the pot' });
+    expect(s.end?.detail).toContain('folds to the four-bet');
+  });
+
+  it('ends a call of the four-bet at the flop in a four-bet pot', () => {
+    const s = playHand(full, [...toFourBet, C]);
+    expect(s.end).toMatchObject({ kind: 'flop', title: 'To the flop' });
+    expect(s.end?.detail).toContain('four-bet pot');
+    expect(seatOf(s, 'BTN').put).toBe(pair.sizes.raiseToBb);
+    expect(s.node).toBeNull();
+  });
+
+  it('sends the all-in to the opener at a facing-5bet-allin node', () => {
+    const s = playHand(full, [...toFourBet, A]);
+    expect(s.node).toMatchObject({ kind: 'facing-5bet-allin', seat: 'CO', opener: 'CO', bettor: 'BTN' });
+    expect(s.node?.ref.kind === 'vs-raise' && s.node.ref.chart.situation).toBe('facing-5bet-allin');
+    expect(seatOf(s, 'BTN').put).toBe(100);
+    expect(s.node?.options.map((o) => o.action)).toEqual(['fold', 'call']);
+    expect(s.toCall).toBeCloseTo(100 - pair.sizes.raiseToBb!, 6);
+  });
+
+  it('ends a fold to the five-bet with the three-bettor winning, and a call as all-in before the flop', () => {
+    const base = [...toFourBet, A];
+    expect(playHand(full, [...base, F]).end).toMatchObject({ kind: 'win', title: 'Button wins the pot' });
+    const call = playHand(full, [...base, C]);
+    expect(call.end).toMatchObject({ kind: 'allin', title: 'All-in before the flop' });
+    expect(seatOf(call, 'CO').put).toBe(100);
+    expect(call.pot).toBe(200 + 1.5);
+  });
+
+  it('keeps the all-in four-bet path to the all-in chart as before', () => {
+    const s = playHand(full, [F, F, R, R, A]);
+    expect(s.node).toMatchObject({ kind: 'facing-allin', seat: 'BTN' });
+  });
+
+  it('says so plainly when the four-bet chart is held, with its reason', () => {
+    const held = fullSourceHolding(['cash-100bb-6max-BTN-vs-CO-facing-4bet-2.5']);
+    const s = playHand(held, toFourBet);
+    expect(s.node).toBeNull();
+    expect(s.end).toMatchObject({ kind: 'no-chart', title: NO_CHART_TITLE });
+    expect(s.end?.detail).toContain('Held because this test says so.');
+  });
+
+  it('says so plainly when the five-bet chart is held, after the all-in', () => {
+    const held = fullSourceHolding(['cash-100bb-6max-CO-vs-BTN-facing-5bet-allin-2.5']);
+    const s = playHand(held, [...toFourBet, A]);
+    expect(s.node).toBeNull();
+    expect(s.end).toMatchObject({ kind: 'no-chart', title: NO_CHART_TITLE });
+    expect(s.end?.detail).toContain('Held because this test says so.');
+    expect(seatOf(s, 'BTN').put).toBe(100);
+  });
+
+  it('does not offer the four-bet when the facing-3bet chart takes it under the offer floor', () => {
+    const dataset = offeredDataset();
+    const chart = dataset.charts.find((c) => c.id === pair.id)!;
+    chart.totals.raise = 0.01;
+    const floor = sourceOf(dataset, readyStatus());
+    const s = playHand(floor, [F, F, R, R]);
+    expect(s.node?.options.map((o) => o.action)).not.toContain('raise');
+    expect(playHand(floor, toFourBet).actions).toEqual([F, F, R, R]);
+  });
+
+  it('keeps a held or missing four-bet chart out of the ready choice: the option is marked as leading to no chart', () => {
+    const held = fullSourceHolding(['cash-100bb-6max-BTN-vs-CO-facing-4bet-2.5']);
+    expect(leadsToNoChart(held, [F, F, R, R], 4, R)).toBe(true);
+    expect(leadsToNoChart(full, [F, F, R, R], 4, R)).toBe(false);
   });
 });
 
@@ -482,7 +623,7 @@ describe('chips on the table', () => {
     expect(seatOf(play(F, F, R, R, C), 'CO').put).toBe(7.5);
     const allin = play(F, F, R, R, A);
     expect(seatOf(allin, 'CO').put).toBe(100);
-    expect(seatOf(allin, 'BTN').isToAct).toBe(false);
+    expect(seatOf(allin, 'BTN').isToAct).toBe(allin.node?.seat === 'BTN');
   });
 
   it('raises the small blind from its posted half blind', () => {

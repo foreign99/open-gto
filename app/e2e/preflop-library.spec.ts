@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { lineStrip } from './helpers';
+import { firstHeldAllin } from './vs-raise-data';
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Starting hands, 13 by 13' });
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 2, name });
@@ -100,10 +101,11 @@ test('a line the data cannot follow falls back to its longest valid prefix', asy
 });
 
 test('a held chart shows why in place of the grid', async ({ page }) => {
-  await page.goto('/#/learn/library?t=6&s=2.5&a=r,f,f,f,f,r,a');
+  const spot = firstHeldAllin();
+  await page.goto(`/#/learn/library?t=6&s=2.5&a=${spot.allinLine}`);
   await expect(heading(page, 'No chart for this spot yet')).toBeVisible();
   await expect(page.getByText(/still held for review/).first()).toBeVisible();
-  await expect(page.getByText(/Held because four-bet pots are simplified/).first()).toBeVisible();
+  await expect(page.getByText(spot.reason).first()).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
 });
 

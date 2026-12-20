@@ -36,3 +36,22 @@ describe('table size preference', () => {
     expect(prefsWithFormat(next, '6max').format).toBeUndefined();
   });
 });
+
+describe('the table of a four-bet chart', () => {
+  it('puts the chips of each bet in front of its seat and rings the seat the chart is for', async () => {
+    const { default: data } = await import('../src/data/vs-raise/cash-6max-100bb-vs-raise-2.5.json');
+    const { vsRaiseTableView } = await import('../src/lib/walk-view');
+    const charts = data.charts as unknown as Parameters<typeof vsRaiseTableView>[0][];
+    for (const chart of charts.filter((c) => c.situation === 'facing-4bet' || c.situation === 'facing-5bet-allin')) {
+      const view = vsRaiseTableView(chart);
+      const putOf = (seat: string) => view.seats.find((x) => x.seat === seat)!.put;
+      const label = `${chart.heroSeat} vs ${chart.villainSeat} ${chart.situation}`;
+      if (chart.situation === 'facing-4bet') {
+        expect([putOf(chart.heroSeat), putOf(chart.villainSeat)], label).toEqual([chart.sizes.threeBetToBb, chart.sizes.fourBetToBb]);
+      } else {
+        expect([putOf(chart.heroSeat), putOf(chart.villainSeat)], label).toEqual([chart.sizes.fourBetToBb, 100]);
+      }
+      expect(view.seats.filter((s) => s.acting).map((s) => s.seat), label).toEqual([chart.heroSeat]);
+    }
+  });
+});

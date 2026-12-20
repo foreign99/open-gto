@@ -14,7 +14,7 @@ import {
   type VsRaiseSituation,
   type VsRaiseStatusFile,
 } from '@schema/vs-raise.types';
-import { actionLabel, NOT_IN_RANGE_DETAIL, NOT_IN_RANGE_LABEL, vsRaiseCloseText } from './vs-raise-labels';
+import { actionLabel, MARKED_REVIEW_NOTE, NOT_IN_RANGE_DETAIL, NOT_IN_RANGE_LABEL, vsRaiseCloseText } from './vs-raise-labels';
 
 export type { VsRaiseAction, VsRaiseChart, VsRaiseSituation } from '@schema/vs-raise.types';
 
@@ -28,6 +28,8 @@ export interface VsRaiseLibrary {
   readonly charts: readonly VsRaiseChart[];
   /** Note texts of each ready chart, in the order the status file lists them. */
   readonly notes: ReadonlyMap<string, readonly string[]>;
+  /** For each ready chart that carries the review mark: the text of its In review note. */
+  readonly reviewNotes: ReadonlyMap<string, string>;
 }
 
 /** True when the status file lets the chart be shown. A chart with no entry is not ready. */
@@ -41,7 +43,17 @@ export function createVsRaiseLibrary(dataset: VsRaiseDataset, status: VsRaiseSta
   const notes = new Map(
     charts.map((chart) => [chart.id, (status.charts[chart.id]?.notes ?? []).map((key) => status.noteTexts[key]).filter(Boolean)]),
   );
-  return { source: dataset.source, format: dataset.format, openSizeBb: dataset.openSizeBb, charts, notes };
+  const reviewNotes = new Map(
+    charts
+      .filter((chart) => status.charts[chart.id]?.reviewMark === 'in-review')
+      .map((chart) => [chart.id, status.noteTexts.inReview || MARKED_REVIEW_NOTE] as const),
+  );
+  return { source: dataset.source, format: dataset.format, openSizeBb: dataset.openSizeBb, charts, notes, reviewNotes };
+}
+
+/** The In review note of a chart that carries the review mark, else undefined (the shared note applies). */
+export function vsRaiseReviewNote(library: VsRaiseLibrary | null | undefined, chartId: string): string | undefined {
+  return library?.reviewNotes.get(chartId);
 }
 
 /** Loads the six-player 2.5bb set. A separate chunk, so screens that never show it do not pay for it. */
@@ -134,7 +146,7 @@ export function villainSeatsFor(library: VsRaiseLibrary, situation: VsRaiseSitua
 
 /** Situations that have at least one ready chart, in the order the betting goes. */
 export function situationsWithCharts(library: VsRaiseLibrary): VsRaiseSituation[] {
-  const order: VsRaiseSituation[] = ['facing-open', 'facing-3bet', 'facing-4bet-allin'];
+  const order: VsRaiseSituation[] = ['facing-open', 'facing-3bet', 'facing-4bet', 'facing-4bet-allin', 'facing-5bet-allin'];
   return order.filter((situation) => library.charts.some((chart) => chart.situation === situation));
 }
 

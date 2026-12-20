@@ -254,7 +254,7 @@ function Setup({ library, setup, onChange, onStart }: SetupProps) {
           Set up a session
         </h2>
         <p className="practise-setup-lede">
-          Someone raised before you, or you raised and got re-raised. Choose what to do, then see how often the solve plays
+          Someone raised before you, you raised and got re-raised, or a four-bet came back at you. Choose what to do, then see how often the solve plays
           each action with that hand. The first raise is to {library.openSizeBb} big blinds.{' '}
           <span id={SIZE_NOTE_ID}>Nine-player charts for this view are in review.</span>
         </p>

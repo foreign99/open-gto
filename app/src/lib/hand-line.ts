@@ -4,7 +4,7 @@
  * and facing-a-raise tabs start on, and the figures on the action tiles. No React in here.
  */
 import { getSeatsForFormat, type Seat, type TableFormat } from '@schema/preflop.types';
-import type { VsRaiseChart } from '@schema/vs-raise.types';
+import type { VsRaiseChart, VsRaiseSituation } from '@schema/vs-raise.types';
 import { evOf, openingHandEv, type EvMap } from './ev-view';
 import {
   leadsToNoChart,
@@ -173,18 +173,26 @@ export function facingThreeBetLine(format: TableFormat, opener: Seat, bettor: Se
 export function lineForChart(chart: Pick<VsRaiseChart, 'format' | 'situation' | 'heroSeat' | 'villainSeat'>): PlayAction[] {
   if (chart.situation === 'facing-open') return facingOpenLine(chart.format, chart.heroSeat, chart.villainSeat);
   if (chart.situation === 'facing-3bet') return facingThreeBetLine(chart.format, chart.heroSeat, chart.villainSeat);
+  if (chart.situation === 'facing-4bet') return [...facingThreeBetLine(chart.format, chart.villainSeat, chart.heroSeat), 'raise'];
+  if (chart.situation === 'facing-5bet-allin') return [...facingThreeBetLine(chart.format, chart.heroSeat, chart.villainSeat), 'raise', 'allin'];
   return [...facingThreeBetLine(chart.format, chart.villainSeat, chart.heroSeat), 'allin'];
 }
 
-const HELD_ID = /-([A-Z]+)-vs-([A-Z]+)-facing-(open|3bet|4bet-allin)-/;
+const HELD_ID = /-([A-Z]+)-vs-([A-Z]+)-facing-(open|3bet|4bet-allin|4bet|5bet-allin)-/;
+const SITUATION_OF_ID: Record<string, VsRaiseSituation> = {
+  open: 'facing-open',
+  '3bet': 'facing-3bet',
+  '4bet': 'facing-4bet',
+  '4bet-allin': 'facing-4bet-allin',
+  '5bet-allin': 'facing-5bet-allin',
+};
 
 /** The line to the spot a held chart is for, read from its id, so the screen can say the chart is held back. */
 export function lineForHeldChartId(format: TableFormat, id: string): PlayAction[] | null {
   const match = HELD_ID.exec(id);
   if (!match) return null;
   const [, heroSeat, villainSeat, kind] = match as unknown as [string, Seat, Seat, string];
-  const situation = kind === 'open' ? 'facing-open' : kind === '3bet' ? 'facing-3bet' : 'facing-4bet-allin';
-  return lineForChart({ format, situation, heroSeat, villainSeat } as Parameters<typeof lineForChart>[0]);
+  return lineForChart({ format, situation: SITUATION_OF_ID[kind], heroSeat, villainSeat });
 }
 
 // ---------------------------------------------------------------------------
@@ -213,6 +221,26 @@ const FACING_THREE_BET: readonly (readonly [Seat, Seat])[] = [
   ['BTN', 'SB'],
 ];
 
+/** Hero is the three-bettor, then the opener who four-bets. */
+const FACING_FOUR_BET: readonly (readonly [Seat, Seat])[] = [
+  ['BB', 'SB'],
+  ['BB', 'BTN'],
+  ['BB', 'CO'],
+  ['BB', 'HJ'],
+  ['BB', 'UTG'],
+  ['SB', 'BTN'],
+];
+
+/** Hero is the opener who four-bet, then the three-bettor who is all-in. */
+const FACING_FIVE_BET_ALLIN: readonly (readonly [Seat, Seat])[] = [
+  ['SB', 'BB'],
+  ['BTN', 'BB'],
+  ['CO', 'BB'],
+  ['HJ', 'BB'],
+  ['UTG', 'BB'],
+  ['BTN', 'SB'],
+];
+
 function shortcut(id: string, label: string, actions: PlayAction[]): SpotShortcut {
   return { id, label, actions };
 }
@@ -234,6 +262,12 @@ export function spotShortcuts(src: PlaySource): SpotShortcut[] {
   }
   for (const [opener, bettor] of FACING_THREE_BET) {
     list.push(shortcut(`3bet-${opener}-${bettor}`, `${opener} facing a ${bettor} three-bet`, facingThreeBetLine(format, opener, bettor)));
+  }
+  for (const [hero, opener] of FACING_FOUR_BET) {
+    list.push(shortcut(`4bet-${hero}-${opener}`, `${hero} facing a ${opener} four-bet`, lineForChart({ format, situation: 'facing-4bet', heroSeat: hero, villainSeat: opener })));
+  }
+  for (const [opener, bettor] of FACING_FIVE_BET_ALLIN) {
+    list.push(shortcut(`5bet-${opener}-${bettor}`, `${opener} facing a ${bettor} all-in`, lineForChart({ format, situation: 'facing-5bet-allin', heroSeat: opener, villainSeat: bettor })));
   }
   return list.filter((item) => reachesChart(src, item.actions));
 }
