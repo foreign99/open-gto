@@ -363,17 +363,20 @@ button.of-now-choice:hover:not(:disabled) {
   gap: 0.4em 0.7em;
 }
 
+/* A long title takes a second line instead of being cut off; the tight line height keeps the header row the same height. */
 .of-title {
+  display: -webkit-box;
   min-width: 0;
   flex: 0 1 auto;
   margin: 0;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   color: var(--ink-primary);
   font-size: 1.15em;
   font-weight: 600;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.1;
 }
 
 .of-tag {
@@ -1098,7 +1101,7 @@ button.of-type:hover {
   line-height: 1.5;
 }
 
-/* On a wide screen the header stays on one line: a long title gives way with an ellipsis. */
+/* On a wide screen the header stays on one row: a long title wraps to two lines inside it. */
 @media (min-width: 900px) {
   .of-bar {
     flex-wrap: nowrap;
