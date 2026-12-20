@@ -1,18 +1,27 @@
 {
   "statusVersion": 1,
   "dataFile": "cash-6max-100bb-vs-raise-2.5.json",
-  "reviewState": "results/flopset2/export-r07/candidate-bbsb-r09, 2026-12-13: in review. Notes, ready flags and held notes written by scripts/build-app.mjs for the 3000-iteration solve of the r09 table (damped-r09-aa6f7510c12e, linear payoff, floor guard k 0.87, alpha 0.2, stop rule not met). 15 of 45 facing-a-raise charts held. Owner look done 2026-12-13: the owner chose to show this set while it stays in review, with the big blind against a small blind open added. Not reviewed independently.",
+  "reviewState": "results/flopset2/export-4bet/dry-r20, 2026-12-19: DRY RUN, not for publishing. Notes, ready flags and held notes written by export-4bet/scripts/build-charts.mjs for the 3000-iteration solve of damped-r20-00b3b30eea3c (round 20 damped table, linear payoff, floor guard v2 k 0.87, stop rule not met). 30 of 75 facing-a-raise charts held. Not reviewed independently and not approved by the owner.",
   "noteTexts": {
     "general": "These charts come from the same computer solve as the 2.5 big blind opening charts and use the same simplified rules (see About these charts). Each chart shows one spot where everyone else has folded. At each step the solve could pick one raise size or all-in. The model does not play the flop. It estimates what each hand wins from there, using solves of sample flops. Striped cells are hands that almost never reach this spot. Hands marked \"close\" have their two best actions within 0.05 big blinds of each other, so either choice is fine.",
-    "measured": "These charts are in review. What a hand wins after a called open or a called three-bet is measured on 39 sample flops for each pot, for every hand including the ones that are usually folded. That measurement has not settled yet: between the last two rounds, the share of hands that fold, call or raise moved by up to 6 points in some charts. Hands that are usually folded are valued with a correction we have only partly tested, and in our tests of it some of these shares moved by up to 17 points. Read every share as provisional and expect it to move in the next update.",
+    "measured": "These charts are in review. What a hand wins after a called open or a called three-bet is measured on 39 sample flops for each pot, for every hand including the ones that are usually folded. After a called four-bet it is measured only when the three-bet came from the big blind, or from the small blind against the big blind. Other four-bet pots use a fixed estimate. Read every share as provisional and expect it to move in the next update.",
     "facingOpenSplit": "Which hands fold and which continue is the most reliable part of this chart. The split between calling and three-betting is rougher, because for many hands the two are worth almost the same. Learn the folds first.",
-    "allinFourBet": "Four-bet pots are simplified. In this solve the opener's four-bet is almost always all-in for 100 big blinds. The model could also four-bet to 2.5 times the three-bet, but when that smaller four-bet is called it stops the hand at the flop and never plays the 75 to 81 big blinds still behind, so a strong hand cannot win them. Real games mostly four-bet to about 20 to 25 big blinds. Read the all-in hands as the hands that four-bet, not as the right size. An all-in plays out to showdown while a call stops at the flop, so the model also leans toward all-in with hands that are close between the two.",
-    "smallBlind": "In this solve the small blind calls here at least half as often as it three-bets. Learn its three-bets and folds first. Its calls are the least certain part of this chart.",
-    "wheelAcesUtgHjThreeBet": "Here the model folds A8s, A7s and A6s but continues with A5s and A4s. The small aces can make a five-high straight and are used for all-in four-bets.",
-    "wheelAcesUtgBtnThreeBet": "Here the model folds A6s but continues with A5s and A4s. The small aces can make a five-high straight and are used for all-in four-bets.",
-    "wheelAcesHjCoThreeBet": "Here the model folds A7s and A6s but continues with A5s and A4s. The small aces can make a five-high straight and are used for all-in four-bets.",
-    "heldHjUtgFourBet": "Held because four-bet pots are simplified in this solve: the opener's four-bet is almost always all-in for 100 big blinds, which is not how most games play. Here the solve also folds JJ but calls with the weaker TT.",
-    "heldFourBet": "Held because four-bet pots are simplified in this solve: the opener's four-bet is almost always all-in for 100 big blinds, which is not how most games play. The answer to that all-in waits until four-bet pots are solved with smaller sizes."
+    "fourBetSizes": "The opener can four-bet to 2.5 times the three-bet or go all-in for 100 big blinds. The solve picks the smaller size mostly against a three-bet from the big blind, where four-bet pots are measured. Against the other seats it four-bets almost only all-in. Read the all-in hands there as the hands that four-bet, not as the right size.",
+    "fourBetPot": "Calling here goes to the flop in a four-bet pot with 39 to 51 big blinds in the middle and 75 to 81 behind. The model does not play that flop. It values it with what hands won in sample flop solves of the same pot.",
+    "allinFourBet": "The all-in here is a five-bet after a smaller four-bet, or a four-bet that is all-in at once. Calling ends the hand at showdown, so the values here are the plainest in the set: pot times equity against the all-in range, after rake.",
+    "fiveBetAllin": "The opener made the smaller four-bet and now faces an all-in. Calling ends the hand at showdown. The range that faces this is the opener's four-bet range, so it is narrow and the call share depends a lot on which hands four-bet to the smaller size.",
+    "heldNotOffered": "Held because the solve almost never reaches this spot: the bet that leads here is taken with less than 0.05 percent of the hands, so the app does not offer it.",
+    "heldFewCombos": "Held because the player holds fewer than 10 combinations here, too few for a chart to mean much.",
+    "heldNotSettled": "Held because this chart has not settled in the solve: its shares still move by a point or more between a solve half as long and the full one.",
+    "heldFlatFlop": "Held because the flop after a called four-bet is not measured for this seat pair, and changing the estimate we use there moves this chart by a point or more.",
+    "wheelAcesUtgHjThreeBet": "Here the model folds A9s, A8s, A7s and A6s but continues with A5s and A4s. The small aces can make a five-high straight and are used for four-bets.",
+    "wheelAcesUtgCoThreeBet": "Here the model folds A8s, A7s and A6s but continues with A5s and A4s. The small aces can make a five-high straight and are used for four-bets.",
+    "heldUtgSbThreeBet": "Held because the solve folds 77 here but calls with the weaker 66 and 55. The cause is not found yet, so this chart waits until it is.",
+    "wheelAcesHjBtnThreeBet": "Here the model folds A7s and A6s but continues with A5s and A4s. The small aces can make a five-high straight and are used for four-bets.",
+    "heldHjBbThreeBet": "Held because the solve folds A7s and A6s here but calls with the weaker A5s. The cause is not found yet, so this chart waits until it is.",
+    "wheelAcesCoBtnThreeBet": "Here the model folds A6s but continues with A5s and A4s. The small aces can make a five-high straight and are used for four-bets.",
+    "heldCoBbThreeBet": "Held because the solve folds A7s here but calls with the weaker A5s. The cause is not found yet, so this chart waits until it is.",
+    "heldCoHjFourBetAllin": "Held because the solve folds JJ here but calls with the weaker TT. The cause is not found yet, so this chart waits until it is."
   },
   "charts": {
     "cash-100bb-6max-HJ-vs-UTG-facing-open-2.5": {
@@ -68,8 +77,7 @@
       "notes": [
         "general",
         "measured",
-        "facingOpenSplit",
-        "smallBlind"
+        "facingOpenSplit"
       ]
     },
     "cash-100bb-6max-SB-vs-HJ-facing-open-2.5": {
@@ -141,7 +149,7 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet",
+        "fourBetSizes",
         "wheelAcesUtgHjThreeBet"
       ]
     },
@@ -150,8 +158,8 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet",
-        "wheelAcesUtgHjThreeBet"
+        "fourBetSizes",
+        "wheelAcesUtgCoThreeBet"
       ]
     },
     "cash-100bb-6max-UTG-vs-BTN-facing-3bet-2.5": {
@@ -159,24 +167,26 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet",
-        "wheelAcesUtgBtnThreeBet"
+        "fourBetSizes",
+        "wheelAcesUtgCoThreeBet"
       ]
     },
     "cash-100bb-6max-UTG-vs-SB-facing-3bet-2.5": {
-      "ready": true,
+      "ready": false,
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
-      ]
+        "fourBetSizes"
+      ],
+      "heldNote": "heldUtgSbThreeBet"
     },
     "cash-100bb-6max-UTG-vs-BB-facing-3bet-2.5": {
       "ready": true,
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
+        "fourBetSizes",
+        "wheelAcesUtgCoThreeBet"
       ]
     },
     "cash-100bb-6max-HJ-vs-CO-facing-3bet-2.5": {
@@ -184,8 +194,8 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet",
-        "wheelAcesHjCoThreeBet"
+        "fourBetSizes",
+        "wheelAcesUtgCoThreeBet"
       ]
     },
     "cash-100bb-6max-HJ-vs-BTN-facing-3bet-2.5": {
@@ -193,7 +203,8 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
+        "fourBetSizes",
+        "wheelAcesHjBtnThreeBet"
       ]
     },
     "cash-100bb-6max-HJ-vs-SB-facing-3bet-2.5": {
@@ -201,25 +212,26 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet",
-        "wheelAcesUtgHjThreeBet"
+        "fourBetSizes",
+        "wheelAcesUtgCoThreeBet"
       ]
     },
     "cash-100bb-6max-HJ-vs-BB-facing-3bet-2.5": {
-      "ready": true,
+      "ready": false,
       "notes": [
         "general",
         "measured",
-        "allinFourBet",
-        "wheelAcesUtgHjThreeBet"
-      ]
+        "fourBetSizes"
+      ],
+      "heldNote": "heldHjBbThreeBet"
     },
     "cash-100bb-6max-CO-vs-BTN-facing-3bet-2.5": {
       "ready": true,
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
+        "fourBetSizes",
+        "wheelAcesCoBtnThreeBet"
       ]
     },
     "cash-100bb-6max-CO-vs-SB-facing-3bet-2.5": {
@@ -227,24 +239,26 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
+        "fourBetSizes",
+        "wheelAcesHjBtnThreeBet"
       ]
     },
     "cash-100bb-6max-CO-vs-BB-facing-3bet-2.5": {
-      "ready": true,
+      "ready": false,
       "notes": [
         "general",
         "measured",
-        "allinFourBet",
-        "wheelAcesUtgBtnThreeBet"
-      ]
+        "fourBetSizes"
+      ],
+      "heldNote": "heldCoBbThreeBet"
     },
     "cash-100bb-6max-BTN-vs-SB-facing-3bet-2.5": {
       "ready": true,
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
+        "fourBetSizes",
+        "wheelAcesCoBtnThreeBet"
       ]
     },
     "cash-100bb-6max-BTN-vs-BB-facing-3bet-2.5": {
@@ -252,7 +266,7 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
+        "fourBetSizes"
       ]
     },
     "cash-100bb-6max-SB-vs-BB-facing-3bet-2.5": {
@@ -260,26 +274,156 @@
       "notes": [
         "general",
         "measured",
-        "allinFourBet"
+        "fourBetSizes"
+      ]
+    },
+    "cash-100bb-6max-HJ-vs-UTG-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-CO-vs-UTG-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-CO-vs-HJ-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-BTN-vs-UTG-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-BTN-vs-HJ-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-BTN-vs-CO-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-SB-vs-UTG-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotSettled"
+    },
+    "cash-100bb-6max-SB-vs-HJ-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-SB-vs-CO-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-SB-vs-BTN-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotSettled"
+    },
+    "cash-100bb-6max-BB-vs-UTG-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotSettled"
+    },
+    "cash-100bb-6max-BB-vs-HJ-facing-4bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-CO-facing-4bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ]
+    },
+    "cash-100bb-6max-BB-vs-BTN-facing-4bet-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
+      ],
+      "heldNote": "heldNotSettled"
+    },
+    "cash-100bb-6max-BB-vs-SB-facing-4bet-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "measured",
+        "fourBetPot"
       ]
     },
     "cash-100bb-6max-HJ-vs-UTG-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldHjUtgFourBet"
+      ]
     },
     "cash-100bb-6max-CO-vs-UTG-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-CO-vs-HJ-facing-4bet-allin-2.5": {
       "ready": false,
@@ -288,34 +432,31 @@
         "measured",
         "allinFourBet"
       ],
-      "heldNote": "heldHjUtgFourBet"
+      "heldNote": "heldCoHjFourBetAllin"
     },
     "cash-100bb-6max-BTN-vs-UTG-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldHjUtgFourBet"
+      ]
     },
     "cash-100bb-6max-BTN-vs-HJ-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-BTN-vs-CO-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-SB-vs-UTG-facing-4bet-allin-2.5": {
       "ready": false,
@@ -324,16 +465,15 @@
         "measured",
         "allinFourBet"
       ],
-      "heldNote": "heldFourBet"
+      "heldNote": "heldFlatFlop"
     },
     "cash-100bb-6max-SB-vs-HJ-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-SB-vs-CO-facing-4bet-allin-2.5": {
       "ready": false,
@@ -342,43 +482,39 @@
         "measured",
         "allinFourBet"
       ],
-      "heldNote": "heldFourBet"
+      "heldNote": "heldFlatFlop"
     },
     "cash-100bb-6max-SB-vs-BTN-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-BB-vs-UTG-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-BB-vs-HJ-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-BB-vs-CO-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
-      ],
-      "heldNote": "heldFourBet"
+      ]
     },
     "cash-100bb-6max-BB-vs-BTN-facing-4bet-allin-2.5": {
       "ready": false,
@@ -387,16 +523,146 @@
         "measured",
         "allinFourBet"
       ],
-      "heldNote": "heldFourBet"
+      "heldNote": "heldNotOffered"
     },
     "cash-100bb-6max-BB-vs-SB-facing-4bet-allin-2.5": {
-      "ready": false,
+      "ready": true,
       "notes": [
         "general",
         "measured",
         "allinFourBet"
+      ]
+    },
+    "cash-100bb-6max-UTG-vs-HJ-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
       ],
-      "heldNote": "heldFourBet"
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-UTG-vs-CO-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-UTG-vs-BTN-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-UTG-vs-SB-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldFewCombos"
+    },
+    "cash-100bb-6max-UTG-vs-BB-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotSettled"
+    },
+    "cash-100bb-6max-HJ-vs-CO-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-HJ-vs-BTN-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-HJ-vs-SB-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-HJ-vs-BB-facing-5bet-allin-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ]
+    },
+    "cash-100bb-6max-CO-vs-BTN-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-CO-vs-SB-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldNotOffered"
+    },
+    "cash-100bb-6max-CO-vs-BB-facing-5bet-allin-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ]
+    },
+    "cash-100bb-6max-BTN-vs-SB-facing-5bet-allin-2.5": {
+      "ready": false,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ],
+      "heldNote": "heldFewCombos"
+    },
+    "cash-100bb-6max-BTN-vs-BB-facing-5bet-allin-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ]
+    },
+    "cash-100bb-6max-SB-vs-BB-facing-5bet-allin-2.5": {
+      "ready": true,
+      "notes": [
+        "general",
+        "measured",
+        "fiveBetAllin"
+      ]
     }
   }
 }
