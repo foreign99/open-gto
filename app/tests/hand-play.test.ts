@@ -27,6 +27,7 @@ import {
   type PlaySource,
   type PlayState,
 } from '../src/lib/hand-play';
+import { lineForChart } from '../src/lib/hand-line';
 import { createVsRaiseLibrary, heldVsRaiseReasons } from '../src/lib/vs-raise';
 import { fullSource, fullSourceHolding, offeredDataset, readyStatus, sourceOf } from './vs-raise-source';
 
@@ -352,6 +353,16 @@ describe('every line the charts follow', () => {
       expect(has('facing-4bet-allin', chart.villainSeat, chart.heroSeat), `facing-4bet-allin after ${chart.id}`).toBe(true);
       expect(has('facing-5bet-allin', chart.heroSeat, chart.villainSeat), `facing-5bet-allin after ${chart.id}`).toBe(true);
     }
+  });
+});
+
+describe('the charts the status file marks ready', () => {
+  it('each open by their own line, so no menu or search entry ends on a missing chart', () => {
+    const missed = src.vsRaise!.charts.filter((chart) => {
+      const ref = playHand(src, lineForChart(chart)).node?.ref;
+      return ref?.kind !== 'vs-raise' || ref.chart.id !== chart.id;
+    });
+    expect(missed.map((chart) => chart.id)).toEqual([]);
   });
 });
 
