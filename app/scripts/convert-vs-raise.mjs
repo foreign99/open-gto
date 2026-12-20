@@ -40,7 +40,7 @@ const CHART_KEYS = [
   'closeHandClasses',
   'engineNode',
 ];
-const CELL_KEYS = ['inRange', 'heroWeight', 'fold', 'call', 'raise', 'allin', 'ev', 'gapBb', 'best', 'close'];
+const CELL_KEYS = ['inRange', 'heroWeight', 'fold', 'call', 'raise', 'allin', 'ev', 'gapBb', 'best', 'close', 'evBb'];
 
 /** The named note the data review suggested for the two facing-the-all-in charts with a hole. */
 const NEAR_BREAK_EVEN_NOTE =
@@ -80,7 +80,7 @@ export function convertVsRaiseExport(input, file) {
     source: {
       status: input.source?.status,
       label: input.source?.label,
-      provenance: { ...provenance, exportFile: { name: file.name, sha256: file.sha256, exportVersion: input.exportVersion } },
+      provenance: { ...provenance, exportFile: { name: file.name, sha256: file.sha256, exportVersion: input.exportVersion ?? provenance.exportFile?.exportVersion } },
     },
     charts: input.charts.map(convertChart),
   };
@@ -103,36 +103,50 @@ function reasonsById(verdicts, dataset) {
   return map;
 }
 
-function seedNotes(chart, reasons) {
-  const notes = ['general'];
-  if (chart.situation !== 'facing-open') notes.push('allinFourBet');
+/** The note keys each kind of chart shows after "general", in display order. */
+const KIND_NOTES = {
+  'facing-open': ['measured', 'facingOpenSplit'],
+  'facing-3bet': ['measured', 'fourBetSizes'],
+  'facing-4bet': ['measured', 'fourBetPot'],
+  'facing-4bet-allin': ['measured', 'allinFourBet'],
+  'facing-5bet-allin': ['measured', 'fiveBetAllin'],
+};
+
+function seedNotes(chart, reasons, texts) {
+  const notes = ['general', ...(KIND_NOTES[chart.situation] ?? []).filter((key) => texts[key])];
   if (reasons.some((reason) => reason.startsWith('unstable near-equal hands'))) notes.push('nearEqual');
   if (chart.situation === 'facing-4bet-allin' && reasons.some((reason) => reason.startsWith('hole:'))) notes.push('nearBreakEven');
   return notes;
 }
 
+/** A verdicts row may hold a chart back with `held: true` and the note key that says why. */
+function heldRows(verdicts, dataset) {
+  const map = new Map();
+  for (const row of verdicts?.rows ?? []) if (row.held === true) map.set(idFromVerdictKey(row.key, dataset), row.heldNote);
+  return map;
+}
+
 /**
- * The first status file for a converted dataset: the export's draft notes, every facing-open and
- * facing-3bet chart ready, every facing-the-all-in chart held back (the v1 decision).
+ * The first status file for a converted dataset: the export's draft notes, and every chart ready
+ * unless the verdicts file holds that chart back by name. Kind never decides; the status entry of
+ * each chart does, and the file is edited by hand from here on.
  */
 export function seedVsRaiseStatus(input, dataset, dataFile, verdicts) {
-  const notes = input.notes ?? {};
+  const { status: reviewState, ...exportNotes } = input.notes ?? {};
+  const noteTexts = { ...exportNotes, nearBreakEven: NEAR_BREAK_EVEN_NOTE };
   const reasons = reasonsById(verdicts, dataset);
+  const held = heldRows(verdicts, dataset);
   return {
     statusVersion: 1,
     dataFile,
-    reviewState: notes.status ?? 'draft',
-    noteTexts: {
-      general: notes.general,
-      allinFourBet: notes.allinFourBet,
-      nearEqual: notes.nearEqual,
-      nearBreakEven: NEAR_BREAK_EVEN_NOTE,
-    },
+    reviewState: reviewState ?? 'draft',
+    noteTexts: Object.fromEntries(Object.entries(noteTexts).filter(([, text]) => typeof text === 'string' && text.length > 0)),
     charts: Object.fromEntries(
-      dataset.charts.map((chart) => [
-        chart.id,
-        { ready: chart.situation !== 'facing-4bet-allin', notes: seedNotes(chart, reasons.get(chart.id) ?? []) },
-      ]),
+      dataset.charts.map((chart) => {
+        const notes = seedNotes(chart, reasons.get(chart.id) ?? [], noteTexts);
+        const heldNote = held.get(chart.id);
+        return [chart.id, held.has(chart.id) ? { ready: false, notes, ...(heldNote ? { heldNote } : {}) } : { ready: true, notes }];
+      }),
     ),
   };
 }

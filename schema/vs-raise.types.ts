@@ -12,10 +12,15 @@
  */
 import type { GameType, RakeProfile, Seat, Situation, StackDepthBb, TableFormat } from './preflop.types.ts';
 
-/** The decision a chart shows. Facing the all-in is new; the other two share the opening names. */
-export type VsRaiseSituation = Extract<Situation, 'facing-open' | 'facing-3bet'> | 'facing-4bet-allin';
+/**
+ * The decision a chart shows. facing-open and facing-3bet share the opening names. The other three:
+ * facing-4bet: the three-bettor faces the sized four-bet (fold, call, all-in);
+ * facing-4bet-allin: the three-bettor faces an all-in four-bet (fold, call);
+ * facing-5bet-allin: the opener who made the sized four-bet faces an all-in (fold, call).
+ */
+export type VsRaiseSituation = Extract<Situation, 'facing-open' | 'facing-3bet'> | 'facing-4bet' | 'facing-4bet-allin' | 'facing-5bet-allin';
 
-export const VS_RAISE_SITUATIONS: readonly VsRaiseSituation[] = ['facing-open', 'facing-3bet', 'facing-4bet-allin'];
+export const VS_RAISE_SITUATIONS: readonly VsRaiseSituation[] = ['facing-open', 'facing-3bet', 'facing-4bet', 'facing-4bet-allin', 'facing-5bet-allin'];
 
 /** The actions a chart can offer, in the order they are shown. Facing the all-in only fold and call. */
 export type VsRaiseAction = 'fold' | 'call' | 'raise' | 'allin';
@@ -144,6 +149,8 @@ export interface VsRaiseChartStatus {
   notes: string[];
   /** For a held chart: the key into `noteTexts` that says in one or two plain sentences why it is held. */
   heldNote?: string;
+  /** A ready chart the owner wants shown with the In review mark. Never on a held chart. */
+  reviewMark?: 'in-review';
 }
 
 /** The hand-edited file next to the chart data. Changing it needs no code change. */

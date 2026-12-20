@@ -20,7 +20,8 @@
         "properties": {
           "ready": { "type": "boolean" },
           "notes": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
-          "heldNote": { "type": "string", "minLength": 1, "description": "Held charts only: the noteTexts key that says why the chart is held. Shown in the preflop library in place of the chart." }
+          "heldNote": { "type": "string", "minLength": 1, "description": "Held charts only: the noteTexts key that says why the chart is held. Shown in the preflop library in place of the chart." },
+          "reviewMark": { "const": "in-review", "description": "Ready charts only: the chart shows the In review mark and its note." }
         }
       }
     }

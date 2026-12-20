@@ -24,8 +24,13 @@ const NEVER_FOLDS_BELOW = 0.05;
 const SITUATION_ACTIONS: Record<VsRaiseSituation, readonly VsRaiseAction[]> = {
   'facing-open': ['fold', 'call', 'raise', 'allin'],
   'facing-3bet': ['fold', 'call', 'raise', 'allin'],
+  'facing-4bet': ['fold', 'call', 'allin'],
   'facing-4bet-allin': ['fold', 'call'],
+  'facing-5bet-allin': ['fold', 'call'],
 };
+
+/** Situations where the hero raised first (the villain acts after the hero in the opening order). */
+const HERO_OPENED: readonly VsRaiseSituation[] = ['facing-3bet', 'facing-5bet-allin'];
 
 const LABEL_KEY: Record<VsRaiseAction, 'callLabel' | 'raiseLabel' | 'allinLabel' | null> = {
   fold: null,
@@ -120,7 +125,7 @@ function validateSeats(chart: VsRaiseChart, seats: readonly Seat[], path: string
     errors.push({ path, message: `seats ${chart.heroSeat} and ${chart.villainSeat} are not two seats of ${chart.format}` });
     return;
   }
-  const heroOpened = chart.situation === 'facing-3bet';
+  const heroOpened = HERO_OPENED.includes(chart.situation);
   if (heroOpened ? villain <= hero : villain >= hero) {
     errors.push({ path, message: `in ${chart.situation} the opener must act before the other player` });
   }
@@ -145,6 +150,16 @@ function validateSizes(chart: VsRaiseChart, path: string, errors: Issues): void 
   const allin = chart.situation === 'facing-4bet-allin';
   if (allin && (s.fourBetIsAllin !== true || s.fourBetToBb !== s.stackBb)) {
     errors.push({ path: `${path}.sizes.fourBetIsAllin`, message: 'facing the all-in, the four-bet is all-in for the stack' });
+  }
+  if (chart.situation === 'facing-4bet' && (s.fourBetIsAllin !== false || !isFiniteNumber(s.fourBetToBb) || s.fourBetToBb !== s.facingToBb || s.fourBetToBb >= s.stackBb)) {
+    errors.push({ path: `${path}.sizes.fourBetToBb`, message: 'facing the sized four-bet, fourBetToBb is the bet faced, under the stack, and not all-in' });
+  }
+  if (chart.situation === 'facing-5bet-allin' && (s.fourBetIsAllin !== false || !isFiniteNumber(s.fourBetToBb) || s.facingToBb !== s.stackBb || s.heroInvestedBb !== s.fourBetToBb)) {
+    errors.push({ path: `${path}.sizes.facingToBb`, message: 'facing the five-bet all-in, the hero made the sized four-bet and faces the whole stack' });
+  }
+  const canAllin = chart.actions?.includes('allin');
+  if (canAllin !== (s.allinToBb === s.stackBb)) {
+    errors.push({ path: `${path}.sizes.allinToBb`, message: 'allinToBb is the stack exactly when the chart offers an all-in' });
   }
   const canRaise = chart.actions?.includes('raise');
   if (canRaise !== isFiniteNumber(s.raiseToBb)) {
@@ -339,6 +354,9 @@ function validateChartStatus(id: string, entry: unknown, texts: Record<string, u
     if (typeof key !== 'string' || !(key in texts)) errors.push({ path: `${path}.notes`, message: `unknown note key "${String(key)}"` });
   }
   if (new Set(notes).size !== notes.length) errors.push({ path: `${path}.notes`, message: 'a note key is listed twice' });
+  const mark = (entry as { reviewMark?: unknown }).reviewMark;
+  if (mark !== undefined && mark !== 'in-review') errors.push({ path: `${path}.reviewMark`, message: 'reviewMark can only be "in-review"' });
+  if (mark !== undefined && !entry.ready) errors.push({ path: `${path}.reviewMark`, message: 'a held chart cannot carry a review mark' });
   const held = (entry as { heldNote?: unknown }).heldNote;
   if (held === undefined) return;
   if (typeof held !== 'string' || !(held in texts)) errors.push({ path: `${path}.heldNote`, message: `unknown note key "${String(held)}"` });

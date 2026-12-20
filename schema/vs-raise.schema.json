@@ -63,7 +63,7 @@
         "format": { "enum": ["6max", "9max"] },
         "heroSeat": { "type": "string" },
         "villainSeat": { "type": "string" },
-        "situation": { "enum": ["facing-open", "facing-3bet", "facing-4bet-allin"] },
+        "situation": { "enum": ["facing-open", "facing-3bet", "facing-4bet", "facing-4bet-allin", "facing-5bet-allin"] },
         "openSizeBb": { "type": "number", "exclusiveMinimum": 0 },
         "sizes": {
           "type": "object",
