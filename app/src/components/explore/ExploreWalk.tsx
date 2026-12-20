@@ -32,6 +32,7 @@ import { ActionTiles } from '../frame/ActionTiles';
 import { ChartFrame, OneLayout } from '../frame/ChartFrame';
 import { LineStrip } from '../frame/LineStrip';
 import { SetupChip, type SetupChipProps } from '../frame/SetupChip';
+import { Bar, Section, SidePanel } from '../frame/PanelParts';
 import { ViewSwitches } from '../frame/ViewSwitches';
 import { PostflopMatrix } from '../PostflopMatrix';
 import { RunoutPicker } from '../RunoutPicker';
@@ -62,7 +63,7 @@ export interface WalkSpot {
 interface ExploreWalkProps {
   spot: WalkSpot | null;
   /** The setup row: what is open, the controls that change it and the shortcuts. */
-  setup: Omit<SetupChipProps, 'tabs' | 'end'>;
+  setup: Omit<SetupChipProps, 'end'>;
   /** Under the frame: notes on the open spot. */
   footer?: ReactNode;
   /** In the chart's place while there is no flop: loading and error lines for the manifest. */
@@ -450,69 +451,68 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
     </ChartFrame>
   );
 
+  const nav =
+    trail.length > 1 ? (
+      <div className="of-steps">
+        <button type="button" className="of-btn focus-ring" onClick={() => handleJumpBreadcrumb(trail.length - 2)}>
+          Back one step
+        </button>
+        <button type="button" className="of-btn focus-ring" onClick={() => handleJumpBreadcrumb(0)}>
+          Start of the flop
+        </button>
+      </div>
+    ) : null;
+
   const side = (
-    <section aria-label="Current decision" className="of-panel of-side" {...dimProps(dimmed)}>
-      {spot && <span role="img" aria-label={boardLabel(boardCards)} className="sr-only" />}
-      {trail.length > 1 && (
-        <div className="of-steps">
-          <button type="button" className="of-btn focus-ring" onClick={() => handleJumpBreadcrumb(trail.length - 2)}>
-            Back one step
-          </button>
-          <button type="button" className="of-btn focus-ring" onClick={() => handleJumpBreadcrumb(0)}>
-            Start of the flop
-          </button>
-        </div>
-      )}
-      {walkError && <Alert message={walkError} />}
-      {riverSolver.error && <Alert message={riverSolver.error} />}
-      {street === 'river' && riverSolver.result && showDecision && (
-        <p className="of-note of-solved">
-          This river was solved just now in your browser ({(riverSolver.result.elapsedMs / 1000).toFixed(1)} seconds).
-        </p>
-      )}
-      {spot && showDecision && (
-        <>
-          <ActionTiles
-            tiles={tiles}
-            showFigures
-            label={`Actions for ${seatWords(actingSeat)}`}
-            onTake={(id) => handleTakeAction(Number(id))}
-          />
-          <div className="vr-totals-bar of-share" aria-hidden="true">
-            {[...tiles].reverse().map((tile) => (
-              <i key={tile.id} className="vr-fill" data-hatch={tile.hatch ? '' : undefined} style={{ flexBasis: `${tile.pct ?? 0}%`, backgroundColor: tile.fill }} />
-            ))}
-          </div>
-          {facts && (
-            <dl className="of-facts" aria-label="The spot">
-              {[
-                ['Pot', facts.pot],
-                ['To call', facts.toCall],
-                ['Pot odds', facts.odds],
-              ].map(([name, value]) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+    <SidePanel label="Current decision" wide dimmed={dimmed}>
+        {spot && <span role="img" aria-label={boardLabel(boardCards)} className="sr-only" />}
+        <Section title="Actions" area="actions" head={nav}>
+          {walkError && <Alert message={walkError} />}
+          {riverSolver.error && <Alert message={riverSolver.error} />}
+          {street === 'river' && riverSolver.result && showDecision && (
+            <p className="of-note of-solved">
+              This river was solved just now in your browser ({(riverSolver.result.elapsedMs / 1000).toFixed(1)} seconds).
+            </p>
           )}
-          <PostflopHand cell={selectedCell} actions={decisionNode.actions} />
-          <PostflopTypes groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
-        </>
-      )}
-      {spot && runoutPicker && chanceNode && (
-        <RunoutIntro title="The flop betting is over. Choose a turn card.">
-          {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
-        </RunoutIntro>
-      )}
-      {spot && runoutPicker && turnLeafNode && (
-        <RunoutIntro title="The turn betting is over. Choose a river card.">
-          {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
-        </RunoutIntro>
-      )}
-      {!spot && <p className="of-note">The actions of the seat to act show here once a flop is open.</p>}
-    </section>
+          {spot && showDecision && (
+            <>
+              <ActionTiles tiles={tiles} showFigures label={`Actions for ${seatWords(actingSeat)}`} onTake={(id) => handleTakeAction(Number(id))} />
+              <Bar parts={[...tiles].reverse().map((tile) => ({ key: tile.id, pct: tile.pct ?? 0, look: { kind: tile.kind, fill: tile.fill, ink: tile.ink } }))} share />
+              {facts && (
+                <dl className="of-facts" aria-label="The spot">
+                  {[
+                    ['Pot', facts.pot],
+                    ['To call', facts.toCall],
+                    ['Pot odds', facts.odds],
+                  ].map(([name, value]) => (
+                    <div key={name}>
+                      <dt>{name}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </>
+          )}
+          {spot && runoutPicker && chanceNode && (
+            <RunoutIntro title="The flop betting is over. Choose a turn card.">
+              {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
+            </RunoutIntro>
+          )}
+          {spot && runoutPicker && turnLeafNode && (
+            <RunoutIntro title="The turn betting is over. Choose a river card.">
+              {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
+            </RunoutIntro>
+          )}
+          {!spot && <p className="of-note">The actions of the seat to act show here once a flop is open.</p>}
+        </Section>
+        {spot && showDecision && (
+          <>
+            <PostflopHand cell={selectedCell} actions={decisionNode.actions} shown={tiles.map((t) => t.index)} />
+            <PostflopTypes groups={handGroups} actions={decisionNode.actions} player={`the ${seatWords(actingSeat)}`} />
+          </>
+        )}
+    </SidePanel>
   );
 
   return (

@@ -17,7 +17,7 @@ for (const { width, height } of SIZES) {
     await expect(decision(page)).toBeVisible();
     await showGrid(page);
 
-    const flop = page.locator('.of-strip').getByRole('group', { name: 'Flop' });
+    const flop = page.locator('.of-strip').getByRole('group', { name: 'Flop cards' });
     await expect(flop.getByRole('img')).toHaveCount(3);
     await expect(page.locator('dl[aria-label="The spot"]').getByText('Pot', { exact: true })).toBeVisible();
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({

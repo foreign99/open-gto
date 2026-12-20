@@ -1,14 +1,22 @@
-/* The one layout: a slim setup row, the hand's line as one strip of cards, the chart at about
+/* The one layout: a slim setup row, the hand's line as one compact strip, the chart at about
    62 percent of the width beside one right panel. Learn, Drill and Explore all draw this
-   frame, so the strip, the chart and the grid keep one size and one place on every tab. */
+   frame, so the strip, the chart and the grid keep one size and one place on every tab.
+
+   Every size inside the frame is in em of one font size, --of-fs, which grows with the window:
+   13px up to 1440px wide, 16.5px at 2560px. So the text, the controls, the bars and the strip
+   all grow in step with the grid, which sizes its own text from its width. */
 
 .of-page {
+  --of-fs: clamp(13px, calc(13px + (100vw - 1440px) * 0.0031), 17px);
+  /* The strip keeps this one height on every screen and state. */
+  --of-strip-h: 4.5em;
   /* Room the grid gives up to the top bar, the setup row, the strip and the chart header. */
-  --of-chrome: calc(var(--shell-top-h) + 16.25rem);
-  --of-strip-h: 6.6rem;
+  --of-chrome: calc(var(--shell-top-h) + 18.2em);
   --of-card-ratio: 1.38;
+  /* The head row of the grid grows a little with the text. */
+  --of-head: max(1.125rem, 1.3em);
   /* The one grid width rule. The grid fills its panel, and gets no taller than the window leaves room for. */
-  --of-grid-max: calc((100dvh - var(--of-chrome)) * var(--of-card-ratio) + 2.25rem);
+  --of-grid-max: calc((100dvh - var(--of-chrome)) * var(--of-card-ratio) + 1.125rem + var(--of-head));
   display: flex;
   /* Wide windows: the page grows until the grid is as tall as the window allows, so a large screen gets a large grid. */
   max-width: max(97.5rem, calc((var(--of-grid-max) + 1.5rem) / 0.62));
@@ -17,38 +25,66 @@
   margin-inline: auto;
   padding-block: 0.5rem 1.5rem;
   padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
+  font-size: var(--of-fs);
+}
+
+/* The colors of the action kinds, for anything that carries class of-k and a data-kind. A chart that
+   draws its own colors sets --k-fill and --k-ink inline. */
+.of-k {
+  --k-fill: var(--act-call-fill);
+  --k-ink: var(--act-call-ink);
+}
+
+.of-k[data-kind='fold'] {
+  --k-fill: var(--act-fold-fill);
+  --k-ink: var(--act-fold-ink);
+}
+
+.of-k[data-kind='call'] {
+  --k-fill: var(--act-call-fill);
+  --k-ink: var(--act-call-ink);
+}
+
+.of-k[data-kind='raise'],
+.of-k[data-kind='reraise'] {
+  --k-fill: var(--act-raise-fill);
+  --k-ink: var(--act-raise-ink);
+}
+
+.of-k[data-kind='allin'] {
+  --k-fill: var(--act-allin-fill);
+  --k-ink: var(--act-allin-ink);
 }
 
 /* ---- Setup row ---- */
 .of-setup {
   display: flex;
-  min-height: 2.25rem;
+  min-height: 2.4em;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5em;
 }
 
 .of-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.1875rem 0.25rem 0.1875rem 0.625rem;
+  gap: 0.5em;
+  padding: 0.2em 0.3em 0.2em 0.75em;
   border: 1px solid var(--control-edge);
-  border-radius: 0.5rem;
+  border-radius: 0.55em;
   background: var(--bg-surface);
   color: var(--ink-primary);
-  font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .of-btn {
-  min-height: 1.75rem;
-  padding: 0.125rem 0.625rem;
+  min-height: 2.15em;
+  padding: 0.15em 0.8em;
   border: 1px solid var(--control-edge);
-  border-radius: 0.375rem;
+  border-radius: 0.45em;
   background: var(--bg-raised);
   color: var(--ink-primary);
-  font-size: 0.75rem;
+  font-size: 1em;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -124,123 +160,180 @@
   flex-wrap: wrap;
 }
 
+/* Tabs and the screen's own buttons sit at the right end of the row, so the chip starts in the same place on every screen. */
 .of-setup-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
   margin-left: auto;
+}
+
+.of-setup .vr-spot-links {
+  width: auto;
+  flex-wrap: nowrap;
+  padding: 0.15em;
+  border-radius: 0.6em;
+}
+
+.of-setup .vr-spot-link {
+  min-height: 2em;
+  padding-inline: 0.8em;
+  border-radius: 0.45em;
+  font-size: 1em;
 }
 
 /* ---- The line strip ---- */
 .of-strip-wrap {
-  overflow-x: auto;
+  height: var(--of-strip-h);
+  overflow: auto hidden;
   scrollbar-width: thin;
+  scroll-padding-inline: 1em;
 }
 
 .of-strip {
   display: flex;
-  height: var(--of-strip-h);
-  align-items: stretch;
-  gap: 0.375rem;
+  height: calc(100% - 0.6em);
+  align-items: center;
+  gap: 0.5em;
   margin: 0;
-  padding: 0 0 2px;
+  padding: 0;
   list-style: none;
 }
 
-.of-strip > li {
+/* One street: its name, the cards it dealt, then a chip for each decision. A rule divides it from the one before. */
+.of-street {
   display: flex;
   flex: none;
+  align-items: center;
+  gap: 0.45em;
+  padding-left: 0.75em;
+  border-left: 2px solid var(--border-strong);
 }
 
-.of-step {
+.of-street:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.of-street-name {
+  color: var(--ink-muted);
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.of-street-cards {
+  --card-w: 1.8em;
   display: flex;
-  min-width: 6.5rem;
-  flex-direction: column;
-  gap: 1px;
-  padding: 0.375rem 0.5625rem;
+  gap: 0.2em;
+}
+
+.of-chip-past {
+  display: inline-flex;
+  min-height: 2.1em;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0 0.8em;
   border: 1px solid var(--border-strong);
-  border-radius: 0.5rem;
+  border-radius: 0.55em;
   background: var(--bg-surface);
   color: var(--ink-primary);
-  font-size: 0.75rem;
-  line-height: 1.35;
-  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-button.of-step {
+button.of-chip-past {
   cursor: pointer;
 }
 
-button.of-step:hover {
+button.of-chip-past:hover:not(:disabled) {
   border-color: var(--control-edge);
   background: var(--bg-raised);
 }
 
-.of-step-who {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.625rem;
+.of-chip-slim {
   color: var(--ink-muted);
-  font-weight: 700;
 }
 
-.of-step-opt {
-  color: var(--ink-faint);
-  font-weight: 600;
+.of-chip-plain {
+  border-style: dashed;
 }
 
-.of-step-opt[data-taken] {
-  color: var(--ink-primary);
+/* The swatch in an action's color. The largest bets carry the stripe as well, so color is never alone. */
+.of-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 0.22em;
+  background: var(--k-fill);
 }
 
-.of-step-opt[data-taken]::before {
-  content: '\2713\00a0';
+.of-k[data-kind='allin'] > .of-dot,
+.of-dot.of-k[data-kind='allin'],
+.of-dot[data-hatch] {
+  background-image: var(--act-allin-pattern);
 }
 
-.of-step[data-now] {
-  border-color: var(--brand-primary);
+/* The seat to act: the one large card, outlined in gold, with its choices as buttons. */
+.of-now {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3em 0.5em 0.3em 0.75em;
+  border: 2px solid var(--brand-primary);
+  border-radius: 0.65em;
   background: var(--bg-raised);
+  white-space: nowrap;
 }
 
-.of-step[data-now] .of-step-who {
+.of-now-who {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink-muted);
+  font-size: 0.85em;
+  line-height: 1.2;
+}
+
+.of-now-who b {
   color: var(--brand-primary);
 }
 
-.of-step-choice {
-  padding: 0;
+.of-now-choice {
+  min-height: 2.15em;
+  padding: 0 0.9em;
   border: 0;
-  background: transparent;
-  color: var(--ink-primary);
+  border-radius: 0.5em;
+  background: var(--k-fill);
+  color: var(--k-ink);
   font: inherit;
-  font-weight: 600;
-  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+button.of-now-choice {
   cursor: pointer;
 }
 
-.of-step-choice:hover:not(:disabled) {
-  color: var(--brand-hi);
-  text-decoration: underline;
+span.of-now-choice {
+  display: inline-flex;
+  align-items: center;
 }
 
-.of-step-choice:disabled {
-  color: var(--ink-faint);
+.of-now-choice[data-kind='allin'] {
+  background-image: var(--act-allin-pattern);
+}
+
+button.of-now-choice:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.of-now-choice:disabled {
   cursor: not-allowed;
   opacity: 0.4;
-}
-
-.of-step-slim {
-  min-width: 0;
-  justify-content: center;
-  color: var(--ink-muted);
-  font-weight: 600;
-}
-
-.of-step-board {
-  min-width: 0;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.of-step-board .drill-card {
-  --card-w: 2.4rem;
 }
 
 /* ---- Main frame ---- */
@@ -255,19 +348,19 @@ button.of-step:hover {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.5rem 0.625rem;
+  gap: 0.6em;
+  padding: 0.6em 0.75em;
   border: 1px solid var(--border-strong);
-  border-radius: 0.625rem;
+  border-radius: 0.7em;
   background: var(--bg-surface);
 }
 
 .of-bar {
   display: flex;
-  min-height: 1.75rem;
+  min-height: 2.15em;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem 0.625rem;
+  gap: 0.4em 0.7em;
 }
 
 .of-title {
@@ -276,7 +369,7 @@ button.of-step:hover {
   margin: 0;
   overflow: hidden;
   color: var(--ink-primary);
-  font-size: 0.9375rem;
+  font-size: 1.15em;
   font-weight: 600;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -286,11 +379,11 @@ button.of-step:hover {
 .of-tag {
   background: transparent;
   cursor: pointer;
-  padding: 0 0.4375rem;
+  padding: 0.05em 0.6em;
   border: 1px solid var(--brand-primary);
   border-radius: 999px;
   color: var(--brand-primary);
-  font-size: 0.6875rem;
+  font-size: 1em;
   line-height: 1.4;
 }
 
@@ -298,7 +391,7 @@ button.of-step:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.4em;
   margin-left: auto;
 }
 
@@ -308,7 +401,7 @@ button.of-step:hover {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--control-edge);
-  border-radius: 0.375rem;
+  border-radius: 0.45em;
 }
 
 .of-seg label {
@@ -325,9 +418,9 @@ button.of-step:hover {
 }
 
 .of-seg span {
-  padding: 0.1875rem 0.5625rem;
+  padding: 0.3em 0.7em;
   color: var(--ink-muted);
-  font-size: 0.75rem;
+  font-size: 1em;
   font-weight: 600;
 }
 
@@ -353,18 +446,18 @@ button.of-step:hover {
 .of-help {
   position: absolute;
   z-index: 8;
-  top: 2.75rem;
-  right: 0.625rem;
-  left: 0.625rem;
-  max-width: 36rem;
+  top: 3.2em;
+  right: 0.75em;
+  left: 0.75em;
+  max-width: 36em;
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: 0.6em 0.85em;
   border: 1px solid var(--border-strong);
-  border-radius: 0.5rem;
+  border-radius: 0.6em;
   background: var(--bg-overlay);
   box-shadow: var(--shadow-3);
   color: var(--ink-primary);
-  font-size: 0.8125rem;
+  font-size: 1em;
   line-height: 1.45;
 }
 
@@ -373,14 +466,14 @@ button.of-step:hover {
 .of-tools .pf-drill-link,
 .of-tools .of-btn {
   display: inline-flex;
-  min-height: 1.75rem;
+  min-height: 2.15em;
   align-items: center;
-  padding: 0.125rem 0.625rem;
+  padding: 0.15em 0.8em;
   border: 1px solid var(--control-edge);
-  border-radius: 0.375rem;
+  border-radius: 0.45em;
   background: var(--bg-raised);
   color: var(--ink-primary);
-  font-size: 0.75rem;
+  font-size: 1em;
   font-weight: 600;
   text-decoration: none;
 }
@@ -408,19 +501,23 @@ button.of-step:hover {
   border-radius: 0.5rem;
   background: rgb(14 14 13 / 0.95);
   color: var(--ink-primary);
-  font-size: 0.9375rem;
+  font-size: 1.15em;
   font-weight: 600;
   text-align: center;
 }
 
 .of-legend {
   display: flex;
-  min-height: 2.25rem;
+  min-height: 2.4em;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 0.25rem 1rem;
+  gap: 0.25em 1em;
   color: var(--ink-muted);
-  font-size: 0.75rem;
+  font-size: 1em;
+}
+
+.of-legend :is(p, ul, li, span, div) {
+  font-size: inherit;
 }
 
 .of-legend p,
@@ -430,9 +527,9 @@ button.of-step:hover {
 
 .of-ev-ramp {
   display: inline-block;
-  width: 5rem;
-  height: 0.5rem;
-  margin-right: 0.5rem;
+  width: 5em;
+  height: 0.55em;
+  margin-right: 0.5em;
   border-radius: 2px;
   vertical-align: middle;
 }
@@ -440,7 +537,7 @@ button.of-step:hover {
 /* ---- The grid, the same size and place on every tab ---- */
 .of-chart .hand-grid {
   --hand-grid-pad: 0.1875rem;
-  --hand-grid-head: 1.125rem;
+  --hand-grid-head: var(--of-head);
   --hand-grid-gap: 1px;
   --hand-grid-radius: 2px;
   max-width: none;
@@ -452,15 +549,16 @@ button.of-step:hover {
   aspect-ratio: var(--of-card-ratio);
 }
 
+/* The text of the grid grows with its width: 20px hand names and 15px numbers on a 2560px window. */
 .of-chart .hand-grid-head {
-  font-size: clamp(0.625rem, 1.2cqw, 0.9375rem);
+  font-size: clamp(0.625rem, 1.2cqw, 1.25rem);
 }
 
 .of-chart .hand-grid-cell {
   align-items: flex-start;
   justify-content: flex-start;
   padding: 2px 0 0 3px;
-  font-size: clamp(0.5625rem, 1.5cqw, 1.1875rem);
+  font-size: clamp(0.5625rem, 1.55cqw, 1.5rem);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -475,7 +573,7 @@ button.of-step:hover {
   z-index: 1;
   right: 3px;
   bottom: 1px;
-  font-size: clamp(0.5rem, 1.15cqw, 0.9375rem);
+  font-size: clamp(0.5rem, 1.1cqw, 1rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -503,51 +601,97 @@ button.of-step:hover {
   }
 }
 
-/* ---- The right panel ---- */
+/* ---- The right panel: sections, each in its own block ---- */
+.of-side-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+}
+
+.of-sec {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.6em;
+  padding: 0.75em 0.85em;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.65em;
+  background: var(--bg-raised);
+  container-type: inline-size;
+}
+
+.of-sec-head {
+  display: flex;
+  min-height: 2.15em;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em 0.75em;
+}
+
+.of-sec-h {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 1.1em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.of-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+/* Helper text: one size, quieter. */
+.of-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.92em;
+  line-height: 1.45;
+}
+
+.of-sec .of-close-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.of-sec .ev-note,
+.of-sec .basics-entry-text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.92em;
+  line-height: 1.45;
+}
+
+.of-sec .of-hand + .of-note {
+  margin-top: -0.2em;
+}
+
+/* Action tiles: the name on one line, its size under it, the share, then combos and EV. Every tile has the same height. */
 .of-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
-  gap: 0.375rem;
+  grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr));
+  gap: 0.5em;
 }
 
 .of-tile {
-  --k-fill: var(--act-call-fill);
-  --k-ink: var(--act-call-ink);
   display: flex;
-  min-height: 4.75rem;
+  min-height: 7.4em;
+  min-width: 0;
   flex-direction: column;
-  gap: 2px;
-  padding: 0.5rem 0.625rem;
+  gap: 0.1em;
+  padding: 0.6em 0.7em;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: 0.6em;
   background: var(--k-fill);
   color: var(--k-ink);
   text-align: left;
   cursor: pointer;
 }
 
-.of-tile[data-kind='fold'] {
-  --k-fill: var(--act-fold-fill);
-  --k-ink: var(--act-fold-ink);
-}
-
-.of-tile[data-kind='call'] {
-  --k-fill: var(--act-call-fill);
-  --k-ink: var(--act-call-ink);
-}
-
-.of-tile[data-kind='raise'],
-.of-tile[data-kind='reraise'] {
-  --k-fill: var(--act-raise-fill);
-  --k-ink: var(--act-raise-ink);
-}
-
-.of-tile[data-kind='allin'] {
-  --k-fill: var(--act-allin-fill);
-  --k-ink: var(--act-allin-ink);
-  background-image: var(--act-allin-pattern);
-}
-
+.of-tile[data-kind='allin'],
 .of-tile[data-hatch] {
   background-image: var(--act-allin-pattern);
 }
@@ -562,45 +706,80 @@ button.of-step:hover {
 }
 
 .of-tile-name {
-  font-size: 0.875rem;
+  overflow: hidden;
+  font-size: 1.1em;
   font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.of-tile-name small {
-  margin-left: 0.25rem;
-  font-size: 0.75rem;
+.of-tile-size {
+  font-size: 0.92em;
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .of-tile-pct {
-  font-size: 1.375rem;
+  margin-top: 0.1em;
+  font-size: 2em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .of-tile-sub {
-  font-size: 0.6875rem;
+  font-size: 0.92em;
   font-variant-numeric: tabular-nums;
+  line-height: 1.3;
 }
 
-.vr-totals-bar.of-share {
-  height: 6px;
-  border-radius: 3px;
+/* Bars: thick, rounded like the tiles, and never longer than they need to be. */
+.of-bar-track {
+  display: flex;
+  width: 100%;
+  max-width: 15em;
+  height: 1em;
+  overflow: hidden;
+  border-radius: 0.4em;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.of-bar-fill {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  flex: 0 0 auto;
+  background: var(--k-fill);
+}
+
+.of-bar-fill + .of-bar-fill {
+  border-left: 1px solid var(--act-divider);
+}
+
+.of-bar-fill[data-kind='allin'],
+.of-bar-fill[data-hatch] {
+  background-image: var(--act-allin-pattern);
+}
+
+/* The share bar under the tiles. */
+.of-bar-track.of-share {
+  max-width: 20em;
+  height: 0.9em;
 }
 
 .of-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.25em 1.1em;
   margin: 0;
-  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
 .of-facts div {
   display: flex;
-  gap: 0.375rem;
+  gap: 0.4em;
 }
 
 .of-facts dt {
@@ -612,36 +791,35 @@ button.of-step:hover {
   font-weight: 700;
 }
 
-.of-h {
+/* The selected hand: its name large, then one row per action in the order and colors of the tiles. */
+.of-hand {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
+  font-size: 1em;
+  font-weight: 400;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2em 0.7em;
   margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.75rem;
+}
+
+.of-hand-name {
+  font-size: 1.9em;
   font-weight: 700;
+  line-height: 1.1;
 }
 
-.of-h strong {
-  color: var(--ink-primary);
-  font-size: 0.875rem;
-}
-
-.of-note {
-  margin: 0;
+.of-hand-sub {
   color: var(--ink-muted);
-  font-size: 0.8125rem;
 }
 
 .of-rows {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto fit-content(12em) minmax(2.5em, 15em) auto auto;
   align-items: center;
-  gap: 0.25rem 0.625rem;
+  justify-content: start;
+  gap: 0.45em 0.7em;
   margin: 0;
   padding: 0;
-  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   list-style: none;
 }
@@ -650,77 +828,185 @@ button.of-step:hover {
   display: contents;
 }
 
-.vr-detail-bar.of-bar-track {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--bg-raised);
-}
-
 .of-rows b {
   font-weight: 700;
+  text-align: right;
+}
+
+.of-row-name {
+  overflow-wrap: anywhere;
+}
+
+.of-rows > li[data-zero] > :is(.of-row-name, b) {
+  color: var(--ink-muted);
 }
 
 .of-ev {
   color: var(--ink-muted);
+  white-space: nowrap;
 }
 
+/* One row for each suit version, one column for each action. The largest number in a row is bold. */
+.of-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.of-suit-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.of-suit-table th,
+.of-suit-table td {
+  padding: 0.35em 0.7em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.of-suit-table thead th {
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--ink-muted);
+  font-size: 0.92em;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.of-suit-table thead th .of-dot {
+  margin-right: 0.35em;
+}
+
+.of-suit-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.of-suit-table tbody tr + tr > * {
+  border-top: 1px solid var(--border-strong);
+}
+
+.of-suit-table td {
+  color: var(--ink-muted);
+}
+
+.of-suit-table td[data-top] {
+  background: rgb(214 188 139 / 0.16);
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+/* By hand type: the label column is as wide as the longest label (wrapping past 10em), the bar has a cap, the value names its action. */
 .of-types {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
+  display: grid;
+  grid-template-columns: fit-content(10em) minmax(2.5em, 15em) max-content;
+  justify-content: start;
+  column-gap: 0.75em;
+  row-gap: 0.15em;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.of-types > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
 .of-type {
   display: grid;
-  width: 100%;
-  grid-template-columns: 7.5rem minmax(0, 1fr) 5.5rem;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.1875rem 0.375rem;
+  padding: 0.3em 0.5em;
   border: 1px solid transparent;
-  border-radius: 0.375rem;
+  border-radius: 0.5em;
   background: transparent;
   color: var(--ink-primary);
-  font-size: 0.75rem;
+  font: inherit;
   text-align: left;
+}
+
+button.of-type {
+  width: 100%;
   cursor: pointer;
 }
 
-.of-type:hover {
-  background: var(--bg-raised);
+button.of-type:hover {
+  background: var(--bg-surface);
 }
 
 .of-type[aria-pressed='true'] {
   border-color: var(--brand-primary);
-  background: var(--bg-raised);
+  background: var(--bg-surface);
+}
+
+.of-type-static {
+  cursor: default;
+}
+
+.of-type-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 
 .of-type-top {
-  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  white-space: nowrap;
+}
+
+.of-type-act {
+  color: var(--ink-muted);
+}
+
+/* In a narrow block the bar drops under the label and the value. */
+@container (max-width: 26em) {
+  .of-types {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .of-type-label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .of-type-top {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .of-type .of-bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .of-rows {
+    grid-template-columns: auto fit-content(8em) minmax(2em, 15em) auto auto;
+    column-gap: 0.5em;
+  }
 }
 
 .of-hero {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.75em;
 }
 
 .of-hero-cards {
-  --card-w: 3.4rem;
+  --card-w: 3.6em;
   display: flex;
-  gap: 0.375rem;
+  gap: 0.4em;
 }
 
 .of-verdict {
-  padding: 0.375rem 0.625rem;
+  padding: 0.4em 0.65em;
   border: 1px solid var(--brand-primary);
-  border-radius: 0.5rem;
-  font-size: 0.8125rem;
+  border-radius: 0.5em;
 }
 
 .of-verdict-title {
@@ -770,15 +1056,26 @@ button.of-step:hover {
   .of-frame {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .of-type {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 5rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .of-tile {
     transition: none;
+  }
+}
+
+/* A phone: bigger touch targets. */
+@media (pointer: coarse) {
+  .of-btn,
+  .of-tools .of-btn,
+  .of-tools .pf-report-button,
+  .of-tools .pf-drill-link {
+    min-height: 2.6em;
+  }
+
+  .of-chip-past,
+  .of-now-choice {
+    min-height: 2.5em;
   }
 }
 
@@ -799,21 +1096,6 @@ button.of-step:hover {
   color: var(--ink-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
-}
-
-/* The tabs of the screen sit in the setup row, smaller than on the Practice pages. */
-.of-setup .vr-spot-links {
-  width: auto;
-  flex-wrap: nowrap;
-  padding: 0.125rem;
-  border-radius: 0.5rem;
-}
-
-.of-setup .vr-spot-link {
-  min-height: 1.75rem;
-  padding-inline: 0.625rem;
-  border-radius: 0.375rem;
-  font-size: 0.8125rem;
 }
 
 /* On a wide screen the header stays on one line: a long title gives way with an ellipsis. */
@@ -849,28 +1131,14 @@ button.of-step:hover {
 }
 
 .of-solved {
-  padding: 0.25rem 0.5rem;
+  padding: 0.25em 0.5em;
   border-left: 2px solid var(--brand-primary);
-}
-
-.of-suits {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--line, var(--bg-raised));
 }
 
 .of-combo {
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
-}
-
-.of-type-static {
-  cursor: default;
-}
-
-.of-type-static:hover {
-  background: transparent;
 }
 
 .vr-fill[data-hatch] {
@@ -936,15 +1204,15 @@ button.of-step:hover {
 
 .of-question {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.15em;
 }
 
 .of-feedback {
   display: flex;
-  min-height: 5.5rem;
+  min-height: 5.5em;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.375rem;
+  gap: 0.4em;
 }
 
 .of-verdict-title[data-outcome='best'] {
@@ -961,10 +1229,10 @@ button.of-step:hover {
 }
 
 .of-next {
-  min-height: 2.5rem;
-  padding: 0 1.25rem;
+  min-height: 2.6em;
+  padding: 0 1.4em;
   border: 1px solid var(--brand-lo);
-  border-radius: 0.5rem;
+  border-radius: 0.55em;
   background: var(--brand-metal);
   color: var(--brand-ink);
   font: inherit;
@@ -974,29 +1242,21 @@ button.of-step:hover {
 .of-score {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  font-size: 0.8125rem;
+  gap: 0.25em 1em;
 }
 
 .of-missed {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.625rem;
-  margin: 0.25rem 0 0;
+  gap: 0.25em 0.65em;
+  margin: 0.25em 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
 }
 
 .of-tile[data-picked] {
   outline: 2px solid var(--ink-primary);
   outline-offset: 1px;
-}
-
-.of-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
 }
 
 /* On a phone the popovers open across the row, so they never run off the screen. */

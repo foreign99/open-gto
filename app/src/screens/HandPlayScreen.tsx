@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 import { ChartReport } from '../components/ChartReport';
 import { ActionTiles, type Tile } from '../components/frame/ActionTiles';
 import { ChartFrame, OneLayout } from '../components/frame/ChartFrame';
+import { Bar, Section, SidePanel } from '../components/frame/PanelParts';
 import { CHART_HELP, ChartGrid, chartEvCells, chartLegend } from '../components/frame/ChartGrid';
 import { LineStrip } from '../components/frame/LineStrip';
 import { SetupChip, type SpotMenuItem } from '../components/frame/SetupChip';
@@ -295,7 +296,6 @@ function Play({ mode, chartId, source, dataset, query, onQuery }: PlayProps) {
 
   const setup = (
     <SetupChip
-      tabs={<SpotTypeLinks base="/learn" current={mode} />}
       summary={`Cash 100bb · ${format === '9max' ? 9 : 6} players · opens to ${openSizeBb}bb`}
       settings={
         <>
@@ -328,9 +328,12 @@ function Play({ mode, chartId, source, dataset, query, onQuery }: PlayProps) {
       spots={menuItems(shortcuts, state.actions)}
       onSpot={chooseSpot}
       end={
-        <button type="button" className="of-btn focus-ring" onClick={() => setLine({ actions: [] })}>
-          Start over
-        </button>
+        <>
+          <SpotTypeLinks base="/learn" current={mode} />
+          <button type="button" className="of-btn focus-ring" onClick={() => setLine({ actions: [] })}>
+            Start over
+          </button>
+        </>
       }
     />
   );
@@ -367,21 +370,19 @@ function Play({ mode, chartId, source, dataset, query, onQuery }: PlayProps) {
           )
         }
         side={
-          <section aria-label="This decision" className="of-panel of-side">
-            {node && tiles.length > 0 && (
-              <>
-                <ActionTiles tiles={tiles} showFigures label={`Actions for ${seatSubject(node.seat)}`} onTake={(id) => take(state.steps.length, id as PlayAction)} />
-                <div className="vr-totals-bar of-share" aria-hidden="true">
-                  {[...tiles].reverse().map((t) => (
-                    <i key={t.id} className="vr-fill" data-action={t.id} style={{ flexBasis: `${t.pct ?? 0}%` }} />
-                  ))}
-                </div>
-              </>
-            )}
-            <Facts state={state} />
+          <SidePanel label="This decision" wide>
+            <Section title={node ? 'Actions' : 'The result'} name="Actions" area="actions">
+              {node && tiles.length > 0 && (
+                <>
+                  <ActionTiles tiles={tiles} showFigures label={`Actions for ${seatSubject(node.seat)}`} onTake={(id) => take(state.steps.length, id as PlayAction)} />
+                  <Bar share parts={[...tiles].reverse().map((t) => ({ key: t.id, pct: t.pct ?? 0, look: { kind: t.kind } }))} />
+                </>
+              )}
+              <Facts state={state} />
+            </Section>
             {node && <HandPicked node={node} hand={selectedHand} format={format} openSizeBb={openSizeBb} />}
             {node && <HandTypes chart={node.ref} kind={node.kind} selected={typeId} onSelect={setTypeId} />}
-          </section>
+          </SidePanel>
         }
         notes={
           <>

@@ -31,12 +31,12 @@ test('walks to a facing-a-three-bet chart and back', async ({ page }) => {
   await expect(tiles(page)).toContainText('All-in');
   await expect(page).toHaveURL(/#\/learn\/library\?t=6&s=2\.5&a=f,f,r,r$/);
 
-  await pastCard(page, /^Cutoff, .*Took Raise 2\.5bb/).click();
+  await pastCard(page, /^Go back to CO raise 2\.5bb/).click();
   await expect(actingGroup(page)).toHaveAccessibleName(/^Cutoff to act/);
   await pick(page, /^Fold/);
   await expect(heading(page, 'Button, first to act')).toBeVisible();
   await expect(page).toHaveURL(/a=f,f,f$/);
-  await expect(pastCard(page, /^UTG, HJ, CO fold/)).toBeVisible();
+  await expect(pastCard(page, /^Go back to UTG, HJ, CO fold/)).toBeVisible();
   await expect(actingGroup(page).getByRole('button').first()).toBeFocused();
 
   await page.getByRole('button', { name: 'Start over' }).click();
@@ -49,14 +49,14 @@ test('a linked line opens and survives a reload', async ({ page }) => {
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
   await page.reload();
   await expect(heading(page, CO_OPEN_3BET)).toBeVisible();
-  await expect(pastCard(page, /^Cutoff, .*Took Raise 2\.5bb/)).toBeVisible();
-  await expect(pastCard(page, /^Button, .*Took 3-bet 7\.5bb/)).toBeVisible();
+  await expect(pastCard(page, /^Go back to CO raise 2\.5bb/)).toBeVisible();
+  await expect(pastCard(page, /^Go back to BTN 3-bet 7\.5bb/)).toBeVisible();
   await expect(actingGroup(page)).toHaveAccessibleName(/^Cutoff to act/);
 });
 
 test('changing an earlier seat drops the rest of the line and moves on to the next seat', async ({ page }) => {
   await page.goto(`/${THREE_BET_LINE}`);
-  await pastCard(page, /^UTG, HJ fold/).click();
+  await pastCard(page, /^Go back to UTG, HJ fold/).click();
   await pick(page, /^Fold/);
   await expect(actingGroup(page)).toHaveAccessibleName(/^Hijack to act/);
   await pick(page, /^Raise 2\.5bb/);
@@ -75,7 +75,7 @@ test('seats still to come show as waiting, and the seat to act is the only one w
 test('the line says what the pot is and what the seat to act faces', async ({ page }) => {
   await page.goto('/#/learn/library?t=6&s=2.5&a=f,f,r');
   await expect(actingGroup(page)).toHaveAccessibleName('Button to act, 100bb behind');
-  await expect(pastCard(page, /^Cutoff, 100bb\. Took Raise 2\.5bb/)).toBeVisible();
+  await expect(pastCard(page, /^Go back to CO raise 2\.5bb/)).toBeVisible();
   const spot = page.getByLabel('The spot');
   await expect(spot).toContainText('Pot');
   await expect(spot).toContainText('4bb');
@@ -85,7 +85,7 @@ test('the line says what the pot is and what the seat to act faces', async ({ pa
 test('nine players show the fourth seat to act and the seats waiting', async ({ page }) => {
   await page.goto('/#/learn/library?t=9&s=2.5&a=f,f,f');
   await expect(actingGroup(page)).toHaveAccessibleName(/^Lojack to act/);
-  await expect(pastCard(page, /^UTG, UTG\+1, UTG\+2 fold/)).toBeVisible();
+  await expect(pastCard(page, /^Go back to UTG, UTG\+1, UTG\+2 fold/)).toBeVisible();
   await expect(lineStrip(page).getByText('HJ, CO, BTN, SB, BB wait')).toBeVisible();
   await expect(page.getByText(/^Cash 100bb · 9 players/)).toBeVisible();
 });

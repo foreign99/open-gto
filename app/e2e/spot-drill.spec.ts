@@ -71,7 +71,7 @@ test.describe('a six-player spot, big blind facing a button raise', () => {
     for (const fact of ['Six players', '100bb deep', 'Raise to 2.5bb', '1.5bb to call']) await expect(chip).toContainText(fact);
     await expect(page.getByText('20 in a row marks this spot learned. 0 of 20.')).toBeVisible();
     await expect(strip(page).getByRole('group', { name: /to act/ })).toBeVisible();
-    await expect(strip(page).getByRole('button', { name: /Took Raise 2\.5bb/ })).toBeVisible();
+    await expect(strip(page)).toContainText('BTN raise 2.5bb');
     await expect(strip(page)).toContainText('UTG, HJ, CO fold');
     await expect(page.getByRole('img', { name: / of (spades|hearts|diamonds|clubs)$/ })).toHaveCount(2);
     await expect(question(page)).toContainText('What do you do with');
@@ -192,8 +192,8 @@ test.describe('a re-raised spot', () => {
     await page.goto(drillUrl(SIX_THREE_BET));
     await expect(page.getByRole('heading', { level: 1 })).toContainText('facing a re-raise');
     const items = strip(page).getByRole('listitem');
-    await expect(items.first()).toContainText('Raise 2.5bb');
-    await expect(items.nth(1)).toContainText('Re-raise 7.5bb');
+    await expect(items.first()).toContainText('UTG raise 2.5bb');
+    await expect(items.first()).toContainText('HJ re-raise 7.5bb');
     await expect(buttons(page).filter({ hasText: 'Four-bet' })).toBeVisible();
     await expect(buttons(page).filter({ hasText: 'All-in' })).toBeVisible();
   });

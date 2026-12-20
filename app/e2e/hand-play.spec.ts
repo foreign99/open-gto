@@ -30,8 +30,8 @@ test('opens mid-line from a shared link, with the big blind facing the cutoff', 
   await expect(lineStrip(page)).toBeVisible();
   await expect(page.getByRole('region', { name: 'Selected hand' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'By hand type' })).toBeVisible();
-  await expect(lineStrip(page).getByRole('button', { name: /^Cutoff, .*Took Raise/ })).toBeVisible();
-  await expect(lineStrip(page).getByRole('button', { name: /^UTG, HJ fold/ })).toBeVisible();
+  await expect(lineStrip(page).getByRole('button', { name: /^Go back to CO raise/ })).toBeVisible();
+  await expect(lineStrip(page).getByRole('button', { name: /^Go back to UTG, HJ fold/ })).toBeVisible();
   await expect(seatToAct(page, 'Big blind')).toBeVisible();
   const spot = page.getByRole('definition').locator('xpath=ancestor::dl[1]');
   await expect(spot).toContainText('4bb');
@@ -43,17 +43,17 @@ test('picking an action on the seat to act moves the hand on', async ({ page }) 
   await open(page);
   await chip(page, 'Big blind', /^Call/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'To the flop' })).toBeVisible();
-  await expect(lineStrip(page).getByRole('button', { name: /^Big blind, .*Took Call/ })).toBeVisible();
+  await expect(lineStrip(page).getByRole('button', { name: /^Go back to BB call/ })).toBeVisible();
 });
 
 test('clicking an earlier card steps the hand back to that decision', async ({ page }) => {
   await open(page);
-  await lineStrip(page).getByRole('button', { name: /^Cutoff, .*Took Raise/ }).click();
+  await lineStrip(page).getByRole('button', { name: /^Go back to CO raise/ }).click();
   await expect(seatToAct(page, 'Cutoff')).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Cutoff, facing the first to act' }).or(page.getByRole('heading', { level: 2 }).first())).toBeVisible();
   await chip(page, 'Cutoff', /^Fold/).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Button, first to act' })).toBeVisible();
-  await expect(lineStrip(page).getByRole('button', { name: /^UTG, HJ, CO fold/ })).toBeVisible();
+  await expect(lineStrip(page).getByRole('button', { name: /^Go back to UTG, HJ, CO fold/ })).toBeVisible();
   await expect(seatToAct(page, 'Button')).toBeVisible();
 });
 

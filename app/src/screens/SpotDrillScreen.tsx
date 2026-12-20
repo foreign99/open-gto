@@ -5,6 +5,7 @@ import { ActionTiles, type Tile } from '../components/frame/ActionTiles';
 import { CHART_HELP, ChartGrid, chartEvCells, chartLegend } from '../components/frame/ChartGrid';
 import { ChartFrame, OneLayout } from '../components/frame/ChartFrame';
 import { LineStrip } from '../components/frame/LineStrip';
+import { SidePanel } from '../components/frame/PanelParts';
 import { SetupChip } from '../components/frame/SetupChip';
 import { ChartSeg, ViewSwitches } from '../components/frame/ViewSwitches';
 import { ChartNotes } from '../components/learn/ChartNotes';
@@ -13,7 +14,7 @@ import { handDetailText, handWithKind, MINE_LINE, optionName, tagText, valueText
 import { MyAnswers } from '../components/spotdrill/MyAnswers';
 import { useDrillChart } from '../components/spotdrill/useDrillChart';
 import { assignSuits, makeRng, type CardFace } from '../lib/drill';
-import { actionKind } from '../lib/action-kind';
+import { actionKind, chipKind } from '../lib/action-kind';
 import { reportForOpening, reportForRaise } from '../lib/chart-report';
 import { bb, closeHandNames, drillSpotFor, type DrillSpot, type SpotAction, type SpotHand } from '../lib/drill-spot';
 import { chartEvMax, chartHasEv } from '../lib/ev-view';
@@ -150,8 +151,12 @@ function drillStrip(spot: DrillSpot): StripItem[] {
       stack: stackOf(step.seat),
       isNow,
       choices: isNow
-        ? spot.options.map((option) => ({ id: option.action, label: option.name }))
-        : [{ id: 'taken', label: cap(step.text), taken: true }],
+        ? spot.options.map((option) => ({
+            id: option.action,
+            label: option.name,
+            kind: actionKind(option.action, spot.kind === 'open' && option.action === 'raise' ? 'Raise to' : option.name),
+          }))
+        : [{ id: 'taken', label: cap(step.text), taken: true, kind: chipKind(step.text) ?? undefined }],
     });
   });
   flush();
@@ -385,7 +390,7 @@ function Drill({ spot }: { spot: DrillSpot }) {
   );
 
   const side = (
-    <section aria-label="Your question" className="of-panel of-side">
+    <SidePanel label="Your question">
       <div className="of-hero">
         <div className="of-hero-cards">
           <PlayingCard face={deal.faces[0]} />
@@ -447,14 +452,14 @@ function Drill({ spot }: { spot: DrillSpot }) {
       </div>
       <p className="of-note m-0">{goalText}</p>
       <div
-        className="vr-totals-bar of-share"
+        className="of-bar-track of-share"
         role="progressbar"
         aria-label="Streak toward learned"
         aria-valuemin={0}
         aria-valuemax={LEARNED_STREAK}
         aria-valuenow={session.learned ? LEARNED_STREAK : progress}
       >
-        <i className="vr-fill" style={{ flexBasis: `${session.learned ? 100 : (progress / LEARNED_STREAK) * 100}%`, backgroundColor: 'var(--brand-primary)' }} />
+        <i className="of-bar-fill" style={{ flexBasis: `${session.learned ? 100 : (progress / LEARNED_STREAK) * 100}%`, backgroundColor: 'var(--brand-primary)' }} />
       </div>
       {solver && selected && (
         <p className="of-note m-0" aria-live="polite">
@@ -462,7 +467,7 @@ function Drill({ spot }: { spot: DrillSpot }) {
         </p>
       )}
       <div>
-        <h3 className="of-h">Missed this session</h3>
+        <h3 className="of-sec-h">Missed this session</h3>
         {session.missed.length > 0 ? (
           <ul className="of-missed" aria-label="Missed this session">
             {session.missed.map((hand) => (
@@ -478,7 +483,7 @@ function Drill({ spot }: { spot: DrillSpot }) {
       <button type="button" className="of-btn focus-ring" onClick={reset}>
         Start this spot again
       </button>
-    </section>
+    </SidePanel>
   );
 
   return (

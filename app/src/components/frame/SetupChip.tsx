@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import '../../styles/frame.css';
 
 export interface SpotMenuItem {
@@ -19,9 +19,7 @@ export interface SetupChipProps {
   /** Shortcuts to common spots. */
   spots: readonly SpotMenuItem[];
   onSpot: (id: string) => void;
-  /** Before the chip: the tabs of the screen. */
-  tabs?: ReactNode;
-  /** At the right end of the row. */
+  /** At the right end of the row: the tabs of the screen and its own buttons. */
   end?: ReactNode;
 }
 
@@ -51,12 +49,39 @@ function useDismiss(open: boolean, close: () => void, box: React.RefObject<HTMLE
   }, [open, close, box, button]);
 }
 
+const PHONE = '(max-width: 639px)';
+
+/**
+ * On a phone the popover covers the chart: once a choice is made in it, it closes. The close waits
+ * a tick so the control's own handler runs first.
+ */
+function useCloseAfterChoice(open: boolean, box: React.RefObject<HTMLElement | null>, close: () => void) {
+  useEffect(() => {
+    const node = box.current;
+    if (!open || !node) return;
+    const onEvent = (event: Event) => {
+      if (!window.matchMedia(PHONE).matches || !(event.target instanceof Element)) return;
+      const picked =
+        event.type === 'change' ? event.target.matches('input[type="radio"], input[type="checkbox"], select') : event.target.closest('.of-pop button[aria-pressed]') !== null;
+      if (picked) window.setTimeout(close, 0);
+    };
+    node.addEventListener('change', onEvent);
+    node.addEventListener('click', onEvent);
+    return () => {
+      node.removeEventListener('change', onEvent);
+      node.removeEventListener('click', onEvent);
+    };
+  }, [open, box, close]);
+}
+
 function Change({ settings, label }: { settings: ReactNode; label: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const id = useId();
-  useDismiss(open, () => setOpen(false), box, button);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, box, button);
+  useCloseAfterChoice(open, box, close);
   return (
     <span ref={box} className="of-menu">
       <button ref={button} type="button" className="of-btn focus-ring" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
@@ -108,10 +133,9 @@ function Spots({ spots, onSpot }: Pick<SetupChipProps, 'spots' | 'onSpot'>) {
 }
 
 /** The slim setup row: one chip that states the setup with a Change control, and the Spots menu. */
-export function SetupChip({ summary, settings, settingsLabel = 'Table settings', spots, onSpot, tabs, end }: SetupChipProps) {
+export function SetupChip({ summary, settings, settingsLabel = 'Table settings', spots, onSpot, end }: SetupChipProps) {
   return (
     <div className="of-setup">
-      {tabs}
       <span className="of-chip">
         <span>{summary}</span>
         <Change settings={settings} label={settingsLabel} />

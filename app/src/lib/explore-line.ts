@@ -5,7 +5,8 @@
 import { cardToString } from '@schema/postflop-chunk';
 import type { DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
 import type { StripChoice, StripItem } from './hand-line';
-import { MIN_TILE_PCT, seatSubject, seatTitle } from './postflop';
+import { getPostflopActionToken, MIN_TILE_PCT, seatSubject, seatTitle } from './postflop';
+import type { ActionKind } from './action-kind';
 
 export type Street = 'flop' | 'turn' | 'river';
 
@@ -36,6 +37,23 @@ export function actionWords(action: DecodedNodeAction): { name: string; size: st
   return { name, size: action.potPct > 0 && action.kind !== 'Call' ? `${bb} (${Math.round(action.potPct)}%)` : bb };
 }
 
+/** The words of a tile and a row: "Bet 33%" for the name, "1.8bb" for the size, "Bet 33% (1.8bb)" in full. */
+export function tileWords(action: DecodedNodeAction): { name: string; size: string | null; full: string } {
+  const base = actionWords(action).name;
+  const sized = base === 'Bet' || base === 'Raise';
+  const name = sized && action.potPct > 0 ? `${base} ${Math.round(action.potPct)}%` : base;
+  const hasAmount = !(action.kind === 'Fold' || action.kind === 'Check' || (action.kind === 'Call' && action.amount <= 0));
+  const size = hasAmount ? tenthsToBb(action.amount) : null;
+  return { name, size, full: size ? `${name} (${size})` : name };
+}
+
+/** The color kind of a postflop action, as the tiles and chips use it. */
+export function postflopKind(action: DecodedNodeAction): ActionKind {
+  if (action.kind === 'Fold') return 'fold';
+  const group = getPostflopActionToken(action.kind, action.potPct).simplifiedGroup;
+  return group === 'check-call' ? 'call' : group === 'bet-big' ? 'allin' : 'raise';
+}
+
 /** "Bet 1.8bb (33%)" as the strip says it. */
 export function actionText(action: DecodedNodeAction): string {
   const { name, size } = actionWords(action);
@@ -50,7 +68,17 @@ export function isRare(node: DecodedDecisionNode, action: DecodedNodeAction): bo
 /** The choices a decision lists, with the index of the one that was taken marked. */
 export function choicesOf(node: DecodedDecisionNode, takenIdx: number | null): StripChoice[] {
   return node.actions.flatMap((action, idx) =>
-    isRare(node, action) && idx !== takenIdx ? [] : [{ id: `act-${idx}`, label: actionText(action), taken: idx === takenIdx }],
+    isRare(node, action) && idx !== takenIdx ? [] : [
+          {
+            id: `act-${idx}`,
+            label: actionText(action),
+            short: tileWords(action).name,
+            taken: idx === takenIdx,
+            kind: postflopKind(action),
+            fill: getPostflopActionToken(action.kind, action.potPct).bg,
+            ink: getPostflopActionToken(action.kind, action.potPct).ink,
+          },
+        ],
   );
 }
 

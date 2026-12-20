@@ -1,10 +1,10 @@
 import { decodeCombo } from '@schema/postflop-chunk';
 import type { DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
-import { actionWords } from '../../lib/explore-line';
+import { postflopKind, tileWords } from '../../lib/explore-line';
 import { describeHandKey, getPostflopActionToken, MIN_TILE_PCT, type HandGroupSummary, type MatrixCellSummary } from '../../lib/postflop';
 import type { Tile } from '../frame/ActionTiles';
+import { ActionRows, Dot, Section, TypeRow, type BarPart, type Look } from '../frame/PanelParts';
 import { MiniCards, SuitText } from './Cards';
-import { actionSwatches, type ActionSwatch } from './StrategyBar';
 import '../../styles/frame.css';
 
 /** Combinations of the range that take each action at this decision, each weighted by how often the player holds it. */
@@ -16,131 +16,152 @@ export function combosByAction(cells: Record<string, MatrixCellSummary>, count: 
   return totals;
 }
 
+/** How each action of a decision is named and drawn, in the order of the action list. */
+export interface ActionFigure {
+  index: number;
+  /** "Bet 33%": the name a tile, a row and a hand type use. */
+  name: string;
+  size: string | null;
+  /** "Bet 33% (1.8bb)". */
+  full: string;
+  look: Look;
+}
+
+export function actionFigures(actions: readonly DecodedNodeAction[]): ActionFigure[] {
+  return actions.map((action, index) => {
+    const token = getPostflopActionToken(action.kind, action.potPct);
+    return { index, ...tileWords(action), look: { kind: postflopKind(action), fill: token.bg, ink: token.ink, hatch: token.hatch } };
+  });
+}
+
 /** The tiles of a decision: one for each action in use, with its colour from the one action set. */
 export function postflopTiles(node: DecodedDecisionNode, cells: Record<string, MatrixCellSummary>): (Tile & { index: number })[] {
   const combos = combosByAction(cells, node.actions.length);
   const hasCommon = node.actions.some((a) => a.aggFreqPct >= MIN_TILE_PCT);
+  const figures = actionFigures(node.actions);
   return node.actions.flatMap((action, index) => {
     if (hasCommon && action.aggFreqPct < MIN_TILE_PCT) return [];
-    const token = getPostflopActionToken(action.kind, action.potPct);
-    const words = actionWords(action);
-    return [
-      {
-        index,
-        id: String(index),
-        name: words.name,
-        size: words.size,
-        kind: action.kind === 'Fold' ? 'fold' : token.simplifiedGroup === 'check-call' ? 'call' : token.simplifiedGroup === 'bet-big' ? 'allin' : 'raise',
-        fill: token.bg,
-        ink: token.ink,
-        pct: action.aggFreqPct,
-        combos: combos[index],
-      },
-    ];
+    const { name, size, full, look } = figures[index];
+    return [{ index, id: String(index), name, size, full, kind: look.kind, fill: look.fill, ink: look.ink, pct: action.aggFreqPct, combos: combos[index] }];
   });
 }
 
-function Track({ swatches, freqs }: { swatches: readonly ActionSwatch[]; freqs: readonly number[] }) {
-  return (
-    <span className="vr-detail-bar of-bar-track" aria-hidden="true">
-      {swatches.map((swatch, i) =>
-        (freqs[i] ?? 0) >= 0.5 ? (
-          <i key={swatch.key} className="vr-fill" data-hatch={swatch.hatch ? '' : undefined} style={{ flexBasis: `${freqs[i]}%`, backgroundColor: swatch.fill }} />
-        ) : null,
-      )}
-    </span>
-  );
+/** The figures to show for a hand or a group, in the order of the tiles on screen: the last action first. */
+function displayOrder(figures: readonly ActionFigure[]): ActionFigure[] {
+  return [...figures].reverse();
 }
 
-function topOf(swatches: readonly ActionSwatch[], freqs: readonly number[]): { label: string; pct: number } {
-  let best = 0;
-  freqs.forEach((f, i) => {
-    if (f > (freqs[best] ?? 0)) best = i;
-  });
-  return { label: (swatches[best]?.label ?? '').split(' ')[0], pct: freqs[best] ?? 0 };
+function barParts(figures: readonly ActionFigure[], freqs: readonly number[]): BarPart[] {
+  return displayOrder(figures).map((f) => ({ key: String(f.index), pct: freqs[f.index] ?? 0, look: f.look }));
+}
+
+function topOf(figures: readonly ActionFigure[], freqs: readonly number[]): { name: string; pct: number; look: Look } {
+  let best = figures[0];
+  for (const f of figures) if ((freqs[f.index] ?? 0) > (freqs[best.index] ?? 0)) best = f;
+  return { name: best.name, pct: freqs[best.index] ?? 0, look: best.look };
 }
 
 interface PostflopHandProps {
   cell: MatrixCellSummary | null;
   actions: DecodedNodeAction[];
+  /** The indexes of the actions the tiles show. */
+  shown: readonly number[];
 }
 
-/** The chosen hand: its overall split, then one row for each suit version that can get here. */
-export function PostflopHand({ cell, actions }: PostflopHandProps) {
-  const swatches = actionSwatches(actions);
+function SuitTable({ cell, figures }: { cell: MatrixCellSummary; figures: readonly ActionFigure[] }) {
   return (
-    <section aria-label="Selected hand" aria-live="polite" className="of-block">
-      <h3 className="of-h">
-        <span>Selected hand</span>
-        {cell && <strong className="font-num">{cell.hand}</strong>}
-      </h3>
+    <div className="of-table-wrap">
+      <table className="of-suit-table" aria-label="Each suit version on its own">
+        <thead>
+          <tr>
+            <th scope="col">Suit version</th>
+            {figures.map((f) => (
+              <th key={f.index} scope="col">
+                <Dot look={f.look} />
+                {f.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {cell.combos.map((combo) => {
+            const best = Math.max(...figures.map((f) => combo.freqs[f.index] ?? 0));
+            return (
+              <tr key={combo.comboIndex}>
+                <th scope="row">
+                  <MiniCards cards={[...decodeCombo(combo.packed)]} />
+                  <span className="sr-only">
+                    <SuitText text={combo.label} />
+                  </span>
+                </th>
+                {figures.map((f) => {
+                  const pct = combo.freqs[f.index] ?? 0;
+                  return (
+                    <td key={f.index} data-top={pct === best && pct > 0 ? '' : undefined}>
+                      {Math.round(pct)}%
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The chosen hand: its name, its overall split in the order of the tiles, then a table with one row for each suit version that can get here. */
+export function PostflopHand({ cell, actions, shown }: PostflopHandProps) {
+  const all = actionFigures(actions);
+  const figures = displayOrder(all.filter((f) => shown.includes(f.index)));
+  const single = cell && cell.combos.length === 1 ? cell.combos[0] : null;
+  return (
+    <Section title="Selected hand" area="hand" live>
       {!cell && <p className="of-note">Select a hand on the chart to see each suit version of it.</p>}
       {cell && (
         <>
+          <h4 className="of-hand">
+            <span className="of-hand-name font-num">{cell.hand}</span>
+            <span className="of-hand-sub">{describeHandKey(cell.hand)}</span>
+            {single && <MiniCards cards={[...decodeCombo(single.packed)]} />}
+          </h4>
           <p className="of-note">
-            {describeHandKey(cell.hand)}. {cell.combos.length} suit {cell.combos.length === 1 ? 'version' : 'versions'} can get here.
+            {cell.combos.length} suit {cell.combos.length === 1 ? 'version' : 'versions'} can get here.
           </p>
-          <ul className="of-rows">
-            {actions.map((action, i) =>
-              cell.freqs[i] >= 0.5 ? (
-                <li key={`${action.label}-${i}`}>
-                  <span>{actionWords(action).name}</span>
-                  <Track swatches={[swatches[i]]} freqs={[cell.freqs[i]]} />
-                  <b>{Math.round(cell.freqs[i])}%</b>
-                  <span />
-                </li>
-              ) : null,
-            )}
-          </ul>
-          <ul className="of-rows of-suits" aria-label="Each suit version on its own">
-            {cell.combos.map((combo) => {
-              const top = topOf(swatches, combo.freqs);
-              return (
-                <li key={combo.comboIndex}>
-                  <span className="of-combo">
-                    <MiniCards cards={[...decodeCombo(combo.packed)]} />
-                    <span className="sr-only">
-                      <SuitText text={combo.label} />
-                    </span>
-                  </span>
-                  <Track swatches={swatches} freqs={combo.freqs} />
-                  <span>{top.label}</span>
-                  <b>{Math.round(top.pct)}%</b>
-                </li>
-              );
-            })}
-          </ul>
+          <ActionRows rows={figures.map((f) => ({ key: String(f.index), name: f.full, pct: cell.freqs[f.index] ?? 0, look: f.look }))} />
+          {cell.combos.length > 1 && <SuitTable cell={cell} figures={figures} />}
         </>
       )}
-    </section>
+    </Section>
   );
 }
 
 /** What the player does with each kind of hand, and how much of the range each kind is. */
 export function PostflopTypes({ groups, actions, player }: { groups: HandGroupSummary[]; actions: DecodedNodeAction[]; player: string }) {
-  const swatches = actionSwatches(actions);
+  const figures = actionFigures(actions);
   if (groups.length === 0) return <p className="of-note">No hands reach this point.</p>;
   return (
-    <section aria-label="Strategy by hand strength" className="of-block">
-      <h3 className="of-h">By hand type</h3>
+    <Section title="By hand type" name="Strategy by hand strength" area="types">
       <p className="of-note">What {player} does with each kind of hand, and how many of their hands fall in each kind.</p>
       <ul className="of-types">
-        {groups.map((group) => {
-          const top = topOf(swatches, group.freqs);
-          return (
-            <li key={group.id} className="of-type of-type-static" title={group.hint}>
-              <span>
-                {group.label} <span className="of-ev font-num">{group.rangeSharePct.toFixed(0)}%</span>
+        {groups.map((group) => (
+          <TypeRow
+            key={group.id}
+            label={group.label}
+            note={
+              <>
+                {' '}
+                <span className="of-ev font-num">{group.rangeSharePct.toFixed(0)}%</span>
                 <span className="sr-only"> of their hands</span>
-              </span>
-              <Track swatches={swatches} freqs={group.freqs} />
-              <span className="of-type-top">
-                {top.label} {Math.round(top.pct)}%
-              </span>
-            </li>
-          );
-        })}
+              </>
+            }
+            title={group.hint}
+            parts={barParts(figures, group.freqs)}
+            top={topOf(figures, group.freqs)}
+          />
+        ))}
       </ul>
-    </section>
+    </Section>
   );
 }

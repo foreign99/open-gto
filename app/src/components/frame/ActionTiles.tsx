@@ -7,7 +7,10 @@ import '../../styles/frame.css';
 export interface Tile {
   id: string;
   name: string;
+  /** The size as a small line under the name: "2.5bb" or "1.8bb". */
   size?: string | null;
+  /** The name with its size, for a row and a screen reader: "Raise 2.5bb", "Bet 33% (1.8bb)". Defaults to name and size. */
+  full?: string;
   kind: ActionKind;
   /** Percent of the range that takes the action. */
   pct?: number;
@@ -41,6 +44,11 @@ interface ActionTilesProps {
   groupRef?: Ref<HTMLDivElement>;
 }
 
+/** A tile's name with its size, as a row of the selected hand and a screen reader say it. */
+export function fullName(tile: Pick<Tile, 'name' | 'size' | 'full'>): string {
+  return tile.full ?? (tile.size ? `${tile.name} ${tile.size}` : tile.name);
+}
+
 function figures(tile: Tile): string {
   if (tile.sub !== undefined) return tile.sub;
   const parts = [`${Math.round(tile.combos ?? 0)} combos`];
@@ -49,7 +57,7 @@ function figures(tile: Tile): string {
 }
 
 function spoken(tile: Tile, showFigures: boolean): string {
-  const base = tile.size ? `${tile.name} ${tile.size}` : tile.name;
+  const base = fullName(tile);
   const said = showFigures && tile.pct !== undefined ? `${base}, ${tilePercent(tile.pct)} ${tile.pctOf ?? 'of the range'}${figures(tile) ? `, ${figures(tile)}` : ''}` : base;
   return tile.unsolved ? `${said}. ${NOT_SOLVED_HINT}` : said;
 }
@@ -62,7 +70,7 @@ export function ActionTiles({ tiles, onTake, showFigures, label, pickedId = null
         <button
           key={tile.id}
           type="button"
-          className="of-tile focus-ring"
+          className="of-tile of-k focus-ring"
           data-kind={tile.kind}
           data-picked={pickedId === tile.id ? '' : undefined}
           data-hatch={tile.hatch ? '' : undefined}
@@ -71,13 +79,11 @@ export function ActionTiles({ tiles, onTake, showFigures, label, pickedId = null
           aria-disabled={locked ? 'true' : undefined}
           aria-label={spoken(tile, showFigures)}
           aria-keyshortcuts={tile.shortcut}
-          title={tile.unsolved ? NOT_SOLVED_HINT : undefined}
+          title={tile.unsolved ? NOT_SOLVED_HINT : fullName(tile)}
           onClick={() => !locked && onTake(tile.id)}
         >
-          <span className="of-tile-name">
-            {tile.name}
-            {tile.size && <small>{tile.size}</small>}
-          </span>
+          <span className="of-tile-name">{tile.name}</span>
+          <span className="of-tile-size">{tile.size ?? '\u00a0'}</span>
           {showFigures && tile.pct !== undefined && (
             <>
               <span className="of-tile-pct">{tilePercent(tile.pct)}</span>

@@ -18,6 +18,7 @@ import {
   type PlaySource,
   type PlayState,
 } from './hand-play';
+import { actionKind, type ActionKind } from './action-kind';
 import { bb } from './hand-play-view';
 import { seatSubject } from './vs-raise-labels';
 
@@ -33,6 +34,12 @@ export interface StripChoice {
   /** A choice with no chart. It stays on the card, dimmed, with the reason. */
   disabled?: boolean;
   hint?: string;
+  /** Short words for a button, when the label is long: "Bet 33%" for "Bet 1.8bb (33%)". */
+  short?: string;
+  /** The action's color: from the kind, or from a fill and ink the chart draws its own way. */
+  kind?: ActionKind;
+  fill?: string;
+  ink?: string;
 }
 
 export type StripItem =
@@ -53,6 +60,12 @@ export type StripItem =
 /** "Raise 2.5bb", "Fold", "3-bet 7.5bb": a choice as the strip says it. */
 export function optionText(option: Pick<PlayOption, 'name' | 'size'>): string {
   return option.size ? `${option.name} ${option.size}` : option.name;
+}
+
+/** "BTN bet 4.1bb": what a past decision says on its chip, from the seat and the label of the action taken. */
+export function chipText(seat: string, label: string): string {
+  const plain = label.replace(/\s*\(\d+%\)$/, '');
+  return `${seat} ${plain.charAt(0).toLowerCase()}${plain.slice(1)}`;
 }
 
 function foldedText(seats: readonly string[]): string {
@@ -87,7 +100,12 @@ function pastItems(src: PlaySource, state: PlayState): StripItem[] {
       seatName: seatSubject(step.seat),
       stack: stackBefore(src, state, step.index, step.seat),
       isNow: false,
-      choices: step.node.options.map((o) => ({ id: o.action, label: optionText(o), taken: o.action === step.action })),
+      choices: step.node.options.map((o) => ({
+        id: o.action,
+        label: optionText(o),
+        taken: o.action === step.action,
+        kind: actionKind(o.action, o.label),
+      })),
     });
   }
   flush();
@@ -105,7 +123,7 @@ function nowItem(src: PlaySource, state: PlayState, node: PlayNode): StripItem {
     isNow: true,
     choices: node.options.map((o) => {
       const disabled = leadsToNoChart(src, state.actions, state.steps.length, o.action);
-      return { id: o.action, label: optionText(o), disabled, hint: disabled ? NOT_SOLVED_HINT : undefined };
+      return { id: o.action, label: optionText(o), disabled, hint: disabled ? NOT_SOLVED_HINT : undefined, kind: actionKind(o.action, o.label) };
     }),
   };
 }

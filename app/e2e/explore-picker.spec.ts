@@ -206,7 +206,9 @@ test('every match-up in the manifest gets a button and its own flop list', async
   await page.route(`**/library/${version}/manifest.json`, (route) => route.fulfill({ json: multiMatchupManifest(source, plan) }));
   await openExplore(page);
 
-  const group = (await openPicker(page)).getByRole('group', { name: 'Who raised' });
+  // On a phone the menu closes after a match-up is chosen, so it is opened again for each one.
+  const who = async () => (await openPicker(page)).getByRole('group', { name: 'Who raised' });
+  const group = await who();
   expect(await group.getByRole('button').allInnerTexts()).toEqual(['Under the gun', 'Hijack', 'Cutoff', 'Button']);
   await expect(group.getByRole('button', { name: 'Button', pressed: true })).toBeVisible();
   const summary = page.locator('.of-chip');
@@ -220,17 +222,17 @@ test('every match-up in the manifest gets a button and its own flop list', async
   };
   await listCount(plan['btn-vs-bb'].length);
 
-  await group.getByRole('button', { name: 'Cutoff' }).click();
+  await (await who()).getByRole('button', { name: 'Cutoff' }).click();
   await expect(summary).toContainText('Cutoff raised, big blind called');
   await expect(decision(page)).toBeVisible();
   await expect(board(page, OPENING)).toBeVisible();
   await listCount(plan['co-vs-bb'].length);
 
-  await group.getByRole('button', { name: 'Under the gun' }).click();
+  await (await who()).getByRole('button', { name: 'Under the gun' }).click();
   await listCount(1);
 
   // The hijack list has no flop with this suit pattern and pairing: the notice says so.
-  await group.getByRole('button', { name: 'Hijack' }).click();
+  await (await who()).getByRole('button', { name: 'Hijack' }).click();
   await expect(notice(page)).toContainText('No solved flop for this match-up has the same suits and pairing');
   await listCount(plan['hj-vs-bb'].length);
 });
