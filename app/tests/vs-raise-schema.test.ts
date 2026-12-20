@@ -51,7 +51,7 @@ describe('the committed facing-a-raise charts', () => {
   it('keep the solver provenance fields the app shows: engine, table version, iterations and the export file hash', () => {
     const p = dataset.source.provenance;
     expect(p.engineCommit).toMatch(/^[0-9a-f]{40}$/);
-    expect(p.dampedTable.version).toMatch(/^damped-/);
+    expect(p.dampedTable.version).toMatch(/^(damped|avgB)-/);
     expect(p.iterations).toBeGreaterThan(0);
     expect(p.exportFile.name).toBe('cash-6max-100bb-vs-raise-2.5.json');
     expect(p.exportFile.sha256).toMatch(/^[0-9a-f]{64}$/);

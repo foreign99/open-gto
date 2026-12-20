@@ -13,9 +13,9 @@ const chartById = (id: string): PreflopChart => {
 const LIMITS_NOTE =
   'These ranges come from our own computer solve with simplified rules (see About these charts). Hands marked "close" are near-ties: raising and folding are worth almost the same, less than 0.05 big blinds per hand, which is smaller than the error of the model. For those hands either choice is fine, and a future update may flip them. Learn the clear raises and clear folds first.';
 
-/** The 2.5bb charts come from the solve with measured three-bet pots and carry its own limits note. */
+/** The 2.5bb charts are the average of four rounds of the solve and carry their own limits note. */
 const LIMITS_NOTE_2_5 =
-  'These ranges come from our own computer solve with simplified rules (see About these charts). The model estimates what each hand wins after the flop from solves of 39 sample flops, including pots where someone three-bets and the opener calls. Four-bet pots are simplified: the model four-bets all-in. These charts are in review: the measurement behind them has not settled, so a range can still move by a point or two. Hands marked "close" are near-ties: raising and folding are less than 0.05 big blinds per hand apart, so either choice is fine. Learn the clear raises and clear folds first.';
+  'These ranges come from our own computer solve with simplified rules (see About these charts). They are the average of four rounds of the solve, so a hand that switched between raising and folding from one round to the next shows as a mix. The model estimates what each hand wins after the flop from solves of 39 sample flops, including three-bet pots and the four-bet pots it has measured. These charts are in review: the measurement behind them has not settled, so a range can still move by a point or two. Hands marked "close" are near-ties: raising and folding are less than 0.05 big blinds per hand apart, so either choice is fine. Learn the clear raises and clear folds first.';
 
 /** Every 2bb and 3bb chart says that its three-bet pots are not measured yet. */
 const NOT_REMEASURED =
@@ -34,10 +34,10 @@ const NAMED_NOTES: Record<string, string> = {
   'cash-100bb-6max-SB-open-3': NOT_REMEASURED,
 };
 
-/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run; 2.5bb from the r09 solve). */
+/** Hand classes and combos marked close, per seat and size (APP-HANDOFF.md of the solver run; 2.5bb from the average of rounds 25 to 28). */
 const CLOSE_COUNTS: Record<string, [number, number]> = {
   'UTG@2': [20, 146], 'HJ@2': [18, 122], 'CO@2': [21, 148], 'BTN@2': [19, 148], 'SB@2': [15, 108],
-  'UTG@2.5': [29, 178], 'HJ@2.5': [29, 182], 'CO@2.5': [29, 186], 'BTN@2.5': [29, 176], 'SB@2.5': [19, 132],
+  'UTG@2.5': [28, 174], 'HJ@2.5': [26, 164], 'CO@2.5': [28, 202], 'BTN@2.5': [26, 188], 'SB@2.5': [25, 174],
   'UTG@3': [29, 208], 'HJ@3': [25, 184], 'CO@3': [23, 166], 'BTN@3': [27, 188], 'SB@3': [11, 84],
 };
 

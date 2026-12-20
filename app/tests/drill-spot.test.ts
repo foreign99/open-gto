@@ -134,7 +134,7 @@ describe('the spot of an opening chart', () => {
 
   it('takes the close marks from the chart', () => {
     const spot = openSpot('cash-100bb-6max-UTG-open-2.5');
-    expect(Object.values(spot.hands).filter((hand) => hand.close)).toHaveLength(29);
+    expect(Object.values(spot.hands).filter((hand) => hand.close)).toHaveLength(28);
   });
 
   it('reports the chart totals', () => {

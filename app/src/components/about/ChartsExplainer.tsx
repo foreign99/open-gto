@@ -2,8 +2,9 @@
  * The long note on what the solved six-player opening charts are, what the solve simplifies,
  * how close decisions are marked, what was checked and what was not. The text is the
  * reviewed wording from the solver run, kept as written, plus the three-bet pot paragraph for
- * the flopset2 round 9 solve (RFI 17.73 / 20.66 / 26.60 against 22.11 / 25.96 / 32.95, 3,000
- * iterations, fork commit 4786016: results/flopset2/export-r07/candidate-bbsb-r09).
+ * the strategy average of flopset2 rounds 25 to 28 (RFI 17.58 / 20.38 / 26.75 against 22.11 /
+ * 25.96 / 32.95, 3,000 iterations each, fork commit 4786016:
+ * results/library-v2/avg/export-B-25-28).
  */
 function Subhead({ children }: { children: string }) {
   return <h4 className="pt-2 text-base font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">{children}</h4>;
@@ -49,13 +50,16 @@ export function ChartsExplainer() {
       <Subhead>Three-bet pots</Subhead>
       <p>
         The 2.5 big blind charts come from a later solve that also measures what hands win after a
-        three-bet is called or a raise is cold-called, on 39 sample flops. It ran 3,000 iterations at
-        commit 4786016 of our fork and is still in review. With those pots measured, the first three seats open fewer hands than before: UTG
-        18%, HJ 21% and CO 27%, against 22%, 26% and 33% in the earlier solve. The engine, iteration
+        three-bet is called or a raise is cold-called, on 39 sample flops. They are the average of four
+        rounds of that solve, each 3,000 iterations at commit 4786016 of our fork, and are still in
+        review. A hand that switched sides from one round to the next shows as a mix. With those pots
+        measured, the first three seats open fewer hands than before: UTG
+        18%, HJ 20% and CO 27%, against 22%, 26% and 33% in the earlier solve. The engine, iteration
         and distance figures above are for the earlier solve, which the 2 and 3 big blind charts still
         come from. Those charts do not measure three-bet pots yet, so their first three seats
-        probably open a few points too wide. Four-bet pots are still simplified: the model four-bets
-        all-in.
+        probably open a few points too wide. Four-bet pots are measured where the big blind
+        three-bets and in the small blind against big blind pot. The other four-bet pots still use an
+        estimate, so most charts that depend on them are held back.
       </p>
 
       <Subhead>What we checked</Subhead>

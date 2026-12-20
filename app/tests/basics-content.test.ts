@@ -271,7 +271,7 @@ describe('lesson 2, how to read a chart, against the grid and the shipped charts
     const hands = openChart(SIX, 'CO').hands;
     expect(mixedHands(hands).length).toBeGreaterThanOrEqual(1);
     // "This is the cutoff's chart. Look closely, because mixed cells are rare."
-    const MIXED_HANDS: Record<string, number> = { UTG: 16, HJ: 14, CO: 7, BTN: 9, SB: 4 };
+    const MIXED_HANDS: Record<string, number> = { UTG: 14, HJ: 11, CO: 8, BTN: 8, SB: 3 };
     for (const seat of openingSeats('6max')) expect(mixedHands(openChart(SIX, seat).hands).length, seat).toBe(MIXED_HANDS[seat]);
     const close = closeHands(hands);
     expect(close.some((hand) => raisePercent(hands[hand]) >= 95)).toBe(true);
