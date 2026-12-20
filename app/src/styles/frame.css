@@ -355,15 +355,16 @@ button.of-now-choice:hover:not(:disabled) {
   background: var(--bg-surface);
 }
 
+/* The row always keeps room for two title lines (2 x 1.1 x 1.15em), so the grid starts at the same height on every screen. */
 .of-bar {
   display: flex;
-  min-height: 2.15em;
+  min-height: 2.53em;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4em 0.7em;
 }
 
-/* A long title takes a second line instead of being cut off; the tight line height keeps the header row the same height. */
+/* A long title takes a second line instead of being cut off. */
 .of-title {
   display: -webkit-box;
   min-width: 0;
