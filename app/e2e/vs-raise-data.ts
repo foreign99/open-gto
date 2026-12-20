@@ -86,9 +86,10 @@ export function firstHeldAllin(): HeldAllin {
   return spot;
 }
 
-/** The id of any chart the status file holds back. */
+/**
+ * The id of a held chart the walk reaches, so its address ends on the "no chart" message. A held
+ * chart behind an action the charts never take opens the spot before it instead.
+ */
 export function heldChartId(): string {
-  const chart = charts.find(isHeld);
-  if (!chart) throw new Error('the data has no held chart');
-  return chart.id;
+  return firstHeldAllin().chartId;
 }

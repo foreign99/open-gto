@@ -146,8 +146,11 @@ test('facing-a-raise charts carry the in-review note once, reachable from the ta
   await expect(note).toHaveCount(1);
   await expect(note).toBeVisible();
   expect(await note.evaluate((el) => el.closest('[aria-live], [role="status"], [role="alert"]') === null)).toBe(true);
+  // A chart with the review mark carries its own note in place of the shared one.
   await page.goto(`/#/learn/raise/${REREAISE_ID}`);
-  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(1);
+  const marked = status.charts[REREAISE_ID].reviewMark === 'in-review';
+  await expect(page.getByRole('button', { name: 'In review' })).toHaveAttribute('title', marked ? status.noteTexts.inReview : IN_REVIEW);
+  await expect(page.getByText(IN_REVIEW, { exact: true })).toHaveCount(marked ? 0 : 1);
 });
 
 test('the in-review note shows in Any situation only on facing-a-raise charts', async ({ page }) => {

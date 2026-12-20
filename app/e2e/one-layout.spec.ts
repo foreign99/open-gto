@@ -152,7 +152,7 @@ test('the grid does not move after the first action of a hand', async ({ page })
   await expect(page.getByRole('group', { name: /^Hijack to act/ })).toBeVisible();
   expectSameBox(await gridBox(page), before, 'after the first fold');
   await page.getByRole('group', { name: /^Hijack to act/ }).getByRole('button', { name: /^Raise/ }).click();
-  await expect(page.getByRole('group', { name: new RegExp(`^${SUBJECT[THREE_BET.opener]} to act`) })).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Cutoff to act/ })).toBeVisible();
   expectSameBox(await gridBox(page), before, 'facing a raise');
 });
 
