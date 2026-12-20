@@ -81,7 +81,10 @@ export async function visibleText(page: Page): Promise<string> {
 
 /** Switches the Learn charts from Simplified, the default, to Mixed, where cells say their split. */
 export async function chooseMixedView(page: Page): Promise<void> {
-  await page.getByRole('radio', { name: 'Mixed', exact: true }).check({ force: true });
+  // Tap the label, as a person does: the radio itself is visually hidden, and a forced check on it misses on a phone.
+  const radio = page.getByRole('radio', { name: 'Mixed', exact: true });
+  await page.locator('label').filter({ has: radio }).click();
+  await expect(radio).toBeChecked();
 }
 
 /** The strip of cards that holds the hand's line on the Learn screens. */
@@ -112,6 +115,10 @@ export async function pickSetting(page: Page, name: string): Promise<void> {
   await openSetupMenu(page, 'Change');
   // A new table size reloads the chart and closes the menu, so the radio is not checked afterwards.
   await page.locator('label').filter({ has: page.getByRole('radio', { name, exact: true }) }).click();
+  // A raise size leaves the menu open, over the chart header on a phone. A person closes it before going on.
+  const trigger = page.getByRole('button', { name: 'Change', exact: true });
+  if ((await trigger.getAttribute('aria-expanded')) === 'true') await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 }
 
 /** The tile for one action in the right panel, found by the start of its name. */
