@@ -10,7 +10,8 @@
   /* The one grid width rule. The grid fills its panel, and gets no taller than the window leaves room for. */
   --of-grid-max: calc((100dvh - var(--of-chrome)) * var(--of-card-ratio) + 2.25rem);
   display: flex;
-  max-width: 97.5rem;
+  /* Wide windows: the page grows until the grid is as tall as the window allows, so a large screen gets a large grid. */
+  max-width: max(97.5rem, calc((var(--of-grid-max) + 1.5rem) / 0.62));
   flex-direction: column;
   gap: 0.5rem;
   margin-inline: auto;
@@ -452,14 +453,14 @@ button.of-step:hover {
 }
 
 .of-chart .hand-grid-head {
-  font-size: clamp(0.625rem, 1.2cqw, 0.75rem);
+  font-size: clamp(0.625rem, 1.2cqw, 0.9375rem);
 }
 
 .of-chart .hand-grid-cell {
   align-items: flex-start;
   justify-content: flex-start;
   padding: 2px 0 0 3px;
-  font-size: clamp(0.5625rem, 1.5cqw, 0.875rem);
+  font-size: clamp(0.5625rem, 1.5cqw, 1.1875rem);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -474,7 +475,7 @@ button.of-step:hover {
   z-index: 1;
   right: 3px;
   bottom: 1px;
-  font-size: clamp(0.5rem, 1.15cqw, 0.6875rem);
+  font-size: clamp(0.5rem, 1.15cqw, 0.9375rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
