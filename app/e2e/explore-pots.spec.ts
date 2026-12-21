@@ -154,7 +154,12 @@ interface RiverRoot {
 /** Goes back to the first decision of the flop when the screen opened further in. */
 async function toFlopStart(page: Page): Promise<void> {
   const start = page.getByRole('button', { name: 'Start of the flop' });
-  if (await start.isVisible()) await start.click();
+  await expect(decision(page)).toBeVisible();
+  // The button can show for a moment while the new pot replaces the old line, so retry until it is gone.
+  await expect(async () => {
+    if (await start.isVisible()) await start.click({ timeout: 1_000 });
+    await expect(start).toBeHidden({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(decision(page)).toBeVisible();
 }
 
