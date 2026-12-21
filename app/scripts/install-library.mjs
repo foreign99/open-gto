@@ -3,6 +3,10 @@
 //
 //   node scripts/install-library.mjs --from <library-out> [--prune] [--allow-missing]
 //
+// Reads version v1-1 (one tree, single-raised pots) and v2 (a tree per pot type in `trees`, a `potType` on each
+// entry). A partial v2 library installs with --allow-missing: a pot with fewer flops lists only those, and a
+// pot with none is left out, so Explore does not offer it.
+//
 // Checks before anything is copied: the manifest schema and counts, every library flop's two files
 // (present, byte count and sha256 as the manifest says, none over 25 MiB), and the file count of
 // the whole build (Cloudflare Pages takes at most 20,000 files). Held-out flops are not copied:
@@ -20,6 +24,7 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // INSTALL_LIBRARY_PUBLIC points the install at another public folder (the tests use a temp one).
 const PUBLIC = process.env.INSTALL_LIBRARY_PUBLIC ? path.resolve(process.env.INSTALL_LIBRARY_PUBLIC) : path.join(APP, 'public');
 const TARGET = path.join(PUBLIC, 'library');
+const POT_TYPES = ['SRP', '3BP', '4BP'];
 const MAX_FILES = 20000;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 // Files the build adds beside public/: 34 measured in app/dist on 9 Dec 2026, with room to grow.
@@ -40,6 +45,25 @@ function parseArgs(argv) {
   }
   if (!out.from) fail('usage: node scripts/install-library.mjs --from <library-out> [--prune] [--allow-missing]');
   return out;
+}
+
+/** The pot types and trees of a v2 manifest must be known ones, and every entry needs a tree to read. */
+function checkPotTypes(manifest, library) {
+  const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+  if (!isObject(manifest.tree)) fail('manifest has no tree');
+  if (manifest.trees !== undefined) {
+    if (!isObject(manifest.trees)) fail('manifest trees is not an object');
+    for (const [type, tree] of Object.entries(manifest.trees)) {
+      if (!POT_TYPES.includes(type)) fail(`trees has the unknown pot type ${type}`);
+      if (!isObject(tree)) fail(`trees.${type} is not a tree`);
+    }
+  }
+  for (const e of library) {
+    if (e.potType !== undefined && !POT_TYPES.includes(e.potType)) fail(`${e.id}: unknown pot type ${e.potType}`);
+    if (e.potType && manifest.trees && !manifest.trees[e.potType] && e.potType !== 'SRP') {
+      fail(`${e.id}: no tree for pot type ${e.potType}`);
+    }
+  }
 }
 
 function countFiles(dir, skip = () => false) {
@@ -111,6 +135,7 @@ function main() {
   const absent = [...want].filter((id) => !have.has(id));
   if (absent.length && !args.allowMissing) fail(`${absent.length} library flops have no entry, first ${absent[0]}`);
   if (library.length === 0) fail('no library entries');
+  checkPotTypes(manifest, library);
 
   for (const e of library) {
     for (const kind of ['spot', 'turns']) {
@@ -160,10 +185,12 @@ function main() {
 
   const bytes = library.reduce((s, e) => s + e.bytes.spot + e.bytes.turns, 0);
   const matchups = [...new Set(library.map((e) => e.matchup))];
+  const noFlops = manifest.matchups.filter((m) => !matchups.includes(m));
   console.log(
     `installed library ${manifest.version}: ${library.length} flops (${matchups.join(', ')}), ${library.length * 2} files, ` +
       `${(bytes / 2 ** 20).toFixed(1)} MiB; build about ${total} files of ${MAX_FILES}` +
-      (manifest.entries.length > library.length ? `; ${manifest.entries.length - library.length} held-out flops not copied` : ''),
+      (manifest.entries.length > library.length ? `; ${manifest.entries.length - library.length} held-out flops not copied` : '') +
+      (noFlops.length ? `; ${noFlops.length} ${noFlops.length === 1 ? 'pot has' : 'pots have'} no flops and ${noFlops.length === 1 ? 'is' : 'are'} not offered (${noFlops.join(', ')})` : ''),
   );
 }
 
