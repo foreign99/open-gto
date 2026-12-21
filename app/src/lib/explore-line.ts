@@ -3,12 +3,24 @@
  * cards of the strip, the words of the actions, and the figures of the spot. No React in here.
  */
 import { cardToString } from '@schema/postflop-chunk';
-import type { DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
+import type { DecodedChunkNode, DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
 import type { StripChoice, StripItem } from './hand-line';
 import { getPostflopActionToken, MIN_TILE_PCT, seatSubject, seatTitle } from './postflop';
 import type { ActionKind } from './action-kind';
 
 export type Street = 'flop' | 'turn' | 'river';
+
+/**
+ * True when the node ends the betting with both players all in: a call that leaves no chips
+ * behind, or a street end with none left. Only the cards are still to come.
+ */
+export function isAllInCall(nodes: readonly DecodedChunkNode[], nodeIdx: number): boolean {
+  const node = nodes[nodeIdx];
+  if (!node || node.remainingStack > 0) return false;
+  if (node.type === 'turn-leaf') return true;
+  if (node.type !== 'terminal') return false;
+  return nodes.some((n) => n.type === 'decision' && n.actions.some((a) => a.childNodeIdx === nodeIdx && a.kind === 'Call'));
+}
 
 /** One move or one street of the line. */
 export interface TrailStep {

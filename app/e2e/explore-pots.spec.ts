@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test';
-import { NO_LIVE_RIVER } from '../src/lib/library/describe';
 import { availablePots } from '../src/lib/library/manifest';
 import { hasOtherPlayers, inTableOrder, openersOf, potLine, spotLabel, usesPlainLabels, type Pot } from '../src/lib/library/matchup';
 import { seatTitle } from '../src/lib/postflop';
@@ -87,18 +86,132 @@ test.describe('three-bet and four-bet pots', () => {
     }
   });
 
-  test('the river is not solved live in a three-bet pot, and the page says so', async ({ page }) => {
+  for (const [kind, name] of [['3BP', 'three-bet'], ['4BP', 'four-bet']] as const) {
+    test(`the river is solved in the browser in a ${name} pot`, async ({ page }) => {
+      const pot = pots.find((p) => p.potType === kind);
+      test.skip(!pot, `The installed library has no ${name} pot.`);
+      test.setTimeout(120_000);
+      await openPot(page, pot!);
+      await passiveUntil(page, turnPicker(page));
+      await turnPicker(page).locator('button:enabled').first().click();
+      await passiveUntil(page, riverPicker(page));
+      await riverPicker(page).locator('button:enabled').first().click();
+      await expect(page.getByText(/This river was solved just now in your browser/)).toBeVisible({ timeout: 60_000 });
+      await expect(decision(page)).toBeVisible();
+      await expect(page.getByRole('heading', { name: /^River, .+ to act$/ })).toBeVisible();
+    });
+  }
+
+  test('after a bet called on each street the river still lets the first player bet, all in when little is left', async ({ page }) => {
     test.setTimeout(120_000);
+    const roots = await recordRiverRoots(page);
     await openPot(page, threeBet!);
-    const turnPicker = page.getByRole('region', { name: 'Pick the turn card' });
-    const sentence = page.getByText(NO_LIVE_RIVER, { exact: true }).first();
-    await passiveUntil(page, turnPicker);
-    await turnPicker.locator('button:enabled').first().click();
-    await passiveUntil(page, sentence);
-    await expect(sentence).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Pick the river card' })).toHaveCount(0);
+    await toFlopStart(page);
+    await betAndCallUntil(page, turnPicker(page));
+    await turnPicker(page).locator('button:enabled').first().click();
+    await betAndCallUntil(page, riverPicker(page));
+    await riverPicker(page).locator('button:enabled').first().click();
+    await expect(page.getByText(/This river was solved just now in your browser/)).toBeVisible({ timeout: 60_000 });
+    const [root] = await roots();
+    // The player who called the turn acts first on the river and may still bet, as in a single-raised pot.
+    expect(root.player).toBe('oop');
+    expect(root.kinds).toContain('Check');
+    // A third of the pot would leave under 0.15 times the pot behind, so the solver makes it all in.
+    const third = Math.round(root.pot * 0.33);
+    expect((root.stack - third) / (root.pot + 2 * third)).toBeLessThan(0.15);
+    expect(root.kinds.filter((k) => k !== 'Check')).toEqual(['AllIn']);
+  });
+
+  test('a turn that ends all in deals the river and goes to showdown with no solve', async ({ page }) => {
+    test.skip(!fourBet, 'The installed library has no four-bet pot.');
+    test.setTimeout(120_000);
+    const roots = await recordRiverRoots(page);
+    await openPot(page, fourBet!);
+    await toFlopStart(page);
+    await passiveUntil(page, turnPicker(page));
+    await turnPicker(page).locator('button:enabled').first().click();
+    await allInUntil(page, riverPicker(page));
+    await expect(page.getByText('Both players are all in. Choose a river card.')).toBeVisible();
+    await riverPicker(page).locator('button:enabled').first().click();
+    await expect(page.getByRole('heading', { name: 'River, the hand ends here' })).toBeVisible();
+    await expect(page.getByText(/^Both players are all in, so there is no betting on the river\. The pot of [\d.]+ big blinds goes to the better hand\.$/)).toBeVisible();
+    await expect(decision(page)).toHaveCount(0);
+    await expect(page.getByText(/This river was solved just now/)).toHaveCount(0);
+    expect(await roots()).toEqual([]);
   });
 });
+
+const turnPicker = (page: Page) => page.getByRole('region', { name: 'Pick the turn card' });
+const riverPicker = (page: Page) => page.getByRole('region', { name: 'Pick the river card' });
+
+interface RiverRoot {
+  player: string;
+  kinds: string[];
+  pot: number;
+  stack: number;
+}
+
+/** Goes back to the first decision of the flop when the screen opened further in. */
+async function toFlopStart(page: Page): Promise<void> {
+  const start = page.getByRole('button', { name: 'Start of the flop' });
+  if (await start.isVisible()) await start.click();
+  await expect(decision(page)).toBeVisible();
+}
+
+/** Records the first decision of every river the browser solves, from the solver worker's answer. */
+async function recordRiverRoots(page: Page): Promise<() => Promise<RiverRoot[]>> {
+  await page.addInitScript(() => {
+    const roots: unknown[] = [];
+    Object.assign(window, { riverRoots: roots });
+    const Base = window.Worker;
+    window.Worker = class extends Base {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        this.addEventListener('message', (event: MessageEvent) => {
+          const data = event.data as { type?: string; chunk?: { startingPot: number; effectiveStack: number; nodes: { actingPlayer?: string; actions?: { kind: string }[] }[] } };
+          if (data.type !== 'river-complete' || !data.chunk) return;
+          const root = data.chunk.nodes[0];
+          roots.push({ player: root.actingPlayer, kinds: (root.actions ?? []).map((a) => a.kind), pot: data.chunk.startingPot, stack: data.chunk.effectiveStack });
+        });
+      }
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { riverRoots: RiverRoot[] }).riverRoots);
+}
+
+/** Until `target` shows: checks first, the next player makes the largest bet shown, and a bet is called. */
+async function betAndCallUntil(page: Page, target: Locator): Promise<void> {
+  await takeUntil(page, target, [/^Call/, /^Bet/], { checkFirst: true });
+}
+
+/** Until `target` shows: goes all in when that is shown, else calls, else bets the most shown. */
+async function allInUntil(page: Page, target: Locator): Promise<void> {
+  await takeUntil(page, target, [/^All-in/, /^Call/, /^Bet/], { checkFirst: false });
+}
+
+/** Takes the first tile matching the earliest pattern; with `checkFirst`, the first player of the street checks. */
+async function takeUntil(page: Page, target: Locator, order: RegExp[], { checkFirst }: { checkFirst: boolean }): Promise<void> {
+  for (let step = 0; step < 8; step += 1) {
+    await expect(decision(page).or(target)).toBeVisible();
+    if (await target.isVisible()) return;
+    const tiles = decision(page).getByRole('button');
+    const check = tiles.filter({ hasText: /^Check/ });
+    if (checkFirst && step === 0 && (await check.count()) > 0) {
+      await check.first().click();
+      continue;
+    }
+    let taken = false;
+    for (const pattern of order) {
+      const match = tiles.filter({ hasText: pattern });
+      if ((await match.count()) === 0) continue;
+      await match.first().click();
+      taken = true;
+      break;
+    }
+    if (!taken) await tiles.first().click();
+  }
+  await expect(target).toBeVisible();
+}
 
 /** Takes passive actions until `target` shows. */
 async function passiveUntil(page: Page, target: Locator): Promise<void> {

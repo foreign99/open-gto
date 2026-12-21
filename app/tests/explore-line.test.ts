@@ -1,6 +1,6 @@
-import type { DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
+import type { DecodedChunkNode, DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
 import { describe, expect, it } from 'vitest';
-import { actionText, chartTitle, choicesOf, exploreStrip, postflopFacts, tenthsToBb } from '../src/lib/explore-line';
+import { actionText, chartTitle, choicesOf, exploreStrip, isAllInCall, postflopFacts, tenthsToBb } from '../src/lib/explore-line';
 
 const act = (kind: string, amount: number, potPct: number, aggFreqPct: number, childNodeIdx = 1): DecodedNodeAction =>
   ({ kind, amount, potPct, aggFreqPct, childNodeIdx, label: '' }) as unknown as DecodedNodeAction;
@@ -59,5 +59,23 @@ describe('explore line', () => {
     const facing = { ...node, actions: [act('Fold', 0, 0, 20), act('Call', 18, 0, 50), act('Raise', 54, 100, 30)] } as DecodedDecisionNode;
     expect(postflopFacts(facing)).toEqual({ pot: '5.5bb', behind: '97.5bb', toCall: '1.8bb', odds: '25%' });
     expect(postflopFacts(node).odds).toBe('none');
+  });
+});
+
+describe('a turn that ends all in', () => {
+  // The big blind goes all in; the button calls (node 1) or folds (node 2). Node 3 is a street end with chips behind.
+  const end = (type: string, remainingStack: number) => ({ type, pot: 900, remainingStack, reachFreqPct: 0 }) as unknown as DecodedChunkNode;
+  const allIn = { ...node, actingPlayer: 'ip', actions: [act('Call', 400, 0, 50, 1), act('Fold', 0, 0, 50, 2)] } as unknown as DecodedChunkNode;
+  const nodes = [allIn, end('terminal', 0), end('terminal', 0), end('turn-leaf', 120), end('turn-leaf', 0)];
+
+  it('is a call with nothing behind, not a fold to the all in', () => {
+    expect(isAllInCall(nodes, 1)).toBe(true);
+    expect(isAllInCall(nodes, 2)).toBe(false);
+  });
+
+  it('is a street end only when no chips are left', () => {
+    expect(isAllInCall(nodes, 3)).toBe(false);
+    expect(isAllInCall(nodes, 4)).toBe(true);
+    expect(isAllInCall(nodes, 0)).toBe(false);
   });
 });

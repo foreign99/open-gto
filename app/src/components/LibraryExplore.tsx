@@ -2,7 +2,7 @@ import { cardToDisplay, remapFlopChunkSuits } from '@schema/postflop-chunk';
 import { TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import notes from '../content/library/notes.json';
-import { describeLibraryTree, hasLiveRiver, LIVE_RIVER } from '../lib/library/describe';
+import { describeLibraryTree, LIVE_RIVER } from '../lib/library/describe';
 import { canonicalFlop, flopCards, flopFeatures, matchFlop, type FlopMatch } from '../lib/library/flops';
 import { compareFlops, strongNoticeText } from '../lib/library/texture';
 import { libraryLoader as loader } from '../lib/library/instance';
@@ -74,14 +74,11 @@ function toWalk(version: string, spot: OpenSpot, match: Opened['match'], shown: 
     oopSeat: header.matchup.oop,
     ipSeat: header.matchup.ip,
     preflopLine: potLine(pot),
-    river: hasLiveRiver(pot.potType)
-      ? {
-          rakeRate: header.rake.pct / 100,
-          rakeCap: header.rake.capBb * 10,
-          betSizes: LIVE_RIVER.betSizes,
-          raiseSizes: LIVE_RIVER.raiseSizes,
-        }
-      : null,
+    river: {
+      rakeRate: header.rake.pct / 100,
+      rakeCap: header.rake.capBb * 10,
+      ...LIVE_RIVER[pot.potType],
+    },
     loadTurn: (line, card) => loader.turnChunk(version, spot, line, card),
   };
 }
@@ -288,7 +285,7 @@ export function LibraryExplore() {
       <ul className="mt-2 flex flex-col gap-1 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
         {describeLibraryTree(opened.spot.header.tree, opened.spot.header.rake, {
           oopSeat: opened.spot.header.matchup.oop,
-          liveRiver: opened.walk.river !== null,
+          river: opened.walk.river,
         }).map((line) => (
           <li key={line}>{line}</li>
         ))}

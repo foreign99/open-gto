@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import notes from '../src/content/library/notes.json';
-import { describeLibraryTree, hasLiveRiver, NO_LIVE_RIVER } from '../src/lib/library/describe';
+import { describeLibraryTree, LIVE_RIVER } from '../src/lib/library/describe';
 import {
   availablePotTypes,
   availablePots,
@@ -204,10 +204,9 @@ describe('the tree in words', () => {
   });
 
   it('names the seat out of position and says all in', () => {
-    const lines = describeLibraryTree(fourTree, rake, { oopSeat: 'SB', liveRiver: false });
+    const lines = describeLibraryTree(fourTree, rake, { oopSeat: 'SB', river: LIVE_RIVER['4BP'] });
     expect(lines[0]).toBe('Flop: bets of a third of the pot; a raise is all in.');
     expect(lines).toContain('After calling on one street, the small blind does not bet first on the next.');
-    expect(lines).toContain(`River: ${NO_LIVE_RIVER}`);
   });
 
   it('names no seat when the pots differ in who acts first, and gives under the gun a noun', () => {
@@ -215,9 +214,21 @@ describe('the tree in words', () => {
     expect(describeLibraryTree(srpTree, rake, { oopSeat: 'UTG' })[3]).toBe('After calling on one street, the player under the gun does not bet first on the next.');
   });
 
-  it('solves the river live for single-raised pots only', () => {
-    expect([hasLiveRiver('SRP'), hasLiveRiver('3BP'), hasLiveRiver('4BP')]).toEqual([true, false, false]);
-    expect(NO_LIVE_RIVER).toBe('Solving the river in your browser is not available for this pot yet.');
+  it('solves the river live in every pot kind, each with its own sizes', () => {
+    expect(LIVE_RIVER).toEqual({
+      SRP: { betSizes: '33%, 66%, 125%', raiseSizes: '60%' },
+      '3BP': { betSizes: '33%, 75%', raiseSizes: 'a' },
+      '4BP': { betSizes: 'a', raiseSizes: '' },
+    });
+    const river = (kind: keyof typeof LIVE_RIVER) => describeLibraryTree(srpTree, rake, { river: LIVE_RIVER[kind] })[4];
+    expect(river('SRP')).toBe(
+      'River: your browser solves it when you pick the card, with bets of a third of the pot, two thirds of the pot or 125% of the pot; raises are 60% of the pot. The first player may bet even after calling on the turn.',
+    );
+    expect(river('3BP')).toBe(
+      'River: your browser solves it when you pick the card, with bets of a third of the pot or three quarters of the pot; a raise is all in. The first player may bet even after calling on the turn.',
+    );
+    expect(river('4BP')).toBe('River: your browser solves it when you pick the card, and the only bet is all in. The first player may bet even after calling on the turn.');
+    for (const kind of ['SRP', '3BP', '4BP'] as const) expect(river(kind)).not.toMatch(/[–—]|--/);
   });
 });
 

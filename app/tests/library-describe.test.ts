@@ -16,7 +16,7 @@ describe('describeLibraryTree', () => {
       'Turn: bets of two thirds of the pot; a raise is all in.',
       'At most two raises after a bet on each street. All in is an option once the stack is 1.5 times the pot or less.',
       'After calling on one street, the big blind does not bet first on the next.',
-      'River: your browser solves it when you pick the card, with bets of a third of the pot, two thirds of the pot or 125% of the pot; raises are 60% of the pot.',
+      'River: your browser solves it when you pick the card, with bets of a third of the pot, two thirds of the pot or 125% of the pot; raises are 60% of the pot. The first player may bet even after calling on the turn.',
       'Rake: 5% of the pot, capped at 3 big blinds.',
     ]);
   });

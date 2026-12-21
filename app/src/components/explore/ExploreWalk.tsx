@@ -12,6 +12,7 @@ import {
   chartTitle,
   choicesOf,
   exploreStrip,
+  isAllInCall,
   postflopFacts,
   tenthsToBb,
   type LineEnd,
@@ -40,7 +41,6 @@ import { boardLabel } from './BoardBand';
 import { ALERT_CLASS, BUTTON_BASE, PANEL } from './cardStyle';
 import { colourKey, GridLegend } from './GridLegend';
 import { PostflopHand, PostflopTypes, postflopTiles } from './PostflopSide';
-import { NO_LIVE_RIVER } from '../../lib/library/describe';
 import { RunoutIntro } from './RunoutIntro';
 import { ActionKey } from './StrategyBar';
 import '../../styles/explore.css';
@@ -55,8 +55,8 @@ export interface WalkSpot {
   ipSeat: string;
   /** "Button raised, big blind called". */
   preflopLine: string;
-  /** Settings for the river the browser solves live. Null for a pot whose river is not solved live. */
-  river: { rakeRate: number; rakeCap: number; betSizes: string; raiseSizes: string } | null;
+  /** Settings for the river the browser solves live. */
+  river: { rakeRate: number; rakeCap: number; betSizes: string; raiseSizes: string };
   /** A stored turn chunk, in its canonical suits; the walk maps it to the shown suits. */
   loadTurn: (lineId: string, canonicalCard: number) => Promise<DecodedPostflopChunk>;
 }
@@ -141,6 +141,8 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
   const [turnChunk, setTurnChunk] = useState<DecodedPostflopChunk | null>(null);
   const [activeTurnCard, setActiveTurnCard] = useState<number | null>(null);
   const [activeRiverCard, setActiveRiverCard] = useState<number | null>(null);
+  // The pot of a hand that went all in on the turn, once its river card is dealt: no river solve.
+  const [showdownPot, setShowdownPot] = useState<number | null>(null);
   const [turnLoading, setTurnLoading] = useState(false);
   const [walkError, setWalkError] = useState<string | null>(null);
 
@@ -162,6 +164,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
     setTurnChunk(null);
     setActiveTurnCard(null);
     setActiveRiverCard(null);
+    setShowdownPot(null);
     setSelectedHand(null);
     setWalkError(null);
     setTurnLoading(false);
@@ -182,7 +185,8 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
   const currentNode = activeChunk?.nodes[nodeIdx] ?? null;
   const decisionNode: DecodedDecisionNode | null = currentNode?.type === 'decision' ? currentNode : null;
   const chanceNode: DecodedChanceNode | null = currentNode?.type === 'chance' ? currentNode : null;
-  const turnLeafNode: DecodedTurnLeafNode | null = currentNode?.type === 'turn-leaf' ? currentNode : null;
+  const allInTurn = street === 'turn' && activeChunk !== null && isAllInCall(activeChunk.nodes, nodeIdx);
+  const turnLeafNode: DecodedTurnLeafNode | null = currentNode?.type === 'turn-leaf' && !allInTurn ? currentNode : null;
 
   const actingCombos = useMemo(() => {
     if (!activeChunk || !decisionNode) return null;
@@ -232,9 +236,11 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
       setTurnChunk(null);
       setActiveTurnCard(null);
       setActiveRiverCard(null);
+      setShowdownPot(null);
       riverSolver.reset();
     } else if (step.street === 'turn') {
       setActiveRiverCard(null);
+      setShowdownPot(null);
       riverSolver.reset();
     }
   };
@@ -260,6 +266,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
     setWalkError(null);
     setSelectedHand(null);
     setActiveRiverCard(null);
+    setShowdownPot(null);
     riverSolver.reset();
 
     try {
@@ -277,8 +284,18 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
     }
   };
 
+  /** Both players are all in: the river card is dealt and the hand goes to showdown, with nothing to solve. */
+  const handleDealAllInRiver = (riverCard: number) => {
+    if (!allInTurn || !currentNode) return;
+    setSelectedHand(null);
+    setActiveRiverCard(riverCard);
+    setShowdownPot(currentNode.pot);
+    setStreet('river');
+    setTrail((prev) => [...prev, { label: `River ${cardToDisplay(riverCard)}`, street: 'river', nodeIdx, cards: [riverCard] }]);
+  };
+
   const handleSelectRiverCard = (riverCard: number) => {
-    if (!spot?.river || !turnChunk || !turnLeafNode) return;
+    if (!spot || !turnChunk || !turnLeafNode) return;
     const oopRawRange = combosToRawRange(turnChunk.oopCombos, turnLeafNode.oopWeights);
     const ipRawRange = combosToRawRange(turnChunk.ipCombos, turnLeafNode.ipWeights);
     const board5 = [...turnChunk.board, riverCard];
@@ -290,7 +307,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
       oopRawRange,
       ipRawRange,
       startingPot: Math.max(10, turnLeafNode.pot),
-      effectiveStack: Math.max(10, turnLeafNode.remainingStack),
+      effectiveStack: turnLeafNode.remainingStack,
       rakeRate: spot.river.rakeRate,
       rakeCap: spot.river.rakeCap,
       betSizes: spot.river.betSizes,
@@ -330,8 +347,10 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
   const boardMoves = trail.filter((step) => !step.cards).map((step) => step.label);
   const potNow = currentNode && 'pot' in currentNode ? currentNode.pot : null;
 
-  const runoutPicker = spot && !turnLoading && flopChunk && (chanceNode || turnLeafNode || currentNode?.type === 'terminal');
-  const end: LineEnd = !runoutPicker ? null : chanceNode ? 'turn' : turnLeafNode ? 'river' : 'over';
+  const runoutPicker = spot && !turnLoading && flopChunk && (chanceNode || turnLeafNode || currentNode?.type === 'terminal' || allInTurn);
+  const shownDownPot = spot && street === 'river' ? showdownPot : null;
+  const riverToPick = turnLeafNode || allInTurn;
+  const end: LineEnd = shownDownPot !== null ? 'over' : !runoutPicker ? null : chanceNode ? 'turn' : riverToPick ? 'river' : 'over';
   const tiles = useMemo(() => (showDecision ? postflopTiles(decisionNode, matrixCells) : []), [showDecision, decisionNode, matrixCells]);
 
   const strip = exploreStrip(
@@ -429,7 +448,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
           />
         </div>
       )}
-      {runoutPicker && turnLeafNode && turnChunk && spot.river && (
+      {runoutPicker && riverToPick && turnChunk && (
         <div className="of-runout" {...dimProps(dimmed)}>
           <RunoutPicker
             title="Pick the river card"
@@ -437,16 +456,18 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
             deadCards={turnChunk.board}
             selectedCard={activeRiverCard}
             disabled={riverSolver.solving}
-            onSelectCard={handleSelectRiverCard}
+            onSelectCard={allInTurn ? handleDealAllInRiver : handleSelectRiverCard}
           />
         </div>
       )}
-      {runoutPicker && turnLeafNode && !spot.river && (
+      {shownDownPot !== null && (
         <div className="of-runout" {...dimProps(dimmed)}>
-          <RunoutIntro title="The turn betting is over">{NO_LIVE_RIVER}</RunoutIntro>
+          <RunoutIntro title="The hand goes to showdown">
+            {`Both players are all in, so there is no betting on the river. The pot of ${formatBlinds(shownDownPot)} goes to the better hand.`}
+          </RunoutIntro>
         </div>
       )}
-      {runoutPicker && currentNode?.type === 'terminal' && (
+      {runoutPicker && currentNode?.type === 'terminal' && !allInTurn && (
         <div className="of-runout" {...dimProps(dimmed)}>
           <RunoutIntro title="The hand ends here">
             {`The pot is ${formatBlinds(currentNode.pot)}. Use the cards in the line to go back and try another action.`}
@@ -505,9 +526,19 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
               {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
             </RunoutIntro>
           )}
-          {spot && runoutPicker && turnLeafNode && spot.river && (
+          {spot && runoutPicker && turnLeafNode && (
             <RunoutIntro title="The turn betting is over. Choose a river card.">
               {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
+            </RunoutIntro>
+          )}
+          {spot && runoutPicker && allInTurn && currentNode && (
+            <RunoutIntro title="Both players are all in. Choose a river card.">
+              {`The pot is ${formatBlinds(currentNode.pot)}. No one has chips left to bet, so the river only deals the last card.`}
+            </RunoutIntro>
+          )}
+          {shownDownPot !== null && (
+            <RunoutIntro title="The hand goes to showdown.">
+              {`The pot is ${formatBlinds(shownDownPot)}. Use the cards in the line to go back and try another action.`}
             </RunoutIntro>
           )}
           {!spot && <p className="of-note">The actions of the seat to act show here once a flop is open.</p>}

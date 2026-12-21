@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { describeLibraryTree, hasLiveRiver } from '../../lib/library/describe';
+import { describeLibraryTree, LIVE_RIVER } from '../../lib/library/describe';
 import { libraryLoader } from '../../lib/library/instance';
 import { POT_KIND_NAMES, potOf, raiserTitle } from '../../lib/library/matchup';
 import { availableMatchups, availablePotTypes, libraryEntries, matchupsOfType, treeFor, type LibraryManifest } from '../../lib/library/manifest';
@@ -100,7 +100,7 @@ export function LibraryFigures() {
           <div key={type}>
             {kinds.length > 1 && <h4 className={`${TERM} mt-3`}>{POT_KIND_NAMES[type]} pots</h4>}
             <ul className="mt-2 flex flex-col gap-1.5">
-              {describeLibraryTree(treeFor(manifest, type), { pct: manifest.solve.rakePct, capBb: manifest.solve.rakeCapBb }, { liveRiver: hasLiveRiver(type), ...(plain ? {} : { oopSeat: null }) }).map((line) => (
+              {describeLibraryTree(treeFor(manifest, type), { pct: manifest.solve.rakePct, capBb: manifest.solve.rakeCapBb }, { river: LIVE_RIVER[type], ...(plain ? {} : { oopSeat: null }) }).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
