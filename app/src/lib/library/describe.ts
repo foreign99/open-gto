@@ -48,10 +48,15 @@ export function hasLiveRiver(potType: PotType): boolean {
 export const NO_LIVE_RIVER = 'Solving the river in your browser is not available for this pot yet.';
 
 interface TreeLines {
-  /** The seat out of position, whose first bet the tree leaves out. The big blind when absent. */
-  oopSeat?: string;
+  /** The seat out of position, whose first bet the tree leaves out. The big blind when absent, null when the pots described differ in it. */
+  oopSeat?: string | null;
   /** False for a pot whose river is not solved live. */
   liveRiver?: boolean;
+}
+
+/** "the big blind", or "the player under the gun" for the one seat name that does not take "the". */
+function seatWithArticle(seat: string): string {
+  return seat.toUpperCase() === 'UTG' ? 'the player under the gun' : `the ${seatWords(seat)}`;
 }
 
 /** Sentences for the solved tree, the live river and the rake. */
@@ -63,7 +68,8 @@ export function describeLibraryTree(tree: LibraryTree, rake: { pct: number; capB
     `At most ${raiseCap} raise${tree.raiseCap === 1 ? '' : 's'} after a bet on each street. All in is an option once the stack is ${tree.allinSpr} times the pot or less.`,
   ];
   if (tree.donkBets === 'none') {
-    lines.push(`After calling on one street, the ${seatWords(oopSeat)} does not bet first on the next.`);
+    const who = oopSeat === null ? 'the player who acts first' : seatWithArticle(oopSeat);
+    lines.push(`After calling on one street, ${who} does not bet first on the next.`);
   }
   lines.push(
     liveRiver

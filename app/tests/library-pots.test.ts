@@ -210,6 +210,11 @@ describe('the tree in words', () => {
     expect(lines).toContain(`River: ${NO_LIVE_RIVER}`);
   });
 
+  it('names no seat when the pots differ in who acts first, and gives under the gun a noun', () => {
+    expect(describeLibraryTree(srpTree, rake, { oopSeat: null })[3]).toBe('After calling on one street, the player who acts first does not bet first on the next.');
+    expect(describeLibraryTree(srpTree, rake, { oopSeat: 'UTG' })[3]).toBe('After calling on one street, the player under the gun does not bet first on the next.');
+  });
+
   it('solves the river live for single-raised pots only', () => {
     expect([hasLiveRiver('SRP'), hasLiveRiver('3BP'), hasLiveRiver('4BP')]).toEqual([true, false, false]);
     expect(NO_LIVE_RIVER).toBe('Solving the river in your browser is not available for this pot yet.');

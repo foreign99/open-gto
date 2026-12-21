@@ -16,10 +16,14 @@ function engineCommits(manifest: LibraryManifest): string[] {
   return [...new Set(commits.filter((c): c is string => typeof c === 'string' && c !== ''))];
 }
 
+/** True for a library of single-raised pots against the big blind only, the shape of the first library. */
+function isPlainLibrary(manifest: LibraryManifest, matchups: string[]): boolean {
+  return matchups.every((m) => potOf(m).potType === 'SRP' && potOf(m).other === 'bb') && availablePotTypes(manifest).length === 1;
+}
+
 /** The match-ups in words: the old list of raisers, or a count of pots for each kind. */
 function matchupWords(manifest: LibraryManifest, matchups: string[]): string {
-  const plain = matchups.every((m) => potOf(m).potType === 'SRP' && potOf(m).other === 'bb') && availablePotTypes(manifest).length === 1;
-  if (plain) return `${matchups.length}: ${joinWithAnd(matchups.map((m) => raiserTitle(m).toLowerCase()))}, each against the big blind`;
+  if (isPlainLibrary(manifest, matchups)) return`${matchups.length}: ${joinWithAnd(matchups.map((m) => raiserTitle(m).toLowerCase()))}, each against the big blind`;
   const kinds = availablePotTypes(manifest).map((t) => `${matchupsOfType(manifest, t).length} ${POT_KIND_NAMES[t].toLowerCase()}`);
   return `${matchups.length}: ${joinWithAnd(kinds)}`;
 }
@@ -52,6 +56,8 @@ export function LibraryFigures() {
   const same = counts.every((c) => c === most);
   const commits = engineCommits(manifest);
   const target = manifest.solve?.targetExploitability;
+  // With pots against other seats, the player who acts first after the flop differs from pot to pot.
+  const plain = isPlainLibrary(manifest, matchups);
 
   return (
     <div className="panel p-5">
@@ -94,7 +100,7 @@ export function LibraryFigures() {
           <div key={type}>
             {kinds.length > 1 && <h4 className={`${TERM} mt-3`}>{POT_KIND_NAMES[type]} pots</h4>}
             <ul className="mt-2 flex flex-col gap-1.5">
-              {describeLibraryTree(treeFor(manifest, type), { pct: manifest.solve.rakePct, capBb: manifest.solve.rakeCapBb }, { liveRiver: hasLiveRiver(type) }).map((line) => (
+              {describeLibraryTree(treeFor(manifest, type), { pct: manifest.solve.rakePct, capBb: manifest.solve.rakeCapBb }, { liveRiver: hasLiveRiver(type), ...(plain ? {} : { oopSeat: null }) }).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
