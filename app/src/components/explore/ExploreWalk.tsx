@@ -40,6 +40,7 @@ import { boardLabel } from './BoardBand';
 import { ALERT_CLASS, BUTTON_BASE, PANEL } from './cardStyle';
 import { colourKey, GridLegend } from './GridLegend';
 import { PostflopHand, PostflopTypes, postflopTiles } from './PostflopSide';
+import { NO_LIVE_RIVER } from '../../lib/library/describe';
 import { RunoutIntro } from './RunoutIntro';
 import { ActionKey } from './StrategyBar';
 import '../../styles/explore.css';
@@ -54,8 +55,8 @@ export interface WalkSpot {
   ipSeat: string;
   /** "Button raised, big blind called". */
   preflopLine: string;
-  /** Settings for the river the browser solves live. */
-  river: { rakeRate: number; rakeCap: number; betSizes: string; raiseSizes: string };
+  /** Settings for the river the browser solves live. Null for a pot whose river is not solved live. */
+  river: { rakeRate: number; rakeCap: number; betSizes: string; raiseSizes: string } | null;
   /** A stored turn chunk, in its canonical suits; the walk maps it to the shown suits. */
   loadTurn: (lineId: string, canonicalCard: number) => Promise<DecodedPostflopChunk>;
 }
@@ -277,7 +278,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
   };
 
   const handleSelectRiverCard = (riverCard: number) => {
-    if (!spot || !turnChunk || !turnLeafNode) return;
+    if (!spot?.river || !turnChunk || !turnLeafNode) return;
     const oopRawRange = combosToRawRange(turnChunk.oopCombos, turnLeafNode.oopWeights);
     const ipRawRange = combosToRawRange(turnChunk.ipCombos, turnLeafNode.ipWeights);
     const board5 = [...turnChunk.board, riverCard];
@@ -428,7 +429,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
           />
         </div>
       )}
-      {runoutPicker && turnLeafNode && turnChunk && (
+      {runoutPicker && turnLeafNode && turnChunk && spot.river && (
         <div className="of-runout" {...dimProps(dimmed)}>
           <RunoutPicker
             title="Pick the river card"
@@ -438,6 +439,11 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
             disabled={riverSolver.solving}
             onSelectCard={handleSelectRiverCard}
           />
+        </div>
+      )}
+      {runoutPicker && turnLeafNode && !spot.river && (
+        <div className="of-runout" {...dimProps(dimmed)}>
+          <RunoutIntro title="The turn betting is over">{NO_LIVE_RIVER}</RunoutIntro>
         </div>
       )}
       {runoutPicker && currentNode?.type === 'terminal' && (
@@ -499,7 +505,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
               {`The pot is ${formatBlinds(chanceNode.pot)}. Pick any card that is not already on the board.`}
             </RunoutIntro>
           )}
-          {spot && runoutPicker && turnLeafNode && (
+          {spot && runoutPicker && turnLeafNode && spot.river && (
             <RunoutIntro title="The turn betting is over. Choose a river card.">
               {`The pot is ${formatBlinds(turnLeafNode.pot)}. When you pick a card, your browser works out the best plays for that river.`}
             </RunoutIntro>

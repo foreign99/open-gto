@@ -2,17 +2,17 @@ import { cardToDisplay, remapFlopChunkSuits } from '@schema/postflop-chunk';
 import { TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import notes from '../content/library/notes.json';
-import { describeLibraryTree, LIVE_RIVER } from '../lib/library/describe';
+import { describeLibraryTree, hasLiveRiver, LIVE_RIVER } from '../lib/library/describe';
 import { canonicalFlop, flopCards, flopFeatures, matchFlop, type FlopMatch } from '../lib/library/flops';
 import { compareFlops, strongNoticeText } from '../lib/library/texture';
 import { libraryLoader as loader } from '../lib/library/instance';
 import type { OpenSpot, Progress } from '../lib/library/loader';
-import { availableMatchups, libraryEntries, type LibraryManifest } from '../lib/library/manifest';
-import { describePreflopLine, formatFlopString } from '../lib/postflop';
+import { availablePotTypes, availablePots, defaultMatchup, libraryEntries, type LibraryManifest } from '../lib/library/manifest';
+import { formatFlopString } from '../lib/postflop';
 import { BUTTON_BASE } from './explore/cardStyle';
 import { Alert, ExploreWalk, LoadingLine, type WalkSpot } from './explore/ExploreWalk';
 import { FlopSheetModal, LibraryPicker } from './explore/LibraryPicker';
-import { matchupLine, raiserTitle } from '../lib/library/matchup';
+import { POT_KIND_NAMES, potFromHeader, potInKind, potLine, spotLabel, usesPlainLabels, type PotType } from '../lib/library/matchup';
 import { LoadLine } from './explore/LoadLine';
 
 interface FlopNotice {
@@ -35,6 +35,8 @@ interface Opened {
 
 const showCards = (cards: readonly number[]) => cards.map(cardToDisplay).join(' ');
 const MATCHUP_NOTES: Record<string, string | undefined> = notes.matchups;
+/** The per-pot notes describe the ranges of this version only. */
+const NOTES_VERSION = notes.matchupNotesVersion;
 
 const byRank = (cards: number[]) => cards.sort((a, b) => b - a);
 
@@ -48,9 +50,9 @@ function progressText(p: Progress | null): string {
 
 /** The first rainbow, unpaired flop of the match-up, else its first flop: where Explore opens. */
 function defaultRequest(manifest: LibraryManifest): Request | null {
-  const matchups = availableMatchups(manifest);
   const asked = new URLSearchParams(window.location.hash.includes('?') ? window.location.hash.slice(window.location.hash.indexOf('?')) : '').get('m');
-  const matchup = asked && matchups.includes(asked) ? asked : matchups.includes('btn-vs-bb') ? 'btn-vs-bb' : matchups[0];
+  const matchups = availablePots(manifest).map((p) => p.id);
+  const matchup = asked && matchups.includes(asked) ? asked : defaultMatchup(manifest);
   if (!matchup) return null;
   const have = new Set(libraryEntries(manifest, matchup).map((e) => e.flop));
   const flops = manifest.flops.filter((f) => have.has(f));
@@ -62,23 +64,25 @@ function defaultRequest(manifest: LibraryManifest): Request | null {
   return { matchup, cards: flopCards(plain ?? flops[0]).sort((a, b) => b - a) };
 }
 
-function toWalk(spot: OpenSpot, match: Opened['match'], shown: string): WalkSpot {
+function toWalk(version: string, spot: OpenSpot, match: Opened['match'], shown: string): WalkSpot {
   const { header } = spot;
   const flop = match.kind === 'same' ? remapFlopChunkSuits(spot.flop, match.displayToStored) : spot.flop;
-  const seats = { potType: 'SRP', oopSeat: header.matchup.oop, ipSeat: header.matchup.ip };
+  const pot = potFromHeader(header.matchup);
   return {
     key: `${spot.entry.id}:${shown}`,
     flop,
-    oopSeat: seats.oopSeat,
-    ipSeat: seats.ipSeat,
-    preflopLine: describePreflopLine(seats),
-    river: {
-      rakeRate: header.rake.pct / 100,
-      rakeCap: header.rake.capBb * 10,
-      betSizes: LIVE_RIVER.betSizes,
-      raiseSizes: LIVE_RIVER.raiseSizes,
-    },
-    loadTurn: (line, card) => loader.turnChunk(header.library, spot, line, card),
+    oopSeat: header.matchup.oop,
+    ipSeat: header.matchup.ip,
+    preflopLine: potLine(pot),
+    river: hasLiveRiver(pot.potType)
+      ? {
+          rakeRate: header.rake.pct / 100,
+          rakeCap: header.rake.capBb * 10,
+          betSizes: LIVE_RIVER.betSizes,
+          raiseSizes: LIVE_RIVER.raiseSizes,
+        }
+      : null,
+    loadTurn: (line, card) => loader.turnChunk(version, spot, line, card),
   };
 }
 
@@ -135,7 +139,7 @@ export function LibraryExplore() {
       .spot(manifest.version, entry, (p) => active && setLoading(p))
       .then((spot) => {
         if (!active) return;
-        setOpened({ spot, match, walk: toWalk(spot, match, shown) });
+        setOpened({ spot, match, walk: toWalk(manifest.version, spot, match, shown) });
         setLoading(null);
         // The turns file is the big one: fetch it now so a turn opens at once later.
         loader
@@ -181,14 +185,28 @@ export function LibraryExplore() {
     if (pool.length > 0) openFlop(pool[Math.floor(Math.random() * pool.length)]);
   };
 
-  const matchups = manifest ? availableMatchups(manifest) : [];
+  const pots = useMemo(() => (manifest ? availablePots(manifest) : []), [manifest]);
+  const kinds = useMemo(() => (manifest ? availablePotTypes(manifest) : []), [manifest]);
+  const current = pots.find((p) => p.id === request?.matchup);
+  const plain = usesPlainLabels(pots);
+  const line = current ? potLine(current) : 'two players';
+  const setMatchup = (id: string) => setRequest((r) => r && { matchup: id, cards: r.cards });
+  const setKind = (kind: PotType) => {
+    const next = potInKind(pots, current, kind);
+    if (next) setMatchup(next.id);
+  };
   const turnsLoading = turns.progress !== null && turns.progress.loaded < turns.progress.total;
 
   const settings = manifest && request && (
     <LibraryPicker
-      matchups={matchups}
+      kinds={kinds}
+      kind={current?.potType ?? 'SRP'}
+      onKind={setKind}
+      pots={pots.filter((p) => p.potType === (current?.potType ?? 'SRP'))}
+      plainLabels={plain}
       matchup={request.matchup}
-      onMatchup={(id) => setRequest({ matchup: id, cards: request.cards })}
+      line={line}
+      onMatchup={setMatchup}
       cards={request.cards}
       flopText={showCards(request.cards)}
       onFlop={(cards) => setRequest({ matchup: request.matchup, cards })}
@@ -199,16 +217,21 @@ export function LibraryExplore() {
 
   const onSpot = (id: string) => {
     if (id === 'random') openRandom();
-    else if (request) setRequest({ matchup: id, cards: request.cards });
+    else if (request) setMatchup(id);
   };
-  const spots = matchups.length
+  const spots = pots.length
     ? [
-        ...matchups.map((id) => ({ id, label: raiserTitle(id), group: 'Who raised', current: id === request?.matchup })),
+        ...pots.map((pot) => ({
+          id: pot.id,
+          label: spotLabel(pot, plain),
+          group: plain ? 'Who raised' : `${POT_KIND_NAMES[pot.potType]} pots`,
+          current: pot.id === request?.matchup,
+        })),
         { id: 'random', label: 'Random solved flop', group: 'Flop' },
       ]
     : [];
   const setup = {
-    summary: `Cash 100bb · ${request ? matchupLine(request.matchup) : 'two players'}`,
+    summary: `Cash 100bb · ${line}`,
     settings,
     settingsLabel: 'Match-up and flop',
     spots,
@@ -221,7 +244,7 @@ export function LibraryExplore() {
       onClose={() => setSheet(null)}
       cards={request.cards}
       flopText={showCards(request.cards)}
-      matchup={request.matchup}
+      caption={line}
       solved={solved}
       shownFlop={match && match.kind !== 'none' ? match.flop : null}
       onFlop={(cards) => setRequest({ matchup: request.matchup, cards })}
@@ -261,14 +284,17 @@ export function LibraryExplore() {
   const footer = opened && (
     <section aria-label="About this solve" className="explore-group">
       <h2 className="eyebrow">About this solve</h2>
-      <p className="mt-2 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">{notes.general}</p>
-      {MATCHUP_NOTES[opened.spot.header.matchup.id] && (
+      <p className="mt-2 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">{notes.general[potFromHeader(opened.spot.header.matchup).potType]}</p>
+      {manifest?.version === NOTES_VERSION && MATCHUP_NOTES[opened.spot.header.matchup.id] && (
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
           {MATCHUP_NOTES[opened.spot.header.matchup.id]}
         </p>
       )}
       <ul className="mt-2 flex flex-col gap-1 text-[0.8125rem] leading-relaxed text-[var(--ink-muted)]">
-        {describeLibraryTree(opened.spot.header.tree, opened.spot.header.rake).map((line) => (
+        {describeLibraryTree(opened.spot.header.tree, opened.spot.header.rake, {
+          oopSeat: opened.spot.header.matchup.oop,
+          liveRiver: opened.walk.river !== null,
+        }).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>

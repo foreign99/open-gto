@@ -91,6 +91,12 @@ export function potLabel(pot: Pot, plain: boolean): string {
   return plain ? seatTitle(pot.opener) : potTitle(pot);
 }
 
+/** A pot's name in the flat Spots list, where the pot kind is not shown beside it: "Button vs big blind, three-bet". */
+export function spotLabel(pot: Pot, plain: boolean): string {
+  const label = potLabel(pot, plain);
+  return plain || pot.potType === 'SRP' ? label : `${label}, ${POT_KIND_NAMES[pot.potType].toLowerCase()}`;
+}
+
 /** The pot to show when the kind changes: the same two players in the new kind when there is one, else the first. */
 export function potInKind(pots: readonly Pot[], current: Pot | undefined, kind: PotType): Pot | undefined {
   const ofKind = pots.filter((p) => p.potType === kind);

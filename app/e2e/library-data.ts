@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { cardToDisplay } from '@schema/postflop-chunk';
 import { canonicalFlop, flopCards, flopFeatures, matchFlop } from '../src/lib/library/flops';
-import { availableMatchups, libraryEntries, type LibraryEntry, type LibraryManifest } from '../src/lib/library/manifest';
+import { availableMatchups, defaultMatchup, libraryEntries, type LibraryEntry, type LibraryManifest } from '../src/lib/library/manifest';
 import { compareFlops, groupFlops, type NoticeLevel } from '../src/lib/library/texture';
 
 const LIBRARY = new URL('../public/library/', import.meta.url);
@@ -33,7 +33,7 @@ const isPlain = (flop: string) => {
 };
 
 /** What Explore should open on: button against big blind when present, its first rainbow unpaired flop. */
-export const DEFAULT_MATCHUP = matchups.includes('btn-vs-bb') ? 'btn-vs-bb' : matchups[0];
+export const DEFAULT_MATCHUP = defaultMatchup(manifest)!;
 export const DEFAULT_FLOP = flopsOf(DEFAULT_MATCHUP).find(isPlain) ?? flopsOf(DEFAULT_MATCHUP)[0];
 
 const RANK_WORDS = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king', 'ace'];

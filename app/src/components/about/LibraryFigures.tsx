@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { describeLibraryTree } from '../../lib/library/describe';
+import { describeLibraryTree, hasLiveRiver } from '../../lib/library/describe';
 import { libraryLoader } from '../../lib/library/instance';
-import { raiserTitle } from '../../lib/library/matchup';
-import { availableMatchups, libraryEntries, type LibraryManifest } from '../../lib/library/manifest';
+import { POT_KIND_NAMES, potOf, raiserTitle } from '../../lib/library/matchup';
+import { availableMatchups, availablePotTypes, libraryEntries, matchupsOfType, treeFor, type LibraryManifest } from '../../lib/library/manifest';
 import { ExternalLink } from './AboutSection';
 import { forkCommitUrl, formatPctOfPot, joinWithAnd, shortCommit } from './format';
 
@@ -14,6 +14,14 @@ type EntryWithCommit = { forkCommit?: string };
 function engineCommits(manifest: LibraryManifest): string[] {
   const commits = (manifest.entries as (LibraryManifest['entries'][number] & EntryWithCommit)[]).map((e) => e.forkCommit);
   return [...new Set(commits.filter((c): c is string => typeof c === 'string' && c !== ''))];
+}
+
+/** The match-ups in words: the old list of raisers, or a count of pots for each kind. */
+function matchupWords(manifest: LibraryManifest, matchups: string[]): string {
+  const plain = matchups.every((m) => potOf(m).potType === 'SRP' && potOf(m).other === 'bb') && availablePotTypes(manifest).length === 1;
+  if (plain) return `${matchups.length}: ${joinWithAnd(matchups.map((m) => raiserTitle(m).toLowerCase()))}, each against the big blind`;
+  const kinds = availablePotTypes(manifest).map((t) => `${matchupsOfType(manifest, t).length} ${POT_KIND_NAMES[t].toLowerCase()}`);
+  return `${matchups.length}: ${joinWithAnd(kinds)}`;
 }
 
 const TERM = 'text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-faint)]';
@@ -48,14 +56,13 @@ export function LibraryFigures() {
         <div>
           <dt className={TERM}>Match-ups</dt>
           <dd className="mt-1 text-[var(--ink-primary)]">
-            {matchups.length}: {joinWithAnd(matchups.map((m) => raiserTitle(m).toLowerCase()))}, each against the big
-            blind
+            {matchupWords(manifest, matchups)}
           </dd>
         </div>
         <div>
           <dt className={TERM}>Flops</dt>
           <dd className="mt-1 text-[var(--ink-primary)]">
-            {manifest.flops.length} per match-up, {solves} solves in all
+            {solves < matchups.length * manifest.flops.length ? 'Up to ' : ''}{manifest.flops.length} per match-up, {solves} solves in all
           </dd>
         </div>
         {typeof target === 'number' && (
@@ -80,13 +87,16 @@ export function LibraryFigures() {
       </dl>
       <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
         <h3 className={TERM}>What was solved</h3>
-        <ul className="mt-2 flex flex-col gap-1.5">
-          {describeLibraryTree(manifest.tree, { pct: manifest.solve.rakePct, capBb: manifest.solve.rakeCapBb }).map(
-            (line) => (
-              <li key={line}>{line}</li>
-            ),
-          )}
-        </ul>
+        {availablePotTypes(manifest).map((type, _i, kinds) => (
+          <div key={type}>
+            {kinds.length > 1 && <h4 className={`${TERM} mt-3`}>{POT_KIND_NAMES[type]} pots</h4>}
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {describeLibraryTree(treeFor(manifest, type), { pct: manifest.solve.rakePct, capBb: manifest.solve.rakeCapBb }, { liveRiver: hasLiveRiver(type) }).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );
