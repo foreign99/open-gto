@@ -138,10 +138,30 @@ test.describe('logo hover replay', () => {
     await openRoute(page, 'learn');
     const box = (await home(page).boundingBox())!;
     const y = box.y + box.height / 2;
-    await page.mouse.move(box.x - 20, y);
-    // Two steps: one point on the logo, then out. More steps kept a slow machine on the logo past the 120 ms rest.
-    await page.mouse.move(box.x + box.width + 20, y, { steps: 2 });
-    await expectNoRunFor(page);
+    // The page times how long the pointer stays on the logo. A busy machine can hold it there past the
+    // 120 ms rest, which is a rest and not a crossing, so that try is thrown away and made again.
+    await home(page).evaluate((el) => {
+      const w = window as unknown as { __onLogoMs: number | null };
+      let entered = 0;
+      w.__onLogoMs = null;
+      el.addEventListener('pointerenter', () => {
+        entered = performance.now();
+        w.__onLogoMs = null;
+      });
+      el.addEventListener('pointerleave', () => {
+        w.__onLogoMs = performance.now() - entered;
+      });
+    });
+    let crossed = false;
+    for (let attempt = 0; attempt < 5 && !crossed; attempt++) {
+      await page.mouse.move(box.x - 20, y);
+      await expect(run(page)).toHaveCount(0, { timeout: 4000 });
+      await page.mouse.move(box.x + box.width + 20, y, { steps: 2 });
+      const onLogoMs = await page.evaluate(() => (window as unknown as { __onLogoMs: number | null }).__onLogoMs);
+      crossed = onLogoMs !== null && onLogoMs < 100;
+      if (crossed) await expectNoRunFor(page);
+    }
+    expect(crossed, 'the pointer crossed the logo in under the rest time').toBe(true);
   });
 
   test('keyboard focus does not start a run', async ({ page }) => {
