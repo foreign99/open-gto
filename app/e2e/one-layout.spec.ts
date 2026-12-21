@@ -200,7 +200,8 @@ async function walkToRiver(page: Page): Promise<void> {
 }
 
 async function selectExploreHand(page: Page): Promise<void> {
-  await page.locator('.of-chart .hand-grid-cell, .of-chart [role="gridcell"]').nth(20).click();
+  // A hand the player holds here: a smaller range leaves the cells in the middle of the grid empty.
+  await page.locator('.of-chart button.hand-grid-cell:not([aria-label*="would not hold"])').nth(20).click();
   await expect(page.getByRole('region', { name: 'Selected hand' }).locator('.of-hand-name')).toBeVisible();
 }
 

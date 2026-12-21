@@ -127,14 +127,15 @@ test('the solved list filters by ranks and by group', async ({ page }) => {
   const titleOf = new Map(GROUPS.flatMap((g) => g.flops.map((f) => [f, g.title] as const)));
   const expected = (query: string) => SOLVED.filter((f) => flopMatchesFilter(f, titleOf.get(f)!, query)).length;
   const total = SOLVED.length;
+  const countText = (query: string) => (expected(query) === 0 ? 'No solved flop matches.' : `${expected(query)} of ${total} solved flops`);
   const ranks = DEFAULT_FLOP[0] + DEFAULT_FLOP[2];
   const dialog = await openSheet(page);
   const count = dialog.getByRole('status').filter({ hasText: /solved flop/ });
   await expect(count).toHaveText(`${total} of ${total} solved flops`);
   await dialog.getByLabel('Filter').fill(ranks.toLowerCase());
-  await expect(count).toHaveText(`${expected(ranks.toLowerCase())} of ${total} solved flops`);
+  await expect(count).toHaveText(countText(ranks.toLowerCase()));
   await dialog.getByLabel('Filter').fill('paired');
-  await expect(count).toHaveText(`${expected('paired')} of ${total} solved flops`);
+  await expect(count).toHaveText(countText('paired'));
   await dialog.getByLabel('Filter').fill('zzz');
   await expect(count).toHaveText('No solved flop matches.');
 });
