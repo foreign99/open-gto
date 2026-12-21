@@ -1,6 +1,6 @@
 import type { DecodedChunkNode, DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
 import { describe, expect, it } from 'vitest';
-import { actionText, chartTitle, choicesOf, exploreStrip, isAllInCall, postflopFacts, tenthsToBb } from '../src/lib/explore-line';
+import { actionText, chartTitle, choicesOf, droppedNote, exploreStrip, isAllInCall, missingPassive, NOT_STORED_HINT, postflopFacts, tenthsToBb } from '../src/lib/explore-line';
 
 const act = (kind: string, amount: number, potPct: number, aggFreqPct: number, childNodeIdx = 1): DecodedNodeAction =>
   ({ kind, amount, potPct, aggFreqPct, childNodeIdx, label: '' }) as unknown as DecodedNodeAction;
@@ -26,10 +26,42 @@ describe('explore line', () => {
     expect(actionText(act('Call', 18, 0, 1))).toBe('Call 1.8bb');
   });
 
-  it('leaves off an action used under 3 percent, unless it was the one taken', () => {
+  it('leaves off a bet used under 3 percent, unless it was the one taken', () => {
     expect(choicesOf(node, null).map((c) => c.label)).toEqual(['Check', 'Bet 1.8bb (33%)']);
     expect(choicesOf(node, 2).map((c) => c.label)).toEqual(['Check', 'Bet 1.8bb (33%)', 'Bet 4.1bb (75%)']);
     expect(choicesOf(node, 1).find((c) => c.taken)?.id).toBe('act-1');
+  });
+
+  const decision = (...actions: DecodedNodeAction[]) => ({ ...node, actions }) as DecodedDecisionNode;
+
+  it('keeps a stored fold, check or call on the strip even when it is rare', () => {
+    const rareCall = decision(act('Fold', 0, 0, 40), act('Call', 18, 0, 1), act('Raise', 60, 100, 59));
+    expect(choicesOf(rareCall, null).map((c) => [c.label, c.disabled ?? false])).toEqual([
+      ['Fold', false],
+      ['Call 1.8bb', false],
+      ['Raise 6bb (100%)', false],
+    ]);
+  });
+
+  it('shows a call the export dropped, dimmed with the reason, between the fold and the raise', () => {
+    const choices = choicesOf(decision(act('Fold', 0, 0, 40), act('Raise', 60, 100, 60, 2)), null);
+    expect(choices.map((c) => c.label)).toEqual(['Fold', 'Call', 'Raise 6bb (100%)']);
+    expect(choices[1]).toMatchObject({ disabled: true, hint: NOT_STORED_HINT, kind: 'call' });
+    expect(choices[2].id).toBe('act-1');
+    expect(missingPassive(decision(act('Fold', 0, 0, 100)))).toEqual(['Call']);
+    expect(missingPassive(decision(act('Call', 18, 0, 90), act('AllIn', 900, 0, 10)))).toEqual(['Fold']);
+  });
+
+  it('shows a check the export dropped first, and adds nothing when only an all-in is stored', () => {
+    expect(choicesOf(decision(act('Bet', 18, 33, 80), act('AllIn', 900, 0, 20)), null).map((c) => c.label)).toEqual(['Check', 'Bet 1.8bb (33%)', 'All-in 90bb']);
+    expect(missingPassive(decision(act('AllIn', 900, 0, 100)))).toEqual([]);
+    expect(missingPassive(node)).toEqual([]);
+  });
+
+  it('says in plain words which choice was dropped', () => {
+    expect(droppedNote(decision(act('Fold', 0, 0, 40), act('Raise', 60, 100, 60)))).toBe('Calling is played in under 3% of hands here, so the line after it is not stored.');
+    expect(droppedNote(decision(act('Raise', 60, 100, 100)))).toBe('Folding and calling are played in under 3% of hands here, so the lines after them are not stored.');
+    expect(droppedNote(node)).toBeNull();
   });
 
   it('draws the board, the moves and the seat to act as strip items', () => {

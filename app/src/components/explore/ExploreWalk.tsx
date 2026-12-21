@@ -11,6 +11,7 @@ import { reportForExplore } from '../../lib/chart-report';
 import {
   chartTitle,
   choicesOf,
+  droppedNote,
   exploreStrip,
   isAllInCall,
   postflopFacts,
@@ -505,6 +506,7 @@ export function ExploreWalk({ spot, setup, footer, status, legendExtra, overlay,
             <>
               <ActionTiles tiles={tiles} showFigures label={`Actions for ${seatWords(actingSeat)}`} onTake={(id) => handleTakeAction(Number(id))} />
               <Bar parts={[...tiles].reverse().map((tile) => ({ key: tile.id, pct: tile.pct ?? 0, look: { kind: tile.kind, fill: tile.fill, ink: tile.ink } }))} share />
+              {droppedNote(decisionNode) && <p className="of-note">{droppedNote(decisionNode)}</p>}
               {facts && (
                 <dl className="of-facts" aria-label="The spot">
                   {[

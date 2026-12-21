@@ -3,7 +3,7 @@
  * cards of the strip, the words of the actions, and the figures of the spot. No React in here.
  */
 import { cardToString } from '@schema/postflop-chunk';
-import type { DecodedChunkNode, DecodedDecisionNode, DecodedNodeAction } from '@schema/postflop.types';
+import type { DecodedChunkNode, DecodedDecisionNode, DecodedNodeAction, PostflopActionKind } from '@schema/postflop.types';
 import type { StripChoice, StripItem } from './hand-line';
 import { getPostflopActionToken, MIN_TILE_PCT, seatSubject, seatTitle } from './postflop';
 import type { ActionKind } from './action-kind';
@@ -77,21 +77,70 @@ export function isRare(node: DecodedDecisionNode, action: DecodedNodeAction): bo
   return action.aggFreqPct < MIN_TILE_PCT && node.actions.some((a) => a.aggFreqPct >= MIN_TILE_PCT);
 }
 
-/** The choices a decision lists, with the index of the one that was taken marked. */
+/** Why a fold, check or call shows dimmed: the library export drops actions played under 3% of the time. */
+export const NOT_STORED_HINT = 'Played in under 3% of hands here, so this line is not stored';
+
+type PassiveKind = 'Fold' | 'Check' | 'Call';
+
+const PASSIVE: readonly PostflopActionKind[] = ['Fold', 'Check', 'Call'];
+
+/**
+ * The fold, check or call a stored decision lacks because the export dropped it. Facing a bet
+ * (a fold, call or raise is stored) that is a missing fold or call; otherwise a missing check.
+ * A decision that stores only an all-in does not say which, so nothing is added.
+ */
+export function missingPassive(node: DecodedDecisionNode): PassiveKind[] {
+  const kinds = new Set(node.actions.map((a) => a.kind));
+  const facing = kinds.has('Fold') || kinds.has('Call') || kinds.has('Raise');
+  const open = kinds.has('Check') || kinds.has('Bet');
+  if (facing === open) return [];
+  const wanted: PassiveKind[] = facing ? ['Fold', 'Call'] : ['Check'];
+  return wanted.filter((kind) => !kinds.has(kind));
+}
+
+const PASSIVE_WORDS: Record<PassiveKind, string> = { Fold: 'folding', Check: 'checking', Call: 'calling' };
+
+/** The note under a decision whose fold, check or call was dropped, or null when none was. */
+export function droppedNote(node: DecodedDecisionNode): string | null {
+  const words = missingPassive(node).map((kind) => PASSIVE_WORDS[kind]);
+  if (words.length === 0) return null;
+  const what = words.join(' and ');
+  const one = words.length === 1;
+  return `${what[0].toUpperCase()}${what.slice(1)} ${one ? 'is' : 'are'} played in under 3% of hands here, so the ${one ? 'line after it is' : 'lines after them are'} not stored.`;
+}
+
+/** Fold first, then check or call, then bets and raises: the order a decision lists its actions in. */
+const rankOf = (kind: PostflopActionKind): number => (kind === 'Fold' ? 0 : kind === 'Check' || kind === 'Call' ? 1 : 2);
+
+function storedChoice(action: DecodedNodeAction, idx: number, takenIdx: number | null): StripChoice {
+  const token = getPostflopActionToken(action.kind, action.potPct);
+  return {
+    id: `act-${idx}`,
+    label: actionText(action),
+    short: tileWords(action).name,
+    taken: idx === takenIdx,
+    kind: postflopKind(action),
+    fill: token.bg,
+    ink: token.ink,
+  };
+}
+
+function droppedChoice(kind: PassiveKind): StripChoice {
+  const token = getPostflopActionToken(kind, 0);
+  return { id: `dropped-${kind.toLowerCase()}`, label: kind, short: kind, disabled: true, hint: NOT_STORED_HINT, kind: kind === 'Fold' ? 'fold' : 'call', fill: token.bg, ink: token.ink };
+}
+
+/**
+ * The choices a decision lists, with the index of the one that was taken marked. A rare bet or
+ * raise is left off; a fold, check or call always shows, and one the export dropped shows dimmed
+ * with the reason, so a player can see the line exists but is not stored.
+ */
 export function choicesOf(node: DecodedDecisionNode, takenIdx: number | null): StripChoice[] {
-  return node.actions.flatMap((action, idx) =>
-    isRare(node, action) && idx !== takenIdx ? [] : [
-          {
-            id: `act-${idx}`,
-            label: actionText(action),
-            short: tileWords(action).name,
-            taken: idx === takenIdx,
-            kind: postflopKind(action),
-            fill: getPostflopActionToken(action.kind, action.potPct).bg,
-            ink: getPostflopActionToken(action.kind, action.potPct).ink,
-          },
-        ],
+  const stored = node.actions.flatMap((action, idx) =>
+    isRare(node, action) && idx !== takenIdx && !PASSIVE.includes(action.kind) ? [] : [{ rank: rankOf(action.kind), choice: storedChoice(action, idx, takenIdx) }],
   );
+  const dropped = missingPassive(node).map((kind) => ({ rank: rankOf(kind), choice: droppedChoice(kind) }));
+  return [...dropped, ...stored].sort((a, b) => a.rank - b.rank).map((entry) => entry.choice);
 }
 
 /** The street card, "Flop Q♠ 9♦ 3♥" as words for a screen reader, with the cards as faces. */

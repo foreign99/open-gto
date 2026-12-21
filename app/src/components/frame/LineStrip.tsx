@@ -109,7 +109,7 @@ function Choice({ choice, onChoose }: { choice: StripChoice } & Pick<ItemHandler
       style={style}
       disabled={choice.disabled}
       title={choice.disabled ? choice.hint : choice.label}
-      aria-label={choice.disabled ? `${choice.label}. ${NOT_SOLVED_HINT}` : choice.label}
+      aria-label={choice.disabled ? `${choice.label}. ${choice.hint ?? NOT_SOLVED_HINT}` : choice.label}
       onClick={() => onChoose(choice.id)}
     >
       {shown}
