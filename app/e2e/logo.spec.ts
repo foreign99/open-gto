@@ -139,7 +139,8 @@ test.describe('logo hover replay', () => {
     const box = (await home(page).boundingBox())!;
     const y = box.y + box.height / 2;
     await page.mouse.move(box.x - 20, y);
-    await page.mouse.move(box.x + box.width + 20, y, { steps: 6 });
+    // Two steps: one point on the logo, then out. More steps kept a slow machine on the logo past the 120 ms rest.
+    await page.mouse.move(box.x + box.width + 20, y, { steps: 2 });
     await expectNoRunFor(page);
   });
 
