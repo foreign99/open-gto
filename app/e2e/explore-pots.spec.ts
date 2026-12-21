@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { NO_LIVE_RIVER } from '../src/lib/library/describe';
 import { availablePots } from '../src/lib/library/manifest';
-import { inTableOrder, openersOf, potLine, spotLabel, usesPlainLabels, type Pot } from '../src/lib/library/matchup';
+import { hasOtherPlayers, inTableOrder, openersOf, potLine, spotLabel, usesPlainLabels, type Pot } from '../src/lib/library/matchup';
 import { seatTitle } from '../src/lib/postflop';
 import { anyBoard, decision, openPicker, pickMatchup } from './explore-helpers';
 import { expect, test } from './fixtures';
@@ -56,10 +56,12 @@ test.describe('three-bet and four-bet pots', () => {
     await expect(kinds.getByRole('button', { name: KIND_BUTTON['3BP'], pressed: true })).toBeVisible();
     const openers = threeBetOpeners();
     await expect(picker.getByRole('group', { name: 'Who raised' }).getByRole('button')).toHaveText(openers.map((o) => seatTitle(o)));
-    // The button stays the opener when the kind changes, as it is the default opener.
+    // The button stays the opener when the kind changes, as it is the default opener. A library where
+    // the big blind is the other player in every pot leaves nothing to pick, so it has no third group.
     const first = inTableOrder(pots.filter((p) => p.potType === '3BP' && p.opener === 'btn'));
     const others = picker.getByRole('group', { name: 'Who re-raised' });
-    await expect(others.getByRole('button')).toHaveText(first.map((p) => seatTitle(p.other)));
+    if (hasOtherPlayers(pots)) await expect(others.getByRole('button')).toHaveText(first.map((p) => seatTitle(p.other)));
+    else await expect(others).toHaveCount(0);
     await picker.getByRole('group', { name: 'Who raised' }).getByRole('button', { name: seatTitle(openers.at(-1)!), exact: true }).click();
     await expect(picker).toBeVisible();
     await expect(page.locator('.of-chip')).toContainText('re-raised');
