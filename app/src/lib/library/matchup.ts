@@ -1,14 +1,98 @@
-import { seatTitle } from '../postflop';
+import { describePotLine, seatTitle, seatWords } from '../postflop';
+
+export type PotType = 'SRP' | '3BP' | '4BP';
+
+export const POT_TYPES: readonly PotType[] = ['SRP', '3BP', '4BP'];
+
+/** The pot kinds by their plain names, as the pot picker shows them. */
+export const POT_KIND_NAMES: Record<PotType, string> = {
+  SRP: 'Single-raised',
+  '3BP': 'Three-bet',
+  '4BP': 'Four-bet',
+};
+
+/** The two players of a heads-up pot: who raised first and the player who faced the raise. */
+export interface Pot {
+  id: string;
+  potType: PotType;
+  opener: string;
+  other: string;
+}
+
+export function isPotType(value: unknown): value is PotType {
+  return value === 'SRP' || value === '3BP' || value === '4BP';
+}
+
+/** The pot type a match-up id suffix names: `-3bet` and `-4bet`, else a single-raised pot. */
+function suffixPotType(id: string): PotType {
+  if (id.endsWith('-3bet')) return '3BP';
+  if (id.endsWith('-4bet')) return '4BP';
+  return 'SRP';
+}
+
+/**
+ * The seats of a match-up by its id: the seat before `-vs-` is the opener, the seat after it the
+ * other player. A pack that is open carries both in its header, which wins (see potFromHeader).
+ * `potType` comes from the manifest entry; an entry without one is read from the id suffix.
+ */
+export function potOf(id: string, potType?: unknown): Pot {
+  const [opener, rest = 'bb'] = id.split('-vs-');
+  return { id, potType: isPotType(potType) ? potType : suffixPotType(id), opener, other: rest.split('-')[0] };
+}
+
+/** The fields of a pack header's `matchup` that name the pot. Older packs have no pot type or opener. */
+export interface HeaderMatchup {
+  id: string;
+  oop: string;
+  ip: string;
+  potType?: string;
+  opener?: string;
+}
+
+/** The pot of an open pack: its header says who raised, and an older header falls back to the id. */
+export function potFromHeader(matchup: HeaderMatchup): Pot {
+  const fromId = potOf(matchup.id, matchup.potType);
+  if (!matchup.opener) return fromId;
+  const opener = matchup.opener.toLowerCase();
+  const other = [matchup.oop, matchup.ip].map((s) => s.toLowerCase()).find((s) => s !== opener) ?? fromId.other;
+  return { ...fromId, opener, other };
+}
 
 /**
  * The raiser's seat by its usual name, "Under the gun" for the seat that acts first. The charts
  * and the hand builder use the same name, so Explore does not invent a second one.
  */
 export function raiserTitle(matchup: string): string {
-  return seatTitle(matchup.split('-vs-')[0]);
+  return seatTitle(potOf(matchup).opener);
 }
 
-/** "Button raised, big blind called". */
-export function matchupLine(matchup: string): string {
-  return `${raiserTitle(matchup)} raised, big blind called`;
+/** "Button vs big blind": the opener first. */
+export function potTitle(pot: Pot): string {
+  return `${seatTitle(pot.opener)} vs ${seatWords(pot.other)}`;
+}
+
+/** The preflop line of a pot: "Button raised, big blind called". */
+export function potLine(pot: Pot): string {
+  return describePotLine(pot.potType, pot.opener, pot.other);
+}
+
+/** The preflop line of a match-up by its id and, when the manifest has it, its pot type. */
+export function matchupLine(matchup: string, potType?: unknown): string {
+  return potLine(potOf(matchup, potType));
+}
+
+/** True when every pot is a raise called by the big blind (version v1-1): the opener alone names the pot. */
+export function usesPlainLabels(pots: readonly Pot[]): boolean {
+  return pots.every((p) => p.potType === 'SRP' && p.other === 'bb');
+}
+
+/** What a pot is called on a button: the opener, or "Button vs big blind" when that is not enough. */
+export function potLabel(pot: Pot, plain: boolean): string {
+  return plain ? seatTitle(pot.opener) : potTitle(pot);
+}
+
+/** The pot to show when the kind changes: the same two players in the new kind when there is one, else the first. */
+export function potInKind(pots: readonly Pot[], current: Pot | undefined, kind: PotType): Pot | undefined {
+  const ofKind = pots.filter((p) => p.potType === kind);
+  return ofKind.find((p) => p.opener === current?.opener && p.other === current?.other) ?? ofKind[0];
 }

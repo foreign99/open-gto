@@ -29,7 +29,10 @@ export interface PackHeader {
   library: string;
   role: string;
   flop: { offset: number; length: number; rawLength: number; sha256Raw: string };
-  matchup: { id: string; terminalKey: string; oop: string; ip: string; potBb: number; stackBb: number };
+  /** `potType` and `opener` are absent in version v1-1 packs: single-raised, the seat before `-vs-` raised. */
+  matchup: { id: string; terminalKey: string; oop: string; ip: string; potBb: number; stackBb: number; potType?: string; opener?: string };
+  /** Where the ranges came from. `inReview` is set when that table is still in review. */
+  ranges?: { inReview?: boolean };
   chipsPerBb: number;
   ogtoVersion: number;
   strategySteps: number;

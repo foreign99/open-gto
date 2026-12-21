@@ -1,6 +1,7 @@
 // Plain words for what the library solved, built from the manifest so the screen says exactly what
 // the files hold. Notes that are judgement rather than data live in src/content/library-notes.json.
-import { describePotFraction } from '../postflop';
+import { describePotFraction, seatWords } from '../postflop';
+import type { PotType } from './matchup';
 import type { LibraryTree } from './pack';
 
 /** The river the browser solves live, as Explore did before the library. */
@@ -19,6 +20,14 @@ function listOf(sizes: number[]): string {
   return `${words.slice(0, -1).join(', ')} or ${words.at(-1)}`;
 }
 
+/** Bets as words: "a third of the pot or all in". The tree lists an all-in bet as `allin`. */
+function betWords(bets: string): string {
+  const sizes = percents(bets);
+  const allIn = bets.toLowerCase().includes('allin');
+  if (sizes.length === 0) return 'the only bet is all in';
+  return `bets of ${allIn ? `${listOf(sizes)} or all in` : listOf(sizes)}`;
+}
+
 function raiseWords(raises: string): string {
   const r = raises.trim().toLowerCase();
   if (r === 'allin') return 'a raise is all in';
@@ -30,19 +39,36 @@ function raiseWords(raises: string): string {
 
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four'];
 
+/** The river is solved live in the browser for single-raised pots only. */
+export function hasLiveRiver(potType: PotType): boolean {
+  return potType === 'SRP';
+}
+
+/** Shown where the river would be solved in the browser, for a pot that cannot do it yet. */
+export const NO_LIVE_RIVER = 'Solving the river in your browser is not available for this pot yet.';
+
+interface TreeLines {
+  /** The seat out of position, whose first bet the tree leaves out. The big blind when absent. */
+  oopSeat?: string;
+  /** False for a pot whose river is not solved live. */
+  liveRiver?: boolean;
+}
+
 /** Sentences for the solved tree, the live river and the rake. */
-export function describeLibraryTree(tree: LibraryTree, rake: { pct: number; capBb: number }): string[] {
+export function describeLibraryTree(tree: LibraryTree, rake: { pct: number; capBb: number }, { oopSeat = 'BB', liveRiver = true }: TreeLines = {}): string[] {
   const raiseCap = COUNT_WORDS[tree.raiseCap] ?? String(tree.raiseCap);
   const lines = [
-    `Flop: bets of ${listOf(percents(tree.flopBets))}; ${raiseWords(tree.flopRaises)}.`,
-    `Turn: bets of ${listOf(percents(tree.turnBets))}; ${raiseWords(tree.turnRaises)}.`,
+    `Flop: ${betWords(tree.flopBets)}; ${raiseWords(tree.flopRaises)}.`,
+    `Turn: ${betWords(tree.turnBets)}; ${raiseWords(tree.turnRaises)}.`,
     `At most ${raiseCap} raise${tree.raiseCap === 1 ? '' : 's'} after a bet on each street. All in is an option once the stack is ${tree.allinSpr} times the pot or less.`,
   ];
   if (tree.donkBets === 'none') {
-    lines.push('After calling on one street, the big blind does not bet first on the next.');
+    lines.push(`After calling on one street, the ${seatWords(oopSeat)} does not bet first on the next.`);
   }
   lines.push(
-    `River: your browser solves it when you pick the card, with bets of ${listOf(percents(LIVE_RIVER.betSizes))}; ${raiseWords(LIVE_RIVER.raiseSizes)}.`,
+    liveRiver
+      ? `River: your browser solves it when you pick the card, with bets of ${listOf(percents(LIVE_RIVER.betSizes))}; ${raiseWords(LIVE_RIVER.raiseSizes)}.`
+      : `River: ${NO_LIVE_RIVER}`,
     `Rake: ${rake.pct}% of the pot, capped at ${rake.capBb} big blinds.`,
   );
   return lines;

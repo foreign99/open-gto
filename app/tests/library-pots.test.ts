@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest';
+import notes from '../src/content/library/notes.json';
+import { describeLibraryTree, hasLiveRiver, NO_LIVE_RIVER } from '../src/lib/library/describe';
+import {
+  availablePotTypes,
+  availablePots,
+  checkManifest,
+  defaultMatchup,
+  matchupsOfType,
+  potTypeOf,
+  treeFor,
+  type LibraryEntry,
+  type LibraryManifest,
+} from '../src/lib/library/manifest';
+import {
+  matchupLine,
+  potFromHeader,
+  potInKind,
+  potLabel,
+  potLine,
+  potOf,
+  raiserTitle,
+  usesPlainLabels,
+} from '../src/lib/library/matchup';
+import { describePreflopLine } from '../src/lib/postflop';
+import fixture from './fixtures/library/manifest.json';
+
+const base = fixture as unknown as LibraryManifest;
+const srpTree = base.tree;
+const threeTree = { ...srpTree, flopBets: '25,66', riverRaises: 'allin' };
+const fourTree = { ...srpTree, flopBets: '33', flopRaises: 'allin', turnBets: '50', riverBets: 'allin', riverRaises: 'allin', raiseCap: 1 };
+
+function entry(matchup: string, potType?: LibraryEntry['potType'], flop = 'Kc9d3h'): LibraryEntry {
+  return { ...base.entries[0], id: `${matchup}__${flop}`, matchup, flop, ...(potType ? { potType } : {}) };
+}
+
+const v2: LibraryManifest = {
+  ...base,
+  version: 'v2-test',
+  trees: { SRP: srpTree, '3BP': threeTree, '4BP': fourTree },
+  matchups: ['btn-vs-bb-3bet', 'sb-vs-bb-4bet', 'co-vs-btn', 'sb-vs-bb', 'utg-vs-sb-3bet'],
+  flops: ['Kc9d3h'],
+  entries: [entry('btn-vs-bb-3bet', '3BP'), entry('sb-vs-bb-4bet', '4BP'), entry('co-vs-btn', 'SRP'), entry('sb-vs-bb', 'SRP')],
+};
+
+describe('the preflop line from data', () => {
+  it('names a raise the big blind called', () => {
+    expect(matchupLine('btn-vs-bb')).toBe('Button raised, big blind called');
+    expect(matchupLine('utg-vs-btn', 'SRP')).toBe('Under the gun raised, button called');
+  });
+
+  it('keeps the opener first when the opener is out of position', () => {
+    const line = describePreflopLine({ potType: 'SRP', openerSeat: 'SB', oopSeat: 'SB', ipSeat: 'BB' });
+    expect(line).toBe('Small blind raised, big blind called');
+    expect(matchupLine('sb-vs-bb', 'SRP')).toBe(line);
+  });
+
+  it('names a caller who is not the big blind', () => {
+    expect(describePreflopLine({ potType: 'SRP', openerSeat: 'CO', oopSeat: 'CO', ipSeat: 'BTN' })).toBe('Cutoff raised, button called');
+  });
+
+  it('writes the three-bet line', () => {
+    expect(describePreflopLine({ potType: '3BP', openerSeat: 'BTN', oopSeat: 'BB', ipSeat: 'BTN' })).toBe(
+      'Button raised, big blind re-raised, button called',
+    );
+    expect(matchupLine('co-vs-btn-3bet', '3BP')).toBe('Cutoff raised, button re-raised, cutoff called');
+  });
+
+  it('writes the four-bet line', () => {
+    expect(describePreflopLine({ potType: '4BP', openerSeat: 'SB', oopSeat: 'SB', ipSeat: 'BB' })).toBe(
+      'Small blind raised, big blind re-raised, small blind four-bet, big blind called',
+    );
+  });
+
+  it('treats a seat pair without an opener as the seat in position having raised', () => {
+    expect(describePreflopLine({ potType: 'SRP', oopSeat: 'BB', ipSeat: 'BTN' })).toBe('Button raised, big blind called');
+  });
+
+  it('reads a version v1-1 header with no pot type or opener as a single-raised pot', () => {
+    const pot = potFromHeader({ id: 'co-vs-bb', oop: 'BB', ip: 'CO' });
+    expect(pot).toMatchObject({ potType: 'SRP', opener: 'co', other: 'bb' });
+    expect(potLine(pot)).toBe('Cutoff raised, big blind called');
+  });
+
+  it('takes the opener and pot type from a v2 header, not from the id', () => {
+    const pot = potFromHeader({ id: 'sb-vs-bb-4bet', oop: 'SB', ip: 'BB', potType: '4BP', opener: 'SB' });
+    expect(potLine(pot)).toBe('Small blind raised, big blind re-raised, small blind four-bet, big blind called');
+    const other = potFromHeader({ id: 'x', oop: 'CO', ip: 'BTN', potType: '3BP', opener: 'CO' });
+    expect(potLine(other)).toBe('Cutoff raised, button re-raised, cutoff called');
+  });
+
+  it('uses the manifest pot type before the id suffix', () => {
+    expect(potOf('btn-vs-bb-3bet').potType).toBe('3BP');
+    expect(potOf('sb-vs-bb-4bet').potType).toBe('4BP');
+    expect(potOf('sb-vs-bb', '3BP').potType).toBe('3BP');
+    expect(raiserTitle('sb-vs-bb')).toBe('Small blind');
+  });
+
+  it('has no dashes as punctuation in any line', () => {
+    for (const t of ['SRP', '3BP', '4BP']) expect(matchupLine('btn-vs-bb', t)).not.toMatch(/[\u2013\u2014]|--/);
+  });
+});
+
+describe('a manifest with several pot types', () => {
+  it('reads the tree of the pot type and falls back to tree', () => {
+    expect(treeFor(v2, '3BP')).toBe(threeTree);
+    expect(treeFor(v2, '4BP')).toBe(fourTree);
+    expect(treeFor(base, '3BP')).toBe(base.tree);
+    expect(treeFor({ tree: srpTree, trees: { SRP: threeTree } }, '4BP')).toBe(srpTree);
+  });
+
+  it('reads a pot type from the entry', () => {
+    expect(potTypeOf(v2, 'sb-vs-bb-4bet')).toBe('4BP');
+    expect(potTypeOf(base, 'btn-vs-bb')).toBe('SRP');
+  });
+
+  it('offers only the kinds and pots it has flops for, in kind order', () => {
+    expect(availablePotTypes(v2)).toEqual(['SRP', '3BP', '4BP']);
+    expect(matchupsOfType(v2, 'SRP')).toEqual(['co-vs-btn', 'sb-vs-bb']);
+    expect(availablePots(v2).map((p) => p.id)).not.toContain('utg-vs-sb-3bet');
+    const noFour: LibraryManifest = { ...v2, entries: v2.entries.filter((e) => e.potType !== '4BP') };
+    expect(availablePotTypes(noFour)).toEqual(['SRP', '3BP']);
+  });
+
+  it('opens on button against big blind, else the first single-raised pot', () => {
+    expect(defaultMatchup(v2)).toBe('co-vs-btn');
+    expect(defaultMatchup({ ...v2, matchups: [...v2.matchups, 'btn-vs-bb'], entries: [...v2.entries, entry('btn-vs-bb', 'SRP')] })).toBe('btn-vs-bb');
+    expect(defaultMatchup({ ...v2, entries: v2.entries.filter((e) => e.potType !== 'SRP') })).toBe('btn-vs-bb-3bet');
+  });
+
+  it('checks a manifest that has trees', () => {
+    expect(checkManifest(v2)).toBe(v2);
+    expect(() => checkManifest({ ...v2, trees: 'x' })).toThrow(/not in a form/);
+    expect(checkManifest(base)).toBe(base);
+  });
+
+  it('labels pots by opener alone only when every pot is a raise the big blind called', () => {
+    expect(usesPlainLabels(availablePots(base))).toBe(true);
+    const pots = availablePots(v2);
+    expect(usesPlainLabels(pots)).toBe(false);
+    expect(potLabel(potOf('sb-vs-bb'), false)).toBe('Small blind vs big blind');
+    expect(potLabel(potOf('btn-vs-bb'), true)).toBe('Button');
+  });
+
+  it('moves to the same two players in another kind when it can', () => {
+    const pots = availablePots(v2);
+    expect(potInKind(pots, potOf('sb-vs-bb'), '4BP')?.id).toBe('sb-vs-bb-4bet');
+    expect(potInKind(pots, potOf('co-vs-btn'), '4BP')?.id).toBe('sb-vs-bb-4bet');
+    expect(potInKind(pots, potOf('co-vs-btn'), '3BP')?.id).toBe('btn-vs-bb-3bet');
+  });
+});
+
+describe('the tree in words', () => {
+  const rake = { pct: 5, capBb: 3 };
+
+  it('keeps the single-raised wording', () => {
+    expect(describeLibraryTree(srpTree, rake)[3]).toBe('After calling on one street, the big blind does not bet first on the next.');
+  });
+
+  it('names the seat out of position and says all in', () => {
+    const lines = describeLibraryTree(fourTree, rake, { oopSeat: 'SB', liveRiver: false });
+    expect(lines[0]).toBe('Flop: bets of a third of the pot; a raise is all in.');
+    expect(lines).toContain('After calling on one street, the small blind does not bet first on the next.');
+    expect(lines).toContain(`River: ${NO_LIVE_RIVER}`);
+  });
+
+  it('solves the river live for single-raised pots only', () => {
+    expect([hasLiveRiver('SRP'), hasLiveRiver('3BP'), hasLiveRiver('4BP')]).toEqual([true, false, false]);
+    expect(NO_LIVE_RIVER).toBe('Solving the river in your browser is not available for this pot yet.');
+  });
+});
+
+describe('library notes per pot kind', () => {
+  it('has one general note for each kind and none that says only the big blind calls', () => {
+    expect(Object.keys(notes.general).sort()).toEqual(['3BP', '4BP', 'SRP']);
+    for (const text of Object.values(notes.general)) {
+      expect(text).not.toMatch(/big blind calls/);
+      expect(text).not.toMatch(/[\u2013\u2014]|--/);
+    }
+    expect(notes.general['3BP']).toMatch(/re-raised/);
+    expect(notes.general['4BP']).toMatch(/four-bet/);
+  });
+
+  it('ties the per-pot notes to version v1-1', () => {
+    expect(notes.matchupNotesVersion).toBe('v1-1');
+  });
+});

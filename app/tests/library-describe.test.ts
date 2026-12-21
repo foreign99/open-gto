@@ -24,9 +24,9 @@ describe('describeLibraryTree', () => {
 
 describe('library notes', () => {
   it('has the general note and the cutoff and hijack notes, with no dashes as punctuation', () => {
-    expect(notes.general).toMatch(/our own six-player preflop solve/);
+    expect(notes.general.SRP).toMatch(/our own six-player preflop solve/);
     expect(Object.keys(notes.matchups).sort()).toEqual(['co-vs-bb', 'hj-vs-bb']);
-    for (const text of [notes.general, ...Object.values(notes.matchups)]) {
+    for (const text of [...Object.values(notes.general), ...Object.values(notes.matchups)]) {
       expect(text).not.toMatch(/[\u2013\u2014]|--/);
     }
   });

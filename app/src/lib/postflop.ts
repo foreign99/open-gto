@@ -425,20 +425,33 @@ export function formatFlopString(flop: string): string {
   return cards.join(' ');
 }
 
-interface SpotSeats {
+export interface SpotSeats {
   potType: string;
   ipSeat: string;
   oopSeat: string;
+  /** The seat that raised first. Without it the seat in position is taken as the opener. */
+  openerSeat?: string;
 }
 
-/** "Button raised, big blind called" for a single raised pot. */
+/**
+ * The preflop line of a heads-up pot in words: "Button raised, big blind called",
+ * "Button raised, big blind re-raised, button called" or
+ * "Small blind raised, big blind re-raised, small blind four-bet, big blind called".
+ */
+export function describePotLine(potType: string, opener: string, other: string): string {
+  const first = seatTitle(opener);
+  const raiser = seatWords(opener);
+  const second = seatWords(other);
+  if (potType === '3BP') return `${first} raised, ${second} re-raised, ${raiser} called`;
+  if (potType === '4BP') return `${first} raised, ${second} re-raised, ${raiser} four-bet, ${second} called`;
+  return `${first} raised, ${second} called`;
+}
+
+/** The line of a spot from its seats and pot type. See describePotLine. */
 export function describePreflopLine(formation: SpotSeats): string {
-  const ip = seatTitle(formation.ipSeat);
-  const oop = seatWords(formation.oopSeat);
-  if (formation.potType === '3BP') {
-    return `${ip} and ${oop}, raised and re-raised before the flop`;
-  }
-  return `${ip} raised, ${oop} called`;
+  const opener = formation.openerSeat ?? formation.ipSeat;
+  const other = opener === formation.ipSeat ? formation.oopSeat : formation.ipSeat;
+  return describePotLine(formation.potType, opener, other);
 }
 
 /** Full spot title: "Button raised, big blind called. Flop: A♠ 7♦ 2♣". */
