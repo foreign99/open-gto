@@ -209,7 +209,7 @@
         }
       ],
       "holdRule": "results/flopset2/export-4bet/scripts/hold-rule.json",
-      "reviewState": "in review, private preview only",
+      "reviewState": "in review",
       "average": {
         "method": "B, strategy average weighted by reach",
         "script": "results/library-v2/avg/scripts/avg-extract.mjs",
