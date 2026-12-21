@@ -17,6 +17,7 @@ import {
   potFromHeader,
   potInKind,
   potLabel,
+  spotLabel,
   potLine,
   potOf,
   raiserTitle,
@@ -140,6 +141,10 @@ describe('a manifest with several pot types', () => {
     expect(usesPlainLabels(pots)).toBe(false);
     expect(potLabel(potOf('sb-vs-bb'), false)).toBe('Small blind vs big blind');
     expect(potLabel(potOf('btn-vs-bb'), true)).toBe('Button');
+    expect(spotLabel(potOf('btn-vs-bb'), true)).toBe('Button');
+    expect(spotLabel(potOf('btn-vs-bb', 'SRP'), false)).toBe('Button vs big blind');
+    expect(spotLabel(potOf('btn-vs-bb-3bet'), false)).toBe('Button vs big blind, three-bet');
+    expect(spotLabel(potOf('sb-vs-bb-4bet'), false)).toBe('Small blind vs big blind, four-bet');
   });
 
   it('moves to the same two players in another kind when it can', () => {
