@@ -52,7 +52,8 @@ function useDismiss(open: boolean, close: () => void, box: React.RefObject<HTMLE
 const PHONE = '(max-width: 639px)';
 
 /**
- * On a phone the popover covers the chart: once a choice is made in it, it closes. The close waits
+ * On a phone the popover covers the chart: once a choice is made in it, it closes. A group marked
+ * data-keep-open is a step of a longer choice, so the popover stays open after it. The close waits
  * a tick so the control's own handler runs first.
  */
 function useCloseAfterChoice(open: boolean, box: React.RefObject<HTMLElement | null>, close: () => void) {
@@ -62,7 +63,7 @@ function useCloseAfterChoice(open: boolean, box: React.RefObject<HTMLElement | n
     const onEvent = (event: Event) => {
       if (!window.matchMedia(PHONE).matches || !(event.target instanceof Element)) return;
       const picked =
-        event.type === 'change' ? event.target.matches('input[type="radio"], input[type="checkbox"], select') : event.target.closest('.of-pop button[aria-pressed]') !== null;
+        event.type === 'change' ? event.target.matches('input[type="radio"], input[type="checkbox"], select') : event.target.closest('.of-pop button[aria-pressed]') !== null && event.target.closest('[data-keep-open]') === null;
       if (picked) window.setTimeout(close, 0);
     };
     node.addEventListener('change', onEvent);

@@ -123,9 +123,22 @@
   border-radius: 0.625rem;
   background: var(--bg-overlay);
   box-shadow: var(--shadow-3);
+  /* A tall panel scrolls inside itself, so opening it never grows the page. */
+  max-height: calc(100dvh - 8.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The match-up and flop panel is wider, so its choices sit side by side and it stays short. */
+@media (min-width: 640px) {
+  .of-pop:has(.explore-controls) {
+    width: 40rem;
+    max-width: calc(100vw - 2rem);
+  }
 }
 
 .of-pop-list {
+  min-width: 19rem;
   gap: 0.125rem;
   padding: 0.25rem;
 }
@@ -1276,5 +1289,7 @@ button.of-type:hover {
   .of-pop {
     right: 0;
     max-width: none;
+    /* Keep clear of the tab bar at the bottom of the phone. */
+    max-height: calc(100dvh - 17rem);
   }
 }

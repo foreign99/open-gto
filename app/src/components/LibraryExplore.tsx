@@ -7,12 +7,12 @@ import { canonicalFlop, flopCards, flopFeatures, matchFlop, type FlopMatch } fro
 import { compareFlops, strongNoticeText } from '../lib/library/texture';
 import { libraryLoader as loader } from '../lib/library/instance';
 import type { OpenSpot, Progress } from '../lib/library/loader';
-import { availablePotTypes, availablePots, defaultMatchup, libraryEntries, type LibraryManifest } from '../lib/library/manifest';
+import { availablePots, defaultMatchup, libraryEntries, type LibraryManifest } from '../lib/library/manifest';
 import { formatFlopString } from '../lib/postflop';
 import { BUTTON_BASE } from './explore/cardStyle';
 import { Alert, ExploreWalk, LoadingLine, type WalkSpot } from './explore/ExploreWalk';
 import { FlopSheetModal, LibraryPicker } from './explore/LibraryPicker';
-import { POT_KIND_NAMES, potFromHeader, potInKind, potLine, spotLabel, usesPlainLabels, type PotType } from '../lib/library/matchup';
+import { POT_KIND_NAMES, potFromHeader, choosePot, inTableOrder, POT_TYPES, potLine, spotLabel, usesPlainLabels, type PotChange } from '../lib/library/matchup';
 import { LoadLine } from './explore/LoadLine';
 
 interface FlopNotice {
@@ -186,27 +186,22 @@ export function LibraryExplore() {
   };
 
   const pots = useMemo(() => (manifest ? availablePots(manifest) : []), [manifest]);
-  const kinds = useMemo(() => (manifest ? availablePotTypes(manifest) : []), [manifest]);
   const current = pots.find((p) => p.id === request?.matchup);
   const plain = usesPlainLabels(pots);
   const line = current ? potLine(current) : 'two players';
   const setMatchup = (id: string) => setRequest((r) => r && { matchup: id, cards: r.cards });
-  const setKind = (kind: PotType) => {
-    const next = potInKind(pots, current, kind);
+  const change = (what: PotChange) => {
+    const next = choosePot(pots, current, what);
     if (next) setMatchup(next.id);
   };
   const turnsLoading = turns.progress !== null && turns.progress.loaded < turns.progress.total;
 
   const settings = manifest && request && (
     <LibraryPicker
-      kinds={kinds}
-      kind={current?.potType ?? 'SRP'}
-      onKind={setKind}
-      pots={pots.filter((p) => p.potType === (current?.potType ?? 'SRP'))}
-      plainLabels={plain}
-      matchup={request.matchup}
+      pots={pots}
+      current={current ?? pots[0]}
+      onChange={change}
       line={line}
-      onMatchup={setMatchup}
       cards={request.cards}
       flopText={showCards(request.cards)}
       onFlop={(cards) => setRequest({ matchup: request.matchup, cards })}
@@ -221,7 +216,7 @@ export function LibraryExplore() {
   };
   const spots = pots.length
     ? [
-        ...pots.map((pot) => ({
+        ...POT_TYPES.flatMap((kind) => inTableOrder(pots.filter((p) => p.potType === kind))).map((pot) => ({
           id: pot.id,
           label: spotLabel(pot, plain),
           group: plain ? 'Who raised' : `${POT_KIND_NAMES[pot.potType]} pots`,

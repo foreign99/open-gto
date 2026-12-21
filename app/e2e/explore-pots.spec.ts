@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { NO_LIVE_RIVER } from '../src/lib/library/describe';
 import { availablePots } from '../src/lib/library/manifest';
-import { potLabel, potLine, spotLabel, usesPlainLabels, type Pot } from '../src/lib/library/matchup';
+import { inTableOrder, openersOf, potLine, spotLabel, usesPlainLabels, type Pot } from '../src/lib/library/matchup';
+import { seatTitle } from '../src/lib/postflop';
 import { anyBoard, decision, openPicker, pickMatchup } from './explore-helpers';
 import { expect, test } from './fixtures';
 import { openRoute } from './helpers';
@@ -13,6 +14,7 @@ const pots = availablePots(manifest);
 const plain = usesPlainLabels(pots);
 const threeBet = pots.find((p) => p.potType === '3BP');
 const fourBet = pots.find((p) => p.potType === '4BP');
+const threeBetOpeners = () => openersOf(pots, '3BP');
 const KIND_BUTTON = { SRP: 'Single-raised', '3BP': 'Three-bet', '4BP': 'Four-bet' } as const;
 
 async function openPot(page: Page, pot: Pot): Promise<void> {
@@ -43,20 +45,44 @@ test.describe('three-bet and four-bet pots', () => {
     await expect(page.getByRole('region', { name: 'About this solve' })).toContainText('the first player four-bet');
   });
 
-  test('the pot kind comes first, then the pot', async ({ page }) => {
+  test('pot kind, who raised and who re-raised are three steps, and the panel stays open', async ({ page }) => {
     await openRoute(page, 'explore');
     await expect(decision(page)).toBeVisible();
     const picker = await openPicker(page);
-    const kinds = picker.getByRole('group', { name: 'Pot kind' });
+    const kinds = picker.getByRole('group', { name: 'Pot', exact: true });
     await expect(kinds.getByRole('button', { name: KIND_BUTTON.SRP, pressed: true })).toBeVisible();
     await kinds.getByRole('button', { name: KIND_BUTTON['3BP'] }).click();
-    const list = (await openPicker(page)).getByRole('group', { name: 'Match-up' });
+    // Still open, on a phone too: no second Change press.
     await expect(kinds.getByRole('button', { name: KIND_BUTTON['3BP'], pressed: true })).toBeVisible();
-    for (const pot of pots.filter((p) => p.potType === '3BP')) {
-      await expect(list.getByRole('button', { name: potLabel(pot, false), exact: true })).toBeVisible();
-    }
-    await expect(list.getByRole('button', { name: /re-raised|four/ })).toHaveCount(0);
+    const openers = threeBetOpeners();
+    await expect(picker.getByRole('group', { name: 'Who raised' }).getByRole('button')).toHaveText(openers.map((o) => seatTitle(o)));
+    // The button stays the opener when the kind changes, as it is the default opener.
+    const first = inTableOrder(pots.filter((p) => p.potType === '3BP' && p.opener === 'btn'));
+    const others = picker.getByRole('group', { name: 'Who re-raised' });
+    await expect(others.getByRole('button')).toHaveText(first.map((p) => seatTitle(p.other)));
+    await picker.getByRole('group', { name: 'Who raised' }).getByRole('button', { name: seatTitle(openers.at(-1)!), exact: true }).click();
+    await expect(picker).toBeVisible();
     await expect(page.locator('.of-chip')).toContainText('re-raised');
+    await expect(page.locator('.of-chip')).toContainText(seatTitle(openers.at(-1)!));
+  });
+
+  test('the open panel fits the window and does not grow the page', async ({ page, isMobile }) => {
+    test.skip(isMobile || pots.length < 10, 'checked on the desktop project with the full library');
+    for (const size of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+      await page.setViewportSize(size);
+      await openRoute(page, 'explore');
+      await expect(decision(page)).toBeVisible();
+      const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+      const closed = await height();
+      await openPicker(page);
+      for (const kind of [KIND_BUTTON['3BP'], KIND_BUTTON['4BP'], KIND_BUTTON.SRP]) {
+        await page.getByRole('group', { name: 'Pot', exact: true }).getByRole('button', { name: kind }).click();
+        const box = (await page.locator('.of-pop').boundingBox())!;
+        expect(box.y + box.height, `panel bottom at ${size.height} high`).toBeLessThanOrEqual(size.height);
+        await expect(page.getByRole('button', { name: 'Random solved flop' }).first()).toBeInViewport();
+      }
+      expect(await height()).toBeLessThanOrEqual(closed + 20);
+    }
   });
 
   test('the river is not solved live in a three-bet pot, and the page says so', async ({ page }) => {

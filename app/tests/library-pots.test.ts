@@ -15,7 +15,13 @@ import {
 import {
   matchupLine,
   potFromHeader,
-  potInKind,
+  choosePot,
+  hasOtherPlayers,
+  inTableOrder,
+  openersOf,
+  otherGroupName,
+  othersOf,
+  type PotChange,
   potLabel,
   spotLabel,
   potLine,
@@ -147,11 +153,46 @@ describe('a manifest with several pot types', () => {
     expect(spotLabel(potOf('sb-vs-bb-4bet'), false)).toBe('Small blind vs big blind, four-bet');
   });
 
-  it('moves to the same two players in another kind when it can', () => {
-    const pots = availablePots(v2);
-    expect(potInKind(pots, potOf('sb-vs-bb'), '4BP')?.id).toBe('sb-vs-bb-4bet');
-    expect(potInKind(pots, potOf('co-vs-btn'), '4BP')?.id).toBe('sb-vs-bb-4bet');
-    expect(potInKind(pots, potOf('co-vs-btn'), '3BP')?.id).toBe('btn-vs-bb-3bet');
+  it('puts openers and other players in table order', () => {
+    const pots = [potOf('btn-vs-sb'), potOf('utg-vs-bb'), potOf('btn-vs-bb'), potOf('sb-vs-bb'), potOf('co-vs-btn'), potOf('btn-vs-co')];
+    expect(openersOf(pots, 'SRP')).toEqual(['utg', 'co', 'btn', 'sb']);
+    expect(othersOf(pots, 'SRP', 'btn')).toEqual(['co', 'sb', 'bb']);
+    expect(inTableOrder(pots).map((p) => p.id)).toEqual(['utg-vs-bb', 'co-vs-btn', 'btn-vs-co', 'btn-vs-sb', 'btn-vs-bb', 'sb-vs-bb']);
+    expect(openersOf(pots, '3BP')).toEqual([]);
+  });
+
+  it('asks for the other player only when some pot has one that is not the big blind', () => {
+    expect(hasOtherPlayers(availablePots(base))).toBe(false);
+    expect(hasOtherPlayers(availablePots(v2))).toBe(true);
+    expect(otherGroupName('SRP')).toBe('Who called');
+    expect(otherGroupName('3BP')).toBe('Who re-raised');
+    expect(otherGroupName('4BP')).toBe('Who re-raised');
+  });
+
+  describe('choosePot', () => {
+    const pots = ['btn-vs-bb', 'btn-vs-sb', 'co-vs-bb', 'btn-vs-bb-3bet', 'btn-vs-sb-3bet', 'co-vs-btn-3bet', 'sb-vs-bb-4bet', 'btn-vs-bb-4bet'].map((id) => potOf(id));
+    const id = (current: string, change: PotChange) => choosePot(pots, potOf(current), change)?.id;
+
+    it('keeps opener and other player when the kind changes and that pot exists', () => {
+      expect(id('btn-vs-sb', { kind: '3BP' })).toBe('btn-vs-sb-3bet');
+      expect(id('btn-vs-bb', { kind: '4BP' })).toBe('btn-vs-bb-4bet');
+    });
+
+    it('keeps the opener, then falls back to the first pot of the kind', () => {
+      expect(id('btn-vs-sb', { kind: '4BP' })).toBe('btn-vs-bb-4bet');
+      expect(id('co-vs-bb', { kind: '3BP' })).toBe('co-vs-btn-3bet');
+      expect(id('co-vs-bb', { kind: '4BP' })).toBe('btn-vs-bb-4bet');
+    });
+
+    it('keeps the other player when the opener changes and that pot exists', () => {
+      expect(id('btn-vs-bb', { opener: 'co' })).toBe('co-vs-bb');
+      expect(id('btn-vs-sb', { opener: 'co' })).toBe('co-vs-bb');
+    });
+
+    it('changes the other player inside the opener and kind', () => {
+      expect(id('btn-vs-bb', { other: 'sb' })).toBe('btn-vs-sb');
+      expect(id('btn-vs-bb-3bet', { other: 'sb' })).toBe('btn-vs-sb-3bet');
+    });
   });
 });
 

@@ -388,6 +388,11 @@ and the end of a hand {
   gap: 0.375rem;
 }
 
+.explore-pot {
+  flex: 1 1 100%;
+  gap: 0.75rem;
+}
+
 .explore-field {
   flex: 1 1 13rem;
   max-width: 20rem;

@@ -1,5 +1,15 @@
 import { useRef } from 'react';
-import { POT_KIND_NAMES, potLabel, type Pot, type PotType } from '../../lib/library/matchup';
+import {
+  hasOtherPlayers,
+  openersOf,
+  otherGroupName,
+  othersOf,
+  POT_KIND_NAMES,
+  POT_TYPES,
+  type Pot,
+  type PotChange,
+} from '../../lib/library/matchup';
+import { seatTitle } from '../../lib/postflop';
 import { BUTTON_BASE } from './cardStyle';
 import { FlopSheet } from './FlopSheet';
 import { FlopTextField } from './FlopTextField';
@@ -14,18 +24,13 @@ export interface FlopNotice {
 }
 
 interface LibraryPickerProps {
-  /** The pot kinds the library has. The kind group shows only when there is more than one. */
-  kinds: readonly PotType[];
-  kind: PotType;
-  onKind: (kind: PotType) => void;
-  /** The pots of the chosen kind. */
+  /** Every pot the library has. */
   pots: readonly Pot[];
-  /** True when the opener alone names a pot (every pot is a raise the big blind called). */
-  plainLabels: boolean;
-  matchup: string;
-  /** The preflop line of the chosen pot. */
+  /** The pot on screen. */
+  current: Pot;
+  onChange: (change: PotChange) => void;
+  /** The preflop line of the pot on screen. */
   line: string;
-  onMatchup: (id: string) => void;
   /** The flop asked for, high to low. */
   cards: readonly number[];
   flopText: string;
@@ -35,44 +40,69 @@ interface LibraryPickerProps {
   onOpenSheet: (slot: number | null) => void;
 }
 
+interface SegmentsProps {
+  label: string;
+  options: readonly { id: string; text: string }[];
+  selected: string;
+  onPick: (id: string) => void;
+}
+
+/** One step of the pot picker: a row of buttons, one pressed. The panel stays open when one is picked. */
+function Segments({ label, options, selected, onPick }: SegmentsProps) {
+  return (
+    <div className="explore-bar-group">
+      <h2 className="eyebrow">{label}</h2>
+      <div role="group" aria-label={label} data-keep-open="" className="explore-segments explore-segments-wrap">
+        {options.map((o) => (
+          <button key={o.id} type="button" aria-pressed={o.id === selected} onClick={() => onPick(o.id)} className="explore-segment focus-ring">
+            {o.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface PotChoicesProps {
+  pots: readonly Pot[];
+  current: Pot;
+  onChange: (change: PotChange) => void;
+  line: string;
+}
+
+/** Pot kind, then who raised, then (when the library has callers other than the big blind) the other player. */
+function PotChoices({ pots, current, onChange, line }: PotChoicesProps) {
+  const kinds = POT_TYPES.filter((k) => pots.some((p) => p.potType === k));
+  const seats = (ids: readonly string[]) => ids.map((id) => ({ id, text: seatTitle(id) }));
+  const others = othersOf(pots, current.potType, current.opener);
+  return (
+    <div className="explore-bar-group explore-pot">
+      {kinds.length > 1 && (
+        <Segments
+          label="Pot"
+          options={kinds.map((k) => ({ id: k, text: POT_KIND_NAMES[k] }))}
+          selected={current.potType}
+          onPick={(id) => onChange({ kind: id as Pot['potType'] })}
+        />
+      )}
+      <Segments label="Who raised" options={seats(openersOf(pots, current.potType))} selected={current.opener} onPick={(opener) => onChange({ opener })} />
+      {hasOtherPlayers(pots) && (
+        <Segments label={otherGroupName(current.potType)} options={seats(others)} selected={current.other} onPick={(other) => onChange({ other })} />
+      )}
+      <p className="text-[0.8125rem] text-[var(--ink-muted)]">{line}</p>
+    </div>
+  );
+}
+
 /**
  * Match-up and flop controls, as they sit in the Change menu of the setup row. The sheet that
  * lists the solved flops opens above the page, so it is rendered by the screen (see FlopSheetModal).
  */
-export function LibraryPicker({ kinds, kind, onKind, pots, plainLabels, matchup, line, onMatchup, cards, flopText, onFlop, onRandom, onOpenSheet }: LibraryPickerProps) {
+export function LibraryPicker({ pots, current, onChange, line, cards, flopText, onFlop, onRandom, onOpenSheet }: LibraryPickerProps) {
   return (
     <div className="explore-controls">
       <div className="explore-bar">
-        {kinds.length > 1 && (
-          <div className="explore-bar-group">
-            <h2 className="eyebrow">Pot</h2>
-            <div role="group" aria-label="Pot kind" className="explore-segments explore-segments-wrap">
-              {kinds.map((k) => (
-                <button key={k} type="button" aria-pressed={k === kind} onClick={() => onKind(k)} className="explore-segment focus-ring">
-                  {POT_KIND_NAMES[k]}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="explore-bar-group">
-          <h2 className="eyebrow">{plainLabels ? 'Who raised' : 'Match-up'}</h2>
-          <div role="group" aria-label={plainLabels ? 'Who raised' : 'Match-up'} className="explore-segments explore-segments-wrap">
-            {pots.map((pot) => (
-              <button
-                key={pot.id}
-                type="button"
-                aria-pressed={pot.id === matchup}
-                onClick={() => onMatchup(pot.id)}
-                className="explore-segment focus-ring"
-              >
-                {potLabel(pot, plainLabels)}
-              </button>
-            ))}
-          </div>
-          <p className="text-[0.8125rem] text-[var(--ink-muted)]">{line}</p>
-        </div>
+        <PotChoices pots={pots} current={current} onChange={onChange} line={line} />
 
         <div className="explore-bar-group">
           <h2 className="eyebrow">Flop</h2>

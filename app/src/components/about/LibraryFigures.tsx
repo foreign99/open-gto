@@ -46,7 +46,10 @@ export function LibraryFigures() {
 
   const { manifest } = state;
   const matchups = availableMatchups(manifest);
-  const solves = matchups.reduce((n, m) => n + libraryEntries(manifest, m).length, 0);
+  const counts = matchups.map((m) => libraryEntries(manifest, m).length);
+  const solves = counts.reduce((n, c) => n + c, 0);
+  const most = Math.max(0, ...counts);
+  const same = counts.every((c) => c === most);
   const commits = engineCommits(manifest);
   const target = manifest.solve?.targetExploitability;
 
@@ -62,7 +65,7 @@ export function LibraryFigures() {
         <div>
           <dt className={TERM}>Flops</dt>
           <dd className="mt-1 text-[var(--ink-primary)]">
-            {solves < matchups.length * manifest.flops.length ? 'Up to ' : ''}{manifest.flops.length} per match-up, {solves} solves in all
+            {same ? '' : 'Up to '}{most} per match-up, {solves} solves in all
           </dd>
         </div>
         {typeof target === 'number' && (

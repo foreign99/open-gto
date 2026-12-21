@@ -97,8 +97,58 @@ export function spotLabel(pot: Pot, plain: boolean): string {
   return plain || pot.potType === 'SRP' ? label : `${label}, ${POT_KIND_NAMES[pot.potType].toLowerCase()}`;
 }
 
-/** The pot to show when the kind changes: the same two players in the new kind when there is one, else the first. */
-export function potInKind(pots: readonly Pot[], current: Pot | undefined, kind: PotType): Pot | undefined {
-  const ofKind = pots.filter((p) => p.potType === kind);
-  return ofKind.find((p) => p.opener === current?.opener && p.other === current?.other) ?? ofKind[0];
+/** Seats in table order, first to act first. */
+const TABLE_ORDER = ['utg', 'mp', 'lj', 'hj', 'co', 'btn', 'sb', 'bb'];
+
+const seatRank = (seat: string): number => {
+  const at = TABLE_ORDER.indexOf(seat);
+  return at === -1 ? TABLE_ORDER.length : at;
+};
+
+/** Pots in table order: by opener, then by the other player. */
+export function inTableOrder(pots: readonly Pot[]): Pot[] {
+  return [...pots].sort((a, b) => seatRank(a.opener) - seatRank(b.opener) || seatRank(a.other) - seatRank(b.other));
+}
+
+/** True when some pot has a player other than the big blind facing the raise: the picker then asks who. */
+export function hasOtherPlayers(pots: readonly Pot[]): boolean {
+  return pots.some((p) => p.other !== 'bb');
+}
+
+/** The openers a kind has, in table order. */
+export function openersOf(pots: readonly Pot[], kind: PotType): string[] {
+  return [...new Set(inTableOrder(pots.filter((p) => p.potType === kind)).map((p) => p.opener))];
+}
+
+/** The other players for an opener in a kind, in table order. */
+export function othersOf(pots: readonly Pot[], kind: PotType, opener: string): string[] {
+  return inTableOrder(pots.filter((p) => p.potType === kind && p.opener === opener)).map((p) => p.other);
+}
+
+/** What the third group is called: the caller of a single-raised pot, the re-raiser of the others. */
+export function otherGroupName(kind: PotType): string {
+  return kind === 'SRP' ? 'Who called' : 'Who re-raised';
+}
+
+/** What the picker changes: any of the three choices. */
+export interface PotChange {
+  kind?: PotType;
+  opener?: string;
+  other?: string;
+}
+
+/**
+ * The pot after a change. The choices that were not changed stay when that pot exists. Otherwise
+ * the first pot of the kind with the chosen opener, else the first pot of the kind, in table order.
+ */
+export function choosePot(pots: readonly Pot[], current: Pot | undefined, change: PotChange): Pot | undefined {
+  const kind = change.kind ?? current?.potType ?? 'SRP';
+  const opener = change.opener ?? current?.opener;
+  const other = change.other ?? current?.other;
+  const ofKind = inTableOrder(pots.filter((p) => p.potType === kind));
+  return (
+    ofKind.find((p) => p.opener === opener && p.other === other) ??
+    ofKind.find((p) => p.opener === opener) ??
+    ofKind[0]
+  );
 }
