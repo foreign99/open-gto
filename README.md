@@ -14,14 +14,16 @@ A free poker study tool that runs in your browser. It is for people who know the
 
 ## Screenshots
 
-<img alt="GTO Libre home page with the Beta badge. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat (under the gun 17%, hijack 20%, cutoff 26%, button 44%, small blind 43%), next to a 13 by 13 chart of starting hands for the button, which raises 44% of hands." src="./docs/screenshots/home.webp" width="100%" />
+<img alt="GTO Libre home page with the Beta badge. The headline reads Unlimited GTO practice, 100% free. Beside it a six-player poker table shows the share of hands raised from each seat (under the gun 18%, hijack 20%, cutoff 27%, button 42%, small blind 44%), next to a 13 by 13 chart of starting hands for the button, which raises 42% of hands." src="./docs/screenshots/home.webp" width="100%" />
 
 | | |
 | --- | --- |
-| <img alt="Learn, First to act, for the cutoff at a six-player table with a 2.5 big blind raise: 26% of hands raised, shown in red on a 13 by 13 grid, with white dots on the close decisions." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Learn, Facing a raise: the hijack facing a raise from under the gun. Fold 90%, call 4%, three-bet 6%, all-in under 1%, with each hand colored by action and an In review note above the grid." src="./docs/screenshots/after-a-raise.webp" /> |
-| Learn, First to act: an opening chart. Red is the share of the time a hand is raised. A white dot marks a close decision. | Learn, Facing a raise: fold, call and three-bet shares. The In review note means the numbers will change. |
-| <img alt="Explore on a queen of clubs, nine of diamonds, three of hearts flop with the button raising and the big blind calling. The button bets 95% of hands, mostly small bets, shown on a 13 by 13 grid and grouped by hand strength." src="./docs/screenshots/explore.webp" /> | <img alt="Hands: a six-player table with the button seat selected and a grid of all 52 cards to pick the two hole cards from." src="./docs/screenshots/hands.webp" /> |
-| Explore: a solved flop, on the same grid layout as Learn, with the three bet sizes in their own colors. | Hands: recording a hand you played. |
+| <img alt="Learn, First to act, for the cutoff at a six-player table with a 2.5 big blind raise: raise 26.8% and fold 73.2%, on a 13 by 13 grid with raises in red, folds in blue and white dots on the close decisions. A panel beside the grid explains ace jack offsuit." src="./docs/screenshots/opening-chart.webp" /> | <img alt="Learn, Facing a raise: the hijack facing a raise from under the gun. Three-bet 7.4%, call 1.9%, fold 90.7%, with each hand colored by its most played action and an In review note above the grid." src="./docs/screenshots/after-a-raise.webp" /> |
+| Learn, First to act: an opening chart. Red is raise, blue is fold, and a white dot marks a close decision. | Learn, Facing a raise: three-bet, call and fold shares. The In review note means the numbers will change. |
+| <img alt="Learn, Any situation: the big blind facing a four-bet to 25 big blinds from the button after its own three-bet. All-in 31.1%, call 15.1%, fold 53.8%. Hands the big blind almost never holds at this point are striped." src="./docs/screenshots/facing-a-four-bet.webp" /> | <img alt="Explore on a solved flop with the button raising and the big blind calling. The button bets a third of the pot with 66.9% of hands, three quarters of the pot with 8% and checks 25.1%, shown on the 13 by 13 grid and by hand type." src="./docs/screenshots/explore.webp" /> |
+| Learn, Any situation: the big blind facing a four-bet. Striped hands are ones the big blind almost never holds here. | Explore: a solved flop on the same grid as Learn, with each bet size in its own color. |
+| <img alt="Explore in a pot where the big blind re-raised the button: the river, after checks on the flop and turn. A note says the river was solved just now in the browser. The big blind bets a third of the pot 50%, three quarters 6.1% and checks 43.9%." src="./docs/screenshots/explore-river.webp" /> | <img alt="Hands: a six-player table with the button seat selected and a grid of all 52 cards to pick the two hole cards from." src="./docs/screenshots/hands.webp" /> |
+| Explore in a three-bet pot: the river is solved in your browser when you reach it. | Hands: recording a hand you played. |
 
 ## What is in this release
 
@@ -33,7 +35,7 @@ This is a beta. The page header carries a Beta badge that opens the About page, 
 | Start from the basics | Two short interactive lessons, "Seats" and "How to read a chart". About five minutes together. |
 | Common spots | Eight situations after the flop that come up again and again, such as top pair on a dry board or a flush draw facing a bet. You pick an action, then see what the solve does. |
 | Practice | A raise-or-fold drill on the opening charts, at either table size, and a drill on the charts after a raise (six players only). Each question shows the table with your seat and the seats that have folded. Sessions of about 20 hands, graded best, fine, rarely right or mistake, with a list of hands to review and accuracy per seat, kept apart for each table size. **Drill one spot**: every Learn chart has a "Drill this chart" link that deals hands from that one spot at a table showing each seat's stack and action. After each answer the action buttons show how often the solve takes each action and what it is worth against folding. Deal all hands, only close decisions, or the hands you missed; 20 right in a row marks the spot learned. |
-| Explore | The solved flop library. Pick who raised, type a flop or choose one from the solved list, and see the strategy on the same grid layout as Learn. Three bet sizes have their own colors. Follow the hand to the turn and river. If your exact flop is not in the library, the nearest solved flop is shown. |
+| Explore | The solved flop library. Pick one of 35 heads-up pots (single-raised, three-bet and four-bet), type a flop or choose one from the solved list, and see the strategy on the same grid layout as Learn. Each bet size has its own color. Follow the hand to the turn and river; the river is solved in your browser when you reach it, in every kind of pot. If your exact flop is not in the library, the nearest solved flop is shown. A call or check the library does not store, because it is played less than 3% of the time, shows greyed out with a short note. |
 | Hands | Record a hand you played on a table, card by card and bet by bet, then save it and replay it. Hands are saved in your browser. |
 | About | How the answers are computed, what the model assumes, where it is weak, the engine benchmark, and the beta section. |
 | What's next | The plan for the next releases. |
@@ -41,9 +43,9 @@ This is a beta. The page header carries a Beta badge that opens the About page, 
 Included chart data (counts read from the data files in `app/src/data` and `app/public/library`):
 
 - Opening charts for six-player tables (UTG, HJ, CO, BTN, SB) at three raise sizes (2, 2.5 and 3 big blinds): 15 charts. Opening charts for nine-player tables (UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB) at 2.5 big blinds: 8 charts. The small blind raises half a big blind more. The big blind has no opening chart.
-- Response charts for six-player tables at 2.5 big blinds: 45 in the data file, of which 30 are shown. Of these, 15 are for facing a raise (the big blind against a small blind raise included) and 15 for facing a three-bet. The other 15, all charts for facing an all-in four-bet, are held back and shown as not ready. Nine-player response charts are not available.
-- The 30 response charts carry an "In review" note. They come from calibration round 9, which measures what each hand wins after the flop on a set of 39 sample flops, and that measurement has not settled yet. Read their shares as provisional: between the last two rounds some moved by up to 6 points.
-- A flop library of 400 solves: 100 flops for each of four match-ups (under the gun, hijack, cutoff or button raises and the big blind calls).
+- Response charts for six-player tables at 2.5 big blinds: 75 in the data file, of which 43 are shown: 15 for facing a raise (the big blind against a small blind raise included), 15 for facing a three-bet, 2 for facing a four-bet, 9 for facing an all-in four-bet and 2 for facing an all-in five-bet. The other 32 are held back and shown as not ready. Nine-player response charts are not available.
+- The 43 response charts carry an "In review" note. They come from a 3,000-pass solve that averages calibration rounds 25 to 28, and that calibration has not met its stop rule yet. Read their shares as provisional.
+- A flop library of 3,500 solves: 100 flops for each of 35 heads-up pots, from single-raised pots to four-bet pots. The library is installed into `app/public/library` and is not stored in git (see "Two inputs that are not in git").
 
 The charts carry a "close" mark, a small dot, on hands where the two best actions are worth almost the same, and a note under each chart on how far to trust it.
 
@@ -51,7 +53,7 @@ Not included: tournament modes are not in the interface. Some code and data file
 
 ## How the charts are calculated
 
-> **Update, December 2026:** the six-player 2.5bb charts in the beta come from a newer calibration pass on 39 weighted flops with a measured blend. That pass has not finished; a full write-up will replace this section when it does.
+> **Update, December 2026:** the six-player 2.5bb charts in the beta now come from the average of calibration rounds 25 to 28, run on a second set of sample flops. That calibration has not met its stop rule yet; a full write-up will replace this section when it does.
 
 This is the short version. [`docs/how-the-charts-were-made.md`](./docs/how-the-charts-were-made.md) has the full account, with every number, the mistakes and the failed checks.
 
@@ -87,7 +89,7 @@ At first the answers swung back and forth from round to round. To stop that, eac
 
 ### The flop library in Explore
 
-Explore uses a different kind of solve. With only two players left, one flop can be solved in full: every hand, through the turn and the river. Each solve starts from the hands our own six-player solve gives the raiser and the big blind, and allows a few bet sizes (a third or three quarters of the pot on the flop, two thirds on the turn, three quarters on the river). The app shows these results as they were solved, or the nearest solved flop when yours is not in the library.
+Explore uses a different kind of solve. With only two players left, one flop can be solved in full: every hand, through the turn and the river. Each solve starts from the hands our own six-player solve gives the two players, and allows a few bet sizes. In single-raised pots: a third or three quarters of the pot on the flop, two thirds on the turn, three quarters on the river. In three-bet pots: a quarter or two thirds on the flop, two thirds on the turn, three quarters on the river. In four-bet pots: a third on the flop, half on the turn, then all-in. The library keeps the flop and turn strategy; the river is solved again in the browser when you reach it. Actions used less than 3% of the time are merged into the nearest kept one, and a call or check removed that way shows greyed out. The app shows these results as they were solved, or the nearest solved flop when yours is not in the library.
 
 ### How far to trust them
 
@@ -153,7 +155,7 @@ This is a beta. The project will keep changing, and the work already planned is:
 - Measure re-raised pots for the 2 and 3 big blind charts and for nine-player tables, the way the 2.5 big blind charts already are.
 - Add seven more lessons after the first two, and common spots for continuation bets and three-bet pots.
 - Add an optional sign-in that keeps your saved hands in your own Google Drive, and a way to check the river of a saved hand against a solve.
-- Grow the flop library past its first 400 solves, and later let a desktop browser solve one exact spot with your own bet sizes.
+- Grow the flop library past its 3,500 solves, starting with 300 flops for each pot where the big blind called or re-raised, and later let a desktop browser solve one exact spot with your own bet sizes.
 - Compare the charts with published ranges when a verified free source is available.
 - Keep developing the two postflop engine forks, since work on their upstream is suspended.
 
