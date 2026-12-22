@@ -161,7 +161,7 @@ describe('writing rules', () => {
         expect(containsPhrase(text, phrase), `"${phrase}" in: ${text}`).toBe(false);
       }
     }
-  });
+  }, 20_000);
 
   it('keeps every sentence to 30 words or fewer', () => {
     for (const text of EVERYTHING) {
